@@ -71,7 +71,7 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
-| F1.1 | Lista de peças e regras de exportação (mesma base, mesmas opções de exportação, VRM 1.0, meta igual nos dois sexos, nome `cabelof2.vrm`, `conjuntof2.vrm`…) | Claude na nuvem | Opus médio |
+| F1.1 ☑ | Lista de peças e regras de exportação: feito em [docs/F1_REGRAS_EXPORTACAO.md](docs/F1_REGRAS_EXPORTACAO.md) | Claude na nuvem | Opus médio |
 | F1.2 | Fazer as peças no VRoid e exportar cada uma em sua pasta | **Alan** | — (VRoid Studio) |
 
 ### F2 — Blender: separar peças e criar formas ☐
