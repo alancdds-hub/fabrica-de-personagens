@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------
+# Fábrica de Personagens — .gitignore
+# Regra principal: arte do VRoid e arquivos grandes NUNCA entram no repositório.
+# ---------------------------------------------------------------
+
+# --- Godot 4 ---
+.godot/
+.import/
+*.translation
+export_credentials.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# --- Builds / exportações ---
+build/
+builds/
+export/
+exports/
+*.exe
+*.pck
+*.apk
+*.aab
+*.x86_64
+*.app
+*.dmg
+
+# --- Arte do VRoid (licença: não distribuir peças do VRoid) ---
+# Pasta local das bases e peças (ver CAMINHO.md)
+personagens/
+*.vroid
+*.vrm
+*.vrma
+
+# --- Arte 3D e texturas de trabalho (grandes) ---
+*.blend
+*.blend1
+*.blend2
+*.fbx
+*.glb
+*.gltf
+*.obj
+*.psd
+*.kra
+*.exr
+*.hdr
+
+# --- Compactados ---
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+
+# --- Saídas geradas pelo plugin (ficam no jogo, não aqui) ---
+saida/
+fotos_npcs/
+
+# --- Pacotes de reserva (Quaternius, baixar à parte) ---
+reserva/
+
+# --- Sistema / editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+.vscode/
+.idea/
+.claude/settings.local.json
