@@ -68,3 +68,9 @@ desktop.ini
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# --- Exportador do VRoid (ferramentas/exportador_vroid) ---
+ferramentas/exportador_vroid/.venv/
+ferramentas/exportador_vroid/estado/
+ferramentas/exportador_vroid/capturas/
+__pycache__/

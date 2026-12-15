@@ -1,0 +1,191 @@
+{
+ "editor_exportar": {
+  "clique": [
+   17,
+   16
+  ],
+  "descricao": "Ícone de exportar (seta para cima), no alto à direita do editor"
+ },
+ "editor_menu": {
+  "clique": [
+   18,
+   17
+  ],
+  "descricao": "Menu ≡ no alto à esquerda do editor"
+ },
+ "buscar_mais": {
+  "clique": [
+   76,
+   11
+  ],
+  "descricao": "'Search more items', embaixo da lista de presets"
+ },
+ "menu_exportar_vrm": {
+  "clique": [
+   48,
+   10
+  ],
+  "descricao": "Item 'Export as VRM' do menu de exportar"
+ },
+ "export_titulo": {
+  "clique": [
+   60,
+   12
+  ],
+  "descricao": "Título 'Export as VRM'"
+ },
+ "export_fechar": {
+  "clique": [
+   12,
+   12
+  ],
+  "descricao": "X que fecha a tela 'Export as VRM'"
+ },
+ "sec_polygons": {
+  "clique": [
+   60,
+   10
+  ],
+  "descricao": "Seção 'Reduce Polygons'"
+ },
+ "sec_materials": {
+  "clique": [
+   60,
+   10
+  ],
+  "descricao": "Seção 'Reduce Materials'"
+ },
+ "sec_bones": {
+  "clique": [
+   51,
+   10
+  ],
+  "descricao": "Seção 'Reduce Bones'"
+ },
+ "chk_edit_hair": {
+  "clique": [
+   -16,
+   10
+  ],
+  "descricao": "Rótulo 'Edit Hair Cross-Section' (clique = caixinha)"
+ },
+ "chk_delete_transparent": {
+  "clique": [
+   -16,
+   10
+  ],
+  "descricao": "Rótulo 'Delete Transparent Meshes' (clique = caixinha)"
+ },
+ "sliders_zerados": {
+  "clique": [
+   130,
+   147
+  ],
+  "descricao": "Sliders de redução de polígonos todos em 0"
+ },
+ "export_botao_painel": {
+  "clique": [
+   133,
+   14
+  ],
+  "descricao": "Botão azul 'Export' do painel direito"
+ },
+ "vrm_settings_titulo": {
+  "clique": [
+   56,
+   11
+  ],
+  "descricao": "Título 'VRM Settings'"
+ },
+ "radio_vrm10": {
+  "clique": [
+   -17,
+   9
+  ],
+  "descricao": "Rótulo 'VRM1.0' (clique = bolinha)"
+ },
+ "campo_avatar_name": {
+  "clique": [
+   164,
+   46
+  ],
+  "descricao": "Rótulo 'Avatar Name' (clique = campo de texto)"
+ },
+ "lbl_redistribution": {
+  "clique": [
+   14,
+   41
+  ],
+  "descricao": "Rótulo 'Redistribution' (clique = bolinha 'Prohibited')"
+ },
+ "lbl_alterations": {
+  "clique": [
+   14,
+   77
+  ],
+  "descricao": "Rótulo 'Alterations' (clique = bolinha 'Alterations allowed')"
+ },
+ "dialog_export": {
+  "clique": [
+   219,
+   19
+  ],
+  "descricao": "Botão azul 'Export' da janela VRM Settings"
+ },
+ "dialog_back": {
+  "clique": [
+   219,
+   19
+  ],
+  "descricao": "Botão 'Back' da janela VRM Settings"
+ },
+ "chevron_aberto": {
+  "clique": [
+   60,
+   8
+  ],
+  "descricao": "Setinha ˅ de uma seção Reduce ABERTA (clique = título da seção)"
+ },
+ "chevron_fechado": {
+  "clique": [
+   60,
+   8
+  ],
+  "descricao": "Setinha › de uma seção Reduce FECHADA"
+ },
+ "chk_combine_hair": {
+  "clique": [
+   -16,
+   9
+  ],
+  "descricao": "Rótulo 'Combine Hair Mesh' (clique = caixinha)"
+ },
+ "materials_default": {
+  "clique": [
+   132,
+   31
+  ],
+  "descricao": "'Materials' com 'Default' (sem redução de materiais)"
+ },
+ "textura_original": {
+  "clique": [
+   132,
+   31
+  ],
+  "descricao": "'Texture Quality' com 'Original'"
+ },
+ "bones_zerado": {
+  "clique": [
+   134,
+   23
+  ],
+  "descricao": "Reduce Bones: slider Hair em 0"
+ },
+ "menu_salvar_como": {
+  "clique": [
+   34,
+   10
+  ],
+  "descricao": "Item 'Save As...' do menu ≡"
+ }
+}
