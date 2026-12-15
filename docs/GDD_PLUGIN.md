@@ -1,0 +1,124 @@
+# GDD — Fábrica de Personagens (plugin do Godot 4.7)
+
+Documento de design do plugin. A pesquisa e a lista completa de ideias estão em `PESQUISA_E_IDEIAS.md`; a ordem de construção está no `CAMINHO.md`.
+
+## Índice
+1. Visão geral
+2. Objetivos e limites
+3. Regras de licença
+4. Arquitetura e conjuntos de estilo
+5. A receita (formato do NPC)
+6. Interface (abas)
+7. Criação de personagens
+8. Modo conversa (IA)
+9. Assar e desempenho
+10. Ligar aos jogos
+11. Monstros
+12. Animação
+13. Versão vendável
+14. Ordem de construção
+15. Riscos e perguntas abertas
+
+---
+
+## 1. Visão geral
+Aba do editor do Godot que cria NPCs e monstros 3D a partir de bases e peças, com cores, formas, sorteio por semente e edição por conversa com IA. Cada criação vira uma **receita** e um **modelo assado** que o jogo usa sem o plugin. Primeiros jogos: **Bosque Errante** e **Lumeria**.
+
+## 2. Objetivos e limites
+**Objetivos:** gerar NPCs bonitos e variados rápido; mulheres femininas (vestidos, sensual sem ser vulgar), homens robustos e bonitos; NPC leve no jogo; plugin completo o bastante para vender depois.
+**Limites:** o jogo não monta personagens em tempo de execução; o plugin não vai no build; nada de peças do VRoid em versão vendida.
+
+## 3. Regras de licença
+- Uso interno com VRoid: liberado (plugin privado, NPC assado).
+- Versão vendável: núcleo neutro de base, demo com bases CC0, sem peças do VRoid, sem clipes do Mixamo.
+- Detalhes: `PESQUISA_E_IDEIAS.md`, seção 2.
+
+## 4. Arquitetura e conjuntos de estilo
+| Peça | Papel |
+|---|---|
+| **PerfilDeBase** (`Resource`) | esqueleto humanoide, lista de encaixes (cabelo, cima, baixo, pés, acessórios), formas disponíveis, fonte (`vroid`, `quaternius`, `makehuman`, `propria`) |
+| **Catálogo** | lê as pastas de peças de cada base e monta as listas |
+| **Gerador** | aplica receita na base: peças, cores, formas; sorteio por semente |
+| **Assador** | salva cena pronta (malha juntada, poucos materiais) + receita |
+| **Painel** (`EditorPlugin`) | abas, prévia 3D, fotos |
+| **Observador de receita** | recarrega a prévia quando o arquivo da receita muda (modo conversa) |
+
+Tudo em GDScript tipado, em `addons/fabrica_personagens/`.
+
+**Conjuntos de estilo:** cada projeto escolhe um conjunto.
+| Conjunto | Fonte | Visual | Material |
+|---|---|---|---|
+| **Anime** | VRoid Studio | estilo anime | MToon |
+| **Realista** | MakeHuman / MPFB 2 (Blender) | mais realista | PBR |
+| Outros | Quaternius, bases próprias | livre | livre |
+
+Cada conjunto tem bases e peças próprias, e peças **não se misturam** entre conjuntos (esqueleto e malhas diferentes). O que é comum a todos: mapa de ossos humanoide, receita, semente, cores, paletas e animações (retarget). O conjunto realista entra depois que o caminho VRoid funcionar (CAMINHO, A.6).
+
+## 5. A receita
+Arquivo de texto legível (`.tres` ou JSON), um por NPC:
+`versao`, `tipo` (personagem/monstro), `fonte`, `base`, `semente`, `sexo`, `perfil`, `classe`, `regiao`, `pecas{encaixe: id}`, `cores{alvo: cor}`, `formas{nome: valor}`, `decalques[]`, `travas[]`, `ficha{nome, profissao, frase}`, `animacoes[]` (depois).
+**Código DNA:** a receita compactada num texto curto para copiar e colar.
+
+## 6. Interface (abas)
+1. **Personagens** — peças, cores, formas, semente, travas.
+2. **Lote** — gerar muitos, filtrar, variações vizinhas.
+3. **Fotos** — folha de contato, retratos.
+4. **Conversa** — instruções do modo conversa e histórico de pedidos.
+5. **Monstros** — (bloco B).
+6. **Animação** — (bloco C).
+7. **Configurações** — pastas, perfis, paletas, orçamento de desempenho.
+
+## 7. Criação de personagens
+Do mais simples ao mais difícil:
+1. Trocar cabelo e roupa por encaixe.
+2. Cores com paletas MToon (pele, cabelo, olhos, roupa) e **guarda de bom gosto**.
+3. Semente e travas; perfis (camponês, artesão, nobre, guarda, herói por classe).
+4. Histórico, desfazer, favoritos, código DNA, comparar A e B.
+5. Variações vizinhas e lote.
+6. Ficha do NPC (nome, profissão, frase) e região da vila (paletas próprias).
+7. Famílias: cruzar duas receitas.
+8. Sliders de corpo e rosto; idade e peso (precisa das formas da F2).
+9. Decalques e camadas: tatuagem, cicatriz, bordado, sujeira; maquiagem, barba, sardas.
+10. Expressões e poses para retrato.
+11. Roupa acompanha o corpo; pele escondida sob a roupa.
+
+## 8. Modo conversa (IA)
+- **v1 (primeiro):** o Alan fala com o Claude Code no VS Code ("cabelo mais curto, rosto mais fino, bordado dourado no vestido"); o Claude muda a receita; o plugin recarrega a prévia na hora. Um **dicionário de comandos** (`docs/COMANDOS_RECEITA.md`) explica ao Claude o que cada campo faz. Voz: Win+H do Windows.
+- **v2:** servidor MCP do Godot, o Claude mexe no editor aberto (instalar só com o OK do Alan).
+- **v3 (vendável):** chat dentro do plugin com chave de API do próprio usuário.
+- A IA só muda o que o plugin oferece; peça nova exige texto→3D (seção 11).
+
+## 9. Assar e desempenho
+- Assar: cena `.scn` que roda sem o plugin + receita.
+- Juntar malhas, atlas de textura, poucos materiais.
+- **Selo de orçamento** (verde, amarelo, vermelho) por triângulos, materiais e ossos.
+- LOD automático; multidão barata (mesma malha, cores por instância).
+
+## 10. Ligar aos jogos
+Vilas com listas de NPCs assados; criação do grupo com heróis já assados; save guarda só o id da receita e o estado. (Etapas F4 do CAMINHO.)
+
+## 11. Monstros
+- Bases CC0 ou próprias com encaixes em ossos: chifres, caudas, asas, espinhos, armas.
+- Tamanho e proporção por osso; cores e padrões procedurais.
+- **Escala de ameaça**: normal, elite, chefe.
+- **Mutação** por semente misturando partes de espécies.
+- Acessório novo por texto→3D (serviço externo), limpo e encaixado.
+
+## 12. Animação (depois da criação de personagens)
+1. Biblioteca e prévia (parado, andar, correr), retarget pelo esqueleto humanoide.
+2. Mistura e camadas (andar + acenar).
+3. Gesto por texto: o Claude escreve poses e quadros-chave ("pulando num pé só batendo palma").
+4. IK procedural: pé no chão, olhar, mão no alvo.
+5. Texto→animação por IA externa (SayMotion, Uthana, Rokoko…) com importação e retarget automático.
+
+## 13. Versão vendável
+Pacote sem VRoid e sem Mixamo; demo com bases e animações CC0; documentação em PT e EN; licença do comprador com aviso sobre VRoid; lojas: itch.io e Fab primeiro, Godot Asset Store quando abrir venda; selo "feito com IA" onde a loja pedir.
+
+## 14. Ordem de construção
+Bloco A personagens (com o conjunto realista depois do caminho VRoid) → Bloco B monstros → Bloco C animação → Bloco D IA avançada → Bloco E venda. Cada bloco vai do mais fácil ao mais difícil. Detalhes no `CAMINHO.md`.
+
+## 15. Riscos e perguntas abertas
+- Importador VRM no Godot 4.7 ainda não testado (F3.0).
+- Formas de corpo e rosto dependem do trabalho no Blender (F2).
+- Placa de vídeo de 6 GB não roda IA de animação ou 3D local; serviços pagos precisam do OK do Alan.
+- Godot Asset Store sem venda paga por enquanto.

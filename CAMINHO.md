@@ -74,42 +74,105 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | F1.1 ☑ | Lista de peças e regras de exportação: feito em [docs/F1_REGRAS_EXPORTACAO.md](docs/F1_REGRAS_EXPORTACAO.md) | Claude na nuvem | Opus médio |
 | F1.2 | Fazer as peças no VRoid e exportar cada uma em sua pasta | **Alan** | — (VRoid Studio) |
 
-### F2 — Blender: separar peças e criar formas ☐
+## Bloco A — Criação de personagens (do mais fácil ao mais difícil) ☐
+
+### A.1 Fácil
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A1 | Projeto de teste + instalar e testar o importador VRM com `corpo.vrm` | F3.0 | Claude na nuvem (Alan abre no Godot) | Opus médio |
+| A2 | **PerfilDeBase** (esqueleto humanoide, encaixes, fonte) + **formato da receita** (campos do GDD seção 5, já neutro de base) | F3.1 | Claude na nuvem | Opus médio |
+| A3 | Catálogo de peças (lê as pastas de cada base) | F3.2 | Sonnet do Pro no VS Code | Sonnet Pro |
+| A4 | Aba do editor + prévia 3D + troca de cabelo e roupa | F3.3 | Sonnet do Free → VS Code coloca | Sonnet Free |
+| A5 | Cores com paletas + guarda de bom gosto | F3.5 | Sonnet do Free → VS Code coloca | Sonnet Free |
+| A6 | Semente, travas e perfis (camponês, artesão, nobre, guarda, herói por classe) | F3.4 | Sonnet do Free → VS Code coloca | Sonnet Free |
+| A7 | Histórico, desfazer, favoritos, código DNA, comparar A e B | nova | Sonnet do Free → VS Code coloca | Sonnet Free |
+| A8 | Estúdio de fotos: folha de contato de 20 NPCs e retratos; **Alan aprova** | F3.9 | Sonnet do Free → VS Code coloca | Sonnet Free |
+
+### A.2 Fácil para médio
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A9 | **Modo conversa v1**: plugin recarrega a prévia quando a receita muda | nova | Sonnet do Free → VS Code coloca | Sonnet Free |
+| A10 | Dicionário de comandos (`docs/COMANDOS_RECEITA.md`) para o Claude Code editar receitas; dica de voz com Win+H | nova | Claude na nuvem | Opus médio |
+| A11 | Lote (gerar muitos e filtrar) + variações vizinhas | nova | Sonnet do Free → VS Code coloca | Sonnet Free |
+| A12 | Ficha do NPC (nome, profissão, frase) + regiões com paletas próprias | nova | Sonnet do Free → VS Code coloca | Sonnet Free |
+| A13 | Famílias: cruzar duas receitas | nova | Sonnet do Pro no VS Code | Sonnet Pro |
+
+### A.3 Médio (Blender e formas)
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A14 | Script Blender: separar cabelo e roupa, salvar cada peça no esqueleto da base | F2.1 | Claude Code VS Code | **Opus alto** |
+| A15 | Esculpir formas de corpo e rosto | F2.3 | **Alan** no Blender, roteiro do Claude | Opus alto (roteiro) |
+| A16 | Sliders de corpo e rosto no plugin + idade e peso | nova | Sonnet do Pro no VS Code | Sonnet Pro |
+| A17 | Máscaras de pele sob a roupa | F2.2 | Claude Code VS Code | **Opus alto** |
+| A18 | Copiar formas do corpo para as roupas e exportar | F2.4 | Claude Code VS Code | **Opus alto** |
+| A19 | Expressões faciais e poses de retrato | nova | Sonnet do Pro no VS Code | Sonnet Pro |
+
+### A.4 Difícil
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A20 | Decalques e camadas (tatuagem, cicatriz, bordado, sujeira, maquiagem, barba) | nova | Claude Code VS Code | **Opus alto** |
+| A21 | Encaixe de roupa no corpo (formas sincronizadas, pele escondida) | F3.6 | Claude Code VS Code | **Opus alto** |
+| A22 | Assar NPC: cena que roda sem o plugin + receita | F3.8 | Claude Code VS Code | **Opus alto** |
+| A23 | Ajustes depois da aprovação (sorteio, paletas, formas) | F3.10 | Claude na nuvem | Opus médio |
+
+### A.5 Ligar aos jogos (logo depois de A22)
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A24 | Copiar plugin + importador para Bosque Errante e Lumeria; excluir o plugin da exportação | F4.1 | Claude na nuvem + Alan | Opus médio |
+| A25 | Vilas com listas de NPCs assados | F4.2 | Sonnet do Pro no VS Code | Sonnet Pro |
+| A26 | Criação do grupo com heróis já assados | F4.3 | Claude Code VS Code | **Opus alto** |
+| A27 | Save: id da receita + estado | F4.4 | Sonnet do Free → VS Code coloca | Sonnet Free |
+
+### A.6 Conjunto realista (depois que o caminho VRoid funcionar)
+O Alan escolhe por projeto o visual **anime** (VRoid) ou **realista** (MakeHuman / MPFB 2 no Blender). Cada conjunto tem bases e peças próprias; peças **não se misturam** entre conjuntos. Esqueleto humanoide, receita, semente e animações são os mesmos.
+
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
-| F2.1 | Script Blender (Python) que abre cada `.vrm`, separa cabelo e roupa por material, tira o corpo duplicado e salva cada peça sozinha **no mesmo esqueleto da base** | Claude Code VS Code | **Opus alto** |
-| F2.2 | Corpo escondido sob a roupa: marcar regiões (máscara) para o plugin esconder pele que atravessa | Claude Code VS Code | **Opus alto** |
-| F2.3 | Esculpir formas de corpo (mulher: mais curvas, cintura, busto, quadril; homem: mais robusto, ombros, braços, barriga) e de rosto (queixo, maçã, nariz, olhos) | **Alan** no Blender, com roteiro do Claude | Opus alto (roteiro) |
-| F2.4 | Script que copia as formas do corpo para cada roupa (para a roupa acompanhar o corpo) e exporta tudo em VRM 1.0 | Claude Code VS Code | **Opus alto** |
+| A28 | Roteiro e script para gerar bases realistas no MPFB 2 (masculina e feminina, formas de corpo e rosto) e exportar no esqueleto humanoide | **Alan** no Blender + Claude Code VS Code | **Opus alto** |
+| A29 | PerfilDeBase realista + catálogo + material PBR (no lugar do MToon) | Sonnet do Pro no VS Code | Sonnet Pro |
+| A30 | Seletor de conjunto de estilo no plugin e por projeto | Sonnet do Free → VS Code coloca | Sonnet Free |
 
-### F3 — O plugin (subetapas pequenas) ☐
-Cada subetapa = uma sessão curta. Testar num projeto Godot 4.7 de teste na raiz deste repositório.
+### A.7 Muito difícil
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A31 | Juntar malhas e atlas de textura (reassar os NPCs depois) | F3.7 | Claude Code VS Code | **Opus extra alto** |
+| A32 | Selo de orçamento (verde, amarelo, vermelho) + LOD automático | nova | Claude Code VS Code | **Opus alto** |
 
+---
+
+## Bloco B — Monstros ☐
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
-| F3.0 | Projeto de teste (`project.godot`) + instalar e testar o importador VRM com `corpo.vrm` | Claude na nuvem (Alan abre no Godot) | Opus médio |
-| F3.1 | **Formato da receita** (`Resource` com semente, sexo, perfil, peças, cores, formas, versão) — vem antes de tudo porque o resto depende dele | Claude na nuvem | Opus médio |
-| F3.2 | **Importação VRM** e catálogo de peças (lê as pastas `female/` e `male/`, monta a lista) | Sonnet do Pro no VS Code | Sonnet Pro |
-| F3.3 | **Aba da interface** (`plugin.gd` + painel: listas de peças, cores, sliders, prévia 3D) | Sonnet do Free (pacote ≤ 2.000 palavras) → VS Code coloca nos arquivos | Sonnet Free |
-| F3.4 | **Sorteio por semente** (regras por sexo, perfil e classe; mesma semente = mesmo NPC) | Sonnet do Free → VS Code coloca | Sonnet Free |
-| F3.5 | **Cores** (paletas de pele, cabelo, olhos e roupa no MToon, sem cores feias) | Sonnet do Free → VS Code coloca | Sonnet Free |
-| F3.6 | **Encaixe de roupa no corpo** (mesmo esqueleto, formas sincronizadas, esconder pele sob a roupa) | Claude Code VS Code | **Opus alto** |
-| F3.7 | **Junção de malhas** para desempenho (uma malha e poucos materiais por NPC, atlas de textura) | Claude Code VS Code | **Opus extra alto** |
-| F3.8 | **Assar o NPC pronto**: salvar cena `.scn` do NPC + receita, que roda **sem o plugin** (exigência da licença) | Claude Code VS Code | **Opus alto** |
-| F3.9 | **Fotos de 20 NPCs** (10 mulheres, 10 homens) numa folha de contato para aprovação | Sonnet do Free → VS Code coloca; **Alan aprova** | Sonnet Free |
-| F3.10 | Ajustes depois da aprovação (regras de sorteio, paletas, formas) | Claude na nuvem | Opus médio |
+| B1 | Bases de monstro (CC0 ou próprias) + encaixes em ossos: chifres, caudas, asas, espinhos, armas | Sonnet do Pro no VS Code | Sonnet Pro |
+| B2 | Tamanho e proporção por osso + cores | Sonnet do Free → VS Code coloca | Sonnet Free |
+| B3 | Escala de ameaça: normal, elite, chefe | Sonnet do Free → VS Code coloca | Sonnet Free |
+| B4 | Padrões procedurais na pele (listras, manchas, escamas) | Claude Code VS Code | **Opus alto** |
+| B5 | Mutação por semente (misturar partes de espécies) | Claude Code VS Code | **Opus alto** |
+| B6 | Assar monstro (usa A22 e A31) | Claude Code VS Code | **Opus alto** |
 
-### F4 — Ligar aos jogos ☐
+## Bloco C — Animação (semana seguinte) ☐
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
-| F4.1 | Copiar `addons/fabrica_personagens/` + importador para Bosque Errante e Lumeria; excluir o plugin da exportação; checklist | Claude na nuvem + Alan | Opus médio |
-| F4.2 | **Vilas**: cada vila tem sua lista de NPCs prontos (receitas assadas) e os coloca no mapa | Sonnet do Pro no VS Code | Sonnet Pro |
-| F4.3 | **Criação do grupo**: o jogador escolhe heróis entre modelos **já assados** (perfil `heroi`, classes archer/mage/priest/warrior); nada de montar peças no jogo | Claude Code VS Code | **Opus alto** |
-| F4.4 | **Save**: salvar só o id da receita + estado do NPC | Sonnet do Free → VS Code coloca | Sonnet Free |
+| C1 | Biblioteca de animações + prévia + retarget pelo esqueleto humanoide | Sonnet do Pro no VS Code | Sonnet Pro |
+| C2 | Mistura e camadas (andar + acenar) | Sonnet do Pro no VS Code | Sonnet Pro |
+| C3 | Gesto por texto: o Claude escreve poses e quadros-chave | Claude Code VS Code | **Opus alto** |
+| C4 | IK procedural (pé no chão, olhar, mão no alvo) | Claude Code VS Code | **Opus alto** |
+| C5 | Texto→animação por serviço externo + importação e retarget (serviço pago só com o OK do Alan) | Claude Code VS Code | **Opus alto** |
 
-### Reserva — Quaternius (CC0) ☐
-Usar só se o caminho VRoid travar (licença ou técnica). Pacotes modulares CC0 da Quaternius, esqueleto de 65 ossos. A receita (F3.1) já deve ter um campo "fonte" (`vroid` / `quaternius`) para a troca não quebrar nada.
-
+## Bloco D — IA avançada ☐
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
-| R1 | Baixar pacotes para `reserva/` (fora do git) e testar no plugin | Alan + Claude Code VS Code | Opus alto |
+| D1 | Modo conversa v2: servidor MCP do Godot (instalar só com o OK do Alan) | Claude Code VS Code | **Opus alto** |
+| D2 | Modo conversa v3: chat no plugin com chave de API do usuário | Claude Code VS Code | **Opus extra alto** |
+| D3 | Acessório de monstro por texto→3D: limpar, reduzir e encaixar | Claude Code VS Code | **Opus extra alto** |
+| D4 | Multidão barata: mesma malha, cores por instância | Claude Code VS Code | **Opus extra alto** |
+
+## Bloco E — Versão vendável ☐
+| # | Trabalho | Quem faz | Modo |
+|---|---|---|---|
+| E1 | Núcleo neutro testado com base CC0 (inclui a antiga reserva R1, Quaternius) | Alan + Claude Code VS Code | **Opus alto** |
+| E2 | Pacote sem VRoid e sem Mixamo + demo com bases e animações CC0 | Sonnet do Pro no VS Code | Sonnet Pro |
+| E3 | Exportar GLB | Sonnet do Pro no VS Code | Sonnet Pro |
+| E4 | Documentação em PT e EN + textos e fotos de loja | Claude na nuvem | Opus médio |
+| E5 | Licença do comprador (aviso VRoid) + escolha da loja; publicar só com o OK do Alan | Claude na nuvem + **Alan decide** | Opus médio |
+| E6 | Revisão final e testes | Claude Code VS Code | **Opus alto** |
