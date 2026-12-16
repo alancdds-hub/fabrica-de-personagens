@@ -1,0 +1,27 @@
+{
+ "nome": "lote inicial",
+ "comentario": "Números = posição do preset na lista do VRoid (0 = 'nenhum'). Veja capturas/catalogo_<tipo>.png (comando: exportador.py catalogo <tipo>) e troque à vontade. Os presets são os mesmos nos dois corpos; rode o lote uma vez com o corpo feminino aberto e outra com o masculino.",
+ "listas": {
+  "cabelo":    {"nome": "Hairstyle Sets",   "aba": "aba_hairstyle", "icone": 1,  "titulo": "titulo_hairstyle_sets", "tem_presets": false, "nenhum": 0},
+  "cima":      {"nome": "Tops",             "aba": "aba_outfit",    "icone": 2,  "titulo": "titulo_tops",           "nenhum": 0},
+  "baixo":     {"nome": "Bottoms",          "aba": "aba_outfit",    "icone": 3,  "titulo": "titulo_bottoms",        "nenhum": 0},
+  "vestido":   {"nome": "Dresses",          "aba": "aba_outfit",    "icone": 4,  "titulo": "titulo_dresses",        "nenhum": 0, "restaurar_tambem": ["cima", "baixo"]},
+  "acessorio": {"nome": "Neck Accessories", "aba": "aba_outfit",    "icone": 5,  "titulo": "titulo_neck",           "nenhum": 0},
+  "calcado":   {"nome": "Shoes",            "aba": "aba_outfit",    "icone": 10, "titulo": "titulo_shoes",          "nenhum": 0},
+  "conjunto":  {"nome": "Whole Sets",       "aba": "aba_outfit",    "icone": 1,  "titulo": "titulo_whole_sets",     "tem_presets": false, "nenhum": null, "voltar_a_base": false}
+ },
+ "lote": [
+  {"tipo": "cima", "presets": [7, 16, 52, 61, 74, 6, 17, 51],
+   "descricao": "7 corpete com mangas azuis, 16 blusa rosa, 52 suéter de tricô, 61 camisa cinza, 74 camiseta verde, 6 casaco nobre vermelho, 17 casaco escuro com capa, 51 sobretudo bege"},
+  {"tipo": "baixo", "presets": [1, 44, 52, 9, 17, 46],
+   "descricao": "1 calça cinza, 44 calça verde-oliva, 52 calça cáqui, 9 saia de aventureira com cinto, 17 saia rosa, 46 saia longa xadrez"},
+  {"tipo": "vestido", "presets": [4, 8, 12, 13, 22],
+   "descricao": "4 vestido azul com avental, 8 vestido rosa, 12 túnica branca de sacerdotisa, 13 vestido roxo de maga, 22 vestido longo bege simples"},
+  {"tipo": "calcado", "presets": [5, 10, 39, 30],
+   "descricao": "5 botas marrons de cano alto, 10 coturno preto, 39 mocassim marrom, 30 sapatilha vermelha com tira"},
+  {"tipo": "cabelo", "presets": [1, 8, 18, 21, 7, 2, 10, 25, 30, 36],
+   "descricao": "1 curto, 8 curto repicado, 18 espetado, 21 curto liso, 7 chanel, 2 longo liso, 10 rabo de cavalo alto, 25 coque com trança, 30 maria-chiquinha, 36 ondulado médio"},
+  {"tipo": "conjunto", "presets": [12, 16, 17, 18, 28, 30],
+   "descricao": "classes de RPG: 12 armadura preta (guerreiro), 16 casaco militar (cavaleiro/nobre), 17 túnica branca e azul (sacerdote), 18 roupa verde de fada (arqueira/druida), 28 vestido roxo (maga), 30 casaco com capa (mago)"}
+ ]
+}

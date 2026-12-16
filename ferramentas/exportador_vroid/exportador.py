@@ -34,9 +34,20 @@ PASTA_ESTADO = PASTA / "estado"
 PASTA_CAPTURAS = PASTA / "capturas"
 
 SEXOS = {"f": "female", "m": "male"}
-TIPOS = {"cabelo": "cabelos", "roupa": "roupas"}
+# tipo de peça -> (pasta dentro de personagens/<sexo>/, prefixo do nome do arquivo)
+TIPOS = {
+    "cabelo": ("cabelos", "cabelo"),
+    "roupa": ("roupas", "roupa"),
+    "cima": ("roupas", "cima"),         # Tops
+    "baixo": ("roupas", "baixo"),       # Bottoms
+    "vestido": ("roupas", "vestido"),   # Dresses
+    "calcado": ("roupas", "calcado"),   # Shoes
+    "conjunto": ("roupas", "conjunto"), # Whole Sets
+    "acessorio": ("acessorios", "acessorio"),
+}
 GRUPO_PADRAO = {"cabelo": "Hairstyle Sets"}
 ANTIGOS = {"cabelo": ("cabelos", "cabelo{s}"), "roupa": ("comum", "conjunto{s}")}  # nomes de antes do padrão
+ARQ_LOTE = PASTA / "lote_inicial.json"
 
 
 def log(msg: str) -> None:
@@ -52,6 +63,10 @@ def slug(txt: str) -> str:
 
 
 # =============================================================== lista de presets (grade)
+class ListaPerdida(RuntimeError):
+    """A medida da rolagem falhou (tela atrapalhada): volta ao topo e recomeça."""
+
+
 class Grade:
     """A grade de miniaturas do painel esquerdo do VRoid, com rolagem medida por imagem."""
 
@@ -70,6 +85,7 @@ class Grade:
         self.larg = self.alt = 0
         self.topo_visivel = 0
         self.deslocamento = 0  # quanto a lista já rolou para baixo, em pixels
+        self.px_clique = 50    # quanto um clique da rodinha rola (medido na calibração)
 
     # ---------------------------------------------------------- detecção
     def celulas(self) -> list[tuple[int, int, int, int]]:
@@ -86,15 +102,39 @@ class Grade:
                 res.append((int(x + px), int(y + py), int(w), int(h)))
         return sorted(res, key=lambda c: (c[1], c[0]))
 
+    def _ocupada(self, tela: np.ndarray, x: int, y: int) -> bool:
+        """A vaga da grade tem miniatura? (miniaturas têm fundo claro; o painel é escuro)"""
+        cinza = cv2.cvtColor(tela[y:y + self.alt, x:x + self.larg], cv2.COLOR_BGR2GRAY)
+        return cinza.size > 0 and float(np.mean(cinza > 120)) > 0.12
+
+    def vagas_visiveis(self, tela: np.ndarray | None = None) -> list[tuple[int, tuple[int, int, int, int]]]:
+        """(índice, retângulo) das miniaturas inteiras na tela, pela geometria calibrada da grade."""
+        if tela is None:
+            tela = ui.capturar()
+        res = []
+        lin0 = max(0, (self.topo_visivel - self.y0 + self.deslocamento) // self.passo - 1)
+        for lin in range(lin0, lin0 + 8):
+            for col, x in enumerate(self.colunas):
+                i = lin * len(self.colunas) + col
+                _, y = self._pos(i)
+                if y >= self.topo_visivel and y + self.alt <= self.painel[3] and self._ocupada(tela, x, y):
+                    res.append((i, (x, y, self.larg, self.alt)))
+        return res
+
     def selecionada(self) -> tuple[int, int, int, int] | None:
         """A miniatura com borda azul (item escolhido), se estiver visível."""
         tela = ui.capturar()
-        for (x, y, w, h) in self.celulas():
-            # a borda azul fica logo por fora da miniatura (em cima e embaixo)
-            for faixa in (tela[max(0, y - 5):y + 1, x + 15:x + w - 15], tela[y + h - 1:y + h + 5, x + 15:x + w - 15]):
-                for linha in faixa.astype(int):
-                    if np.mean((linha[:, 0] > 170) & (linha[:, 2] < 110)) > 0.6:
-                        return (x, y, w, h)
+        def tem_linha_azul(faixa: np.ndarray) -> bool:
+            return any(np.mean((l[:, 0] > 170) & (l[:, 2] < 110)) > 0.6 for l in faixa.astype(int))
+
+        for _, (x, y, w, h) in self.vagas_visiveis(tela):
+            # a borda azul contorna a miniatura pelos 4 lados (uma peça azul encostada numa borda não engana)
+            lados = (tela[max(0, y - 6):y + 1, x + 15:x + w - 15],                         # em cima
+                     tela[y + h - 1:y + h + 6, x + 15:x + w - 15],                         # embaixo
+                     tela[y + 15:y + h - 15, max(0, x - 6):x + 1].transpose(1, 0, 2),      # esquerda
+                     tela[y + 15:y + h - 15, x + w - 1:x + w + 6].transpose(1, 0, 2))      # direita
+            if all(tem_linha_azul(f) for f in lados):
+                return (x, y, w, h)
         return None
 
     # ---------------------------------------------------------- rolagem
@@ -106,14 +146,28 @@ class Grade:
             x = qx - 8
         return x, (py + qy) // 2
 
+    def _esperar_livre(self, tempo: float = 15) -> None:
+        """Espera nenhuma outra janela (ex.: notificação) estar por cima da lista."""
+        px, py, qx, qy = self.painel
+        pontos = [(px + 5, py + 5), (qx - 5, py + 5), (px + 5, qy - 5), (qx - 5, qy - 5), ((px + qx) // 2, (py + qy) // 2)]
+        fim = time.time() + tempo
+        while any(not self.vroid.eh_do_vroid(ui.janela_no_ponto(x, y)) for x, y in pontos):
+            if time.time() > fim:
+                raise ui.ErroPasso("Outra janela está por cima da lista do VRoid.")
+            self.vroid.trazer_para_frente()
+            ui.esperar(0.5)
+
     def _rolar_medindo(self, passos: int) -> int:
         """Rola e mede quantos pixels a lista andou (comparando prints). Positivo = desceu."""
         px, py, qx, qy = self.painel
         regiao = (px, self.topo_visivel, qx - 12, qy)
+        self.vroid.trazer_para_frente()
+        self._esperar_livre()
         antes = cv2.cvtColor(ui.capturar(regiao), cv2.COLOR_BGR2GRAY)
         x, y = self._ponto_rolagem()
         self.mao.rolar(x, y, passos)
-        ui.esperar_estavel(regiao, tempo_max=4, quieto=0.4)
+        ui.esperar_estavel(regiao, tempo_max=4, quieto=0.25)
+        self._esperar_livre()
         depois = cv2.cvtColor(ui.capturar(regiao), cv2.COLOR_BGR2GRAY)
         H = antes.shape[0]
         alt_faixa = min(240, H // 2)
@@ -122,13 +176,21 @@ class Grade:
         r = cv2.matchTemplate(depois, faixa, cv2.TM_CCOEFF_NORMED)
         _, nota, _, (_, y_novo) = cv2.minMaxLoc(r)
         if nota < 0.8:
-            raise RuntimeError(f"Não consegui medir a rolagem da lista (nota {nota:.2f}).")
+            raise ListaPerdida(f"Não consegui medir a rolagem da lista (nota {nota:.2f}).")
         return y_faixa - y_novo
 
     def ao_topo(self) -> None:
-        for _ in range(60):
-            if self._rolar_medindo(-5) == 0:
-                break
+        px, py, qx, qy = self.painel
+        x, y = self._ponto_rolagem()
+        cliques = -(self.deslocamento // max(1, self.px_clique) + 10) if self.deslocamento > 0 else -200
+        for tentativa in range(3):
+            self.mao.rolar(x, y, cliques)  # sobe tudo de uma vez...
+            ui.esperar_estavel((px, py, qx, qy), tempo_max=5, quieto=0.4)
+            try:
+                if self._rolar_medindo(-2) == 0:  # ...e confere que não sobe mais
+                    break
+            except ListaPerdida:
+                pass
         self.deslocamento = 0
 
     # ---------------------------------------------------------- calibração
@@ -158,6 +220,14 @@ class Grade:
             if not self.colunas or x - self.colunas[-1] > 20:
                 self.colunas.append(x)
         self.topo_visivel = self.y0 - 6
+        # quanto rola um clique da rodinha (no VRoid 2.17 é sempre igual: 50 px)
+        try:
+            k = self._rolar_medindo(1)
+            if k > 0:
+                self.px_clique = k
+                self._rolar_medindo(-1)
+        except ListaPerdida:
+            self.ao_topo()
         log(f"Lista calibrada: {len(self.colunas)} colunas, miniatura {self.larg}x{self.alt}, linhas a cada {self.passo}px.")
 
     # ---------------------------------------------------------- ir até um item
@@ -168,53 +238,151 @@ class Grade:
     def ir_para(self, i: int) -> tuple[int, int, int, int] | None:
         """Rola até o item i ficar inteiro na tela. Devolve a miniatura ou None (fim da lista)."""
         baixo = self.painel[3]
+        # salto direto: põe a linha do item perto do fim da área visível com um único movimento
+        lin = i // len(self.colunas)
+        alvo = self.y0 + lin * self.passo + self.alt - (baixo - 25)
+        if alvo <= 0 < self.deslocamento:
+            self.ao_topo()
+        elif alvo > 0 and abs(alvo - self.deslocamento) > 300:
+            n = round((alvo - self.deslocamento) / self.px_clique)
+            x, y = self._ponto_rolagem()
+            self.mao.rolar(x, y, n)
+            ui.esperar_estavel(self.painel, tempo_max=4, quieto=0.25)
+            self.deslocamento += n * self.px_clique
+            if n > 0:
+                # se bateu no fim da lista, a conta não vale: confere rolando mais um clique
+                try:
+                    extra = self._rolar_medindo(1)
+                except ListaPerdida:
+                    extra = 0
+                if extra == 0:
+                    self.ao_topo()
+                else:
+                    self.deslocamento += extra
+            self._ajustar()
         for _ in range(80):
             x, y = self._pos(i)
             if y < self.topo_visivel + 2:
-                passos = -max(1, min(4, (self.topo_visivel - y) // 120 + 1))
+                passos = -max(1, min(4, (self.topo_visivel - y) // 60 + 1))
             elif y + self.alt > baixo - 2:
-                passos = max(1, min(4, (y + self.alt - baixo) // 120 + 1))
+                passos = max(1, min(4, (y + self.alt - baixo) // 60 + 1))
             else:
                 break
-            andou = self._rolar_medindo(passos)
+            try:
+                andou = self._rolar_medindo(passos)
+            except ListaPerdida:
+                log("  (perdi a posição da lista; voltando ao topo)")
+                self.ao_topo()
+                continue
             if andou == 0 and passos > 0:
                 return None  # chegou ao fim e o item não existe
             self.deslocamento += andou
+        ui.esperar_estavel(self.painel, tempo_max=3, quieto=0.3)
+        self._ajustar()
         x, y = self._pos(i)
+        if y < self.topo_visivel or y + self.alt > baixo or not self._ocupada(ui.capturar(), x, y):
+            return None
+        return (x, y, self.larg, self.alt)
+
+    def _ajustar(self) -> None:
+        """Corrige pequenos erros da rolagem medida usando as miniaturas claras visíveis."""
+        difs = []
         for c in self.celulas():
-            if abs(c[0] - x) <= 12 and abs(c[1] - y) <= 14 and c[3] >= self.alt - 6:
-                self.deslocamento += c[1] - y  # corrige pequenos erros de medida
-                return c
+            if c[3] < self.alt - 6:
+                continue
+            lin = round((c[1] - self.y0 + self.deslocamento) / self.passo)
+            esperado = self.y0 + lin * self.passo - self.deslocamento
+            if abs(esperado - c[1]) <= 70:  # menos de meia linha: dá para saber qual linha é
+                difs.append(esperado - c[1])
+        if difs:
+            self.deslocamento += int(np.median(difs))
+
+    def indice_de(self, cel) -> int:
+        """Número do preset de uma miniatura visível."""
+        x, y = cel[0], cel[1]
+        lin = round((y - self.y0 + self.deslocamento) / self.passo)
+        col = min(range(len(self.colunas)), key=lambda k: abs(self.colunas[k] - x))
+        return lin * len(self.colunas) + col
+
+    def achar_selecionado(self) -> int | None:
+        """Percorre a lista do topo ao fim procurando o item escolhido (borda azul)."""
+        self.ao_topo()
+        self.mao.afastar()
+        for _ in range(60):
+            sel = self.selecionada()
+            if sel:
+                return self.indice_de(sel)
+            try:
+                andou = self._rolar_medindo(4)  # 4 cliques = 200 px: ainda dá para medir
+            except ListaPerdida:
+                self.ao_topo()  # recomeça a busca do topo
+                continue
+            if andou == 0:
+                break
+            self.deslocamento += andou
+            self._ajustar()
+        self.ao_topo()
         return None
+
+    def miniaturas(self, limite: int = 150) -> list[tuple[int, np.ndarray]]:
+        """Recorta a miniatura de cada preset da lista (para o catálogo)."""
+        res = []
+        i = 0
+        while i < limite:
+            cel = self.ir_para(i)
+            if cel is None:
+                break
+            x, y, w, h = cel
+            res.append((i, ui.capturar((x, y, x + w, y + h))))
+            i += 1
+        self.ao_topo()
+        return res
 
     def ressincronizar(self, i: int) -> None:
         """Depois de voltar da exportação: acha o item escolhido (borda azul) e acerta a rolagem."""
         self.mao.afastar()
         sel = self.selecionada()
         x, y = self._pos(i)
-        if sel and abs(sel[0] - x) <= 12:
-            self.deslocamento += sel[1] - y
+        if sel and abs(sel[0] - x) <= 12 and abs(sel[1] - y) <= 30:
+            self.deslocamento += y - sel[1]
         else:
-            log("Lista mudou de posição; voltando ao topo para recalibrar a rolagem.")
-            self.ao_topo()
+            try:
+                no_topo = self._rolar_medindo(-2) == 0
+            except ListaPerdida:
+                no_topo = False
+            if no_topo:
+                self.deslocamento = 0  # o VRoid voltou a lista para o topo
+            else:
+                self.ao_topo()
 
 
 # =============================================================== o exportador
-class Exportador:
-    def __init__(self, args):
-        self.args = args
+class Contexto:
+    """O que é comum a todas as listas de uma rodada: a janela do VRoid, as imagens e a 'mão'."""
+
+    def __init__(self):
         self.vroid = ui.VRoid.achar()
         self.refs = ui.Referencias()
         self.mao = ui.Mao(self.vroid, self.refs)
+        self.reducoes_conferidas = False  # o VRoid guarda as opções Reduce: confere só na 1ª peça
+
+
+class Exportador:
+    def __init__(self, args, ctx: Contexto | None = None):
+        self.args = args
+        self.ctx = ctx or Contexto()
+        self.vroid = self.ctx.vroid
+        self.refs = self.ctx.refs
+        self.mao = self.ctx.mao
         self.sexo = args.sexo
         self.tipo = args.tipo
         self.grupo = args.grupo or GRUPO_PADRAO.get(args.tipo) or args.tipo
-        self.pasta = PERSONAGENS / SEXOS[self.sexo] / TIPOS[self.tipo]
-        self.prefixo = f"{self.tipo}_{self.sexo}"
+        pasta, prefixo = TIPOS[self.tipo]
+        self.pasta = PERSONAGENS / SEXOS[self.sexo] / pasta
+        self.prefixo = f"{prefixo}_{self.sexo}"
         self.arq_estado = PASTA_ESTADO / f"{self.sexo}_{self.tipo}_{slug(self.grupo)}.json"
         self.estado = self._ler_estado()
         self.grade: Grade | None = None
-        self.reducoes_conferidas = False
         self.ancora: np.ndarray | None = None
 
     # ---------------------------------------------------------- estado / nomes
@@ -235,9 +403,9 @@ class Exportador:
                 if m:
                     usados.add(int(m.group(1)))
         # arquivos com o nome antigo (cabelof2.vrm, conjuntom1.vrm...) reservam o número deles
-        sub, antigo = ANTIGOS[self.tipo]
+        sub, antigo = ANTIGOS.get(self.tipo, ("", ""))
         pasta_antiga = PERSONAGENS / SEXOS[self.sexo] / sub
-        if pasta_antiga.exists():
+        if antigo and pasta_antiga.exists():
             for f in pasta_antiga.iterdir():
                 m = re.fullmatch(antigo.format(s=self.sexo) + r"(\d+)\.vrm", f.name)
                 if m:
@@ -256,7 +424,7 @@ class Exportador:
     # ---------------------------------------------------------- telas
     def _regiao_editor_esq(self):
         x0, y0, x1, y1 = self.vroid.retangulo()
-        return (x0 + 50, y0 + 30, x0 + 296, y0 + 75)
+        return (x0 + 50, y0 + 60, x0 + 296, y0 + 96)
 
     def guardar_ancora(self) -> None:
         """Guarda o título da lista (ex.: 'Hairstyle Sets') para conferir que ela não mudou."""
@@ -298,8 +466,10 @@ class Exportador:
         def marcado() -> bool:
             self.mao.afastar()
             sel = self.grade.selecionada()
-            return bool(sel and abs(sel[1] - y) <= 8 and abs(sel[0] - x) <= 8)
+            return bool(sel) and self.grade.indice_de(sel) == i
 
+        if marcado():
+            return  # já era o item escolhido: o modelo não vai mudar
         self.mao.passo(f"escolher o preset {i}", lambda: (x + w // 2, y + h // 2), conferir=marcado, espera_max=10)
         # espera o modelo mudar (pode baixar o item) e depois parar de mudar
         fps = (0, vp[3] - vp[1] - 30, 260, vp[3] - vp[1])
@@ -530,9 +700,9 @@ class Exportador:
         arq = self.pasta / f"{nome}.vrm"
         t = time.time()
         self.abrir_exportacao()
-        if not self.reducoes_conferidas:
+        if not self.ctx.reducoes_conferidas:
             self.conferir_reducoes()  # o VRoid guarda essas opções: confere só na 1ª peça da rodada
-            self.reducoes_conferidas = True
+            self.ctx.reducoes_conferidas = True
         else:
             self.fechar_paineis()
         self.preencher_vrm_settings(nome)
@@ -604,6 +774,8 @@ class Exportador:
                 sobra = self.pasta / f"{p['nome']}{ext}"
                 if sobra.exists():
                     destino = sobra.with_name(sobra.stem + "_incompleto" + ext)
+                    if destino.exists():
+                        destino = sobra.with_name(f"{sobra.stem}_incompleto_{datetime.now():%H%M%S}{ext}")
                     sobra.rename(destino)
                     log(f"Sobra de exportação interrompida renomeada: {destino.name}")
         self.estado["em_andamento"] = None
@@ -685,13 +857,24 @@ def main() -> int:
 
     e = sub.add_parser("exportar", help="exporta os presets da lista aberta no VRoid")
     e.add_argument("--sexo", choices=["f", "m"], required=True, help="f = female, m = male")
-    e.add_argument("--tipo", choices=["cabelo", "roupa"], required=True)
+    e.add_argument("--tipo", choices=list(TIPOS), required=True)
     e.add_argument("--grupo", help="nome da lista no VRoid (ex.: tops, bottoms). Cabelo: 'Hairstyle Sets'")
     e.add_argument("--teste", action="store_true", help="faz só 1 item")
     e.add_argument("--max", type=int, default=0, help="máximo de itens nesta rodada (0 = todos)")
     e.add_argument("--desde", type=int, default=0, help="começa neste preset (0 = primeiro da lista)")
     e.add_argument("--pular", default="0", help="presets a pular, separados por vírgula (padrão: 0, o 'nenhum')")
     e.add_argument("--sem-vroid", dest="salvar_vroid", action="store_false", help="não salva o .vroid de cada peça")
+
+    lt = sub.add_parser("lote", help="exporta o lote de lote_inicial.json no corpo aberto no VRoid")
+    lt.add_argument("--sexo", choices=["f", "m"], required=True, help="corpo aberto no VRoid: f = female, m = male")
+    lt.add_argument("--arquivo", help="outro arquivo de lote (padrão: lote_inicial.json)")
+    lt.add_argument("--teste", action="store_true", help="faz só 1 peça do lote")
+    lt.add_argument("--sem-vroid", dest="salvar_vroid", action="store_false", help="não salva o .vroid de cada peça")
+
+    cg = sub.add_parser("catalogo", help="folha numerada com todos os presets de uma lista")
+    cg.add_argument("tipo", help="cabelo, cima, baixo, vestido, calcado, conjunto, acessorio")
+
+    sub.add_parser("conferir", help="confere todos os .vrm já exportados contra as regras")
 
     c = sub.add_parser("capturar", help="recorta de novo uma imagem de referência (F8)")
     c.add_argument("nome")
@@ -702,6 +885,9 @@ def main() -> int:
     k.add_argument("y", type=int)
 
     a = p.parse_args()
+    if a.cmd == "conferir":
+        import lote
+        return lote.conferir_tudo()
     if a.cmd == "capturar":
         capturar_referencia(a.nome)
         return 0
@@ -714,6 +900,17 @@ def main() -> int:
     if a.cmd == "clicar":
         v = ui.VRoid.achar()
         ui.Mao(v, ui.Referencias()).clicar(a.x, a.y, 1.0)
+        return 0
+    if a.cmd == "lote":
+        import lote
+        return lote.rodar_lote(a)
+    if a.cmd == "catalogo":
+        import lote
+        try:
+            lote.catalogo(a.tipo)
+        except ui.Parada as ex:
+            log(f"PARADO ({ex}).")
+            return 130
         return 0
     try:
         Exportador(a).rodar()

@@ -38,6 +38,39 @@ Opções: `--max 5` (no máximo 5 nesta rodada), `--desde 7` (começa no preset 
 **Parar na hora:** aperte **ESC** ou jogue o mouse num **canto da tela**.
 **Continuar:** rode o mesmo comando; ele pula o que já fez (`estado/*.json`).
 
+## Lote (várias listas de uma vez)
+
+O `lote` exporta as peças escolhidas em `lote_inicial.json`, passando sozinho por todas as listas:
+8 partes de cima, 6 de baixo, 5 vestidos, 4 calçados, 10 cabelos e 6 conjuntos de RPG (guerreiro, cavaleiro,
+sacerdote, arqueira/druida, maga, mago). No VRoid cabelos e roupas servem nos dois corpos, mas a malha se ajusta
+ao corpo aberto, por isso o lote roda **uma vez em cada corpo**:
+
+```powershell
+.venv\Scripts\python exportador.py lote --sexo f --teste   # só 1 peça, para testar
+.venv\Scripts\python exportador.py lote --sexo f           # com o corpo.vroid feminino aberto
+.venv\Scripts\python exportador.py lote --sexo m           # depois, com o corpo.vroid masculino aberto
+```
+
+- No começo ele anota a peça que o corpo já veste em cada lista (`estado/lote_f.json`) e, depois de cada lista,
+  volta a ela. Assim um cabelo não fica no modelo da roupa seguinte.
+- Nomes: `cima_f01`, `baixo_f01`, `vestido_f01`, `calcado_f01`, `cabelo_f08`, `conjunto_f01`.
+  Os cabelos ficam em `personagens/<sexo>/cabelos/` e as roupas em `personagens/<sexo>/roupas/`.
+- No fim, ele grava um relatório em `capturas/relatorio_lote_*.txt` (feito, pulado, falhou, tempo de cada peça)
+  e uma folha com todas as prévias em `personagens/<sexo>/previas_lote.png`. Depois ele **apita**
+  (2 bipes = deu certo, 1 bipe grave = houve falha).
+- Peça já exportada é pulada. Para continuar depois de parar, rode o mesmo comando.
+
+Para trocar as peças, edite os números em `lote_inicial.json`. O número é a posição na lista do VRoid:
+0 = "nenhum", 1 = primeiro preset, contando da esquerda para a direita, linha por linha.
+Para ver os números, abra a lista no VRoid e rode `exportador.py catalogo cima`. Ele grava a folha
+numerada `capturas/catalogo_cima.png`.
+
+O VRoid **não tem presets de acessório** (a aba Accessories só tem Create New/Import), então não há
+chapéu de mago pronto. As classes de RPG vêm dos **Whole Sets**. Chapéus teriam que vir da BOOTH (licença de
+terceiros, ver antes) ou ser feitos à mão.
+
+`exportador.py conferir` abre todos os `.vrm` exportados e confere as regras da F1 de novo.
+
 ## O que ele faz em cada peça
 
 1. Clica no preset e confere a borda azul; espera o modelo parar de mudar.

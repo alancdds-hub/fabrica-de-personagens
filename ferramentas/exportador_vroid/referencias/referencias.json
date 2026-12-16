@@ -187,5 +187,75 @@
    10
   ],
   "descricao": "Item 'Save As...' do menu ≡"
+ },
+ "aba_hairstyle": {
+  "clique": [
+   38,
+   11
+  ],
+  "descricao": "Aba 'Hairstyle' no alto do editor"
+ },
+ "aba_outfit": {
+  "clique": [
+   27,
+   11
+  ],
+  "descricao": "Aba 'Outfit' no alto do editor"
+ },
+ "titulo_hairstyle_sets": {
+  "clique": [
+   58,
+   11
+  ],
+  "descricao": "Título da lista 'Hairstyle Sets'"
+ },
+ "titulo_whole_sets": {
+  "clique": [
+   47,
+   11
+  ],
+  "descricao": "Título da lista 'Whole Sets'"
+ },
+ "titulo_tops": {
+  "clique": [
+   23,
+   11
+  ],
+  "descricao": "Título da lista 'Tops'"
+ },
+ "titulo_bottoms": {
+  "clique": [
+   37,
+   11
+  ],
+  "descricao": "Título da lista 'Bottoms'"
+ },
+ "titulo_dresses": {
+  "clique": [
+   35,
+   11
+  ],
+  "descricao": "Título da lista 'Dresses'"
+ },
+ "titulo_neck": {
+  "clique": [
+   69,
+   11
+  ],
+  "descricao": "Título da lista 'Neck Accessories'"
+ },
+ "titulo_shoes": {
+  "clique": [
+   27,
+   11
+  ],
+  "descricao": "Título da lista 'Shoes'"
+ },
+ "presets_ativo": {
+  "clique": [
+   53,
+   15
+  ],
+  "descricao": "Botão 'Presets' ativo (azul) em cima da lista"
  }
 }
