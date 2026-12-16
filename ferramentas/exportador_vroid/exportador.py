@@ -420,17 +420,25 @@ class Exportador:
     # ---------------------------------------------------------- telas
     def _regiao_editor_esq(self):
         x0, y0, x1, y1 = self.vroid.retangulo()
-        return (x0 + 50, y0 + 60, x0 + 296, y0 + 96)
+        # só o título da lista: abaixo de y0+92 entram a barra de rolagem e a ponta das miniaturas roladas
+        return (x0 + 50, y0 + 60, x0 + 280, y0 + 90)
 
     def guardar_ancora(self) -> None:
         """Guarda o título da lista (ex.: 'Hairstyle Sets') para conferir que ela não mudou."""
         self.ancora = ui.capturar(self._regiao_editor_esq())
 
     def conferir_ancora(self) -> None:
-        img = ui.capturar(self._regiao_editor_esq())
-        nota = cv2.matchTemplate(img, self.ancora, cv2.TM_CCOEFF_NORMED).max()
-        if nota < 0.9:
-            raise RuntimeError("A lista aberta no VRoid mudou (aba ou categoria diferente). Volte para a lista certa.")
+        # logo depois da exportação o VRoid ainda está redesenhando a tela: confere por até 8 s antes de desistir
+        fim = time.time() + 8
+        while True:
+            img = ui.capturar(self._regiao_editor_esq())
+            nota = cv2.matchTemplate(img, self.ancora, cv2.TM_CCOEFF_NORMED).max()
+            if nota >= 0.9:
+                return
+            if time.time() > fim:
+                raise RuntimeError(f"A lista aberta no VRoid mudou (aba ou categoria diferente; nota {nota:.2f}). "
+                                   "Volte para a lista certa.")
+            ui.esperar(0.3)
 
     def viewport(self) -> tuple[int, int, int, int]:
         x0, y0, x1, y1 = self.vroid.retangulo()
