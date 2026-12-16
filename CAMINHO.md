@@ -41,6 +41,8 @@ O que se viu dentro dos VRM (importa para F2 e F3):
 - O **cabelo** vem como malha separada (`Hair001 (merged)`) — fácil de tirar.
 - A **roupa** vem **fundida na malha do corpo** (`Body (merged)`) — precisa separar por material no Blender.
 - O rosto tem 57 formas (expressões); o **corpo não tem nenhuma forma** — formas de corpo serão criadas na F2.
+- Base careca e sem roupa usada na F2: `female\Female Model.vrm` e `male\Male Model.vrm` (o `female\corpo.vrm` antigo tem uma touca de cabelo). Peças separadas e formas ficam em `<sexo>\pecas\` (ver [ferramentas/blender/README.md](ferramentas/blender/README.md)).
+- O VRoid **apaga a pele debaixo** de blusas, vestidos e conjuntos, mas não debaixo de calças e calçados. Calçado de salto **levanta o esqueleto inteiro** (15–33 mm).
 - Meta do VRM masculino diz `modification: prohibited` (a feminina diz `allowModification`). Acertar no VRoid antes de reexportar, para ficar igual.
 
 ---
@@ -102,11 +104,11 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 ### A.3 Médio (Blender e formas)
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A14 | Script Blender: separar cabelo e roupa, salvar cada peça no esqueleto da base | F2.1 | Claude Code VS Code | **Opus alto** |
-| A15 | Esculpir formas de corpo e rosto | F2.3 | **Alan** no Blender, roteiro do Claude | Opus alto (roteiro) |
+| A14 ☑ | **Separação automática** ([ferramentas/blender/](ferramentas/blender/README.md), `separar.py`): Blender 4.5 + add-on VRM por linha de comando. Cada `.vrm` de peça vira `personagens/<sexo>/pecas/<tipo>/<nome>.vrm` (só a peça, VRM 1.0, mesmo esqueleto da base, MToon e molas próprias) + `.json` (ossos extras, molas, salto, pele coberta, avisos); também `corpo_careca.vrm`, `catalogo.json`, `relatorio.txt` e `previas_pecas.png`. Calçado de salto: peça descida para o esqueleto da base e `salto_mm` no `.json` (o plugin levanta o personagem). Retoma de onde parou; confere cada peça reabrindo o arquivo. **Rodado em tudo**: 41 peças femininas + 39 masculinas, 0 avisos, 0 erros (~12 min por corpo) | F2.1 | Claude Code | Opus médio |
+| A15 | Formas de corpo e rosto. ☑ Script `formas.py criar` (10 formas de corpo + 6 de rosto, de -1 a 1, feitas por conta, em `pecas/corpo_formas.blend` e `.vrm`, com `previas_formas.png`) e roteiro [docs/F2_ROTEIRO_FORMAS.md](docs/F2_ROTEIRO_FORMAS.md). ☐ **Alan** esculpe por cima no Blender (opcional: o resto funciona com as do script) | F2.3 | **Alan** no Blender, roteiro do Claude | — |
 | A16 | Sliders de corpo e rosto no plugin + idade e peso | nova | Sonnet do Pro no VS Code | Sonnet Pro |
-| A17 | Máscaras de pele sob a roupa | F2.2 | Claude Code VS Code | **Opus alto** |
-| A18 | Copiar formas do corpo para as roupas e exportar | F2.4 | Claude Code VS Code | **Opus alto** |
+| A17 | Máscaras de pele sob a roupa. Ponto de partida: o VRoid já apaga a pele sob cima/vestido/conjunto (`pele_coberta_pct` no `.json`, comparar pelo UV como em `bl_separar.py`); calça e calçado não apagam (0%), marcar à mão ou por distância; vestido aperta o busto ~6 mm e salto arqueia o pé ~25 mm, então a pele da base atravessa ali sem máscara | F2.2 | Claude Code VS Code | **Opus alto** |
+| A18 | Copiar formas do corpo para as roupas e exportar. ☑ Script `formas.py copiar` pronto e testado (roupa e cabelo acompanham peso, quadril, busto, músculo). ☐ Rodar em todas as peças depois que o Alan esculpir (A15) | F2.4 | Alan roda o script | — |
 | A19 | Expressões faciais e poses de retrato | nova | Sonnet do Pro no VS Code | Sonnet Pro |
 
 ### A.4 Difícil
