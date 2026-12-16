@@ -146,29 +146,25 @@ class Grade:
             x = qx - 8
         return x, (py + qy) // 2
 
-    def _esperar_livre(self, tempo: float = 15) -> None:
-        """Espera nenhuma outra janela (ex.: notificação) estar por cima da lista."""
-        px, py, qx, qy = self.painel
-        pontos = [(px + 5, py + 5), (qx - 5, py + 5), (px + 5, qy - 5), (qx - 5, qy - 5), ((px + qx) // 2, (py + qy) // 2)]
-        fim = time.time() + tempo
-        while any(not self.vroid.eh_do_vroid(ui.janela_no_ponto(x, y)) for x, y in pontos):
-            if time.time() > fim:
-                raise ui.ErroPasso("Outra janela está por cima da lista do VRoid.")
-            self.vroid.trazer_para_frente()
-            ui.esperar(0.5)
+    def _esperar_livre(self) -> None:
+        """VRoid na frente e nenhuma outra janela (Godot, notificação) por cima da lista."""
+        ui.garantir_vroid(self.painel)
 
     def _rolar_medindo(self, passos: int) -> int:
         """Rola e mede quantos pixels a lista andou (comparando prints). Positivo = desceu."""
         px, py, qx, qy = self.painel
         regiao = (px, self.topo_visivel, qx - 12, qy)
-        self.vroid.trazer_para_frente()
         self._esperar_livre()
         antes = cv2.cvtColor(ui.capturar(regiao), cv2.COLOR_BGR2GRAY)
+        marca = ui.voltas()
         x, y = self._ponto_rolagem()
         self.mao.rolar(x, y, passos)
         ui.esperar_estavel(regiao, tempo_max=4, quieto=0.25)
         self._esperar_livre()
         depois = cv2.cvtColor(ui.capturar(regiao), cv2.COLOR_BGR2GRAY)
+        if ui.voltas() != marca:
+            ui.esperar_estavel(regiao, tempo_max=4, quieto=0.25)  # o VRoid voltou: espera a lista assentar
+            depois = cv2.cvtColor(ui.capturar(regiao), cv2.COLOR_BGR2GRAY)
         H = antes.shape[0]
         alt_faixa = min(240, H // 2)
         y_faixa = H - alt_faixa - 4 if passos > 0 else 4
@@ -486,16 +482,10 @@ class Exportador:
     def salvar_previa(self, nome: str) -> Path:
         """Print da área 3D. Antes confere que nenhuma janela (ex.: notificação) está por cima."""
         arq = self.pasta / f"{nome}.png"
-        x0, y0, x1, y1 = self.viewport()
-        pontos = [(x0 + (x1 - x0) * i // 6, y0 + (y1 - y0) * j // 6) for i in range(1, 6) for j in range(1, 6)]
-        pontos += [(x1 - 5, y1 - 5), (x0 + 5, y1 - 5), (x1 - 5, y0 + 5)]
-        fim = time.time() + 20
-        while any(not self.vroid.eh_do_vroid(ui.janela_no_ponto(x, y)) for x, y in pontos):
-            if time.time() > fim:
-                log(f"Aviso: tem outra janela por cima do VRoid; a prévia {arq.name} pode sair com ela.")
-                break
-            ui.esperar(1.0)
-        ui.salvar_png(ui.capturar(self.viewport()), arq)
+        vp = self.viewport()
+        if ui.garantir_vroid(vp):
+            ui.esperar_estavel(vp, tempo_max=10, quieto=0.5)
+        ui.salvar_png(ui.capturar(vp), arq)  # capturar() confere de novo que nada cobre a área 3D
         return arq
 
     def salvar_vroid(self, nome: str) -> bool:
@@ -653,15 +643,23 @@ class Exportador:
         centro = (t.cx, (t.y + y1) // 2)
         self._radio("radio_vrm10", dlg)
         # título = nome do arquivo (o .vrm é conferido no fim: se o título sair errado, o script para)
-        a = ui.esperar_ref(self.refs, "campo_avatar_name", 5, regiao=dlg)
-        if not self.mao.inteiro(a, 40):
-            raise ui.ErroPasso("O campo 'Avatar Name' não está visível na janela VRM Settings.")
-        self.mao.clicar(a.cx, a.cy, 0.4)
-        if not self.ve("vrm_settings_titulo"):
-            raise ui.ErroPasso("A janela VRM Settings sumiu depois de clicar no campo do título.")
-        ui.atalho("end")
-        ui.apagar(40)
-        ui.digitar(titulo)
+        for tentativa in range(1, 4):
+            a = ui.esperar_ref(self.refs, "campo_avatar_name", 5, regiao=dlg)
+            if not self.mao.inteiro(a, 40):
+                raise ui.ErroPasso("O campo 'Avatar Name' não está visível na janela VRM Settings.")
+            self.mao.clicar(a.cx, a.cy, 0.4)
+            if not self.ve("vrm_settings_titulo"):
+                raise ui.ErroPasso("A janela VRM Settings sumiu depois de clicar no campo do título.")
+            try:
+                ui.atalho("end")
+                ui.apagar(40)
+                ui.digitar(titulo)
+                break
+            except ui.FocoVoltou:
+                # outra janela pulou na frente no meio da digitação: clica no campo e digita tudo de novo
+                print(f"  ! o VRoid saiu da frente enquanto eu digitava o título (tentativa {tentativa}/3).", flush=True)
+        else:
+            raise ui.ErroPasso("Não consegui digitar o título: outra janela ficou pulando na frente do VRoid.")
         ui.esperar(0.1)
         # descer até as permissões de uma vez só (elas ficam no fim da janela)
         for _ in range(4):

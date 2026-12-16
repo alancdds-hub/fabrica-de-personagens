@@ -6,8 +6,10 @@ O exportador (exportador.py) só chama estas funções.
 Segurança:
 - ESC para tudo na hora (ouvinte global de teclado, pynput).
 - Mover o mouse para um canto da tela também para tudo.
-- Antes de cada clique, confere se a janela embaixo do mouse é do VRoid.
-  Se outra janela (ex.: o app do Claude) pular na frente, o clique não acontece.
+- Antes de cada clique, rolagem, tecla e print, confere se o VRoid está na frente
+  (e se nenhuma janela cobre a área). Se outra janela (Godot, app do Claude, notificação)
+  pular na frente, traz o VRoid de volta e confere a tela de novo antes de clicar.
+  Se não conseguir, pausa e tenta de novo a cada 3 s. Nunca clica nem digita em outra janela.
 """
 
 from __future__ import annotations
@@ -48,6 +50,11 @@ class ErroPasso(RuntimeError):
     """Um passo falhou depois de todas as tentativas: o script para e avisa."""
 
 
+class FocoVoltou(RuntimeError):
+    """Outra janela pulou na frente no meio de uma ação e o VRoid foi trazido de volta.
+    Quem chamou deve refazer a ação a partir de um print novo."""
+
+
 _parar = False
 _ouvinte = None
 
@@ -73,7 +80,7 @@ def checar_parada() -> None:
     x, y = posicao_mouse()
     w, h = tamanho_tela()
     if (x <= 2 or x >= w - 3) and (y <= 2 or y >= h - 3):
-        raise Parada("mouse no canto da tela")
+        raise Parada(f"mouse no canto da tela ({x}, {y})")
 
 
 def esperar(segundos: float) -> None:
@@ -148,8 +155,17 @@ VK = {"ctrl": 0x11, "shift": 0x10, "alt": 0x12, "enter": 0x0D, "tab": 0x09,
       "a": 0x41, "s": 0x53, "v": 0x56, "end": 0x23, "home": 0x24, "backspace": 0x08}
 
 
-def atalho(*teclas: str) -> None:
+def _teclado_ok() -> None:
+    """Tecla só vai para o VRoid. Se ele saiu da frente, traz de volta e avisa (FocoVoltou):
+    o campo de texto pode ter perdido o foco, então quem chamou refaz a digitação."""
     checar_parada()
+    if _vroid_ativo is not None and not _vroid_ativo.eh_do_vroid(user32.GetForegroundWindow()):
+        garantir_vroid()
+        raise FocoVoltou("o VRoid saiu da frente durante a digitação")
+
+
+def atalho(*teclas: str) -> None:
+    _teclado_ok()
     codigos = [VK[t] for t in teclas]
     for c in codigos:
         _enviar(_tecla(c))
@@ -163,7 +179,7 @@ def atalho(*teclas: str) -> None:
 def apagar(vezes: int) -> None:
     """Backspace rápido, várias vezes (para limpar um campo de texto)."""
     for _ in range(vezes):
-        checar_parada()
+        _teclado_ok()
         _enviar(_tecla(VK["backspace"]), _tecla(VK["backspace"], flags=_KEYUP))
         time.sleep(0.008)
 
@@ -171,13 +187,15 @@ def apagar(vezes: int) -> None:
 def digitar(texto: str) -> None:
     """Digita texto em Unicode (não depende do layout ABNT2/US)."""
     for ch in texto:
-        checar_parada()
+        _teclado_ok()
         _enviar(_tecla(scan=ord(ch), flags=_UNICODE), _tecla(scan=ord(ch), flags=_UNICODE | _KEYUP))
         time.sleep(0.01)
 
 
 def capturar(regiao: tuple[int, int, int, int] | None = None) -> np.ndarray:
-    """Print da tela (ou de uma região x0,y0,x1,y1) em BGR."""
+    """Print da tela (ou de uma região x0,y0,x1,y1) em BGR.
+    Antes, confere que o VRoid está na frente e que nada cobre a região (senão traz de volta)."""
+    garantir_vroid(regiao)
     im = ImageGrab.grab(bbox=regiao) if regiao else ImageGrab.grab()
     return cv2.cvtColor(np.asarray(im.convert("RGB")), cv2.COLOR_RGB2BGR)
 
@@ -229,9 +247,11 @@ class VRoid:
 
     @staticmethod
     def achar() -> "VRoid":
+        global _vroid_ativo
         for h in janelas_visiveis():
             if _titulo(h).startswith("VRoid Studio"):
-                return VRoid(h, _pid(h))
+                _vroid_ativo = VRoid(h, _pid(h))
+                return _vroid_ativo
         raise RuntimeError("Não achei a janela do VRoid Studio. Abra o VRoid antes.")
 
     def titulo(self) -> str:
@@ -249,16 +269,23 @@ class VRoid:
         return bool(hwnd) and _pid(hwnd) == self.pid
 
     def trazer_para_frente(self) -> None:
+        """Põe o VRoid na frente sem mandar tecla nenhuma para a outra janela
+        (liga a fila de entrada à da janela da frente; assim o Windows deixa trocar)."""
         fg = user32.GetForegroundWindow()
-        if self.eh_do_vroid(fg):
+        if self.eh_do_vroid(fg) and not user32.IsIconic(self.hwnd):
             return
         if user32.IsIconic(self.hwnd):
-            user32.ShowWindow(self.hwnd, 9)  # SW_RESTORE
-        # truque do ALT: libera o SetForegroundWindow no Windows 10
-        _enviar(_tecla(VK["alt"]))
-        _enviar(_tecla(VK["alt"], flags=_KEYUP))
-        user32.SetForegroundWindow(self.hwnd)
-        esperar(0.4)
+            user32.ShowWindow(self.hwnd, 9)  # SW_RESTORE (volta maximizado, se era)
+        meu = kernel32.GetCurrentThreadId()
+        dele = user32.GetWindowThreadProcessId(fg, None) if fg else 0
+        ligado = bool(dele) and dele != meu and bool(user32.AttachThreadInput(meu, dele, True))
+        try:
+            user32.BringWindowToTop(self.hwnd)
+            user32.SetForegroundWindow(self.hwnd)
+        finally:
+            if ligado:
+                user32.AttachThreadInput(meu, dele, False)
+        esperar(0.3)
 
     def janela_salvar(self) -> int | None:
         """A janela 'Salvar' do Windows aberta pelo VRoid (classe #32770), se houver."""
@@ -271,6 +298,77 @@ class VRoid:
 def janela_no_ponto(x: int, y: int) -> int:
     h = user32.WindowFromPoint(wt.POINT(x, y))
     return user32.GetAncestor(h, 2)  # GA_ROOT
+
+
+# ---------------------------------------------------------------- VRoid sempre na frente
+_vroid_ativo: VRoid | None = None
+_voltas = 0  # quantas vezes o VRoid teve de ser trazido de volta
+
+
+def voltas() -> int:
+    """Muda toda vez que o VRoid é trazido de volta: um print tirado antes disso está velho."""
+    return _voltas
+
+
+def _pontos(v: VRoid, regiao) -> list[tuple[int, int]]:
+    """Grade 5x5 de pontos dentro da região (cortada à área do VRoid)."""
+    x0, y0, x1, y1 = v.retangulo()
+    if regiao:
+        x0, y0, x1, y1 = max(x0, int(regiao[0])), max(y0, int(regiao[1])), min(x1, int(regiao[2])), min(y1, int(regiao[3]))
+    if x1 - x0 < 3 or y1 - y0 < 3:
+        return []
+    xs = sorted({x0 + 1 + (x1 - x0 - 3) * i // 4 for i in range(5)})
+    ys = sorted({y0 + 1 + (y1 - y0 - 3) * j // 4 for j in range(5)})
+    return [(x, y) for x in xs for y in ys]
+
+
+def _quem_esta_na_frente(v: VRoid, regiao) -> str | None:
+    """None se o VRoid está na frente e nada cobre a região; senão, o nome da janela que atrapalha."""
+    if not user32.IsWindow(v.hwnd):
+        raise ErroPasso("A janela do VRoid Studio fechou.")
+    if user32.IsIconic(v.hwnd):
+        return "VRoid minimizado"
+    fg = user32.GetForegroundWindow()
+    if not v.eh_do_vroid(fg):
+        return _titulo(fg) or _classe(fg) or "outra janela"
+    for x, y in _pontos(v, regiao):
+        h = janela_no_ponto(x, y)
+        if not v.eh_do_vroid(h):
+            return (_titulo(h) or _classe(h) or "outra janela") + " (por cima)"
+    return None
+
+
+def garantir_vroid(regiao=None) -> bool:
+    """Confere que o VRoid está na frente e que nada cobre a região (padrão: a janela toda).
+    Se não estiver, traz de volta e espera aparecer; se não der, pausa e tenta a cada 3 s
+    (ESC continua parando). Devolve True se teve de trazer de volta: aí o print anterior está velho."""
+    global _voltas
+    v = _vroid_ativo
+    if v is None or _quem_esta_na_frente(v, regiao) is None:
+        return False
+    inicio = time.time()
+    avisado = False
+    while True:
+        checar_parada()
+        v.trazer_para_frente()
+        fim = time.time() + 2
+        while time.time() < fim:
+            quem = _quem_esta_na_frente(v, regiao)
+            if quem is None:
+                break
+            esperar(0.1)
+        if quem is None:
+            break
+        if not avisado:
+            print(f"  ! '{quem}' está na frente do VRoid. Pausado: tento trazer o VRoid de volta a cada 3 s "
+                  f"(ESC para parar).", flush=True)
+            avisado = True
+        esperar(3)
+    esperar(0.5)  # o VRoid redesenha a tela
+    _voltas += 1
+    if avisado:
+        print(f"  VRoid de volta na frente depois de {time.time() - inicio:.0f} s; conferindo a tela de novo.", flush=True)
+    return True
 
 
 # ---------------------------------------------------------------- referências (imagens)
@@ -348,34 +446,50 @@ class Mao:
         self.vroid = vroid
         self.refs = refs
 
+    def _livre(self, x: int, y: int) -> bool:
+        return self.vroid.eh_do_vroid(user32.GetForegroundWindow()) and self.vroid.eh_do_vroid(janela_no_ponto(x, y))
+
     def _garantir(self, x: int, y: int) -> None:
-        for tentativa in range(4):
-            checar_parada()
-            self.vroid.trazer_para_frente()
+        """VRoid na frente e nada por cima do ponto; mouse no ponto."""
+        x0, y0, x1, y1 = self.vroid.retangulo()
+        if not (x0 <= x < x1 and y0 <= y < y1):
+            raise ErroPasso(f"O ponto ({x}, {y}) fica fora da janela do VRoid; não vou clicar.")
+        while True:
+            garantir_vroid((x - 2, y - 2, x + 3, y + 3))
             mover(x, y)
             esperar(0.05)
-            if self.vroid.eh_do_vroid(janela_no_ponto(x, y)) and self.vroid.eh_do_vroid(user32.GetForegroundWindow()):
+            if self._livre(x, y):
                 return
-            esperar(0.8)
-        raise RuntimeError(f"Outra janela está na frente do VRoid no ponto ({x}, {y}). Feche ou minimize e rode de novo.")
 
-    def clicar(self, x: int, y: int, espera: float = 0.6) -> None:
-        self._garantir(x, y)
-        mover(x - 4, y)
-        esperar(0.04)
-        mover(x, y)
-        esperar(0.1)
-        checar_parada()
+    def clicar(self, x: int, y: int, espera: float = 0.6, desde: int | None = None) -> bool:
+        """Clica em (x, y) só se o VRoid estiver na frente.
+        `desde`: valor de voltas() no print usado para achar o ponto. Se o VRoid teve de ser
+        trazido de volta depois desse print, NÃO clica e devolve False (o print está velho)."""
+        while True:
+            self._garantir(x, y)
+            if desde is not None and voltas() != desde:
+                return False
+            mover(x - 4, y)
+            esperar(0.04)
+            mover(x, y)
+            esperar(0.1)
+            checar_parada()
+            if self._livre(x, y):  # confere de novo logo antes de apertar
+                break
         _enviar(_mouse(_DOWN))
         time.sleep(0.06)
         _enviar(_mouse(_UP))
         esperar(espera)
+        return True
 
     def rolar(self, x: int, y: int, passos: int) -> None:
-        """passos > 0 desce a lista; < 0 sobe."""
+        """passos > 0 desce a lista; < 0 sobe. Cada clique da roda só sai com o VRoid embaixo do mouse;
+        se outra janela pular na frente, traz o VRoid de volta e manda os cliques que faltam."""
         self._garantir(x, y)
         for _ in range(abs(passos)):
             checar_parada()
+            if not self._livre(x, y):
+                self._garantir(x, y)
             _enviar(_mouse(_WHEEL, dado=-120 if passos > 0 else 120))
             time.sleep(0.015)
 
@@ -397,12 +511,16 @@ class Mao:
         if ja_feito and ja_feito():
             return
         motivo = ""
-        for t in range(1, tentativas + 1):
+        t = 0
+        interrupcoes = 0
+        while t < tentativas:
+            t += 1
             checar_parada()
             if preparar:
                 preparar()
             self.afastar()
             tela = capturar()
+            marca = voltas()
             if isinstance(alvo, str):
                 a = procurar(self.refs, alvo, tela=tela, regiao=regiao, limiar=limiar)
                 if a is None:
@@ -415,7 +533,14 @@ class Mao:
                 ponto = alvo()
                 motivo = "alvo não encontrado na tela" if ponto is None else ""
             if ponto is not None:
-                self.clicar(ponto[0], ponto[1], espera=0.05)
+                if not self.clicar(ponto[0], ponto[1], espera=0.05, desde=marca):
+                    # outra janela pulou na frente depois do print: confere a tela de novo, sem gastar tentativa
+                    interrupcoes += 1
+                    if interrupcoes > 20:
+                        raise ErroPasso(f"Parei no passo '{descricao}': outra janela pulou na frente do VRoid 20 vezes.")
+                    print(f"  '{descricao}': o VRoid saiu da frente antes do clique; conferindo a tela de novo.", flush=True)
+                    t -= 1
+                    continue
                 fim = time.time() + espera_max
                 while time.time() < fim:
                     if conferir():

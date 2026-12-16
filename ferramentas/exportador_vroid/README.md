@@ -95,6 +95,14 @@ Todo clique é um **passo conferido**: print novo antes (o alvo tem que estar in
 conferência da tela esperada depois, mais 2 tentativas e, se ainda falhar, **para e avisa**
 (print do erro em `capturas/erro_*.png`, registro em `capturas/log.txt`). Ele não sai clicando a esmo.
 
+**Outra janela na frente (Godot, app do Claude, notificação):** antes de cada clique, rolagem, tecla e print,
+ele confere que o VRoid está na frente e que nada cobre a área. Se não estiver, traz o VRoid de volta
+(sem mandar tecla para a outra janela), espera ele aparecer e tira um print novo antes de clicar.
+Um ponto achado num print anterior à troca é descartado. Se não conseguir trazer o VRoid de volta,
+**pausa** e tenta de novo a cada 3 s (ESC continua parando). Se a troca acontecer no meio da
+digitação do título, ele clica no campo e digita tudo de novo. Ele nunca clica nem digita em outra janela.
+Dá para abrir o Godot durante a exportação, mas o VRoid volta para a frente.
+
 ## Se o VRoid mudar de aparência (outra versão, resolução ou idioma)
 
 Refaça a referência que falhou: `exportador.py capturar NOME` (ex.: `export_fechar`) e siga as instruções
