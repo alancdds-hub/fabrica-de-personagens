@@ -214,6 +214,7 @@ class Exportador:
         self.arq_estado = PASTA_ESTADO / f"{self.sexo}_{self.tipo}_{slug(self.grupo)}.json"
         self.estado = self._ler_estado()
         self.grade: Grade | None = None
+        self.reducoes_conferidas = False
         self.ancora: np.ndarray | None = None
 
     # ---------------------------------------------------------- estado / nomes
@@ -299,7 +300,7 @@ class Exportador:
             sel = self.grade.selecionada()
             return bool(sel and abs(sel[1] - y) <= 8 and abs(sel[0] - x) <= 8)
 
-        self.mao.passo(f"escolher o preset {i}", lambda: (x + w // 2, y + h // 2), conferir=marcado, espera_max=4)
+        self.mao.passo(f"escolher o preset {i}", lambda: (x + w // 2, y + h // 2), conferir=marcado, espera_max=10)
         # espera o modelo mudar (pode baixar o item) e depois parar de mudar
         fps = (0, vp[3] - vp[1] - 30, 260, vp[3] - vp[1])
         fim = time.time() + 15
@@ -308,8 +309,8 @@ class Exportador:
             d[fps[1]:, :fps[2]] = 0
             if np.mean(d > 12) > 0.002:
                 break
-            ui.esperar(0.3)
-        if not ui.esperar_estavel(vp, tempo_max=120, quieto=1.5, ignorar=[fps]):
+            ui.esperar(0.15)
+        if not ui.esperar_estavel(vp, tempo_max=120, quieto=1.0, ignorar=[fps]):
             raise ui.ErroPasso("O modelo não parou de mudar depois de escolher o preset.")
 
     def salvar_previa(self, nome: str) -> Path:
@@ -336,14 +337,14 @@ class Exportador:
         self.mao.passo("abrir o menu ≡", "editor_menu", conferir=lambda: self.ve("menu_salvar_como"), espera_max=5)
         self.mao.passo("Save As", "menu_salvar_como", conferir=lambda: self.vroid.janela_salvar() is not None,
                        espera_max=20)
-        ui.esperar(0.8)
+        ui.esperar(0.3)
         ui.preencher_janela_salvar(self.vroid.janela_salvar(), str(arq))
         fim = time.time() + 120
         while time.time() < fim and not (arq.exists() and nome in self.vroid.titulo()):
-            ui.esperar(0.5)
+            ui.esperar(0.2)
         if not arq.exists():
             raise ui.ErroPasso(f"O VRoid não salvou {arq.name}.")
-        ui.esperar(1.0)
+        ui.esperar(0.3)
         return True
 
     def _esperar_janela_salvar(self, tempo: float) -> int:
@@ -351,9 +352,9 @@ class Exportador:
         while time.time() < fim:
             d = self.vroid.janela_salvar()
             if d:
-                ui.esperar(0.8)
+                ui.esperar(0.4)
                 return d
-            ui.esperar(0.5)
+            ui.esperar(0.2)
         raise ui.ErroPasso("A janela 'Salvar' do Windows não abriu.")
 
     def abrir_exportacao(self) -> None:
@@ -489,31 +490,30 @@ class Exportador:
         if not self.ve("vrm_settings_titulo"):
             raise ui.ErroPasso("A janela VRM Settings sumiu depois de clicar no campo do título.")
         ui.atalho("end")
-        for _ in range(60):
-            ui.atalho("backspace")
+        ui.apagar(40)
         ui.digitar(titulo)
-        ui.esperar(0.3)
-        # descer até as permissões
-        for _ in range(30):
+        ui.esperar(0.1)
+        # descer até as permissões de uma vez só (elas ficam no fim da janela)
+        for _ in range(4):
+            self.mao.rolar(*centro, 25)
             self.mao.afastar()
+            ui.esperar_estavel(dlg, tempo_max=3, quieto=0.25)
             b = ui.procurar(self.refs, "lbl_alterations", regiao=dlg, limiar=0.9)
             if b and b.cy < y1 - 80:
                 break
-            self.mao.rolar(*centro, 2)
-            ui.esperar(0.5)
         else:
             raise ui.ErroPasso("Não achei 'Redistribution / Alterations' na janela VRM Settings.")
         self._radio("lbl_redistribution", dlg)
         self._radio("lbl_alterations", dlg)
 
         def ate_export():
-            for _ in range(10):
+            for _ in range(4):
                 self.mao.afastar()
                 e = ui.procurar(self.refs, "dialog_export", regiao=dlg, limiar=0.8)
                 if e and self.mao.inteiro(e, 5):
                     return
-                self.mao.rolar(*centro, 2)
-                ui.esperar(0.5)
+                self.mao.rolar(*centro, 25)
+                ui.esperar_estavel(dlg, tempo_max=3, quieto=0.25)
 
         ate_export()
         # confere as duas permissões de novo, logo antes de exportar
@@ -528,15 +528,21 @@ class Exportador:
 
     def exportar_vrm(self, nome: str) -> Path:
         arq = self.pasta / f"{nome}.vrm"
+        t = time.time()
         self.abrir_exportacao()
-        self.conferir_reducoes()
+        if not self.reducoes_conferidas:
+            self.conferir_reducoes()  # o VRoid guarda essas opções: confere só na 1ª peça da rodada
+            self.reducoes_conferidas = True
+        else:
+            self.fechar_paineis()
         self.preencher_vrm_settings(nome)
+        t2 = time.time()
         dlg = self._esperar_janela_salvar(300)  # o 'Processing...' vem antes da janela
         ui.preencher_janela_salvar(dlg, str(arq))
         fim = time.time() + 180
         tam = -1
         while time.time() < fim:
-            ui.esperar(1.0)
+            ui.esperar(0.4)
             if arq.exists() and not self.vroid.janela_salvar():
                 novo = arq.stat().st_size
                 if novo == tam and novo > 0:
@@ -544,7 +550,8 @@ class Exportador:
                 tam = novo
         else:
             raise ui.ErroPasso(f"O arquivo {arq.name} não apareceu (ou não parou de crescer).")
-        ui.esperar(1.5)
+        ui.esperar(0.3)
+        log(f"  tempos: cliques da exportação {t2 - t:.0f}s, VRoid processando e salvando {time.time() - t2:.0f}s")
         return arq
 
     # ---------------------------------------------------------- uma peça inteira
@@ -557,10 +564,14 @@ class Exportador:
         self.estado["em_andamento"] = {"indice": i, "nome": nome}
         self._gravar_estado()
 
+        t0 = time.time()
         self.escolher(i, cel)
         self.salvar_previa(nome)
+        t1 = time.time()
         if self.args.salvar_vroid:
             self.salvar_vroid(nome)
+        t2 = time.time()
+        log(f"  tempos: escolher e prévia {t1 - t0:.0f}s, salvar .vroid {t2 - t1:.0f}s")
         arq = self.exportar_vrm(nome)
         ui.salvar_png(ui.capturar(), PASTA_CAPTURAS / f"{nome}_exportado.png")
         self.garantir_editor()
@@ -574,6 +585,7 @@ class Exportador:
         self.estado["feitos"][str(i)] = nome
         self.estado["em_andamento"] = None
         self._gravar_estado()
+        log(f"  {nome} pronto em {time.time() - t0:.0f}s")
         return nome
 
     def retomar_pendente(self) -> None:

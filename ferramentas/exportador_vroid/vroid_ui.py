@@ -153,11 +153,19 @@ def atalho(*teclas: str) -> None:
     codigos = [VK[t] for t in teclas]
     for c in codigos:
         _enviar(_tecla(c))
-        time.sleep(0.03)
+        time.sleep(0.01)
     for c in reversed(codigos):
         _enviar(_tecla(c, flags=_KEYUP))
-        time.sleep(0.03)
-    time.sleep(0.1)
+        time.sleep(0.01)
+    time.sleep(0.03)
+
+
+def apagar(vezes: int) -> None:
+    """Backspace rápido, várias vezes (para limpar um campo de texto)."""
+    for _ in range(vezes):
+        checar_parada()
+        _enviar(_tecla(VK["backspace"]), _tecla(VK["backspace"], flags=_KEYUP))
+        time.sleep(0.008)
 
 
 def digitar(texto: str) -> None:
@@ -165,7 +173,7 @@ def digitar(texto: str) -> None:
     for ch in texto:
         checar_parada()
         _enviar(_tecla(scan=ord(ch), flags=_UNICODE), _tecla(scan=ord(ch), flags=_UNICODE | _KEYUP))
-        time.sleep(0.02)
+        time.sleep(0.01)
 
 
 def capturar(regiao: tuple[int, int, int, int] | None = None) -> np.ndarray:
@@ -329,7 +337,7 @@ def esperar_ref(refs: Referencias, nome: str, tempo: float = 15, regiao=None, li
             return a
         if time.time() > fim:
             raise RuntimeError(f"Não achei '{nome}' na tela em {tempo:.0f} s ({refs.meta.get(nome, {}).get('descricao', '')}).")
-        esperar(0.3)
+        esperar(0.15)
 
 
 # ---------------------------------------------------------------- cliques seguros
@@ -345,7 +353,7 @@ class Mao:
             checar_parada()
             self.vroid.trazer_para_frente()
             mover(x, y)
-            esperar(0.15)
+            esperar(0.05)
             if self.vroid.eh_do_vroid(janela_no_ponto(x, y)) and self.vroid.eh_do_vroid(user32.GetForegroundWindow()):
                 return
             esperar(0.8)
@@ -354,9 +362,9 @@ class Mao:
     def clicar(self, x: int, y: int, espera: float = 0.6) -> None:
         self._garantir(x, y)
         mover(x - 4, y)
-        esperar(0.15)
+        esperar(0.04)
         mover(x, y)
-        esperar(0.25)
+        esperar(0.1)
         checar_parada()
         _enviar(_mouse(_DOWN))
         time.sleep(0.06)
@@ -369,7 +377,7 @@ class Mao:
         for _ in range(abs(passos)):
             checar_parada()
             _enviar(_mouse(_WHEEL, dado=-120 if passos > 0 else 120))
-            time.sleep(0.08)
+            time.sleep(0.015)
 
     def inteiro(self, a: Achado, margem: int = 3) -> bool:
         """O elemento achado está inteiro dentro da janela (não cortado na borda)?"""
@@ -407,12 +415,12 @@ class Mao:
                 ponto = alvo()
                 motivo = "alvo não encontrado na tela" if ponto is None else ""
             if ponto is not None:
-                self.clicar(ponto[0], ponto[1], espera=0.3)
+                self.clicar(ponto[0], ponto[1], espera=0.05)
                 fim = time.time() + espera_max
                 while time.time() < fim:
                     if conferir():
                         return
-                    esperar(0.3)
+                    esperar(0.1)
                 motivo = "cliquei, mas a tela esperada não apareceu"
             print(f"  ! '{descricao}': {motivo} (tentativa {t}/{tentativas})", flush=True)
             esperar(1.0)
@@ -422,7 +430,7 @@ class Mao:
         """Tira o mouse de cima dos botões (para o destaque de 'hover' não atrapalhar os prints)."""
         x0, y0, x1, y1 = self.vroid.retangulo()
         mover((x0 + x1) // 2, y1 - 40)
-        esperar(0.25)
+        esperar(0.12)
 
 
 # ---------------------------------------------------------------- estados visuais
@@ -455,7 +463,7 @@ def esperar_estavel(regiao: tuple[int, int, int, int], tempo_max: float = 60, qu
         else:
             desde = time.time()
         anterior = pequena
-        esperar(0.25)
+        esperar(0.15)
     return False
 
 

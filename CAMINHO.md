@@ -79,7 +79,7 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 ### A.1 Fácil
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A0 ☑ | **Exportador automático do VRoid** ([ferramentas/exportador_vroid/](ferramentas/exportador_vroid/README.md)), programa separado: escolhe cada preset de cabelo ou roupa no VRoid 2.17, exporta em VRM 1.0 com as regras da F1 (prévia PNG, `.vroid`, `lista.txt`), confere cada `.vrm`, retoma de onde parou, tem modo `--teste` e para com ESC. Testado com 1 cabelo (`cabelo_f04`) | apoio à F1.2 | Claude Code no PC do Alan (precisa ver a tela do VRoid) | Opus médio |
+| A0 ☑ | **Exportador automático do VRoid** ([ferramentas/exportador_vroid/](ferramentas/exportador_vroid/README.md)), programa separado: escolhe cada preset de cabelo ou roupa no VRoid 2.17, exporta em VRM 1.0 com as regras da F1 (prévia PNG, `.vroid`, `lista.txt`), confere cada `.vrm`, retoma de onde parou, tem modo `--teste` e para com ESC. Testado: ~35 s por peça (`cabelo_f04` a `cabelo_f07`) | apoio à F1.2 | Claude Code no PC do Alan (precisa ver a tela do VRoid) | Opus médio |
 | A0.1 | Rodar o exportador nas listas que interessam (cabelos f/m; roupas por categoria) e escolher as peças boas | F1.2 | **Alan** (com o script) | — |
 | A1 | Projeto de teste + instalar e testar o importador VRM com `corpo.vrm` | F3.0 | Claude na nuvem (Alan abre no Godot) | Opus médio |
 | A2 | **PerfilDeBase** (esqueleto humanoide, encaixes, fonte) + **formato da receita** (campos do GDD seção 5, já neutro de base) | F3.1 | Claude na nuvem | Opus médio |
