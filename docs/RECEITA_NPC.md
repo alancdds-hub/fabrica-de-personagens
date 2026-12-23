@@ -32,11 +32,18 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `cores` | alvo → cor: `pele`, `cabelo`, `olhos`, `sobrancelha`, `roupa`; sem o alvo, fica a cor da textura | sim |
 | `semente` | 0 a 4294967295; é o último sorteio usado | só ao sortear |
 | `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`) ou `cor:` + alvo (`"cor:cabelo"`) | só ao sortear |
-| `formas` (−1 a 1), `decalques`, `perfil`, `classe`, `regiao`, `animacoes` | guardados; etapas futuras | não |
+| `perfil`, `classe` | perfil de sorteio: `campones`, `artesao`, `nobre`, `guarda` ou `heroi` com classe `guerreiro`, `arqueiro`, `mago` ou `sacerdote`; vazio = livre | só ao sortear |
+| `formas` (−1 a 1), `decalques`, `regiao`, `animacoes` | guardados; etapas futuras | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
 
-**Sorteio:** mesma semente + mesmas travas (com o que está travado) + mesmo catálogo = mesma receita. Peça nova no catálogo muda o resultado de uma semente, mas a receita salva guarda as peças e não muda. Travar o que saiu e sortear a mesma semente não mexe no resto; se a peça travada briga com o traje, a trava vence. Trajes, pesos, peças fora do sorteio (`fora_do_sorteio`), paletas e a tabela de materiais que recebem cor ficam no `PerfilDeBase`.
+**Sorteio:** mesma semente + mesmo perfil + mesmas travas (com o que está travado) + mesmo catálogo = mesma receita. Peça nova no catálogo muda o resultado de uma semente, mas a receita salva guarda as peças e não muda. Travar o que saiu e sortear a mesma semente não mexe no resto; se a peça travada briga com o traje, a trava vence. Trajes, pesos, peças fora do sorteio (`fora_do_sorteio`), paletas e a tabela de materiais que recebem cor ficam no `PerfilDeBase`.
+
+**Perfis de sorteio:** um `.tres` por perfil em `addons/fabrica_personagens/perfis/` (`nucleo/perfil_de_sorteio.gd`), com os trajes, as peças de cada encaixe (ids de todas as bases juntos) e as paletas de roupa e cabelo. A trava vence o perfil, e o `fora_do_sorteio` da base continua valendo.
+
+**Código DNA:** a receita num texto curto (`DNA1-...`, umas 80 letras), em `nucleo/dna.gd`. Leva tudo menos as travas e não depende do catálogo. Na aba: copie pelo botão, ou cole no campo DNA e aperte Enter. Código cortado ou alterado é recusado.
+
+**Histórico e favoritos:** cada sorteio entra no histórico (os 100 últimos, em `user://fabrica_personagens/historico.json`). Favoritar guarda uma cópia do NPC como está naquele momento em `favoritos.json`, na pasta de receitas. Trazer um deles, ou um DNA, abre um NPC ainda não salvo; Ctrl+Z volta.
 
 **Cores:** em `cabelo`, `olhos` e `sobrancelha` a textura vira cinza clara e é tingida (castanho vira loiro). Em `pele` e `roupa` a cor só multiplica a textura: os detalhes continuam, mas roupa escura não clareia. O material original nunca é alterado.
 

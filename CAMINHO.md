@@ -58,7 +58,7 @@ Testado no Godot 4.7.2 com o corpo e as 80 peças: abre tudo, com **MToon** (con
 
 O Alan deixou o **Blender 4.5.18 com o MCP** ligado em `localhost:9876` e liberou o uso quando precisar. Se as ferramentas dele não aparecerem na sessão, usar o Blender por linha de comando (como em `ferramentas/blender/`) e avisar no resumo. Sessões de outros jogos usam o mesmo Blender: conferir a cena antes e não apagar trabalho aberto.
 
-**Por que as ferramentas não aparecem aqui:** no Claude Code, o servidor `blender` está registrado só nas pastas do Lumeria e do Bosque Errante. Para ligar nesta, registrar o mesmo servidor nesta pasta (`claude mcp add`, com o comando e as variáveis que o Lumeria usa) e abrir uma sessão nova. Só com o OK do Alan.
+**Nesta pasta:** o servidor `blender` está registrado (escopo local, o mesmo comando e as mesmas variáveis do Lumeria e do Bosque Errante: modo seguro e telemetria desligada). As ferramentas aparecem em sessão nova.
 
 ---
 
@@ -95,9 +95,23 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | A4.1 ☑ | **Log de crash**: `log/registro_execucao.gd` grava um log por execução do editor em `user://fabrica_personagens/logs`; se a anterior não fechou limpo, copia o log para `relatorios` e avisa na aba. Custo: ~3 µs por linha impressa, nada por quadro. Os jogos podem usar uma cópia do arquivo | nova | Claude Code | Opus |
 | A5 ☑ | Cores de pele, cabelo, olhos, sobrancelha e roupa (`nucleo/pintor.gd`), com paletas e cor livre. Guarda de bom gosto simples: sobrancelha acompanha o cabelo, cores de fantasia só à mão e, no masculino, vestidos, saias e peças femininas ficam fora do sorteio (lista `fora_do_sorteio` em `bases/vroid_masculino.tres`; **Alan confere**). Pedido: [ferramentas/pedidos/F3_PARTE2_SONNET.md](ferramentas/pedidos/F3_PARTE2_SONNET.md) | F3.5 | Sonnet no VS Code | Sonnet Pro |
 | A6 ☑ | Semente e travas (`nucleo/sorteador.gd`) e acabamento da aba: miniaturas, anterior/próxima, Sortear, enquadrar corpo e rosto, desfazer/refazer (Ctrl+Z) e aviso de receita não salva | F3.4 | Sonnet no VS Code | Sonnet Pro |
-| A6.1 | Perfis de sorteio (camponês, artesão, nobre, guarda, herói por classe) | F3.4 | Sonnet no VS Code | Sonnet Pro |
-| A7 | Histórico, desfazer, favoritos, código DNA, comparar A e B | nova | Sonnet no VS Code | Sonnet Pro |
+| A6.1 ☑ | Perfis de sorteio (camponês, artesão, nobre, guarda, herói guerreiro, arqueiro, mago e sacerdote): um `.tres` por perfil em `perfis/`, com peças e paletas; respeita travas e `fora_do_sorteio`; "Livre" sorteia como antes. **Alan confere** as escolhas; o que falta está logo abaixo da tabela | F3.4 | Sonnet no VS Code | Sonnet Pro |
+| A7 ☑ | Histórico dos sorteios (os 100 últimos, em `user://fabrica_personagens/historico.json`), favoritos (`receitas/favoritos.json`, vai com o projeto), código DNA (`nucleo/dna.gd`, ~80 letras) e comparar A e B lado a lado com a câmera junta. Desfazer e refazer são os da A6 | nova | Sonnet no VS Code | Sonnet Pro |
 | A8 | Estúdio de fotos: folha de contato de 20 NPCs e retratos; **Alan aprova** | F3.9 | Sonnet no VS Code | Sonnet Pro |
+
+**Peças que faltam para os perfis** (hoje entra a mais próxima; peça nova se acrescenta no `.tres` do perfil):
+
+| Perfil | Falta | No lugar, usa |
+|---|---|---|
+| Camponês | roupa rústica (túnica de linho, colete), chapéu de palha | camisa, suéter, camiseta e calças lisas; no feminino, vestido com avental |
+| Artesão | avental masculino, luvas | quase as mesmas peças do camponês, com outras cores e cabelos |
+| Nobre | vestido longo de festa, sapato fino masculino | casacos, sobretudo e vestidos curtos; mocassim e coturno |
+| Guarda | uniforme, cota de malha, elmo | armadura preta colada, casaco militar ou camisa e calça com coturno |
+| Guerreiro | armadura de placas, ombreiras | armadura preta colada |
+| Arqueiro | roupa de arqueiro masculina, capuz, aljava | no masculino, camisa, calça e botas (fica parecido com o camponês) |
+| Mago | chapéu de mago, túnica masculina longa | casaco com capa |
+| Sacerdote | hábito masculino longo, capuz | túnica branca e azul (no masculino deixa as pernas de fora) |
+| Todos | armas e acessórios | nada |
 
 ### A.2 Fácil para médio
 | # | Trabalho | Antes | Quem faz | Modo |
