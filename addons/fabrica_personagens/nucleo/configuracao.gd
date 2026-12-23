@@ -7,11 +7,13 @@ const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
 
 const PASTA_PERSONAGENS := "fabrica_personagens/pastas/personagens"
 const PASTA_RECEITAS := "fabrica_personagens/pastas/receitas"
+const PASTA_FOTOS := "fabrica_personagens/pastas/fotos"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
 	PASTA_RECEITAS: "res://receitas",
+	PASTA_FOTOS: "res://fotos_npcs",
 }
 
 
@@ -33,6 +35,10 @@ static func pasta_personagens() -> String:
 
 static func pasta_receitas() -> String:
 	return str(ProjectSettings.get_setting(PASTA_RECEITAS, PADROES[PASTA_RECEITAS]))
+
+
+static func pasta_fotos() -> String:
+	return str(ProjectSettings.get_setting(PASTA_FOTOS, PADROES[PASTA_FOTOS]))
 
 
 static func carregar_bases() -> Array[PerfilDeBase]:

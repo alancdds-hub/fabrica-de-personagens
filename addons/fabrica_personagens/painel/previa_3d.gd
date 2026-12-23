@@ -109,23 +109,31 @@ func enquadrar() -> void:
 
 ## Aproxima no rosto. Sem o osso da cabeça, não faz nada.
 func enquadrar_rosto(nome_esqueleto: String, osso_cabeca: String) -> void:
-	if _personagem == null:
+	var ponto: Variant = _ponto_do_osso(nome_esqueleto, osso_cabeca)
+	if ponto == null:
 		return
-	var esqueleto := _personagem.find_child(nome_esqueleto, true, false) as Skeleton3D
-	if esqueleto == null or esqueleto.find_bone(osso_cabeca) < 0:
-		return
-	# O osso fica na base do crânio; o meio do rosto está um pouco acima. O salto já está no esqueleto.
-	var osso := esqueleto.get_bone_global_rest(esqueleto.find_bone(osso_cabeca)).origin
-	var ponto := esqueleto.transform * osso
-	var pai := esqueleto.get_parent() as Node3D
-	while pai != null and pai != _personagem:
-		ponto = pai.transform * ponto
-		pai = pai.get_parent() as Node3D
+	# O osso fica na base do crânio; o meio do rosto está um pouco acima.
 	_alvo = ponto + Vector3(0.0, 0.07, 0.0)
 	# Numa prévia estreita (comparação), afasta para o rosto não sair cortado dos lados.
 	_distancia = 0.65 * maxf(1.0, 0.75 * size.y / maxf(size.x, 1.0))
 	_inclinacao = 0.0
 	_mover_camera()
+
+
+## Onde o osso está no personagem em repouso (o salto já está no esqueleto), ou null se não houver.
+func _ponto_do_osso(nome_esqueleto: String, nome_osso: String) -> Variant:
+	if _personagem == null:
+		return null
+	var esqueleto := _personagem.find_child(nome_esqueleto, true, false) as Skeleton3D
+	if esqueleto == null or esqueleto.find_bone(nome_osso) < 0:
+		return null
+	var ponto := esqueleto.transform * esqueleto.get_bone_global_rest(esqueleto.find_bone(nome_osso)).origin
+	var pai := esqueleto.get_parent() as Node3D
+	while pai != null and pai != _personagem:
+		ponto = pai.transform * ponto
+		pai = pai.get_parent() as Node3D
+	return ponto
+
 
 ## Olha do mesmo ponto que a outra prévia.
 func seguir(outra: SubViewportContainer) -> void:
@@ -144,8 +152,11 @@ func distancia() -> float:
 ## Imagem do quadro atual (precisa de tela; em --headless vem vazia).
 func fotografar() -> Image:
 	_janela.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	for i: int in 3:
-		await RenderingServer.frame_post_draw
+	# O esqueleto só se atualiza no quadro seguinte. E não dá para esperar o desenho: com o editor
+	# parado (baixo consumo) ele pode não vir, por isso é pedido à força.
+	for i: int in 2:
+		await get_tree().process_frame
+	RenderingServer.force_draw()
 	var imagem := _janela.get_texture().get_image()
 	_redesenhar()
 	return imagem
