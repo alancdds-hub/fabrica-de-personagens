@@ -57,7 +57,7 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 | animação, gesto | `animacoes`, Bloco C |
 | cor só da calça ou só da bota; estampa | hoje há uma cor para a roupa toda |
 | cabelo mais comprido ou mais curto que os do catálogo | escolha outro cabelo |
-| chapéu, luva, arma, armadura de placas | não há peça; o que falta está no `CAMINHO.md`, abaixo da A8 |
+| chapéu, luva, arma, armadura de placas | não há peça; o que falta está no `CAMINHO.md`, etapa A18.0 |
 | usar peça feminina na base masculina, ou o contrário | cada base só usa o próprio catálogo |
 | sortear pelo Claude Code | o sorteio fica na aba; o Claude escolhe as peças à mão |
 

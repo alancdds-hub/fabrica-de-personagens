@@ -7,7 +7,7 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 | Andar | O que é | Estado |
 |---|---|---|
 | 1 | A aba que cria o NPC (A0 a A9), separação das peças (A14) e pele sob a roupa (A17) | **Feito** — falta aprovar as folhas de fotos |
-| 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Agora** |
+| 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Agora** — A10 feita; a próxima é a A11 |
 | 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | A seguir |
 | 4 | Decalques e encaixe de roupa (A20, A21) | |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
@@ -130,7 +130,7 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A10 | Dicionário de comandos (`docs/COMANDOS_RECEITA.md`) para o Claude Code editar receitas; dica de voz com Win+H | nova | Claude na nuvem | Opus médio |
+| A10 ☑ | Dicionário de comandos ([docs/COMANDOS_RECEITA.md](docs/COMANDOS_RECEITA.md)) para o Claude Code editar receitas; dica de voz com Win+H. 12 pedidos e 5 variações conferidos em `testes/testar.gd` | nova | Claude na nuvem | Opus médio |
 | A11 | Lote (gerar muitos e filtrar) + variações vizinhas | nova | Sonnet no VS Code | Sonnet Pro |
 | A12 | Ficha do NPC (nome, profissão, frase) + regiões com paletas próprias | nova | Sonnet no VS Code | Sonnet Pro |
 | A13 | Famílias: cruzar duas receitas | nova | Sonnet do Pro no VS Code | Sonnet Pro |
@@ -251,7 +251,7 @@ Começa **depois da animação (se ela der certo)** e antes da versão vendável
 | D4 | Multidão barata: mesma malha, cores por instância | Claude Code VS Code | **Opus extra alto** |
 
 ## Andar 11 — Outros estilos ☐
-Por último. Cada conjunto de estilo tem bases e peças próprias, que **não se misturam** entre conjuntos; receita, semente e animações continuam as mesmas. Os modelos são fornecidos pelo Alan, com origem e licença anotadas.
+Por último. Cada conjunto de estilo tem bases e peças próprias, que **não se misturam** entre conjuntos; receita, semente e animações continuam as mesmas. Os modelos são fornecidos pelo Alan. **Cada pacote de modelo precisa de origem e licença** anotadas em `docs/ORIGEM_ASSETS.md` antes de entrar no projeto.
 
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|

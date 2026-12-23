@@ -33,7 +33,7 @@ Aba do editor do Godot que cria NPCs e monstros 3D a partir de bases e peças, c
 ## 3. Regras de licença
 - Uso interno com VRoid: liberado (plugin privado, NPC assado).
 - Versão vendável: núcleo neutro de base, demo com bases CC0, sem peças do VRoid, sem clipes do Mixamo.
-- Skills e animações: anotar origem e licença de cada pacote; a versão vendável só usa o que for nosso ou CC0.
+- Modelos, skills e animações: anotar origem e licença de cada pacote em `docs/ORIGEM_ASSETS.md`; a versão vendável só usa o que for nosso ou CC0.
 - Detalhes: `PESQUISA_E_IDEIAS.md`, seção 2.
 
 ## 4. Arquitetura e conjuntos de estilo
