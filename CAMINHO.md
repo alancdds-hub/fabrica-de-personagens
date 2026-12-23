@@ -7,7 +7,7 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 | Andar | O que é | Estado |
 |---|---|---|
 | 1 | A aba que cria o NPC (A0 a A9), separação das peças (A14) e pele sob a roupa (A17) | **Feito** — falta aprovar as folhas de fotos |
-| 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Agora** — A10 feita; a próxima é a A11 |
+| 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Agora** — A10, A11 e A12 feitas; a próxima é a A13 |
 | 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | A seguir |
 | 4 | Decalques e encaixe de roupa (A20, A21) | |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
@@ -131,8 +131,8 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
 | A10 ☑ | Dicionário de comandos ([docs/COMANDOS_RECEITA.md](docs/COMANDOS_RECEITA.md)) para o Claude Code editar receitas; dica de voz com Win+H. 12 pedidos e 5 variações conferidos em `testes/testar.gd` | nova | Claude na nuvem | Opus médio |
-| A11 | Lote (gerar muitos e filtrar) + variações vizinhas | nova | Sonnet no VS Code | Sonnet Pro |
-| A12 | Ficha do NPC (nome, profissão, frase) + regiões com paletas próprias | nova | Sonnet no VS Code | Sonnet Pro |
+| A11 ☑ | Aba **Lote**: gera muitos (quantidade, sexo, perfil, região, semente que repete), sem repetidos, em miniaturas, com filtros, marcar e salvar; variações vizinhas do NPC da tela; cancelar. Núcleo em `nucleo/lote.gd`, sem a aba (a A22.1 usa). Lote de 100 num editor real: ~15 s na primeira vez, ~7 s depois, editor respondendo (maior parada ~0,3 s). ☐ **Alan confere** o uso. Sobra: o montador da **prévia** e da **Folha de 20** ainda guarda cada peça com as texturas inteiras (até ~1,4 GB por base); limitar antes que pese | nova | Sonnet no VS Code | Sonnet Pro |
+| A12 ☑ | Ficha sorteada pela semente (nome, profissão, frase, conforme sexo e perfil), escrita à mão com trava por campo; 3 regiões (floresta, litoral, montanha), um `.tres` por região em `regioes/`. Sementes, receitas e DNA antigos abrem iguais (conferido em 5400 sementes). ☐ **Alan confere** nomes, frases e cores das regiões | nova | Sonnet no VS Code | Sonnet Pro |
 | A13 | Famílias: cruzar duas receitas | nova | Sonnet do Pro no VS Code | Sonnet Pro |
 
 ## Andar 3 — Roupas que faltam, formas e sliders ☐
