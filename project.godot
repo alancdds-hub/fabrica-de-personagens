@@ -1,0 +1,17 @@
+; Projeto do Godot só para abrir e testar o plugin (o jogo não usa este arquivo).
+; Antes de abrir: ferramentas\godot\instalar_importador.ps1
+
+config_version=5
+
+[application]
+
+config/name="Fábrica de Personagens (teste)"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/Godot-MToon-Shader/plugin.cfg", "res://addons/vrm/plugin.cfg", "res://addons/fabrica_personagens/plugin.cfg")
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=false

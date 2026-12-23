@@ -74,3 +74,7 @@ ferramentas/exportador_vroid/.venv/
 ferramentas/exportador_vroid/estado/
 ferramentas/exportador_vroid/capturas/
 __pycache__/
+
+# --- Importador VRM (instalar com ferramentas/godot/instalar_importador.ps1) ---
+addons/vrm/
+addons/Godot-MToon-Shader/
