@@ -29,7 +29,7 @@ trajes = Array[Dictionary]([{
 }
 }])
 pecas = {
-"cabelo": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m05", "cabelo_m06", "cabelo_m07", "cabelo_m11"],
+"cabelo": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m05", "cabelo_m07"],
 "calcado": ["calcado_f02", "calcado_f03", "calcado_f04", "calcado_m02", "calcado_m03"]
 }
 paletas = {

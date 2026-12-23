@@ -42,7 +42,7 @@ trajes = Array[Dictionary]([{
 "peso": 1.0
 }])
 sempre = PackedStringArray("cabelo", "calcado")
-fora_do_sorteio = PackedStringArray("cabelo_m08", "cabelo_m09", "cabelo_m10", "cima_m01", "cima_m02", "baixo_m04", "baixo_m05", "baixo_m06", "vestido_m01", "vestido_m02", "vestido_m03", "vestido_m04", "vestido_m05", "conjunto_m04", "conjunto_m05", "calcado_m04")
+fora_do_sorteio = PackedStringArray("cabelo_m06", "cabelo_m08", "cabelo_m09", "cabelo_m10", "cabelo_m11", "cima_m01", "cima_m02", "baixo_m04", "baixo_m05", "baixo_m06", "vestido_m01", "vestido_m02", "vestido_m03", "vestido_m04", "vestido_m05", "conjunto_m04", "conjunto_m05", "calcado_m04")
 alvos_de_cor = PackedStringArray("pele", "cabelo", "olhos", "sobrancelha", "roupa")
 materiais_de_cor = {
 "cabelo": "_HAIR",
