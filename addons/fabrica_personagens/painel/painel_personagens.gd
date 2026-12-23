@@ -20,9 +20,12 @@ const Comparador := preload("comparador.gd")
 const Dna := preload("../nucleo/dna.gd")
 const Colecao := preload("../nucleo/colecao.gd")
 const EstudioFotos := preload("estudio_fotos.gd")
+const Regiao := preload("../nucleo/regiao.gd")
+const Ficha := preload("../nucleo/ficha.gd")
 
 const TEXTO_NENHUMA := "(nenhuma)"
 const TEXTO_LIVRE := "Livre (qualquer peça)"
+const TEXTO_SEM_REGIAO := "(sem região)"
 const LADO_MINIATURA := 96
 ## Sorteios guardados; passando disto, o mais antigo sai.
 const LIMITE_DO_HISTORICO := 100
@@ -45,6 +48,7 @@ var estudio: EstudioFotos
 
 var _bases: Array[PerfilDeBase] = []
 var _perfis_de_sorteio: Array[PerfilDeSorteio] = []
+var _regioes: Array[Regiao] = []
 var _perfil: PerfilDeBase
 var _catalogo: CatalogoPecas
 ## Um por base: guarda as peças já lidas ao trocar de base e voltar.
@@ -73,7 +77,10 @@ var _fotografando := false
 
 var _lista_bases: OptionButton
 var _lista_perfis: OptionButton
+var _lista_regioes: OptionButton
 var _campo_nome: LineEdit
+## campo da ficha -> {texto, trava}
+var _linhas_ficha: Dictionary[String, Dictionary] = {}
 var _campo_semente: LineEdit
 var _caixa_pecas: VBoxContainer
 var _caixa_cores: VBoxContainer
@@ -145,6 +152,10 @@ func ao_abrir() -> void:
 	_lista_perfis.add_item(TEXTO_LIVRE)
 	for perfil_npc: PerfilDeSorteio in _perfis_de_sorteio:
 		_lista_perfis.add_item(perfil_npc.nome)
+	_regioes = Configuracao.carregar_regioes()
+	_lista_regioes.add_item(TEXTO_SEM_REGIAO)
+	for regiao: Regiao in _regioes:
+		_lista_regioes.add_item(regiao.nome)
 	var falta := CarregadorModelo.falta_importador()
 	if not falta.is_empty():
 		_dizer(falta)
@@ -163,10 +174,11 @@ func mostrar_quedas(relatorios: PackedStringArray, pasta: String) -> void:
 func nova_receita(perfil: PerfilDeBase) -> void:
 	var nova := ReceitaNpc.new()
 	nova.usar_base(perfil)
-	# O perfil de sorteio continua escolhido: quem está fazendo guardas faz mais guardas.
+	# Perfil e região continuam escolhidos: quem está fazendo guardas do litoral faz mais deles.
 	if receita != null:
 		nova.perfil = receita.perfil
 		nova.classe = receita.classe
+		nova.regiao = receita.regiao
 	_abrir_documento("Nova receita", nova, "")
 
 
@@ -330,13 +342,16 @@ func sortear_com(semente: int) -> void:
 	if receita == null or not _catalogo.erro.is_empty():
 		return
 	var perfil_npc := _perfil_de_sorteio(receita.perfil, receita.classe)
-	_mudar("Sortear", Sorteador.sortear(receita, semente, _catalogo, perfil_npc))
+	var regiao := _regiao(receita.regiao)
+	_mudar("Sortear", Sorteador.sortear(receita, semente, _catalogo, perfil_npc, regiao))
 	_historico.adicionar(codigo_dna(), receita.para_dicionario())
 	_atualizar_listas()
 	if not _historico.erro.is_empty():
 		_dizer(_historico.erro)
 	if perfil_npc == null and not receita.perfil.is_empty():
 		_dizer("Não conheço o perfil \"%s\": sorteei livre" % receita.perfil)
+	if regiao == null and not receita.regiao.is_empty():
+		_dizer("Não conheço a região \"%s\": sorteei sem ela" % receita.regiao)
 
 
 ## Só orienta os próximos sorteios; o NPC da tela não muda. Id vazio = livre.
@@ -345,6 +360,37 @@ func escolher_perfil(id: String, classe: String = "") -> void:
 	nova.perfil = id
 	nova.classe = classe
 	_mudar("Mudar o perfil", nova)
+
+
+## Como o perfil: só orienta os próximos sorteios. Id vazio = sem região.
+func escolher_regiao(id: String) -> void:
+	var nova := _copia()
+	nova.regiao = id
+	_mudar("Mudar a região", nova)
+
+
+## Escrever na ficha trava o campo, para o sorteio não apagar o que foi escrito; apagar tudo destrava.
+func escrever_ficha(campo: String, texto: String) -> void:
+	if receita == null:
+		return
+	var nova := _copia()
+	nova.ficha[campo] = texto
+	nova.travar(ReceitaNpc.trava_de_ficha(campo), not texto.is_empty())
+	_mudar("Mudar a ficha: " + campo, nova, _documento, true)
+
+
+## Preenche só os campos vazios, com o que a semente do NPC dá.
+func preencher_ficha() -> void:
+	if receita == null:
+		return
+	var nova := _copia()
+	var sorteada := nova.ficha.duplicate()
+	Ficha.sortear(sorteada, PackedStringArray(), nova.semente, _perfil.sexo,
+		_perfil_de_sorteio(nova.perfil, nova.classe), Configuracao.carregar_banco_de_ficha())
+	for campo: String in Ficha.CAMPOS:
+		if nova.ficha.get(campo, "").is_empty():
+			nova.ficha[campo] = sorteada.get(campo, "")
+	_mudar("Preencher a ficha", nova)
 
 
 ## O código DNA do NPC que está na tela.
@@ -419,11 +465,16 @@ func tirar_folha(sementes: PackedInt64Array = PackedInt64Array()) -> String:
 		for i: int in FOTOS_DA_FOLHA:
 			sementes.append(_sorte.randi())
 	var modelo := _copia()
-	modelo.ficha = {"nome": "", "profissao": "", "frase": ""}
+	# Cada NPC da folha ganha nome e frase dele; a profissão travada continua valendo.
+	for campo: String in ["nome", "frase"]:
+		modelo.ficha[campo] = ""
+		modelo.travar(ReceitaNpc.trava_de_ficha(campo), false)
 	var perfil := _perfil
 	var montador := _montador(perfil)
 	var perfil_npc := _perfil_de_sorteio(modelo.perfil, modelo.classe)
-	var titulo := "%s · %s · travas: %s" % [perfil.nome, perfil_npc.nome if perfil_npc != null else "Livre",
+	var regiao := _regiao(modelo.regiao)
+	var titulo := "%s · %s · %s · travas: %s" % [perfil.nome, perfil_npc.nome if perfil_npc != null else "Livre",
+		regiao.nome if regiao != null else TEXTO_SEM_REGIAO,
 		", ".join(modelo.travas) if not modelo.travas.is_empty() else "nenhuma"]
 	var linhas := PackedStringArray([titulo,
 		"Para trazer um NPC da folha: cole o DNA no campo DNA da aba Personagens e aperte Enter.", ""])
@@ -431,18 +482,19 @@ func tirar_folha(sementes: PackedInt64Array = PackedInt64Array()) -> String:
 	_ocupar_estudio(true)
 	for i: int in sementes.size():
 		_dizer("Foto %d de %d..." % [i + 1, sementes.size()])
-		var npc: ReceitaNpc = Sorteador.sortear(modelo, sementes[i], montador.catalogo, perfil_npc)
+		var npc: ReceitaNpc = Sorteador.sortear(modelo, sementes[i], montador.catalogo, perfil_npc, regiao)
 		var personagem := montador.montar(npc)
 		var foto: Image = null
 		if personagem != null:
-			foto = await estudio.foto_corpo(personagem, perfil, "%02d · semente %d" % [i + 1, npc.semente])
+			foto = await estudio.foto_corpo(personagem, perfil, "%02d · %s · %d" % [i + 1, npc.ficha["nome"], npc.semente])
 		if foto == null:
 			estudio.limpar()
 			_ocupar_estudio(false)
 			_dizer("Não consegui fotografar o NPC %d; a folha não foi salva" % (i + 1))
 			return ""
 		fotos.append(foto)
-		linhas.append("%02d  semente %d  %s" % [i + 1, npc.semente, ", ".join(PackedStringArray(npc.pecas.values()))])
+		linhas.append("%02d  semente %d  %s, %s  %s" % [i + 1, npc.semente, npc.ficha["nome"], npc.ficha["profissao"],
+			", ".join(PackedStringArray(npc.pecas.values()))])
 		linhas.append("    %s" % Dna.codificar(npc, _bases))
 	estudio.limpar()
 	_ocupar_estudio(false)
@@ -704,6 +756,13 @@ func _perfil_de_sorteio(id: String, classe: String) -> PerfilDeSorteio:
 	return null
 
 
+func _regiao(id: String) -> Regiao:
+	for regiao: Regiao in _regioes:
+		if regiao.id == id:
+			return regiao
+	return null
+
+
 func _perfil_de(id: String) -> PerfilDeBase:
 	for perfil: PerfilDeBase in _bases:
 		if perfil.id == id:
@@ -741,8 +800,19 @@ func _atualizar_controles() -> void:
 	else:
 		# -1 (nada marcado) para um perfil que este plugin não conhece.
 		_lista_perfis.select(0 if receita.perfil.is_empty() else -1)
-	if _campo_nome.text != receita.ficha["nome"]:
-		_campo_nome.text = receita.ficha["nome"]
+	var regiao := _regiao(receita.regiao)
+	if regiao != null:
+		_lista_regioes.select(_regioes.find(regiao) + 1)
+	else:
+		_lista_regioes.select(0 if receita.regiao.is_empty() else -1)
+	for campo: String in _linhas_ficha:
+		var caixa: LineEdit = _linhas_ficha[campo]["texto"]
+		var texto: String = receita.ficha.get(campo, "")
+		# Só quando muda: repor o texto levaria o cursor para o começo enquanto se digita.
+		if caixa.text != texto:
+			caixa.text = texto
+		caixa.tooltip_text = texto
+		_marcar_trava(_linhas_ficha[campo]["trava"], receita.travado(ReceitaNpc.trava_de_ficha(campo)))
 	_campo_semente.text = str(receita.semente)
 	_campo_dna.text = codigo_dna()
 	_marcar_favorito()
@@ -838,10 +908,20 @@ func _montar_coluna() -> void:
 			escolher_perfil(_perfis_de_sorteio[i - 1].id, _perfis_de_sorteio[i - 1].classe))
 	linha_perfil.add_child(_lista_perfis)
 
-	_campo_nome = LineEdit.new()
-	_campo_nome.placeholder_text = "Nome do NPC"
-	_campo_nome.text_changed.connect(_mudar_nome)
-	coluna.add_child(_campo_nome)
+	var linha_regiao := HBoxContainer.new()
+	coluna.add_child(linha_regiao)
+	var rotulo_regiao := Label.new()
+	rotulo_regiao.text = "Região"
+	linha_regiao.add_child(rotulo_regiao)
+	_lista_regioes = OptionButton.new()
+	_lista_regioes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lista_regioes.tooltip_text = "Orienta as cores do próximo sorteio"
+	_lista_regioes.item_selected.connect(func(i: int) -> void:
+		if receita != null:
+			escolher_regiao("" if i == 0 else _regioes[i - 1].id))
+	linha_regiao.add_child(_lista_regioes)
+
+	_campo_nome = _linha_de_ficha(coluna, "nome", "Nome do NPC")
 
 	var linha_semente := HBoxContainer.new()
 	coluna.add_child(linha_semente)
@@ -869,6 +949,21 @@ func _montar_coluna() -> void:
 	var conteudo := VBoxContainer.new()
 	conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rolagem.add_child(conteudo)
+
+	var aba_ficha := VBoxContainer.new()
+	aba_ficha.name = "Ficha"
+	abas.add_child(aba_ficha)
+	_linha_de_ficha(aba_ficha, "profissao", "Profissão")
+	_linha_de_ficha(aba_ficha, "frase", "Frase curta")
+	var preencher := Button.new()
+	preencher.text = "Preencher o que falta"
+	preencher.tooltip_text = "Completa nome, profissão e frase vazios pela semente do NPC"
+	preencher.pressed.connect(preencher_ficha)
+	aba_ficha.add_child(preencher)
+	var explicacao := Label.new()
+	explicacao.text = "Sortear troca a ficha, menos o que estiver travado. O que você escreve fica travado."
+	explicacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	aba_ficha.add_child(explicacao)
 
 	_lista_historico = _criar_lista_de_npcs("Voltar a este sorteio")
 	_lista_historico.name = "Histórico"
@@ -1090,12 +1185,18 @@ func _miniatura(peca: CatalogoPecas.Peca, perfil: PerfilDeBase = _perfil) -> Tex
 	return textura
 
 
-func _mudar_nome(texto: String) -> void:
-	if receita == null:
-		return
-	var nova := _copia()
-	nova.ficha["nome"] = texto
-	_mudar("Mudar o nome", nova, _documento, true)
+## Cadeado e caixa de texto de um campo da ficha.
+func _linha_de_ficha(pai: Control, campo: String, dica: String) -> LineEdit:
+	var linha := HBoxContainer.new()
+	pai.add_child(linha)
+	var trava := _botao_de_trava(linha, ReceitaNpc.trava_de_ficha(campo))
+	var caixa := LineEdit.new()
+	caixa.placeholder_text = dica
+	caixa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caixa.text_changed.connect(func(texto: String) -> void: escrever_ficha(campo, texto))
+	linha.add_child(caixa)
+	_linhas_ficha[campo] = {"texto": caixa, "trava": trava}
+	return caixa
 
 
 func _semente_digitada(texto: String) -> void:

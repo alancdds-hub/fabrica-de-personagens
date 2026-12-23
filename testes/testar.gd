@@ -257,6 +257,27 @@ func _testar_painel(bases: Array[PerfilDeBase]) -> void:
 	painel.usar_lado(0)
 	_ok(npc.call() == guardado, "usar um NPC da outra base")
 
+	# Ficha e região na aba.
+	painel.nova_receita(bases[0])
+	painel.escolher_regiao("litoral")
+	painel.sortear_com(31)
+	var sorteado: Dictionary = npc.call()
+	_ok(sorteado["regiao"] == "litoral" and not sorteado["ficha"]["nome"].is_empty()
+		and painel._campo_nome.text == sorteado["ficha"]["nome"]
+		and painel._linhas_ficha["frase"]["texto"].text == sorteado["ficha"]["frase"], "ficha sorteada nos campos")
+	painel.escrever_ficha("nome", "Ana")
+	_ok(painel.receita.travado("ficha:nome") and painel._linhas_ficha["nome"]["trava"].button_pressed,
+		"escrever trava o campo")
+	painel.sortear_com(32)
+	_ok(painel.receita.ficha["nome"] == "Ana" and painel.receita.ficha["frase"] != "", "o sorteio não apaga o escrito")
+	painel.escrever_ficha("nome", "")
+	_ok(not painel.receita.travado("ficha:nome"), "apagar destrava")
+	painel.preencher_ficha()
+	_ok(painel.receita.ficha["nome"] == Sorteador.sortear(painel.receita, 32, painel._catalogo).ficha["nome"],
+		"preencher usa a semente do NPC")
+	painel.nova_receita(bases[1])
+	_ok(painel.receita.regiao == "litoral" and painel.receita.ficha["nome"].is_empty(), "a região continua, a ficha não")
+
 	painel.free()
 	_apagar_pasta(pasta)
 	_blocos_terminados += 1
