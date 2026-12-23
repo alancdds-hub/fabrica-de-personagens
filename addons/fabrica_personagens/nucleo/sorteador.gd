@@ -179,6 +179,17 @@ static func _ids(catalogo: CatalogoPecas, encaixe: String) -> PackedStringArray:
 	return ids
 
 
+## Tudo o que o sorteio pode pôr num encaixe com este perfil, somando as listas dos trajes e a geral.
+## Sem perfil, ou sem nada dele nesta base, todas as peças do sorteio. Usado pelas variações do lote.
+static func opcoes_de_peca(catalogo: CatalogoPecas, encaixe: String, perfil_npc: PerfilDeSorteio) -> PackedStringArray:
+	var permitidas := []
+	if perfil_npc != null:
+		permitidas.append_array(perfil_npc.pecas.get(encaixe, []))
+		for traje: Dictionary in perfil_npc.trajes:
+			permitidas.append_array(traje.get("pecas", {}).get(encaixe, []))
+	return _ids_do_perfil(catalogo, encaixe, {encaixe: permitidas})
+
+
 ## Os ids da lista que o perfil permite no encaixe; sem lista (ou sem nenhum desta base), todos.
 static func _ids_do_perfil(catalogo: CatalogoPecas, encaixe: String, permitidas: Dictionary) -> PackedStringArray:
 	var todos := _ids(catalogo, encaixe)

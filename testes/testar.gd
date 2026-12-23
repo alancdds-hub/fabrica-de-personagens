@@ -17,6 +17,7 @@ const Painel := preload("res://addons/fabrica_personagens/painel/painel_personag
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 const Ficha := preload("res://addons/fabrica_personagens/nucleo/ficha.gd")
 const Regiao := preload("res://addons/fabrica_personagens/nucleo/regiao.gd")
+const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
 
 var _falhas := 0
 var _total := 0
@@ -33,6 +34,7 @@ func _initialize() -> void:
 	_testar_comandos(bases)
 	_testar_fotos(bases)
 	_testar_ficha(bases)
+	_testar_lote(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -40,7 +42,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 8 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 9 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -567,6 +569,158 @@ func _testar_ficha(bases: Array[PerfilDeBase]) -> void:
 			var esperada := livre.ficha.duplicate()
 			esperada[campo] = "escrito à mão"
 			_ok(travada.ficha == esperada and travada.pecas == livre.pecas, "%s travado: %s" % [campo, travada.ficha])
+	_blocos_terminados += 1
+
+
+## O núcleo do lote, sem aba: repetição pela semente, sem repetidos, travas, variações e gravação.
+func _testar_lote(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_blocos_terminados += 1
+		return
+	var dados := func(lista: Array[ReceitaNpc]) -> Array:
+		return lista.map(func(r: ReceitaNpc) -> Dictionary: return r.para_dicionario())
+	var pedido := {"quantidade": 100, "semente": 5, "perfil": "campones", "regiao": "floresta"}
+	var inicio := Time.get_ticks_usec()
+	var lote := Lote.new()
+	var cem := lote.gerar(pedido)
+	print("Lote de 100 receitas, sem aba: %.0f ms" % ((Time.get_ticks_usec() - inicio) / 1000.0))
+	var assinaturas := {}
+	var nomes := {}
+	var erradas: Array[String] = []
+	var montadores := {}
+	for base: PerfilDeBase in bases:
+		montadores[base.id] = Montador.new(_catalogo_de(base))
+	for i: int in cem.size():
+		var r := cem[i]
+		assinaturas[Lote.assinatura(r)] = true
+		nomes[r.sexo + r.ficha["nome"]] = true
+		if r.sexo != ["f", "m"][i % 2] or r.perfil != "campones" or r.regiao != "floresta":
+			erradas.append("sexo, perfil ou região no %d" % i)
+		var base: PerfilDeBase = bases.filter(func(b: PerfilDeBase) -> bool: return b.id == r.base)[0]
+		var vazia := ReceitaNpc.new()
+		vazia.usar_base(base)
+		vazia.perfil = r.perfil
+		vazia.regiao = r.regiao
+		var de_novo: ReceitaNpc = Sorteador.sortear(vazia, r.semente, _catalogo_de(base),
+			lote.perfil_de_sorteio("campones", ""), lote.regiao_de("floresta"))
+		if de_novo.para_dicionario() != r.para_dicionario():
+			erradas.append("a semente do %d não recria o NPC" % i)
+		if i < 12:
+			var npc: Node3D = montadores[r.base].montar(r)
+			if npc == null or not montadores[r.base].avisos.is_empty():
+				erradas.append("montar o %d: %s" % [i, montadores[r.base].avisos])
+			if npc != null:
+				npc.free()
+	_ok(cem.size() == 100 and erradas.is_empty(), "lote de 100: %d feitos, %s" % [cem.size(), erradas.slice(0, 3)])
+	_ok(assinaturas.size() == 100, "sem repetidos: %d" % assinaturas.size())
+	_ok(nomes.size() == 100, "sem nome repetido: %d" % nomes.size())
+	_ok(dados.call(Lote.new().gerar(pedido)) == dados.call(cem), "a mesma semente repete o lote")
+	var dez := pedido.duplicate()
+	dez["quantidade"] = 10
+	_ok(dados.call(Lote.new().gerar(dez)) == dados.call(cem).slice(0, 10), "10 são os primeiros de 100")
+	var outro := pedido.duplicate()
+	outro["semente"] = 6
+	_ok(dados.call(Lote.new().gerar(outro)) != dados.call(cem), "outra semente, outro lote")
+	_ok(lote.gerar(dez).all(func(r: ReceitaNpc) -> bool: return not assinaturas.has(Lote.assinatura(r))),
+		"o mesmo objeto não repete entre pedidos")
+	for ruim: Dictionary in [{"perfil": "pirata"}, {"regiao": "lua"}, {"sexo": "x"}]:
+		var q := Lote.new()
+		ruim["quantidade"] = 3
+		_ok(q.gerar(ruim).is_empty() and not q.erro.is_empty(), "pedido errado: %s" % q.erro)
+	_ok(Lote.new().gerar({"quantidade": 30}).size() == 30, "só a quantidade já serve")
+
+	# Travas do modelo: peça só na mesma base, cor nas duas, nome nunca.
+	var s := bases[0].sexo
+	var modelo: ReceitaNpc = ReceitaNpc.de_dicionario({"base": bases[0].id, "sexo": s,
+		"pecas": {"cabelo": "cabelo_%s05" % s}, "cores": {"roupa": "#123456"},
+		"ficha": {"nome": "Ana", "profissao": "padeira"},
+		"travas": ["cabelo", "cor:roupa", "ficha:nome", "ficha:profissao"]})
+	var travados := Lote.new().gerar({"quantidade": 30, "semente": 1, "modelo": modelo})
+	var respeita := func(r: ReceitaNpc) -> bool:
+		var cabelo: bool = r.base != bases[0].id or r.pecas["cabelo"] == "cabelo_%s05" % s
+		return cabelo and r.cores["roupa"] == Color("#123456") and r.ficha["profissao"] == "padeira"
+	_ok(travados.size() == 30 and travados.all(respeita), "travas do modelo no lote")
+	_ok(travados.any(func(r: ReceitaNpc) -> bool: return r.ficha["nome"] != "Ana"), "o nome travado não se copia")
+
+	# Tudo travado: só há um NPC diferente, e o lote para em vez de repetir.
+	var tudo: ReceitaNpc = Sorteador.sortear(modelo, 3, _catalogo_de(bases[0]))
+	for encaixe: String in bases[0].encaixes:
+		tudo.travar(encaixe, true)
+	for alvo: String in bases[0].alvos_de_cor:
+		tudo.travar(ReceitaNpc.trava_de_cor(alvo), true)
+	_ok(Lote.new().gerar({"quantidade": 10, "sexo": s, "modelo": tudo}).size() == 1, "lote esgotado para")
+
+	# Variações vizinhas.
+	for original: ReceitaNpc in [cem[0], cem[1], Sorteador.sortear(modelo, 9, _catalogo_de(bases[0]))]:
+		var v := Lote.new()
+		_ok(v.iniciar_variacoes(original, 12, 4), "variações: " + v.erro)
+		var lista: Array[ReceitaNpc] = []
+		var proxima := v.proximo()
+		while proxima != null:
+			lista.append(proxima)
+			proxima = v.proximo()
+		var vistas := {Lote.assinatura(original): true}
+		var ruins: Array[String] = []
+		var antes := original.para_dicionario()
+		for r: ReceitaNpc in lista:
+			var depois := r.para_dicionario()
+			vistas[Lote.assinatura(r)] = true
+			var mudou := 0
+			for encaixe: String in bases[0].encaixes:
+				mudou += int(r.pecas.get(encaixe) != original.pecas.get(encaixe))
+			for alvo: String in ["cabelo", "roupa"]:
+				mudou += int(depois["cores"].get(alvo) != antes["cores"].get(alvo))
+			if mudou < 1 or mudou > 2:
+				ruins.append("mudou %d coisas" % mudou)
+			if r.base != original.base or r.ficha != original.ficha or depois["cores"].get("pele") != antes["cores"].get("pele") \
+					or depois["cores"].get("olhos") != antes["cores"].get("olhos") or r.pecas.size() != original.pecas.size():
+				ruins.append("mudou o que não devia")
+			for chave: String in original.travas:
+				var alvo := chave.trim_prefix("cor:")
+				if chave.begins_with("cor:") and depois["cores"].get(alvo) != antes["cores"].get(alvo):
+					ruins.append("cor travada " + alvo)
+				elif not chave.contains(":") and r.pecas.get(chave) != original.pecas.get(chave):
+					ruins.append("peça travada " + chave)
+			var montador: Montador = montadores[r.base]
+			var npc: Node3D = montador.montar(r)
+			if npc == null or not montador.avisos.is_empty():
+				ruins.append("aviso %s" % montador.avisos)
+			if npc != null:
+				npc.free()
+		_ok(lista.size() == 12 and vistas.size() == 13, "12 variações diferentes: %d" % lista.size())
+		_ok(ruins.is_empty(), "variações: %s" % [ruins.slice(0, 3)])
+		var w := Lote.new()
+		w.iniciar_variacoes(original, 12, 4)
+		var repetidas: Array[ReceitaNpc] = []
+		for i: int in 12:
+			repetidas.append(w.proximo())
+		_ok(dados.call(repetidas) == dados.call(lista), "variações repetem com a semente")
+	var presa := Lote.new()
+	_ok(not presa.iniciar_variacoes(tudo, 5, 1) and not presa.erro.is_empty() and presa.proximo() == null,
+		"tudo travado não varia")
+
+	# Gravar sem passar por cima.
+	var pasta := _pasta_de_teste("lote")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	var tres: Array[ReceitaNpc] = [cem[0], cem[0], cem[2]]
+	tres[2] = ReceitaNpc.de_dicionario(cem[2].para_dicionario())
+	tres[2].ficha["nome"] = ""
+	var gravado := Lote.salvar(tres, pasta)
+	var caminhos: PackedStringArray = gravado["caminhos"]
+	_ok(gravado["erro"].is_empty() and caminhos.size() == 3 and caminhos[0] != caminhos[1]
+		and caminhos[1].ends_with("_2.npc.json") and caminhos[2].get_file().begins_with("campones_"),
+		"nomes de arquivo: %s" % [caminhos])
+	for i: int in caminhos.size():
+		var lida: ReceitaNpc = ReceitaNpc.carregar(caminhos[i])
+		_ok(lida != null and lida.para_dicionario() == tres[i].para_dicionario(), "a receita salva abre igual")
+	_apagar_pasta(pasta)
+
+	# Filtros.
+	var um := cem[0].para_dicionario()
+	_ok(Lote.passa(um, {}) and Lote.passa(um, {"sexo": "f", "cabelo": um["pecas"]["cabelo"],
+		"traje": Lote.traje(um["pecas"]), "texto": um["ficha"]["nome"].to_upper()}), "filtro que serve")
+	for fora: Dictionary in [{"sexo": "m"}, {"cabelo": "cabelo_x"}, {"traje": "outro"}, {"texto": "zzz"}]:
+		_ok(not Lote.passa(um, fora), "filtro que não serve: %s" % fora)
 	_blocos_terminados += 1
 
 
