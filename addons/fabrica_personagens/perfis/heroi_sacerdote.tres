@@ -36,3 +36,6 @@ paletas = {
 "cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.851, 0.702, 0.4235, 1, 0.9412, 0.8667, 0.6706, 1, 0.6667, 0.651, 0.6471, 1),
 "roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.9373, 0.8863, 0.7765, 1, 0.5608, 0.651, 0.8, 1)
 }
+profissoes_f = PackedStringArray("curandeira", "sacerdotisa", "noviça", "capelã", "peregrina", "herborista", "zeladora do santuário", "monja")
+profissoes_m = PackedStringArray("curandeiro", "sacerdote", "noviço", "capelão", "peregrino", "herborista", "zelador do santuário", "monge")
+frases = PackedStringArray("Que a sua estrada seja leve.", "Sente-se, deixe-me ver esse ferimento.", "Chá de camomila resolve metade dos males.", "O sino toca para todos.", "Quem escuta com calma já ajuda.", "Guardei pão para quem chegar tarde.", "A fé move montanhas, mas leve botas.", "Acendi uma vela pela sua viagem.", "Nenhuma porta aqui fica trancada.", "Descanse; o mundo espera até amanhã.")

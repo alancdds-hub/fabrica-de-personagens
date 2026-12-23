@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/regiao.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "montanha"
+nome = "Montanha"
+ordem = 3
+paletas = {
+"roupa": PackedColorArray(0.651, 0.651, 0.651, 1, 0.4667, 0.4431, 0.4941, 1, 0.6118, 0.5333, 0.4706, 1, 0.6902, 0.3765, 0.3529, 1, 0.4863, 0.5412, 0.6471, 1, 0.851, 0.8235, 0.7725, 1),
+"cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.5765, 0.3765, 0.2353, 1, 0.6588, 0.2706, 0.1647, 1, 0.6667, 0.651, 0.6471, 1, 0.9412, 0.8667, 0.6706, 1),
+"olhos": PackedColorArray(0.4902, 0.4902, 0.5333, 1, 0.498, 0.6392, 0.7412, 1, 0.5412, 0.3529, 0.2039, 1, 0.3608, 0.251, 0.1922, 1)
+}

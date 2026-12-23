@@ -30,3 +30,6 @@ paletas = {
 "cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.6588, 0.2706, 0.1647, 1, 0.7882, 0.4706, 0.2275, 1, 0.851, 0.702, 0.4235, 1, 0.6667, 0.651, 0.6471, 1),
 "roupa": PackedColorArray(0.9373, 0.8863, 0.7765, 1, 0.8235, 0.6706, 0.5216, 1, 0.6392, 0.7098, 0.5137, 1, 0.7098, 0.6039, 0.4863, 1, 0.651, 0.651, 0.651, 1)
 }
+profissoes_f = PackedStringArray("lavradora", "pastora de cabras", "ordenhadora", "apicultora", "hortelã", "moleira", "lenhadora", "criadora de galinhas", "ceifeira", "vindimadora", "queijeira")
+profissoes_m = PackedStringArray("lavrador", "pastor de cabras", "ordenhador", "apicultor", "hortelão", "moleiro", "lenhador", "criador de porcos", "ceifeiro", "vindimador", "queijeiro")
+frases = PackedStringArray("A chuva vem aí, meu joelho não mente.", "Quem planta cedo janta tranquilo.", "Viu por aí uma cabra teimosa?", "A colheita deste ano promete.", "O galo cantou, já é tarde.", "Terra boa se conhece pelo cheiro.", "Leve uns ovos, estão fresquinhos.", "Depois da feira eu descanso. Talvez.", "A enxada não reclama, eu também não.", "Meu avô já plantava neste chão.")

@@ -58,6 +58,11 @@ static func trava_de_cor(alvo: String) -> String:
 	return "cor:" + alvo
 
 
+## Nome da trava de um campo da ficha.
+static func trava_de_ficha(campo: String) -> String:
+	return "ficha:" + campo
+
+
 func travado(chave: String) -> bool:
 	return travas.has(chave)
 

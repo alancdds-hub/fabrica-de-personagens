@@ -4,12 +4,16 @@ extends RefCounted
 
 const PerfilDeBase := preload("perfil_de_base.gd")
 const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
+const Regiao := preload("regiao.gd")
+const BancoDeFicha := preload("banco_de_ficha.gd")
 
 const PASTA_PERSONAGENS := "fabrica_personagens/pastas/personagens"
 const PASTA_RECEITAS := "fabrica_personagens/pastas/receitas"
 const PASTA_FOTOS := "fabrica_personagens/pastas/fotos"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
+const PASTA_REGIOES := "res://addons/fabrica_personagens/regioes"
+const ARQUIVO_BANCO_DE_FICHA := "res://addons/fabrica_personagens/fichas/banco.tres"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
 	PASTA_RECEITAS: "res://receitas",
@@ -61,3 +65,19 @@ static func carregar_perfis_de_sorteio() -> Array[PerfilDeSorteio]:
 				lista.append(perfil)
 	lista.sort_custom(func(a: PerfilDeSorteio, b: PerfilDeSorteio) -> bool: return a.ordem < b.ordem)
 	return lista
+
+
+## As regiões, na ordem do painel.
+static func carregar_regioes() -> Array[Regiao]:
+	var lista: Array[Regiao] = []
+	for arquivo: String in ResourceLoader.list_directory(PASTA_REGIOES):
+		if arquivo.get_extension() == "tres":
+			var regiao := load(PASTA_REGIOES.path_join(arquivo)) as Regiao
+			if regiao != null:
+				lista.append(regiao)
+	lista.sort_custom(func(a: Regiao, b: Regiao) -> bool: return a.ordem < b.ordem)
+	return lista
+
+
+static func carregar_banco_de_ficha() -> BancoDeFicha:
+	return load(ARQUIVO_BANCO_DE_FICHA) as BancoDeFicha

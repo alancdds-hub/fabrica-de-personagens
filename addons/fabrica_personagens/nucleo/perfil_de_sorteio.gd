@@ -1,7 +1,7 @@
 @tool
 extends Resource
-## Orienta o sorteio para um tipo de NPC (camponês, guarda, herói mago...): que peças e que cores
-## combinam. Um .tres por perfil em addons/fabrica_personagens/perfis/.
+## Orienta o sorteio para um tipo de NPC (camponês, guarda, herói mago...): que peças, cores,
+## profissões e frases combinam. Um .tres por perfil em addons/fabrica_personagens/perfis/.
 ##
 ## Os ids das peças de todas as bases ficam juntos; cada base usa só os que o catálogo dela tem. As
 ## travas e o fora_do_sorteio da base continuam valendo. O sorteio está em sorteador.gd.
@@ -20,3 +20,8 @@ extends Resource
 @export var pecas: Dictionary = {}
 ## alvo -> PackedColorArray. Alvo fora daqui usa a paleta da base.
 @export var paletas: Dictionary = {}
+## Ficha de quem sai com este perfil. Vazio = as listas do "Livre" (fichas/banco.tres).
+@export var profissoes_f: PackedStringArray = []
+@export var profissoes_m: PackedStringArray = []
+## Sem marca de gênero: a mesma lista serve para os dois.
+@export var frases: PackedStringArray = []

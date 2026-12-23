@@ -15,6 +15,8 @@ const Dna := preload("res://addons/fabrica_personagens/nucleo/dna.gd")
 const Colecao := preload("res://addons/fabrica_personagens/nucleo/colecao.gd")
 const Painel := preload("res://addons/fabrica_personagens/painel/painel_personagens.gd")
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
+const Ficha := preload("res://addons/fabrica_personagens/nucleo/ficha.gd")
+const Regiao := preload("res://addons/fabrica_personagens/nucleo/regiao.gd")
 
 var _falhas := 0
 var _total := 0
@@ -30,6 +32,7 @@ func _initialize() -> void:
 	_testar_modo_conversa(bases)
 	_testar_comandos(bases)
 	_testar_fotos(bases)
+	_testar_ficha(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -37,7 +40,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 7 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 8 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -464,6 +467,85 @@ func _testar_fotos(bases: Array[PerfilDeBase]) -> void:
 	_ok(folha.get_size() == Vector2i(1800, 2560), "folha de 20 em 5 x 4: %s" % folha.get_size())
 	_ok(folha.get_pixel(1799, 2559).is_equal_approx(fotos[19].get_pixel(0, 0)), "a última foto no canto")
 	_ok(Configuracao.pasta_fotos() == "res://fotos_npcs", "pasta padrão das fotos")
+	_blocos_terminados += 1
+
+
+## Ficha sorteada e regiões. As amostras de DNA são de antes de existirem: têm de abrir iguais.
+func _testar_ficha(bases: Array[PerfilDeBase]) -> void:
+	var antigos: Array[Dictionary] = [
+		{"codigo": "DNA1-AQ52cm9pZF9mZW1pbmlubwAAAAAAAAtDb25jZWnDp8OjbwQADQMCBAYFAh9fPSvZs2yKWjTZs2zv4sZfAQ",
+			"pecas": {"baixo": "baixo_f06", "cabelo": "cabelo_f13", "calcado": "calcado_f02", "cima": "cima_f02"},
+			"cores": {"cabelo": "#d9b36c", "olhos": "#8a5a34", "pele": "#5f3d2b", "roupa": "#efe2c6", "sobrancelha": "#d9b36c"}},
+		{"codigo": "DNA1-AQ92cm9pZF9tYXNjdWxpbm8AAAAAAAALQ29uY2Vpw6fDo28EAAQDCAQDBQMfXz0r2bNsilo02bNs7-LGGPM",
+			"pecas": {"baixo": "baixo_m03", "cabelo": "cabelo_m04", "calcado": "calcado_m03", "cima": "cima_m08"},
+			"cores": {"cabelo": "#d9b36c", "olhos": "#8a5a34", "pele": "#5f3d2b", "roupa": "#efe2c6", "sobrancelha": "#d9b36c"}}]
+	for amostra: Dictionary in antigos:
+		var lido: ReceitaNpc = Dna.decodificar(amostra["codigo"], bases)["receita"]
+		_ok(lido != null and lido.para_dicionario()["pecas"] == amostra["pecas"]
+			and lido.para_dicionario()["cores"] == amostra["cores"] and lido.ficha["nome"] == "Conceição"
+			and lido.ficha["profissao"].is_empty(), "DNA antigo abre igual")
+
+	var banco := Configuracao.carregar_banco_de_ficha()
+	var perfis := Configuracao.carregar_perfis_de_sorteio()
+	var regioes := Configuracao.carregar_regioes()
+	_ok(regioes.map(func(r: Regiao) -> String: return r.id) == ["floresta", "litoral", "montanha"], "três regiões")
+	for lista: PackedStringArray in [banco.nomes_f, banco.nomes_m]:
+		var unicos := {}
+		for nome: String in lista:
+			unicos[nome] = true
+		_ok(lista.size() >= 80 and unicos.size() == lista.size(), "nomes sem repetido: %d" % lista.size())
+	for perfil_npc: PerfilDeSorteio in perfis:
+		_ok(perfil_npc.profissoes_f.size() >= 7 and perfil_npc.profissoes_m.size() >= 7
+			and perfil_npc.frases.size() >= 10, "%s tem profissões e frases próprias" % perfil_npc.nome)
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_blocos_terminados += 1
+		return
+
+	for perfil: PerfilDeBase in bases:
+		var catalogo := _catalogo_de(perfil)
+		var vazia := ReceitaNpc.new()
+		vazia.usar_base(perfil)
+		var todos: Array = [null]
+		todos.append_array(perfis)
+		var erradas: Array[String] = []
+		var nomes := {}
+		for perfil_npc: PerfilDeSorteio in todos:
+			for semente: int in 60:
+				var r: ReceitaNpc = Sorteador.sortear(vazia, semente, catalogo, perfil_npc)
+				nomes[r.ficha["nome"]] = true
+				for campo: String in Ficha.CAMPOS:
+					if not Ficha.opcoes(campo, perfil.sexo, perfil_npc, banco).has(r.ficha[campo]):
+						erradas.append("%s fora da lista: %s" % [campo, r.ficha])
+				if r.ficha != Sorteador.sortear(vazia, semente, catalogo, perfil_npc).ficha:
+					erradas.append("a ficha não repete")
+				for regiao: Regiao in regioes:
+					var na_regiao: ReceitaNpc = Sorteador.sortear(vazia, semente, catalogo, perfil_npc, regiao)
+					if na_regiao.pecas != r.pecas or na_regiao.ficha != r.ficha:
+						erradas.append("a região mexeu em peça ou ficha")
+					for alvo: String in perfil.alvos_de_cor:
+						if alvo == "sobrancelha":
+							continue
+						if regiao.paletas.has(alvo):
+							if not regiao.paletas[alvo].has(na_regiao.cores[alvo]):
+								erradas.append("cor de %s fora da região %s" % [alvo, regiao.id])
+						elif na_regiao.cores[alvo] != r.cores[alvo]:
+							erradas.append("a região %s não define %s e ele mudou" % [regiao.id, alvo])
+					if na_regiao.cores["sobrancelha"] != na_regiao.cores["cabelo"]:
+						erradas.append("sobrancelha na região")
+		_ok(erradas.is_empty(), "%s: ficha e região, %d problemas, ex.: %s" % [perfil.id, erradas.size(),
+			erradas.slice(0, 3)])
+		_ok(nomes.size() > 35, "%s: os nomes variam: %d" % [perfil.id, nomes.size()])
+
+		# Cada campo travado fica; os outros saem como sairiam sem a trava.
+		for campo: String in Ficha.CAMPOS:
+			var antes: ReceitaNpc = ReceitaNpc.de_dicionario(vazia.para_dicionario())
+			antes.ficha[campo] = "escrito à mão"
+			antes.travar(ReceitaNpc.trava_de_ficha(campo), true)
+			var livre: ReceitaNpc = Sorteador.sortear(vazia, 77, catalogo, perfis[0])
+			var travada: ReceitaNpc = Sorteador.sortear(antes, 77, catalogo, perfis[0])
+			var esperada := livre.ficha.duplicate()
+			esperada[campo] = "escrito à mão"
+			_ok(travada.ficha == esperada and travada.pecas == livre.pecas, "%s travado: %s" % [campo, travada.ficha])
 	_blocos_terminados += 1
 
 

@@ -1,7 +1,8 @@
 @tool
 extends RefCounted
-## Sorteia peças e cores pela semente: mesma semente + mesmo perfil de sorteio + mesmas travas (com o
-## que está travado) + mesmo catálogo = mesma receita. O que não está travado não influi no resultado.
+## Sorteia peças, cores e ficha pela semente: mesma semente + mesmo perfil de sorteio + mesma região +
+## mesmas travas (com o que está travado) + mesmo catálogo = mesma receita. O que não está travado não
+## influi no resultado.
 ## Sem perfil de sorteio ("Livre"), vale o sorteio da base.
 ##
 ## Cada encaixe e cada cor tira sempre um número do gerador, travado ou não. Assim, travar o cabelo
@@ -11,15 +12,18 @@ const PerfilDeBase := preload("perfil_de_base.gd")
 const CatalogoPecas := preload("catalogo_pecas.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
+const Regiao := preload("regiao.gd")
+const Ficha := preload("ficha.gd")
+const Configuracao := preload("configuracao.gd")
 
 ## O JSON não guarda inteiros maiores que 2^53; 32 bits sobram.
 const SEMENTE_MAXIMA := 4294967295
 
 
-## Devolve uma receita nova; a recebida não muda. O perfil de sorteio só diz o que pode sair: quem
-## grava "perfil" e "classe" na receita é quem chama.
+## Devolve uma receita nova; a recebida não muda. O perfil de sorteio e a região só dizem o que pode
+## sair: quem grava "perfil", "classe" e "regiao" na receita é quem chama.
 static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
-		perfil_npc: PerfilDeSorteio = null) -> ReceitaNpc:
+		perfil_npc: PerfilDeSorteio = null, regiao: Regiao = null) -> ReceitaNpc:
 	var perfil := catalogo.perfil
 	var nova: ReceitaNpc = ReceitaNpc.de_dicionario(receita.para_dicionario())
 	nova.avisos = receita.avisos.duplicate()
@@ -27,8 +31,25 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 	var rng := RandomNumberGenerator.new()
 	rng.seed = nova.semente
 	_sortear_pecas(nova, rng, catalogo, perfil_npc)
-	_sortear_cores(nova, rng, perfil, perfil_npc)
+	_sortear_cores(nova, rng, perfil, perfil_npc, regiao)
+	var fichas_travadas := PackedStringArray()
+	for campo: String in Ficha.CAMPOS:
+		if nova.travado(ReceitaNpc.trava_de_ficha(campo)):
+			fichas_travadas.append(campo)
+	Ficha.sortear(nova.ficha, fichas_travadas, nova.semente, perfil.sexo, perfil_npc,
+		Configuracao.carregar_banco_de_ficha())
 	return nova
+
+
+## A paleta de onde o alvo é sorteado: a da região, senão a do perfil, senão a da base.
+static func paleta_de(alvo: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSorteio,
+		regiao: Regiao) -> PackedColorArray:
+	var paleta: PackedColorArray = perfil.paletas.get(alvo, PackedColorArray())
+	if perfil_npc != null:
+		paleta = perfil_npc.paletas.get(alvo, paleta)
+	if regiao != null:
+		paleta = regiao.paletas.get(alvo, paleta)
+	return paleta
 
 
 static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: CatalogoPecas,
@@ -123,14 +144,12 @@ static func _serve(r: ReceitaNpc, traje: Dictionary, catalogo: CatalogoPecas) ->
 
 
 static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: PerfilDeBase,
-		perfil_npc: PerfilDeSorteio) -> void:
+		perfil_npc: PerfilDeSorteio, regiao: Regiao) -> void:
 	for alvo: String in perfil.alvos_de_cor:
 		var numero := rng.randi()
 		if r.travado(ReceitaNpc.trava_de_cor(alvo)):
 			continue
-		var paleta: PackedColorArray = perfil.paletas.get(alvo, PackedColorArray())
-		if perfil_npc != null:
-			paleta = perfil_npc.paletas.get(alvo, paleta)
+		var paleta := paleta_de(alvo, perfil, perfil_npc, regiao)
 		if paleta.is_empty():
 			r.cores.erase(alvo)
 		else:
