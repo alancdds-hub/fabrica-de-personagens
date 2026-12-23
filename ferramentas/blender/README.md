@@ -35,6 +35,7 @@ Saída em `personagens/<sexo>/pecas/`:
 | `corpo_careca.vrm` | corpo base só com pele e rosto (e as molas do busto) |
 | `<tipo>/<nome>.vrm` | a peça sozinha, VRM 1.0, no **mesmo esqueleto** da base, com materiais MToon e as molas (spring bones) dela |
 | `<tipo>/<nome>.json` | malhas, materiais, ossos extras, molas, salto, quanto da pele cobre, avisos e notas |
+| `_mascaras/<nome>.json` | a pele que a roupa tapa (item 4) |
 | `catalogo.json` | todos os `.json` juntos (para o catálogo do plugin) |
 | `relatorio.txt` | resumo para ler |
 | `previas_pecas.png` | corpo careca + cada peça, de frente, para conferir o encaixe |
@@ -51,10 +52,9 @@ Como separa:
 
 Campos úteis do `.json` para as próximas etapas:
 - `pele_coberta_pct`: quanto da pele o VRoid apagou debaixo da peça (é o que ela esconde; F2.2/A17).
-  Calças e calçados do VRoid **não** apagam pele (0%), então para eles a pele escondida terá de ser marcada.
+  Calças e calçados do VRoid **não** apagam pele (0%); quem resolve é a máscara (item 4).
 - `pele_mexida_max_mm`: quanto o VRoid deformou o corpo para a peça (vestido aperta o busto ~6 mm;
-  salto arqueia o pé ~25 mm). Na base sem deformação, um pouco de pele pode atravessar a peça
-  ali; resolve-se escondendo a pele (A17/A21).
+  salto arqueia o pé ~25 mm). A máscara guarda essas posições e o plugin deforma a pele igual.
 
 ## 2. Formas de corpo e rosto (F2.3)
 
@@ -98,12 +98,41 @@ some aos 15 cm; rosto → cabelo: até 0,5 cm, some a 3 cm). A peça ganha as me
 mesmos nomes, e o `.json` dela ganha a lista `formas`. Rode depois de esculpir e sempre que
 separar peças novas (`separar.py --refazer` apaga as formas das peças refeitas).
 
+## 4. Máscaras da pele sob a roupa (A17)
+
+```powershell
+python ferramentas\blender\mascaras.py                  # as que faltam (o separar.py já chama no fim)
+python ferramentas\blender\mascaras.py --refazer        # todas de novo (~1 min 20 s as 58)
+python ferramentas\blender\mascaras.py --so calcado_f01
+```
+
+Para cada roupa, sai `pecas/_mascaras/<nome>.json`. Só lê os `.vrm`; nenhum é alterado. Usa a roupa
+do `.vrm` **original**, em que o corpo já vem no jeito da peça, e acha cada ponto de pele pelo UV.
+
+- **O que guarda:** para cada ponto de pele, em quais de 64 direções a peça o tapa. O plugin
+  (`nucleo/mascara_pele.gd`) junta as peças vestidas e esconde a face tapada por todos os lados. Por
+  isso as combinações não precisam de cálculo próprio, e a pele perto de barra, gola e punho fica.
+- **Transparência** da textura conta como furo. **Perna em saia rodada** (tecido a mais de 6 cm) fica.
+- **Pele deslocada:** com calçado de salto o pé arqueia como no VRoid.
+- Refazer o `corpo_careca.vrm` refaz todas as máscaras; máscara de outro corpo é ignorada com aviso.
+- Ajustes no começo do `bl_mascara.py`: `ANGULO_MAX`, `FOLGA_MAX`, `ALCANCE`, `MERGULHO`.
+
+Conferir (precisa de tela; pele em magenta, parado e em pose, de frente, lado e costas):
+
+```powershell
+godot --path . --script testes/foto_pele.gd -- C:\tmp\pele f calcado_f01,cima_f01+baixo_f02 marcar original
+godot --path . --script testes/foto_pele.gd -- C:\tmp\pele fm combinacoes marcar juntar
+godot --path . --script testes/foto_pele.gd -- C:\tmp\pele fm pecas medir   # pixels a mais e a menos que no VRoid
+```
+
 ## Arquivos
 
 | Arquivo | Roda em | Faz |
 |---|---|---|
 | `separar.py` | Python normal | acha o Blender, lista as peças, retoma, relatório |
 | `formas.py` | Python normal | executor de `criar` e `copiar` |
+| `mascaras.py` | Python normal | executor das máscaras de pele |
+| `bl_mascara.py` | Blender | calcula as máscaras (não usa o add-on VRM) |
 | `bl_separar.py` | Blender | separa uma lista de peças |
 | `bl_formas.py` | Blender | cria e copia formas |
 | `bl_previa.py` | Blender | renderiza as folhas de prévia |

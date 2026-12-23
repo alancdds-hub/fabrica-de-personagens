@@ -58,6 +58,8 @@ Testado no Godot 4.7.2 com o corpo e as 80 peças: abre tudo, com **MToon** (con
 
 O Alan deixou o **Blender 4.5.18 com o MCP** ligado em `localhost:9876` e liberou o uso quando precisar. Se as ferramentas dele não aparecerem na sessão, usar o Blender por linha de comando (como em `ferramentas/blender/`) e avisar no resumo. Sessões de outros jogos usam o mesmo Blender: conferir a cena antes e não apagar trabalho aberto.
 
+**Por que as ferramentas não aparecem aqui:** no Claude Code, o servidor `blender` está registrado só nas pastas do Lumeria e do Bosque Errante. Para ligar nesta, registrar o mesmo servidor nesta pasta (`claude mcp add`, com o comando e as variáveis que o Lumeria usa) e abrir uma sessão nova. Só com o OK do Alan.
+
 ---
 
 ## Etapas
@@ -112,7 +114,7 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | A14 ☑ | **Separação automática** ([ferramentas/blender/](ferramentas/blender/README.md), `separar.py`): Blender 4.5 + add-on VRM por linha de comando. Cada `.vrm` de peça vira `personagens/<sexo>/pecas/<tipo>/<nome>.vrm` (só a peça, VRM 1.0, mesmo esqueleto da base, MToon e molas próprias) + `.json` (ossos extras, molas, salto, pele coberta, avisos); também `corpo_careca.vrm`, `catalogo.json`, `relatorio.txt` e `previas_pecas.png`. Calçado de salto: peça descida para o esqueleto da base e `salto_mm` no `.json` (o plugin levanta o personagem). Retoma de onde parou; confere cada peça reabrindo o arquivo. **Rodado em tudo**: 41 peças femininas + 39 masculinas, 0 avisos, 0 erros (~12 min por corpo) | F2.1 | Claude Code | Opus médio |
 | A15 | Formas de corpo e rosto. ☑ Script `formas.py criar` (10 formas de corpo + 6 de rosto, de -1 a 1, feitas por conta, em `pecas/corpo_formas.blend` e `.vrm`, com `previas_formas.png`) e roteiro [docs/F2_ROTEIRO_FORMAS.md](docs/F2_ROTEIRO_FORMAS.md). ☐ **Alan** esculpe por cima no Blender (opcional: o resto funciona com as do script) | F2.3 | **Alan** no Blender, roteiro do Claude | — |
 | A16 | Sliders de corpo e rosto no plugin + idade e peso | nova | Sonnet do Pro no VS Code | Sonnet Pro |
-| A17 | Máscaras de pele sob a roupa. Ponto de partida: o VRoid já apaga a pele sob cima/vestido/conjunto (`pele_coberta_pct` no `.json`, comparar pelo UV como em `bl_separar.py`); calça e calçado não apagam (0%), marcar à mão ou por distância; vestido aperta o busto ~6 mm e salto arqueia o pé ~25 mm, então a pele da base atravessa ali sem máscara | F2.2 | Claude Code VS Code | **Opus alto** |
+| A17 ☑ | **Máscaras de pele sob a roupa** ([ferramentas/blender/](ferramentas/blender/README.md), `mascaras.py` + `nucleo/mascara_pele.gd`). O script calcula de quais direções cada roupa tapa a pele, e o montador soma as peças vestidas e tira só a pele tapada por todos os lados; com salto, o pé arqueia como no VRoid. Peça nova: o `separar.py` já faz a máscara. **Rodado em tudo**: 58 roupas; 50 comparadas com o original do VRoid (diferença de até 94 pixels por foto) e 106 trajes conferidos por foto, parados e em pose. Conferência: `testes/foto_pele.gd`. Sobra para a A21: roupa que atravessa **roupa** | F2.2 | Claude Code VS Code | **Opus alto** |
 | A18 | Copiar formas do corpo para as roupas e exportar. ☑ Script `formas.py copiar` pronto e testado (roupa e cabelo acompanham peso, quadril, busto, músculo). ☐ Rodar em todas as peças depois que o Alan esculpir (A15) | F2.4 | Alan roda o script | — |
 | A19 | Expressões faciais e poses de retrato | nova | Sonnet do Pro no VS Code | Sonnet Pro |
 
@@ -120,7 +122,7 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
 | A20 | Decalques e camadas (tatuagem, cicatriz, bordado, sujeira, maquiagem, barba) | nova | Claude Code VS Code | **Opus alto** |
-| A21 | Encaixe de roupa no corpo (formas sincronizadas, pele escondida) | F3.6 | Claude Code VS Code | **Opus alto** |
+| A21 | Encaixe de roupa no corpo (formas sincronizadas; a pele escondida já veio na A17) e **roupa sobre roupa**: bota `calcado_01` atravessa as calças `baixo_02` e `baixo_03`, `calcado_02` aparece um pouco na barra delas, e casacos `cima_06`, `cima_07` e `cima_08` brigam com as saias `baixo_04` e `baixo_05`. As máscaras valem para o corpo sem formas: conferir de novo com as formas no máximo | F3.6 | Claude Code VS Code | **Opus alto** |
 | A22 | Assar NPC: cena que roda sem o plugin + receita | F3.8 | Claude Code VS Code | **Opus alto** |
 | A23 | Ajustes depois da aprovação (sorteio, paletas, formas) | F3.10 | Claude na nuvem | Opus médio |
 
