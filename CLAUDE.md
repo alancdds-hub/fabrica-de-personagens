@@ -12,7 +12,6 @@ Escreva sempre em português.
 
 ## Quem faz e em que modo
 - Nuvem = Opus médio.
-- Opus alto / extra alto / máximo e trabalho de Sonnet: Claude Code no VS Code, sessão nova e curta por trabalho, modo escolhido antes de começar.
-- Pacote de Sonnet com até ~2.000 palavras: Sonnet do plano Free (colado no chat); o Claude do VS Code só coloca o resultado nos arquivos.
-- Trabalho maior de Sonnet: Sonnet do Pro no VS Code.
+- Opus alto / extra alto / máximo: Claude Code no VS Code, sessão nova e curta por trabalho, modo escolhido antes de começar.
+- Todo trabalho de Sonnet, de qualquer tamanho: Sonnet do Pro no VS Code, também em sessão nova e curta.
 - Na dúvida, modelo ou esforço mais alto.
