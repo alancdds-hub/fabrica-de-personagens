@@ -14,6 +14,8 @@ const TAMANHO := Vector2i(420, 760)
 
 func _initialize() -> void:
 	var saida := OS.get_cmdline_user_args()[0]
+	# Em _initialize a árvore ainda não começou: sem este quadro a primeira foto não tem get_tree().
+	await process_frame
 	var previa := Previa3D.new()
 	previa.custom_minimum_size = TAMANHO
 	previa.size = TAMANHO
