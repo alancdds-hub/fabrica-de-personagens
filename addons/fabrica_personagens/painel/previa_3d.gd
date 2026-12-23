@@ -95,8 +95,28 @@ func enquadrar() -> void:
 		topo = maxf(topo, no.get_aabb().end.y)
 	_alvo = Vector3(0.0, topo * 0.5, 0.0)
 	_distancia = clampf(topo * 0.58 / tan(deg_to_rad(_camera.fov * 0.5)), DISTANCIA_MINIMA, DISTANCIA_MAXIMA)
+	_inclinacao = -0.08
 	_mover_camera()
 
+
+## Aproxima no rosto. Sem o osso da cabeça, não faz nada.
+func enquadrar_rosto(nome_esqueleto: String, osso_cabeca: String) -> void:
+	if _personagem == null:
+		return
+	var esqueleto := _personagem.find_child(nome_esqueleto, true, false) as Skeleton3D
+	if esqueleto == null or esqueleto.find_bone(osso_cabeca) < 0:
+		return
+	# O osso fica na base do crânio; o meio do rosto está um pouco acima. O salto já está no esqueleto.
+	var osso := esqueleto.get_bone_global_rest(esqueleto.find_bone(osso_cabeca)).origin
+	var ponto := esqueleto.transform * osso
+	var pai := esqueleto.get_parent() as Node3D
+	while pai != null and pai != _personagem:
+		ponto = pai.transform * ponto
+		pai = pai.get_parent() as Node3D
+	_alvo = ponto + Vector3(0.0, 0.07, 0.0)
+	_distancia = 0.65
+	_inclinacao = 0.0
+	_mover_camera()
 
 ## Imagem do quadro atual (precisa de tela; em --headless vem vazia).
 func fotografar() -> Image:

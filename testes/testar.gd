@@ -9,6 +9,7 @@ const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo
 const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc.gd")
 const CarregadorModelo := preload("res://addons/fabrica_personagens/nucleo/carregador_modelo.gd")
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
+const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
 
 var _falhas := 0
 var _total := 0
@@ -20,8 +21,10 @@ func _initialize() -> void:
 	_testar_receita()
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
+		_testar_sorteio(perfil)
+		_testar_cores(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 1 + bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 1 + 3 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -146,3 +149,213 @@ func _conferir(montador: Montador, r: ReceitaNpc, nome: String, salto_mm: float)
 
 func _esqueleto(npc: Node3D) -> Skeleton3D:
 	return npc.get_node(^"%GeneralSkeleton") as Skeleton3D
+
+
+## Sem a pasta personagens/ ou sem o importador, o bloco é pulado.
+func _catalogo_de(perfil: PerfilDeBase) -> CatalogoPecas:
+	var catalogo := CatalogoPecas.new(perfil, Configuracao.pasta_personagens())
+	if not catalogo.erro.is_empty() or not CarregadorModelo.falta_importador().is_empty():
+		return null
+	return catalogo
+
+
+func _testar_sorteio(perfil: PerfilDeBase) -> void:
+	var catalogo := _catalogo_de(perfil)
+	if catalogo == null:
+		_blocos_terminados += 1
+		return
+	var montador := Montador.new(catalogo)
+	var vazia := ReceitaNpc.new()
+	vazia.usar_base(perfil)
+
+	var vestida := ReceitaNpc.new()
+	vestida.usar_base(perfil)
+	vestida.vestir("vestido", "vestido_%s01" % perfil.sexo, perfil)
+	vestida.cores["pele"] = Color.RED
+
+	var diferentes := {}
+	var trajes := {}
+	var erradas: Array[String] = []
+	for semente: int in 500:
+		var r: ReceitaNpc = Sorteador.sortear(vazia, semente, catalogo)
+		diferentes[str(r.pecas) + str(r.cores)] = true
+		var texto := "semente %d: %s" % [semente, r.pecas]
+		if r.para_dicionario() != Sorteador.sortear(vestida, semente, catalogo).para_dicionario():
+			erradas.append("o que não está travado influiu, " + texto)
+		for a: String in r.pecas:
+			for b: String in r.pecas:
+				if a != b and perfil.conflitam(a, b):
+					erradas.append("conflito, " + texto)
+		var tipo := "conjunto" if r.pecas.has("conjunto") else "vestido" if r.pecas.has("vestido") else "cima+baixo"
+		trajes[tipo] = true
+		if tipo == "cima+baixo" and not (r.pecas.has("cima") and r.pecas.has("baixo")):
+			erradas.append("traje pela metade, " + texto)
+		for id: String in r.pecas.values():
+			if perfil.fora_do_sorteio.has(id):
+				erradas.append("peça fora do sorteio, " + texto)
+		if not r.pecas.has("cabelo") or r.pecas.has("calcado") == r.pecas.has("conjunto"):
+			erradas.append("cabelo ou calçado errado, " + texto)
+		if r.cores.size() != perfil.alvos_de_cor.size() or r.cores["sobrancelha"] != r.cores["cabelo"]:
+			erradas.append("cores, " + texto)
+		var npc := montador.montar(r)
+		if npc == null or not montador.avisos.is_empty():
+			erradas.append("aviso %s, %s" % [montador.avisos, texto])
+		if npc != null:
+			npc.free()
+	_ok(erradas.is_empty(), "500 sementes: %d problemas, ex.: %s" % [erradas.size(), erradas.slice(0, 3)])
+	_ok(diferentes.size() > 450, "sorteio varia: %d diferentes em 500" % diferentes.size())
+	var tipos := 3 if perfil.sexo == "f" else 2  # A base masculina não sorteia vestido.
+	_ok(trajes.size() == tipos, "os tipos de traje aparecem: %s" % [trajes.keys()])
+	_ok(Sorteador.sortear(vazia, -5, catalogo).semente == 0, "semente negativa vira 0")
+	_ok(Sorteador.sortear(vazia, 1 << 40, catalogo).semente == Sorteador.SEMENTE_MAXIMA, "semente grande é presa")
+
+	# Travar o que saiu e sortear a mesma semente de novo não muda o resto.
+	var mudaram := 0
+	for semente: int in 100:
+		var r: ReceitaNpc = Sorteador.sortear(vazia, semente, catalogo)
+		for chave: String in [perfil.encaixes[semente % perfil.encaixes.size()], "cabelo", "cor:pele", "cor:cabelo"]:
+			r.travar(chave, true)
+		var de_novo: ReceitaNpc = Sorteador.sortear(r, semente, catalogo)
+		if de_novo.para_dicionario() != r.para_dicionario():
+			mudaram += 1
+	_ok(mudaram == 0, "travar não muda o resto: %d mudaram" % mudaram)
+
+	var s := perfil.sexo
+	var casos: Array[Dictionary] = [
+		{"pecas": {"cabelo": "cabelo_%s03" % s}, "travas": ["cabelo"]},
+		{"pecas": {"vestido": "vestido_%s02" % s}, "travas": ["vestido"]},
+		{"pecas": {"calcado": "calcado_%s03" % s}, "travas": ["calcado"]},
+		{"pecas": {"conjunto": "conjunto_%s02" % s}, "travas": ["conjunto"]},
+		{"pecas": {"baixo": "baixo_%s02" % s}, "travas": ["baixo"]},
+		{"pecas": {}, "travas": ["cabelo", "cima", "calcado"]},
+		{"pecas": {}, "travas": ["vestido", "conjunto"]},
+		{"pecas": {"cima": "cima_%s01" % s}, "cores": {"cabelo": "#123456"},
+			"travas": ["cima", "cor:cabelo", "cor:olhos", "cor:sobrancelha"]},
+		{"pecas": {"vestido": "vestido_%s01" % s, "cima": "cima_%s02" % s}, "travas": ["vestido", "cima"]},
+	]
+	for i: int in casos.size():
+		var dados: Dictionary = casos[i].duplicate(true)
+		dados["base"] = perfil.id
+		var antes: ReceitaNpc = ReceitaNpc.de_dicionario(dados)
+		var desrespeitadas := 0
+		var brigas := 0
+		for semente: int in 100:
+			var r: ReceitaNpc = Sorteador.sortear(antes, semente, catalogo)
+			for chave: String in antes.travas:
+				var alvo := chave.trim_prefix("cor:")
+				if chave.begins_with("cor:"):
+					if r.cores.get(alvo) != antes.cores.get(alvo):
+						desrespeitadas += 1
+				elif r.pecas.get(alvo, "") != antes.pecas.get(alvo, ""):
+					desrespeitadas += 1
+			# O último caso trava duas peças que brigam: a trava vence e o montador avisa.
+			for a: String in r.pecas:
+				for b: String in r.pecas:
+					if a != b and perfil.conflitam(a, b) and not (r.travado(a) and r.travado(b)):
+						brigas += 1
+		_ok(desrespeitadas == 0, "caso %d: travas respeitadas (%d falhas)" % [i, desrespeitadas])
+		_ok(brigas == 0, "caso %d: sem conflito com o sorteado (%d)" % [i, brigas])
+	_blocos_terminados += 1
+
+
+func _testar_cores(perfil: PerfilDeBase) -> void:
+	var catalogo := _catalogo_de(perfil)
+	if catalogo == null:
+		_blocos_terminados += 1
+		return
+	var montador := Montador.new(catalogo)
+
+	# Toda superfície de peça recebe a cor esperada.
+	var erradas: Array[String] = []
+	for encaixe: String in perfil.encaixes:
+		var alvo_certo := "cabelo" if encaixe == "cabelo" else "roupa"
+		for peca: CatalogoPecas.Peca in catalogo.do_encaixe(encaixe):
+			var lida := montador._ler_peca(peca)
+			for dados: Dictionary in lida.malhas:
+				var malha: Mesh = dados["malha"]
+				for i: int in malha.get_surface_count():
+					var nome := malha.surface_get_material(i).resource_name
+					if perfil.alvo_do_material(nome) != alvo_certo:
+						erradas.append("%s: %s" % [peca.id, nome])
+	_ok(erradas.is_empty(), "materiais sem o alvo certo: %s" % [erradas.slice(0, 5)])
+
+	var s := perfil.sexo
+	var sem_cor := ReceitaNpc.new()
+	sem_cor.usar_base(perfil)
+	sem_cor.vestir("cabelo", "cabelo_%s05" % s, perfil)
+	sem_cor.vestir("cima", "cima_%s01" % s, perfil)
+	var pintada: ReceitaNpc = ReceitaNpc.de_dicionario(sem_cor.para_dicionario())
+	pintada.cores = {"pele": Color("7f5439"), "cabelo": Color("f0ddab"), "olhos": Color("4f86c6"),
+		"sobrancelha": Color("f0ddab"), "roupa": Color("cf8378")}
+	pintada.travas = ["cabelo", "cor:cabelo"]
+
+	var caminho := OS.get_temp_dir().path_join("fabrica_teste_%d_cores.npc.json" % OS.get_process_id())
+	_ok(pintada.salvar(caminho) == OK, "salvar com cores")
+	var lida_de_volta: ReceitaNpc = ReceitaNpc.carregar(caminho)
+	_ok(lida_de_volta != null and lida_de_volta.para_dicionario() == pintada.para_dicionario(),
+		"receita com cores e travas volta igual")
+	DirAccess.remove_absolute(caminho)
+
+	var antes := montador.montar(sem_cor)
+	var originais := _parametros(antes)
+	antes.free()
+
+	var npc := montador.montar(pintada)
+	var pintados := {}
+	for no: Node in _esqueleto(npc).get_children():
+		var malha := no as MeshInstance3D
+		if malha == null:
+			continue
+		for i: int in malha.mesh.get_surface_count():
+			var original := malha.mesh.surface_get_material(i) as ShaderMaterial
+			var alvo := perfil.alvo_do_material(original.resource_name)
+			var copia := malha.get_surface_override_material(i) as ShaderMaterial
+			_ok((copia != null) == (not alvo.is_empty()), "cópia só onde há cor: %s" % original.resource_name)
+			if copia == null:
+				continue
+			pintados[alvo] = true
+			_ok(copia != original and (original.next_pass == null or copia.next_pass != original.next_pass),
+				"material e contorno são cópias")
+			if perfil.modo_de_cor[alvo] == "cinza":
+				var textura := copia.get_shader_parameter(&"_MainTex") as Texture2D
+				_ok(textura != original.get_shader_parameter(&"_MainTex"), "%s: textura em cinza" % alvo)
+				_ok(textura == copia.get_shader_parameter(&"_ShadeTexture"), "%s: sombra trocada junto" % alvo)
+				var maximo := _mais_claro(textura)
+				_ok(maximo > 0.9, "%s: cinza clareada até %.2f" % [alvo, maximo])
+	_ok(pintados.size() == perfil.alvos_de_cor.size(), "todos os alvos pintados: %s" % [pintados.keys()])
+
+	var depois := montador.montar(sem_cor)
+	_ok(_parametros(depois) == originais, "pintar um NPC não muda o próximo")
+	depois.free()
+	montador.pintor.pintar(npc, sem_cor.cores)
+	_ok(_parametros(npc) == originais, "tirar as cores volta ao original")
+	npc.free()
+	_blocos_terminados += 1
+
+
+## Os parâmetros de cor que cada superfície mostra, contando o material de cima.
+func _parametros(npc: Node3D) -> Array:
+	var lista := []
+	for no: Node in _esqueleto(npc).get_children():
+		var malha := no as MeshInstance3D
+		if malha == null:
+			continue
+		for i: int in malha.mesh.get_surface_count():
+			var material := malha.get_active_material(i) as ShaderMaterial
+			while material != null:
+				for nome: StringName in [&"_MainTex", &"_ShadeTexture", &"_Color", &"_ShadeColor", &"_EmissionColor"]:
+					lista.append(material.get_shader_parameter(nome))
+				material = material.next_pass as ShaderMaterial
+	return lista
+
+
+func _mais_claro(textura: Texture2D) -> float:
+	var imagem := textura.get_image().duplicate() as Image
+	imagem.resize(128, 128, Image.INTERPOLATE_NEAREST)
+	var maximo := 0.0
+	for y: int in 128:
+		for x: int in 128:
+			var c := imagem.get_pixel(x, y)
+			if c.a >= 0.5:
+				maximo = maxf(maximo, c.r)
+	return maximo
