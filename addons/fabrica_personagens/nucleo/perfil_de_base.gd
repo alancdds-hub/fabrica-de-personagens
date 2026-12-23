@@ -26,12 +26,63 @@ extends Resource
 ## Encaixes que não podem ser usados juntos: encaixe -> lista de encaixes.
 @export var conflitos: Dictionary = {}
 
+## Parte da prévia (400x400) que vira miniatura no painel: encaixe -> Rect2i. Sem entrada, a prévia toda.
+@export var recortes_miniatura: Dictionary = {}
+
+@export_group("Sorteio")
+## Tipos de traje que o sorteio escolhe: {"encaixes": ["cima", "baixo"], "peso": 2.0}.
+@export var trajes: Array[Dictionary] = []
+## Encaixes sorteados em todo traje, quando não brigam com ele.
+@export var sempre: PackedStringArray = []
+## Peças que o sorteio não escolhe. Continuam no painel para escolher à mão.
+@export var fora_do_sorteio: PackedStringArray = []
+
+@export_group("Cores")
+## Alvos de cor, na ordem do painel e do sorteio.
+@export var alvos_de_cor: PackedStringArray = []
+## alvo -> trecho do nome do material que recebe a cor.
+@export var materiais_de_cor: Dictionary = {}
+## alvo -> "cinza" (a textura vira cinza clara e é tingida) ou "multiplicar" (tinta por cima da textura).
+@export var modo_de_cor: Dictionary = {}
+## alvo -> cor que a textura original tem. No modo "multiplicar", a tinta é a cor pedida ÷ esta.
+@export var cor_da_textura: Dictionary = {}
+## alvo -> cores que o painel oferece e de onde o sorteio tira.
+@export var paletas: Dictionary = {
+	"pele": PackedColorArray([Color("f7e3d4"), Color("f2d5c0"), Color("e8bf9e"), Color("d6a47f"),
+		Color("bd8a64"), Color("a0704c"), Color("7f5439"), Color("5f3d2b")]),
+	"cabelo": PackedColorArray([Color("221c1b"), Color("3d2a22"), Color("6b4633"), Color("93603c"),
+		Color("a8452a"), Color("c9783a"), Color("d9b36c"), Color("f0ddab"), Color("aaa6a5")]),
+	"olhos": PackedColorArray([Color("8a5a34"), Color("5c4031"), Color("b0842f"), Color("5f9457"),
+		Color("4f86c6"), Color("7fa3bd"), Color("7d7d88")]),
+	"sobrancelha": PackedColorArray([Color("221c1b"), Color("3d2a22"), Color("6b4633"), Color("93603c"),
+		Color("a8452a"), Color("c9783a"), Color("d9b36c"), Color("aaa6a5")]),
+	"roupa": PackedColorArray([Color("ffffff"), Color("efe2c6"), Color("d2ab85"), Color("cf8378"),
+		Color("a3b583"), Color("8fa6cc"), Color("b09cc2"), Color("a6a6a6"), Color("77717e")]),
+}
+## alvo -> cores que só se escolhem à mão (o sorteio não usa, para não sair NPC estranho).
+@export var paletas_extras: Dictionary = {
+	"cabelo": PackedColorArray([Color("ece9e7"), Color("4a64a8"), Color("80509a"), Color("d6708a"),
+		Color("4f8a63"), Color("a82f36")]),
+	"olhos": PackedColorArray([Color("c23b3b"), Color("8a57bd"), Color("e0aa22"), Color("3fb3a8")]),
+}
+
 @export_group("Esqueleto")
 @export var nome_esqueleto: String = "GeneralSkeleton"
+## Osso usado para enquadrar o rosto.
+@export var osso_cabeca: String = "Head"
 
 
 func rotulo(encaixe: String) -> String:
 	return str(rotulos.get(encaixe, encaixe.capitalize()))
+
+
+## Alvo de cor do material, ou "" se ele não recebe cor.
+func alvo_do_material(nome_material: String) -> String:
+	for alvo: String in alvos_de_cor:
+		var trecho := str(materiais_de_cor.get(alvo, ""))
+		if not trecho.is_empty() and nome_material.contains(trecho):
+			return alvo
+	return ""
 
 
 ## Vale nos dois sentidos, mesmo que o .tres só liste um deles.

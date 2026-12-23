@@ -23,3 +23,45 @@ conflitos = {
 "conjunto": ["vestido", "cima", "baixo", "calcado"],
 "vestido": ["cima", "baixo"]
 }
+recortes_miniatura = {
+"baixo": Rect2i(120, 135, 160, 160),
+"cabelo": Rect2i(145, 5, 110, 110),
+"calcado": Rect2i(150, 270, 100, 100),
+"cima": Rect2i(125, 60, 150, 150),
+"conjunto": Rect2i(100, 10, 200, 360),
+"vestido": Rect2i(100, 10, 200, 360)
+}
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo"],
+"peso": 2.0
+}, {
+"encaixes": ["vestido"],
+"peso": 1.0
+}, {
+"encaixes": ["conjunto"],
+"peso": 1.0
+}])
+sempre = PackedStringArray("cabelo", "calcado")
+fora_do_sorteio = PackedStringArray("cabelo_m08", "cabelo_m09", "cabelo_m10", "cima_m01", "cima_m02", "baixo_m04", "baixo_m05", "baixo_m06", "vestido_m01", "vestido_m02", "vestido_m03", "vestido_m04", "vestido_m05", "conjunto_m04", "conjunto_m05", "calcado_m04")
+alvos_de_cor = PackedStringArray("pele", "cabelo", "olhos", "sobrancelha", "roupa")
+materiais_de_cor = {
+"cabelo": "_HAIR",
+"olhos": "_EyeIris_",
+"pele": "_SKIN",
+"roupa": "_CLOTH",
+"sobrancelha": "_FaceBrow_"
+}
+modo_de_cor = {
+"cabelo": "cinza",
+"olhos": "cinza",
+"pele": "multiplicar",
+"roupa": "multiplicar",
+"sobrancelha": "cinza"
+}
+cor_da_textura = {
+"cabelo": Color(0.43, 0.29, 0.23, 1),
+"olhos": Color(0.55, 0.34, 0.18, 1),
+"pele": Color(0.97, 0.89, 0.83, 1),
+"roupa": Color(1, 1, 1, 1),
+"sobrancelha": Color(0.45, 0.28, 0.17, 1)
+}

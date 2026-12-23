@@ -53,6 +53,23 @@ func vestir(encaixe: String, id: String, perfil_base: PerfilDeBase) -> void:
 	pecas[encaixe] = id
 
 
+## Nome da trava de uma cor. Peças usam só o nome do encaixe, e "cabelo" é peça e também cor.
+static func trava_de_cor(alvo: String) -> String:
+	return "cor:" + alvo
+
+
+func travado(chave: String) -> bool:
+	return travas.has(chave)
+
+
+func travar(chave: String, ligada: bool) -> void:
+	var i := travas.find(chave)
+	if ligada and i < 0:
+		travas.append(chave)
+	elif not ligada and i >= 0:
+		travas.remove_at(i)
+
+
 func para_dicionario() -> Dictionary:
 	var cores_texto := {}
 	for alvo: String in cores:
