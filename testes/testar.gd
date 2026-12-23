@@ -23,8 +23,9 @@ func _initialize() -> void:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
 		_testar_cores(perfil)
+		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 1 + 3 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 1 + 4 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -331,6 +332,70 @@ func _testar_cores(perfil: PerfilDeBase) -> void:
 	_ok(_parametros(npc) == originais, "tirar as cores volta ao original")
 	npc.free()
 	_blocos_terminados += 1
+
+
+## A pele tapada some, a que aparece fica, e tirar a roupa traz tudo de volta.
+func _testar_pele(perfil: PerfilDeBase) -> void:
+	var catalogo := _catalogo_de(perfil)
+	if catalogo == null:
+		_blocos_terminados += 1
+		return
+	var montador := Montador.new(catalogo)
+	var r := ReceitaNpc.new()
+	r.usar_base(perfil)
+	var nua := _malha_da_pele(montador, r)
+	var inteira: int = _faces(nua)
+	var sozinhas: Dictionary[String, int] = {}
+	var sem_efeito: Array[String] = []
+	for encaixe: String in perfil.encaixes:
+		for peca: CatalogoPecas.Peca in catalogo.do_encaixe(encaixe):
+			if encaixe == "cabelo":
+				continue
+			_ok(FileAccess.file_exists(peca.caminho_mascara), "máscara de %s (rode mascaras.py)" % peca.id)
+			r.pecas.clear()
+			r.vestir(encaixe, peca.id, perfil)
+			var malha := _malha_da_pele(montador, r)
+			sozinhas[peca.id] = _faces(malha)
+			if sozinhas[peca.id] >= inteira or sozinhas[peca.id] == 0:
+				sem_efeito.append(peca.id)
+			_ok(malha.surface_get_material(0) == nua.surface_get_material(0), "%s: pele com o mesmo material" % peca.id)
+	_ok(sem_efeito.is_empty(), "toda roupa esconde pele, e nenhuma esconde tudo: %s" % [sem_efeito])
+
+	r.pecas.clear()
+	for encaixe: String in ["cima", "baixo", "calcado"]:
+		r.vestir(encaixe, catalogo.do_encaixe(encaixe)[1].id, perfil)
+	var junto: int = _faces(_malha_da_pele(montador, r))
+	for id: String in r.pecas.values():
+		_ok(junto < sozinhas[id], "o traje esconde mais que %s sozinha" % id)
+	_ok(_malha_da_pele(montador, r) == _malha_da_pele(montador, r), "o mesmo traje reusa a malha")
+
+	r.vestir("baixo", "", perfil)
+	r.vestir("calcado", "", perfil)
+	_ok(_faces(_malha_da_pele(montador, r)) == sozinhas[r.pecas["cima"]],
+		"tirar calça e calçado traz as pernas de volta")
+	r.pecas.clear()
+	var depois := _malha_da_pele(montador, r)
+	_ok(depois == nua and _faces(depois) == inteira, "sem roupa a pele volta inteira")
+
+	var caminhos: Array[String] = ["res://nao_existe.json"]
+	_ok(montador.mascara.aplicar(nua, caminhos) == nua, "peça sem máscara deixa a pele inteira")
+	_blocos_terminados += 1
+
+
+func _faces(malha: Mesh) -> int:
+	return (malha as ArrayMesh).surface_get_array_index_len(0) / 3
+
+
+func _malha_da_pele(montador: Montador, r: ReceitaNpc) -> Mesh:
+	var npc := montador.montar(r)
+	var malha: Mesh = null
+	for no: Node in _esqueleto(npc).get_children():
+		var item := no as MeshInstance3D
+		if item != null and item.mesh.surface_get_material(0).resource_name.contains(
+				montador.catalogo.perfil.material_pele_do_corpo):
+			malha = item.mesh
+	npc.free()
+	return malha
 
 
 ## Os parâmetros de cor que cada superfície mostra, contando o material de cima.

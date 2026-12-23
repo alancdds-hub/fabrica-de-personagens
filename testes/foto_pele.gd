@@ -4,7 +4,8 @@ extends SceneTree
 ## Trajes separados por vírgula, peças de um traje por "+": cima_f01+baixo_f01,vestido_f02
 ##   "pecas" = cada peça sozinha; "combinacoes" = trajes completos variados. Padrão: pecas.
 ## Opções: marcar (pele em magenta), original (linha extra com o .vrm do VRoid, só para peça sozinha),
-##   sem_mascara (como era antes), medir (sem fotos: conta os pontos de pele a mais e a menos que no original).
+##   juntar (6 trajes por folha, menores), sem_mascara (como era antes),
+##   medir (sem fotos: conta os pontos de pele a mais e a menos que no original).
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -14,6 +15,7 @@ const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 
 const TAMANHO := Vector2i(330, 600)
+const POR_FOLHA := 6
 const GIROS: Array[float] = [0.0, 90.0, 180.0]
 ## Giros em graus no espaço do personagem (x = para a esquerda dele, y = para cima, z = para a frente).
 const POSES: Array[Dictionary] = [
@@ -47,11 +49,25 @@ func _initialize() -> void:
 		var montador := Montador.new(catalogo)
 		if opcoes.has("sem_mascara"):
 			montador.set(&"usar_mascaras", false)
-		for traje: Array in _trajes(pedido, catalogo):
+		var folhas: Array[Image] = []
+		var trajes := _trajes(pedido, catalogo)
+		for i: int in trajes.size():
 			if opcoes.has("medir"):
-				await _medir(catalogo, montador, traje)
-			else:
-				await _folha(catalogo, montador, traje, opcoes, saida)
+				await _medir(catalogo, montador, trajes[i])
+				continue
+			var folha := await _folha(catalogo, montador, trajes[i], opcoes)
+			var nome := "+".join(trajes[i])
+			if not opcoes.has("juntar"):
+				folha.save_png(saida.path_join(nome + ".png"))
+				print("FOTO ", nome)
+				continue
+			folha.resize(folha.get_width() * 3 / 5, folha.get_height() * 3 / 5, Image.INTERPOLATE_LANCZOS)
+			folhas.append(folha)
+			var numero := i / POR_FOLHA + 1
+			print("FOTO folha %s%d linha %d: %s" % [perfil.sexo, numero, folhas.size(), nome])
+			if folhas.size() == POR_FOLHA or i == trajes.size() - 1:
+				_empilhar(folhas).save_png(saida.path_join("folha_%s%d.png" % [perfil.sexo, numero]))
+				folhas.clear()
 	quit()
 
 
@@ -124,13 +140,26 @@ func _original(catalogo: CatalogoPecas, id: String) -> Node3D:
 	return CarregadorModelo.carregar(caminho, false)
 
 
-func _folha(catalogo: CatalogoPecas, montador: Montador, traje: Array, opcoes: PackedStringArray,
-		saida: String) -> void:
+func _empilhar(folhas: Array[Image]) -> Image:
+	var altura := 0
+	for folha: Image in folhas:
+		altura += folha.get_height()
+	var junta := Image.create_empty(folhas[0].get_width(), altura, false, Image.FORMAT_RGB8)
+	var y := 0
+	for folha: Image in folhas:
+		junta.blit_rect(folha, Rect2i(Vector2i.ZERO, folha.get_size()), Vector2i(0, y))
+		y += folha.get_height()
+	return junta
+
+
+func _folha(catalogo: CatalogoPecas, montador: Montador, traje: Array, opcoes: PackedStringArray) -> Image:
 	var modelos: Array[Node3D] = [montador.montar(_receita(catalogo.perfil, catalogo, traje))]
 	for aviso: String in montador.avisos:
 		print("AVISO ", aviso)
 	if opcoes.has("original") and traje.size() == 1:
-		modelos.append(_original(catalogo, traje[0]))
+		var original := _original(catalogo, traje[0])
+		if original != null:
+			modelos.append(original)
 	var colunas := POSES.size() * GIROS.size()
 	var folha := Image.create_empty(TAMANHO.x * colunas, TAMANHO.y * modelos.size(), false, Image.FORMAT_RGB8)
 	for linha: int in modelos.size():
@@ -139,13 +168,16 @@ func _folha(catalogo: CatalogoPecas, montador: Montador, traje: Array, opcoes: P
 		var fotos := await _fotografar(modelos[linha], catalogo.perfil)
 		for i: int in fotos.size():
 			folha.blit_rect(fotos[i], Rect2i(Vector2i.ZERO, TAMANHO), Vector2i(TAMANHO.x * i, TAMANHO.y * linha))
-	folha.save_png(saida.path_join("%s.png" % "+".join(traje)))
-	print("FOTO ", "+".join(traje))
+	return folha
 
 
 func _medir(catalogo: CatalogoPecas, montador: Montador, traje: Array) -> void:
 	var montado := montador.montar(_receita(catalogo.perfil, catalogo, traje))
 	var original := _original(catalogo, traje[0])
+	if original == null:
+		print("MEDIDA %-13s  o original não abriu" % traje[0])
+		montado.free()
+		return
 	_marcar(montado)
 	_marcar(original)
 	var a := await _fotografar(montado, catalogo.perfil)
@@ -182,6 +214,10 @@ func _marcar(modelo: Node3D) -> void:
 
 func _fotografar(modelo: Node3D, perfil: PerfilDeBase) -> Array[Image]:
 	var fotos: Array[Image] = []
+	# Sem molas: a saia balançando muda a foto e esconde a diferença que interessa.
+	var molas := modelo.get_node_or_null(^"secondary")
+	if molas != null:
+		molas.free()
 	_janela.add_child(modelo)
 	var esqueleto := modelo.find_child(perfil.nome_esqueleto, true, false) as Skeleton3D
 	for pose: Dictionary in POSES:
@@ -189,7 +225,7 @@ func _fotografar(modelo: Node3D, perfil: PerfilDeBase) -> Array[Image]:
 		for giro: float in GIROS:
 			var direcao := Vector3(0, 0.06, 1).normalized().rotated(Vector3.UP, deg_to_rad(giro))
 			# Parado os braços ficam abertos; a câmera recua o bastante para caberem.
-			_camera.position = Vector3(0, 0.83, 0) + direcao * (5.4 if pose.is_empty() and giro != 90.0 else 3.4)
+			_camera.position = Vector3(0, 0.87, 0) + direcao * (5.4 if pose.is_empty() and giro != 90.0 else 3.7)
 			_camera.basis = Basis.looking_at(-direcao)
 			for i: int in 3:
 				await RenderingServer.frame_post_draw
