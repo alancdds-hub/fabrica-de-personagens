@@ -7,6 +7,7 @@ esqueleto do corpo base, em:
   personagens/<sexo>/pecas/corpo_careca.vrm      <- corpo base sem cabelo e sem roupa
   personagens/<sexo>/pecas/<tipo>/<nome>.vrm     <- uma peça por arquivo (VRM 1.0)
   personagens/<sexo>/pecas/<tipo>/<nome>.json    <- o que tem dentro + avisos
+  personagens/<sexo>/pecas/_mascaras/<nome>.json <- a pele que a roupa tapa (ver mascaras.py)
   personagens/<sexo>/pecas/catalogo.json         <- todas as peças juntas
   personagens/<sexo>/pecas/relatorio.txt         <- resumo para ler
   personagens/<sexo>/pecas/previas_pecas.png     <- corpo careca + cada peça, para conferir
@@ -99,7 +100,8 @@ def listar_pecas(pasta_sexo: Path, letra: str) -> list[tuple[str, str, Path]]:
 def relatorio(pecas_dir: Path, letra: str) -> tuple[int, int, int]:
     itens = []
     for j in sorted(pecas_dir.rglob("*.json")):
-        if j.name in ("catalogo.json",) or j.name.startswith("_"):
+        # Pastas e arquivos com "_" (como _mascaras/) não são peças.
+        if j.name == "catalogo.json" or any(x.startswith("_") for x in j.relative_to(pecas_dir).parts):
             continue
         itens.append(json.loads(j.read_text(encoding="utf-8")))
     erros = sorted(pecas_dir.rglob("*.erro.txt"))
@@ -148,6 +150,8 @@ def main() -> int:
     p.add_argument("--blender")
     a = p.parse_args()
 
+    import mascaras  # Aqui dentro porque o mascaras.py também importa este arquivo.
+
     blender = achar_blender(a.blender)
     print(f"Blender: {blender}")
     so = set(a.so.split(",")) if a.so else None
@@ -187,6 +191,8 @@ def main() -> int:
                           SEGUNDOS_POR_PECA * len(trabalhos) + 120)
             lista.unlink(missing_ok=True)
             print(f"  tempo: {time.time() - inicio:.0f} s")
+        if mascaras.fazer(blender, pasta, letra, so):
+            total_falhas += 1
         if not a.sem_previa and (pendentes or not (saida / "previas_pecas.png").exists()):
             feitas = [saida / tipo / f"{nome}.vrm" for nome, tipo, _ in listar_pecas(pasta, letra)
                       if (saida / tipo / f"{nome}.json").exists()]

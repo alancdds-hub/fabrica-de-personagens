@@ -47,6 +47,8 @@ RECUO = 0.006
 FOLGA_MAX = 0.06
 # Até onde um raio procura tecido. Maior que a folga, porque raio deitado anda muito dentro da calça.
 ALCANCE = 0.40
+# Quanto entra no corpo o ponto apagado vizinho de pele visível, para a face da borda mergulhar sob o pano.
+MERGULHO = 0.008
 # Pele que o VRoid moveu menos que isto fica onde está (a reexportação da base mexe as mãos 0,4 mm).
 DESLOCAMENTO_MIN = 0.001
 
@@ -151,14 +153,10 @@ class Roupa:
         alfa = self.alfa[face]
         if alfa is None:
             return True
-        a, b, c = self.pontos[self.faces[face]]
-        v0, v1, v2 = b - a, c - a, np.array(ponto) - a
-        d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
-        den = d00 * d11 - d01 * d01
-        if abs(den) < 1e-20:
+        pesos = baricentro(np.array(ponto), *self.pontos[self.faces[face]])
+        if pesos is None:
             return False
-        v, w = (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den
-        u = self.uv[face][0] * (1 - v - w) + self.uv[face][1] * v + self.uv[face][2] * w
+        u = pesos @ self.uv[face]
         alt, larg = alfa.shape
         return alfa[int(u[1] * alt) % alt, int(u[0] * larg) % larg] >= self.corte[face]
 
@@ -182,19 +180,74 @@ def direcoes() -> np.ndarray:
     return np.stack([r * np.cos(t), y, r * np.sin(t)], axis=1)
 
 
-def achar_na_peca(base: dict, peca: dict) -> np.ndarray:
-    """Para cada ponto de pele da base, o índice do mesmo ponto na peça (pelo UV), ou -1."""
+def achar_na_peca(base: dict, peca: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Acha cada ponto de pele da base na peça, pelo UV: (achou, posição, normal).
+    O VRoid às vezes refaz os triângulos com outros pontos; aí vale o lugar dentro do triângulo."""
     usados = np.unique(peca["faces"])
     kd = KDTree(len(usados))
     for i in usados:
         kd.insert((*peca["uv"][i], 0.0), int(i))
     kd.balance()
-    saida = np.full(len(base["uv"]), -1, dtype=np.int64)
+    plano = np.column_stack([peca["uv"], np.zeros(len(peca["uv"]))])
+    chapa = BVHTree.FromPolygons(plano.tolist(), peca["faces"].tolist(), epsilon=0.0)
+    achou = np.zeros(len(base["uv"]), dtype=bool)
+    pos, normal = base["pos"].copy(), base["normal"].copy()
     for v, uv in enumerate(base["uv"]):
         perto = kd.find_range((*uv, 0.0), TOL_UV)
         if perto:
             # Na costura da malha o mesmo UV pode ter dois pontos, com normais diferentes.
-            saida[v] = max(perto, key=lambda x: peca["normal"][x[1]] @ base["normal"][v])[1]
+            i = max(perto, key=lambda x: peca["normal"][x[1]] @ base["normal"][v])[1]
+            achou[v], pos[v], normal[v] = True, peca["pos"][i], peca["normal"][i]
+            continue
+        ponto, _, face, dist = chapa.find_nearest((*uv, 0.0))
+        if ponto is None or dist > TOL_UV:
+            continue
+        cantos = peca["faces"][face]
+        pesos = baricentro(np.array(ponto), *plano[cantos])
+        if pesos is None:
+            continue
+        achou[v] = True
+        pos[v] = pesos @ peca["pos"][cantos]
+        n = pesos @ peca["normal"][cantos]
+        normal[v] = n / max(np.linalg.norm(n), 1e-9)
+    return achou, pos, normal
+
+
+def baricentro(ponto: np.ndarray, a: np.ndarray, b: np.ndarray, c: np.ndarray) -> np.ndarray | None:
+    v0, v1, v2 = b - a, c - a, ponto - a
+    d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
+    den = d00 * d11 - d01 * d01
+    if abs(den) < 1e-20:
+        return None
+    v, w = (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den
+    return np.array([1 - v - w, v, w])
+
+
+def acompanhar_vizinhos(base: dict, tem: np.ndarray, delta: np.ndarray, voltas: int = 4) -> np.ndarray:
+    """A pele que o VRoid apagou não diz para onde foi. Perto da borda ela acompanha os vizinhos; senão a
+    face da borda, que continua visível, esticaria até o lugar antigo (pé reto com calçado de salto)."""
+    # Pontos repetidos na costura do UV contam como um só.
+    _, junto = np.unique(np.round(base["pos"], 5), axis=0, return_inverse=True)
+    junto = junto.reshape(-1)
+    n = junto.max() + 1
+    f = junto[base["faces"]]
+    pares = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    pares = np.concatenate([pares, pares[:, ::-1]])
+    soma, conta = np.zeros((n, 3)), np.zeros(n)
+    np.add.at(soma, junto[tem], delta[tem])
+    np.add.at(conta, junto[tem], 1)
+    sabe = conta > 0
+    valor = soma / np.maximum(conta, 1)[:, None]
+    for _ in range(voltas):
+        util = pares[sabe[pares[:, 0]] & ~sabe[pares[:, 1]]]
+        soma, conta = np.zeros((n, 3)), np.zeros(n)
+        np.add.at(soma, util[:, 1], valor[util[:, 0]])
+        np.add.at(conta, util[:, 1], 1)
+        novos = conta > 0
+        valor[novos] = soma[novos] / conta[novos][:, None]
+        sabe |= novos
+    saida = delta.copy()
+    saida[~tem] = valor[junto[~tem]]
     return saida
 
 
@@ -205,18 +258,14 @@ def fazer(trabalho: dict, bases: dict) -> dict:
     base = bases[caminho_base]
     glb = Glb(Path(trabalho["entrada"]))
     peca = pele_de(glb)
-    par = achar_na_peca(base, peca)
-    tem = par >= 0
-    if tem.sum() < 0.05 * len(par):
+    tem, pos, normal = achar_na_peca(base, peca)
+    if tem.sum() < 0.05 * len(tem):
         raise RuntimeError("a pele deste arquivo não bate com a da base")
 
     # Calçado de salto levanta o corpo inteiro; desconta, para tudo ficar no lugar da base.
-    delta = peca["pos"][par[tem]] - base["pos"][tem]
-    salto = np.median(delta, axis=0)
-    pos = base["pos"].copy()
-    pos[tem] = peca["pos"][par[tem]] - salto
-    normal = base["normal"].copy()
-    normal[tem] = peca["normal"][par[tem]]
+    salto = np.median(pos[tem] - base["pos"][tem], axis=0)
+    delta = np.where(tem[:, None], pos - salto - base["pos"], 0.0)
+    pos = base["pos"] + acompanhar_vizinhos(base, tem, delta)
     roupa = Roupa(glb, -salto)
 
     dirs = direcoes()
@@ -236,6 +285,13 @@ def fazer(trabalho: dict, bases: dict) -> dict:
                 valor |= 1 << d
         bits[v] = np.uint64(valor)
 
+    # Só quem o VRoid apagou e está numa face que continua aparecendo.
+    aparece = ~(bits[base["faces"]] == tudo).all(axis=1)
+    borda = np.zeros(len(pos), dtype=bool)
+    borda[base["faces"][aparece].ravel()] = True
+    borda &= ~tem
+    pos[borda] -= normal[borda] * MERGULHO
+
     movido = np.linalg.norm(pos - base["pos"], axis=1)
     mexidos = np.nonzero(movido > DESLOCAMENTO_MIN)[0]
     escondidas = int((bits[base["faces"]] == tudo).all(axis=1).sum())
@@ -249,6 +305,7 @@ def fazer(trabalho: dict, bases: dict) -> dict:
         "faces": len(base["faces"]),
         "faces_escondidas": escondidas,
         "pontos_apagados_no_vroid": int((~tem).sum()),
+        "pontos_na_borda": int(borda.sum()),
         "pontos_movidos": len(mexidos),
         "movido_max_mm": round(float(movido.max()) * 1000, 1),
         "tapado": b64(bits, "<u8"),
