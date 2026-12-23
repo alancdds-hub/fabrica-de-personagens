@@ -29,9 +29,15 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `base` | id de um `.tres` em `addons/fabrica_personagens/bases/` | sim |
 | `pecas` | encaixe → id da peça; sem o encaixe, fica sem a peça | sim |
 | `ficha.nome` | nome do NPC (aparece no painel) | — |
-| `cores`, `semente`, `travas` | guardados; quem usa é a F3 parte 2 | não |
+| `cores` | alvo → cor: `pele`, `cabelo`, `olhos`, `sobrancelha`, `roupa`; sem o alvo, fica a cor da textura | sim |
+| `semente` | 0 a 4294967295; é o último sorteio usado | só ao sortear |
+| `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`) ou `cor:` + alvo (`"cor:cabelo"`) | só ao sortear |
 | `formas` (−1 a 1), `decalques`, `perfil`, `classe`, `regiao`, `animacoes` | guardados; etapas futuras | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
+
+**Sorteio:** mesma semente + mesmas travas (com o que está travado) + mesmo catálogo = mesma receita. Peça nova no catálogo muda o resultado de uma semente, mas a receita salva guarda as peças e não muda. Travar o que saiu e sortear a mesma semente não mexe no resto; se a peça travada briga com o traje, a trava vence. Trajes, pesos, peças fora do sorteio (`fora_do_sorteio`), paletas e a tabela de materiais que recebem cor ficam no `PerfilDeBase`.
+
+**Cores:** em `cabelo`, `olhos` e `sobrancelha` a textura vira cinza clara e é tingida (castanho vira loiro). Em `pele` e `roupa` a cor só multiplica a textura: os detalhes continuam, mas roupa escura não clareia. O material original nunca é alterado.
 
 **Editada à mão ou por IA:** campo que falta fica no padrão, valor errado vira aviso no painel e o resto carrega. Campo que o plugin não conhece volta igual ao salvar. O arquivo é gravado em `.novo` e só depois trocado, para nunca ficar pela metade.

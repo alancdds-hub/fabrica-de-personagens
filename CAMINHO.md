@@ -91,8 +91,9 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | A3 ☑ | Catálogo de peças (lê o `catalogo.json` de cada base) | F3.2 | Claude Code | Opus |
 | A4 ☑ | Aba do editor + prévia 3D + troca de cabelo e roupa, com esqueleto compartilhado, altura do salto, salvar e abrir receita (o acabamento vai com A5 e A6) | F3.3 | Claude Code | Opus |
 | A4.1 ☑ | **Log de crash**: `log/registro_execucao.gd` grava um log por execução do editor em `user://fabrica_personagens/logs`; se a anterior não fechou limpo, copia o log para `relatorios` e avisa na aba. Custo: ~3 µs por linha impressa, nada por quadro. Os jogos podem usar uma cópia do arquivo | nova | Claude Code | Opus |
-| A5 | Cores com paletas + guarda de bom gosto. Pedido pronto (A5 + A6 + acabamento da aba): [ferramentas/pedidos/F3_PARTE2_SONNET.md](ferramentas/pedidos/F3_PARTE2_SONNET.md) | F3.5 | Sonnet no VS Code | Sonnet Pro |
-| A6 | Semente e travas (mesmo pedido da A5); depois, perfis (camponês, artesão, nobre, guarda, herói por classe) | F3.4 | Sonnet no VS Code | Sonnet Pro |
+| A5 ☑ | Cores de pele, cabelo, olhos, sobrancelha e roupa (`nucleo/pintor.gd`), com paletas e cor livre. Guarda de bom gosto simples: sobrancelha acompanha o cabelo, cores de fantasia só à mão e, no masculino, vestidos, saias e peças femininas ficam fora do sorteio (lista `fora_do_sorteio` em `bases/vroid_masculino.tres`; **Alan confere**). Pedido: [ferramentas/pedidos/F3_PARTE2_SONNET.md](ferramentas/pedidos/F3_PARTE2_SONNET.md) | F3.5 | Sonnet no VS Code | Sonnet Pro |
+| A6 ☑ | Semente e travas (`nucleo/sorteador.gd`) e acabamento da aba: miniaturas, anterior/próxima, Sortear, enquadrar corpo e rosto, desfazer/refazer (Ctrl+Z) e aviso de receita não salva | F3.4 | Sonnet no VS Code | Sonnet Pro |
+| A6.1 | Perfis de sorteio (camponês, artesão, nobre, guarda, herói por classe) | F3.4 | Sonnet no VS Code | Sonnet Pro |
 | A7 | Histórico, desfazer, favoritos, código DNA, comparar A e B | nova | Sonnet no VS Code | Sonnet Pro |
 | A8 | Estúdio de fotos: folha de contato de 20 NPCs e retratos; **Alan aprova** | F3.9 | Sonnet no VS Code | Sonnet Pro |
 
