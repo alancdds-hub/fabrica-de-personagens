@@ -48,14 +48,14 @@ Aba do editor do Godot que cria NPCs e monstros 3D a partir de bases e peças, c
 
 Tudo em GDScript tipado, em `addons/fabrica_personagens/`.
 
-**Conjuntos de estilo:** cada projeto escolhe um conjunto.
+**Conjuntos de estilo:** por agora os dois jogos (Bosque Errante e Lumeria) são em **anime** e usam **os mesmos assets**, monstros incluídos. Os outros estilos vêm por último.
 | Conjunto | Fonte | Visual | Material |
 |---|---|---|---|
 | **Anime** | VRoid Studio | estilo anime | MToon |
 | **Realista** | MakeHuman / MPFB 2 (Blender) | mais realista | PBR |
-| Outros | Quaternius, bases próprias | livre | livre |
+| Outros | Ultra HD, voxel, low poly e cartoon (modelos fornecidos pelo Alan); Quaternius, bases próprias | livre | livre |
 
-Cada conjunto tem bases e peças próprias, e peças **não se misturam** entre conjuntos (esqueleto e malhas diferentes). O que é comum a todos: mapa de ossos humanoide, receita, semente, cores, paletas e animações (retarget). O conjunto realista entra depois que o caminho VRoid funcionar (CAMINHO, A.6).
+Cada conjunto tem bases e peças próprias, e peças **não se misturam** entre conjuntos (esqueleto e malhas diferentes). O que é comum a todos: mapa de ossos humanoide, receita, semente, cores, paletas e animações (retarget). O realista e os demais estilos entram no fim (CAMINHO, andar 11), com origem e licença de cada modelo anotadas.
 
 ## 5. A receita
 Arquivo de texto legível (`.tres` ou JSON), um por NPC:
@@ -97,9 +97,13 @@ Do mais simples ao mais difícil:
 - Juntar malhas, atlas de textura, poucos materiais.
 - **Selo de orçamento** (verde, amarelo, vermelho) por triângulos, materiais e ossos.
 - LOD automático; multidão barata (mesma malha, cores por instância).
+- **Níveis gráficos:** o original fica guardado na maior qualidade, e dele saem automaticamente os níveis máximo, alto, médio e baixo (texturas, malha e LOD, contorno, ossos de mola, sombra), para NPC e monstro e para materiais além do MToon. Máximo pensado para 4K em placa forte; o baixo é medido numa GTX 660.
 
 ## 10. Ligar aos jogos
-Vilas com listas de NPCs assados; criação do grupo com heróis já assados; save guarda só o id da receita e o estado. (Etapas F4 do CAMINHO.)
+Vilas com listas de NPCs assados; criação do grupo com heróis já assados; save guarda só o id da receita e o estado. (Etapas A24 a A27 do CAMINHO.)
+- Os dois jogos são em anime e usam os mesmos assets, monstros incluídos; o que muda em como cada um joga se vê depois.
+- Antes dos jogos: NPC e monstro provados num projeto vazio, níveis gráficos prontos e a biblioteca de animações.
+- Ordem: primeiro o Bosque Errante, depois a Lumeria.
 
 ## 11. Monstros
 - Bases CC0 ou próprias com encaixes em ossos: chifres, caudas, asas, espinhos, armas.
@@ -109,7 +113,7 @@ Vilas com listas de NPCs assados; criação do grupo com heróis já assados; sa
 - Acessório novo por texto→3D (serviço externo), limpo e encaixado.
 
 ## 12. Fábrica de animação (depois da criação de personagens)
-Fica dentro deste plugin. O Alan descreve com as palavras dele uma pose ou uma sequência de poses, ela acontece no personagem, e ele corrige falando ("levanta mais o braço"). Na ordem de construção:
+Fica dentro deste plugin. O Alan descreve com as palavras dele uma pose ou uma sequência de poses, ela acontece no personagem, e ele corrige falando ("levanta mais o braço"). A biblioteca de animações (item 1) vem antes de ligar aos jogos; o resto, depois deles. Na ordem de construção:
 1. Biblioteca de animações prontas e prévia (parado, andar, correr), retarget pelo esqueleto humanoide.
 2. Mistura e camadas (andar + acenar).
 3. **Ajuste automático de mãos e pés** (IK): pé no chão, mão no alvo, olhar. Vem antes do gesto por texto, para as poses não saírem com o pé boiando ou a mão atravessando o corpo.
@@ -130,7 +134,19 @@ Depois da animação (se ela der certo) e antes da versão vendável.
 Pacote sem VRoid e sem Mixamo; demo com bases e animações CC0; documentação em PT e EN; licença do comprador com aviso sobre VRoid; lojas: itch.io e Fab primeiro, Godot Asset Store quando abrir venda; selo "feito com IA" onde a loja pedir.
 
 ## 15. Ordem de construção
-Bloco A personagens (com o conjunto realista depois do caminho VRoid) → Bloco B monstros → Bloco C animação → Bloco S skills (se a animação der certo) → Bloco D IA avançada → Bloco E venda. Cada bloco vai do mais fácil ao mais difícil. Detalhes no `CAMINHO.md`.
+Um andar de cada vez, sem pular. Detalhes e estado no `CAMINHO.md`.
+1. Aba que cria o NPC.
+2. Conversa, lote, ficha e famílias.
+3. Roupas que faltam, formas e sliders.
+4. Decalques e encaixe de roupa.
+5. NPC pronto para jogo, provado num projeto vazio.
+6. Níveis gráficos.
+7. Monstros, com a mesma prova.
+8. Biblioteca de animações.
+9. Jogos: Bosque Errante, depois Lumeria.
+10. Resto da animação, skills (se a animação der certo) e IA avançada.
+11. Outros estilos: realista, Ultra HD, voxel, low poly e cartoon.
+12. Versão vendável.
 
 ## 16. Riscos e perguntas abertas
 - Importador VRM no Godot 4.7 ainda não testado (F3.0).

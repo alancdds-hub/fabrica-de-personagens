@@ -1,5 +1,24 @@
 # CAMINHO — Fábrica de Personagens
 
+## Onde estamos
+
+Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estão em [Etapas](#etapas).
+
+| Andar | O que é | Estado |
+|---|---|---|
+| 1 | A aba que cria o NPC (A0 a A9), separação das peças (A14) e pele sob a roupa (A17) | **Feito** — falta aprovar as folhas de fotos |
+| 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Agora** |
+| 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | A seguir |
+| 4 | Decalques e encaixe de roupa (A20, A21) | |
+| 5 | NPC pronto para jogo (A22 a A22.4) | |
+| 6 | Qualidade gráfica, do máximo ao baixo (A31, A32) | |
+| 7 | Monstros (Bloco B) | |
+| 8 | Animações prontas (C1) | |
+| 9 | Jogos: Bosque Errante e depois Lumeria (A23 a A27) | |
+| 10 | Resto da animação, skills e IA avançada (Blocos C, S e D) | |
+| 11 | Outros estilos: realista, Ultra HD, voxel, low poly e cartoon (A28 a A30, A33 a A36) | |
+| 12 | Versão vendável (Bloco E) | |
+
 Plano por etapas. Em cada etapa: **quem faz** e **em que modo**.
 
 ## Regras de quem faz (do Alan)
@@ -86,13 +105,13 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | F1.1 ☑ | Lista de peças e regras de exportação: feito em [docs/F1_REGRAS_EXPORTACAO.md](docs/F1_REGRAS_EXPORTACAO.md) | Claude na nuvem | Opus médio |
 | F1.2 | Fazer as peças no VRoid e exportar cada uma em sua pasta | **Alan** | — (VRoid Studio) |
 
-## Bloco A — Criação de personagens (do mais fácil ao mais difícil) ☐
+## Andar 1 — A aba que cria o NPC ☑
+Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 
-### A.1 Fácil
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
 | A0 ☑ | **Exportador automático do VRoid** ([ferramentas/exportador_vroid/](ferramentas/exportador_vroid/README.md)), programa separado: escolhe cada preset de cabelo ou roupa no VRoid 2.17, exporta em VRM 1.0 com as regras da F1 (prévia PNG, `.vroid`, `lista.txt`), confere cada `.vrm`, retoma de onde parou, tem modo `--teste` e para com ESC. Testado: ~35 s por peça (`cabelo_f04` a `cabelo_f07`). Comando `lote` (`lote_inicial.json`: 8 partes de cima, 6 de baixo, 5 vestidos, 4 calçados, 10 cabelos, 6 conjuntos de RPG), que volta o corpo à base depois de cada lista e no fim faz relatório, folha de prévias e bipe. Também tem `catalogo` (folha numerada da lista) e `conferir` (reconfere todos os `.vrm`) | apoio à F1.2 | Claude Code no PC do Alan (precisa ver a tela do VRoid) | Opus médio |
-| A0.1 | Rodar `exportador.py lote --sexo f` com o `corpo.vroid` feminino aberto e depois `--sexo m` com o masculino (~25 min cada); conferir `previas_lote.png` e escolher as peças boas | F1.2 | **Alan** (com o script) | — |
+| A0.1 ☑ | Rodar `exportador.py lote --sexo f` com o `corpo.vroid` feminino aberto e depois `--sexo m` com o masculino (~25 min cada); conferir `previas_lote.png` e escolher as peças boas | F1.2 | **Alan** (com o script) | — |
 | A1 ☑ | Projeto de teste + instalar e testar o importador VRM com `corpo.vrm` | F3.0 | Claude Code | Opus |
 | A2 ☑ | **PerfilDeBase** (esqueleto humanoide, encaixes, fonte) + **formato da receita** (campos do GDD seção 5, já neutro de base): [docs/RECEITA_NPC.md](docs/RECEITA_NPC.md) | F3.1 | Claude Code | Opus |
 | A3 ☑ | Catálogo de peças (lê o `catalogo.json` de cada base) | F3.2 | Claude Code | Opus |
@@ -100,9 +119,31 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | A4.1 ☑ | **Log de crash**: `log/registro_execucao.gd` grava um log por execução do editor em `user://fabrica_personagens/logs`; se a anterior não fechou limpo, copia o log para `relatorios` e avisa na aba. Custo: ~3 µs por linha impressa, nada por quadro. Os jogos podem usar uma cópia do arquivo | nova | Claude Code | Opus |
 | A5 ☑ | Cores de pele, cabelo, olhos, sobrancelha e roupa (`nucleo/pintor.gd`), com paletas e cor livre. Guarda de bom gosto simples: sobrancelha acompanha o cabelo, cores de fantasia só à mão e, no masculino, vestidos, saias e peças femininas ficam fora do sorteio (lista `fora_do_sorteio` em `bases/vroid_masculino.tres`; **Alan confere**). Pedido: [ferramentas/pedidos/F3_PARTE2_SONNET.md](ferramentas/pedidos/F3_PARTE2_SONNET.md) | F3.5 | Sonnet no VS Code | Sonnet Pro |
 | A6 ☑ | Semente e travas (`nucleo/sorteador.gd`) e acabamento da aba: miniaturas, anterior/próxima, Sortear, enquadrar corpo e rosto, desfazer/refazer (Ctrl+Z) e aviso de receita não salva | F3.4 | Sonnet no VS Code | Sonnet Pro |
-| A6.1 ☑ | Perfis de sorteio (camponês, artesão, nobre, guarda, herói guerreiro, arqueiro, mago e sacerdote): um `.tres` por perfil em `perfis/`, com peças e paletas; respeita travas e `fora_do_sorteio`; "Livre" sorteia como antes. **Alan confere** as escolhas; o que falta está logo abaixo da tabela | F3.4 | Sonnet no VS Code | Sonnet Pro |
+| A6.1 ☑ | Perfis de sorteio (camponês, artesão, nobre, guarda, herói guerreiro, arqueiro, mago e sacerdote): um `.tres` por perfil em `perfis/`, com peças e paletas; respeita travas e `fora_do_sorteio`; "Livre" sorteia como antes. **Alan confere** as escolhas; o que falta está na tabela do andar 3 | F3.4 | Sonnet no VS Code | Sonnet Pro |
 | A7 ☑ | Histórico dos sorteios (os 100 últimos, em `user://fabrica_personagens/historico.json`), favoritos (`receitas/favoritos.json`, vai com o projeto), código DNA (`nucleo/dna.gd`, ~80 letras) e comparar A e B lado a lado com a câmera junta. Desfazer e refazer são os da A6 | nova | Sonnet no VS Code | Sonnet Pro |
 | A8 ☑ | Estúdio de fotos: botões **Retrato**, **Folha de 20** (usa base, perfil e travas da tela) e **Abrir fotos** na aba. PNG em `fotos_npcs/` (fora do git), com um `.txt` ao lado da folha com o DNA de cada NPC. ☐ **Alan aprova** as folhas já geradas | F3.9 | Sonnet no VS Code | Sonnet Pro |
+| A9 ☑ | **Modo conversa v1**: a prévia recarrega sozinha quando o arquivo da receita aberta muda por fora (Ctrl+Z volta). Com mudança não salva, a aba avisa e pergunta antes; arquivo inválido ou pela metade mostra aviso e mantém o NPC | nova | Sonnet no VS Code | Sonnet Pro |
+| A14 ☑ | **Separação automática** ([ferramentas/blender/](ferramentas/blender/README.md), `separar.py`): Blender 4.5 + add-on VRM por linha de comando. Cada `.vrm` de peça vira `personagens/<sexo>/pecas/<tipo>/<nome>.vrm` (só a peça, VRM 1.0, mesmo esqueleto da base, MToon e molas próprias) + `.json` (ossos extras, molas, salto, pele coberta, avisos); também `corpo_careca.vrm`, `catalogo.json`, `relatorio.txt` e `previas_pecas.png`. Calçado de salto: peça descida para o esqueleto da base e `salto_mm` no `.json` (o plugin levanta o personagem). Retoma de onde parou; confere cada peça reabrindo o arquivo. **Rodado em tudo**: 41 peças femininas + 39 masculinas, 0 avisos, 0 erros (~12 min por corpo) | F2.1 | Claude Code | Opus médio |
+| A17 ☑ | **Máscaras de pele sob a roupa** ([ferramentas/blender/](ferramentas/blender/README.md), `mascaras.py` + `nucleo/mascara_pele.gd`). O script calcula de quais direções cada roupa tapa a pele, e o montador soma as peças vestidas e tira só a pele tapada por todos os lados; com salto, o pé arqueia como no VRoid. Peça nova: o `separar.py` já faz a máscara. **Rodado em tudo**: 58 roupas; 50 comparadas com o original do VRoid (diferença de até 94 pixels por foto) e 106 trajes conferidos por foto, parados e em pose. Conferência: `testes/foto_pele.gd`. Sobra para a A21: roupa que atravessa **roupa** | F2.2 | Claude Code VS Code | **Opus alto** |
+
+## Andar 2 — Conversa, lote, ficha e famílias ☐
+
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A10 | Dicionário de comandos (`docs/COMANDOS_RECEITA.md`) para o Claude Code editar receitas; dica de voz com Win+H | nova | Claude na nuvem | Opus médio |
+| A11 | Lote (gerar muitos e filtrar) + variações vizinhas | nova | Sonnet no VS Code | Sonnet Pro |
+| A12 | Ficha do NPC (nome, profissão, frase) + regiões com paletas próprias | nova | Sonnet no VS Code | Sonnet Pro |
+| A13 | Famílias: cruzar duas receitas | nova | Sonnet do Pro no VS Code | Sonnet Pro |
+
+## Andar 3 — Roupas que faltam, formas e sliders ☐
+
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A18.0 | **Roupas que faltam** (hábito e túnica longa masculinos, armadura de placas, capuz, chapéu; tabela abaixo). Começa por **uma peça de teste** | nova | Claude Code VS Code | **Opus alto** |
+| A15 | Formas de corpo e rosto. ☑ Script `formas.py criar` (10 formas de corpo + 6 de rosto, de -1 a 1, feitas por conta, em `pecas/corpo_formas.blend` e `.vrm`, com `previas_formas.png`) e roteiro [docs/F2_ROTEIRO_FORMAS.md](docs/F2_ROTEIRO_FORMAS.md). ☐ **Alan** esculpe por cima no Blender (opcional: o resto funciona com as do script) | F2.3 | **Alan** no Blender, roteiro do Claude | — |
+| A18 | Copiar formas do corpo para as roupas e exportar. ☑ Script `formas.py copiar` pronto e testado (roupa e cabelo acompanham peso, quadril, busto, músculo). ☐ Rodar em todas as peças depois que o Alan esculpir (A15) | F2.4 | Alan roda o script | — |
+| A16 | Sliders de corpo e rosto no plugin + idade e peso | nova | Sonnet do Pro no VS Code | Sonnet Pro |
+| A19 | Expressões faciais e poses de retrato | nova | Sonnet do Pro no VS Code | Sonnet Pro |
 
 **Peças que faltam para os perfis** (hoje entra a mais próxima; peça nova se acrescenta no `.tres` do perfil):
 
@@ -118,59 +159,33 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | Sacerdote | hábito masculino longo, capuz | túnica branca e azul (no masculino deixa as pernas de fora) |
 | Todos | armas e acessórios | nada |
 
-### A.2 Fácil para médio
-| # | Trabalho | Antes | Quem faz | Modo |
-|---|---|---|---|---|
-| A9 ☑ | **Modo conversa v1**: a prévia recarrega sozinha quando o arquivo da receita aberta muda por fora (Ctrl+Z volta). Com mudança não salva, a aba avisa e pergunta antes; arquivo inválido ou pela metade mostra aviso e mantém o NPC | nova | Sonnet no VS Code | Sonnet Pro |
-| A10 | Dicionário de comandos (`docs/COMANDOS_RECEITA.md`) para o Claude Code editar receitas; dica de voz com Win+H | nova | Claude na nuvem | Opus médio |
-| A11 | Lote (gerar muitos e filtrar) + variações vizinhas | nova | Sonnet no VS Code | Sonnet Pro |
-| A12 | Ficha do NPC (nome, profissão, frase) + regiões com paletas próprias | nova | Sonnet no VS Code | Sonnet Pro |
-| A13 | Famílias: cruzar duas receitas | nova | Sonnet do Pro no VS Code | Sonnet Pro |
+## Andar 4 — Decalques e encaixe de roupa ☐
 
-### A.3 Médio (Blender e formas)
-| # | Trabalho | Antes | Quem faz | Modo |
-|---|---|---|---|---|
-| A14 ☑ | **Separação automática** ([ferramentas/blender/](ferramentas/blender/README.md), `separar.py`): Blender 4.5 + add-on VRM por linha de comando. Cada `.vrm` de peça vira `personagens/<sexo>/pecas/<tipo>/<nome>.vrm` (só a peça, VRM 1.0, mesmo esqueleto da base, MToon e molas próprias) + `.json` (ossos extras, molas, salto, pele coberta, avisos); também `corpo_careca.vrm`, `catalogo.json`, `relatorio.txt` e `previas_pecas.png`. Calçado de salto: peça descida para o esqueleto da base e `salto_mm` no `.json` (o plugin levanta o personagem). Retoma de onde parou; confere cada peça reabrindo o arquivo. **Rodado em tudo**: 41 peças femininas + 39 masculinas, 0 avisos, 0 erros (~12 min por corpo) | F2.1 | Claude Code | Opus médio |
-| A15 | Formas de corpo e rosto. ☑ Script `formas.py criar` (10 formas de corpo + 6 de rosto, de -1 a 1, feitas por conta, em `pecas/corpo_formas.blend` e `.vrm`, com `previas_formas.png`) e roteiro [docs/F2_ROTEIRO_FORMAS.md](docs/F2_ROTEIRO_FORMAS.md). ☐ **Alan** esculpe por cima no Blender (opcional: o resto funciona com as do script) | F2.3 | **Alan** no Blender, roteiro do Claude | — |
-| A16 | Sliders de corpo e rosto no plugin + idade e peso | nova | Sonnet do Pro no VS Code | Sonnet Pro |
-| A17 ☑ | **Máscaras de pele sob a roupa** ([ferramentas/blender/](ferramentas/blender/README.md), `mascaras.py` + `nucleo/mascara_pele.gd`). O script calcula de quais direções cada roupa tapa a pele, e o montador soma as peças vestidas e tira só a pele tapada por todos os lados; com salto, o pé arqueia como no VRoid. Peça nova: o `separar.py` já faz a máscara. **Rodado em tudo**: 58 roupas; 50 comparadas com o original do VRoid (diferença de até 94 pixels por foto) e 106 trajes conferidos por foto, parados e em pose. Conferência: `testes/foto_pele.gd`. Sobra para a A21: roupa que atravessa **roupa** | F2.2 | Claude Code VS Code | **Opus alto** |
-| A18 | Copiar formas do corpo para as roupas e exportar. ☑ Script `formas.py copiar` pronto e testado (roupa e cabelo acompanham peso, quadril, busto, músculo). ☐ Rodar em todas as peças depois que o Alan esculpir (A15) | F2.4 | Alan roda o script | — |
-| A19 | Expressões faciais e poses de retrato | nova | Sonnet do Pro no VS Code | Sonnet Pro |
-
-### A.4 Difícil
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
 | A20 | Decalques e camadas (tatuagem, cicatriz, bordado, sujeira, maquiagem, barba) | nova | Claude Code VS Code | **Opus alto** |
 | A21 | Encaixe de roupa no corpo (formas sincronizadas; a pele escondida já veio na A17) e **roupa sobre roupa**: bota `calcado_01` atravessa as calças `baixo_02` e `baixo_03`, `calcado_02` aparece um pouco na barra delas, e casacos `cima_06`, `cima_07` e `cima_08` brigam com as saias `baixo_04` e `baixo_05`. As máscaras valem para o corpo sem formas: conferir de novo com as formas no máximo | F3.6 | Claude Code VS Code | **Opus alto** |
+
+## Andar 5 — NPC pronto para jogo ☐
+
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
 | A22 | Assar NPC: cena que roda sem o plugin + receita | F3.8 | Claude Code VS Code | **Opus alto** |
-| A23 | Ajustes depois da aprovação (sorteio, paletas, formas) | F3.10 | Claude na nuvem | Opus médio |
+| A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11) | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A22.2 | Guia curto de uso para os jogos | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A22.3 | Conferência automática de cada NPC assado, com foto e aviso de peça atravessando | nova | Claude Code VS Code | **Opus alto** |
+| A22.4 | **Prova:** 1 NPC assado rodando num projeto vazio de teste, fora dos jogos | nova | Claude Code VS Code | **Opus alto** |
 
-### A.5 Ligar aos jogos (logo depois de A22)
+## Andar 6 — Qualidade gráfica ☐
+O original fica sempre guardado na maior qualidade, e os outros níveis saem dele. Assim o jogo roda em 4K numa placa forte e, com gráficos bem reduzidos, numa GTX 660.
+
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A24 | Copiar plugin + importador para Bosque Errante e Lumeria; excluir o plugin da exportação | F4.1 | Claude na nuvem + Alan | Opus médio |
-| A25 | Vilas com listas de NPCs assados | F4.2 | Sonnet do Pro no VS Code | Sonnet Pro |
-| A26 | Criação do grupo com heróis já assados | F4.3 | Claude Code VS Code | **Opus alto** |
-| A27 | Save: id da receita + estado | F4.4 | Sonnet no VS Code | Sonnet Pro |
+| A31 | Juntar malhas e atlas de textura, **guardando o original na maior qualidade**; pensar em materiais além do MToon (reassar os NPCs depois) | F3.7 | Claude Code VS Code | **Opus extra alto** |
+| A32 | Níveis **máximo, alto, médio e baixo** gerados automaticamente do original (texturas, malha e LOD, contorno, ossos de mola, sombra), para NPC e monstro e para materiais além do MToon; o **baixo é medido na GTX 660** do Alan. Mais o selo de orçamento (verde, amarelo, vermelho) | nova | Claude Code VS Code | **Opus extra alto** |
 
-### A.6 Conjunto realista (depois que o caminho VRoid funcionar)
-O Alan escolhe por projeto o visual **anime** (VRoid) ou **realista** (MakeHuman / MPFB 2 no Blender). Cada conjunto tem bases e peças próprias; peças **não se misturam** entre conjuntos. Esqueleto humanoide, receita, semente e animações são os mesmos.
+## Andar 7 — Monstros (Bloco B) ☐
 
-| # | Trabalho | Quem faz | Modo |
-|---|---|---|---|
-| A28 | Roteiro e script para gerar bases realistas no MPFB 2 (masculina e feminina, formas de corpo e rosto) e exportar no esqueleto humanoide | **Alan** no Blender + Claude Code VS Code | **Opus alto** |
-| A29 | PerfilDeBase realista + catálogo + material PBR (no lugar do MToon) | Sonnet do Pro no VS Code | Sonnet Pro |
-| A30 | Seletor de conjunto de estilo no plugin e por projeto | Sonnet no VS Code | Sonnet Pro |
-
-### A.7 Muito difícil
-| # | Trabalho | Antes | Quem faz | Modo |
-|---|---|---|---|---|
-| A31 | Juntar malhas e atlas de textura (reassar os NPCs depois) | F3.7 | Claude Code VS Code | **Opus extra alto** |
-| A32 | Selo de orçamento (verde, amarelo, vermelho) + LOD automático | nova | Claude Code VS Code | **Opus alto** |
-
----
-
-## Bloco B — Monstros ☐
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
 | B1 | Bases de monstro (CC0 ou próprias) + encaixes em ossos: chifres, caudas, asas, espinhos, armas | Sonnet do Pro no VS Code | Sonnet Pro |
@@ -179,15 +194,35 @@ O Alan escolhe por projeto o visual **anime** (VRoid) ou **realista** (MakeHuman
 | B4 | Padrões procedurais na pele (listras, manchas, escamas) | Claude Code VS Code | **Opus alto** |
 | B5 | Mutação por semente (misturar partes de espécies) | Claude Code VS Code | **Opus alto** |
 | B6 | Assar monstro (usa A22 e A31) | Claude Code VS Code | **Opus alto** |
+| B7 | **Prova:** 1 monstro assado rodando num projeto vazio de teste, fora dos jogos | Claude Code VS Code | **Opus alto** |
 
-## Bloco C — Fábrica de animação ☐
+## Andar 8 — Animações prontas, antes dos jogos ☐
+Sem isto, NPCs e monstros chegariam aos jogos parados. Monstro com esqueleto não humanoide não aproveita a biblioteca humanoide: precisa de animação própria.
+
+| # | Trabalho | Quem faz | Modo |
+|---|---|---|---|
+| C1 | Biblioteca de animações prontas + prévia + retarget pelo esqueleto humanoide, anotando origem e licença de cada uma | Sonnet do Pro no VS Code | Sonnet Pro |
+
+## Andar 9 — Jogos ☐
+Bosque Errante e Lumeria são em **anime** e usam **os mesmos assets**, monstros incluídos. O que muda em como cada um joga se vê depois, com cada jogo.
+
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| A23 | Ajustes depois da aprovação (sorteio, paletas, formas) | F3.10 | Claude na nuvem | Opus médio |
+| A24 | Copiar plugin + importador **primeiro para o Bosque Errante** (testar com 2 ou 3 NPCs numa vila) e **depois para a Lumeria**; excluir o plugin da exportação | F4.1 | Claude na nuvem + Alan | Opus médio |
+| A25 | Vilas com listas de NPCs assados | F4.2 | Sonnet do Pro no VS Code | Sonnet Pro |
+| A26 | Criação do grupo com heróis já assados | F4.3 | Claude Code VS Code | **Opus alto** |
+| A27 | Save: id da receita + estado | F4.4 | Sonnet no VS Code | Sonnet Pro |
+
+## Andar 10 — Resto da animação, skills e IA avançada ☐
+
+### Fábrica de animação (resto do Bloco C)
 Fica **dentro deste mesmo plugin** e vem antes da versão vendável. O Alan descreve com as palavras dele uma pose ou uma sequência de poses, ela acontece no personagem, e ele corrige falando ("levanta mais o braço").
 
 A ordem das linhas é a ordem de fazer: o ajuste de mãos e pés (C4) vem **antes** do gesto por texto (C3).
 
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
-| C1 | Biblioteca de animações prontas + prévia + retarget pelo esqueleto humanoide, anotando origem e licença de cada uma | Sonnet do Pro no VS Code | Sonnet Pro |
 | C2 | Mistura e camadas (andar + acenar) | Sonnet do Pro no VS Code | Sonnet Pro |
 | C4 | Ajuste automático de mãos e pés (IK): pé no chão, mão no alvo, olhar | Claude Code VS Code | **Opus alto** |
 | C3.1 | Gesto por texto: formato da pose + **teste de 10 poses** para o Alan ver a qualidade. Só segue se ele aprovar | Claude Code VS Code + **Alan aprova** | **Opus extra alto** |
@@ -195,7 +230,7 @@ A ordem das linhas é a ordem de fazer: o ajuste de mãos e pés (C4) vem **ante
 | C3.3 | Luta, dança e corrida: partem de animações prontas, alteradas por texto | Claude Code VS Code | **Opus alto** |
 | C5 | Texto→animação por serviço externo + importação e retarget (serviço pago só com o OK do Alan) | Claude Code VS Code | **Opus alto** |
 
-## Bloco S — Fábrica de skills ☐
+### Fábrica de skills (Bloco S)
 Começa **depois da animação (se ela der certo)** e antes da versão vendável. Serve para criar skill nova **gastando poucos tokens**: blocos prontos nossos (projétil, área, escudo, rastro, impacto, som) e uma **receita curta por skill** (cor, tamanho, tempo, dano), com variações por semente. Os blocos rodam dentro do jogo, então ficam numa pasta separada da do plugin de personagens (que não vai no build).
 
 | # | Trabalho | Quem faz | Modo |
@@ -207,7 +242,7 @@ Começa **depois da animação (se ela der certo)** e antes da versão vendável
 | S5 | Aba com prévia da skill | Sonnet do Pro no VS Code | Sonnet Pro |
 | S6 | Dicionário de comandos para o Claude escrever e editar receitas de skill | Claude na nuvem | Opus médio |
 
-## Bloco D — IA avançada ☐
+### IA avançada (Bloco D)
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
 | D1 | Modo conversa v2: servidor MCP do Godot (instalar só com o OK do Alan) | Claude Code VS Code | **Opus alto** |
@@ -215,7 +250,21 @@ Começa **depois da animação (se ela der certo)** e antes da versão vendável
 | D3 | Acessório de monstro por texto→3D: limpar, reduzir e encaixar | Claude Code VS Code | **Opus extra alto** |
 | D4 | Multidão barata: mesma malha, cores por instância | Claude Code VS Code | **Opus extra alto** |
 
-## Bloco E — Versão vendável ☐
+## Andar 11 — Outros estilos ☐
+Por último. Cada conjunto de estilo tem bases e peças próprias, que **não se misturam** entre conjuntos; receita, semente e animações continuam as mesmas. Os modelos são fornecidos pelo Alan, com origem e licença anotadas.
+
+| # | Trabalho | Quem faz | Modo |
+|---|---|---|---|
+| A28 | Roteiro e script para gerar bases realistas no MPFB 2 (masculina e feminina, formas de corpo e rosto) e exportar no esqueleto humanoide | **Alan** no Blender + Claude Code VS Code | **Opus alto** |
+| A29 | PerfilDeBase realista + catálogo + material PBR (no lugar do MToon) | Sonnet do Pro no VS Code | Sonnet Pro |
+| A30 | Seletor de conjunto de estilo no plugin e por projeto | Sonnet no VS Code | Sonnet Pro |
+| A33 | Estilo **Ultra HD** com modelos fornecidos pelo Alan; origem e licença de cada um em `docs/ORIGEM_ASSETS.md` | Claude Code VS Code | **Opus alto** |
+| A34 | Estilo **voxel** com modelos fornecidos pelo Alan; origem e licença de cada um em `docs/ORIGEM_ASSETS.md` | Claude Code VS Code | **Opus alto** |
+| A35 | Estilo **low poly** com modelos fornecidos pelo Alan; origem e licença de cada um em `docs/ORIGEM_ASSETS.md` | Claude Code VS Code | **Opus alto** |
+| A36 | Estilo **cartoon** com modelos fornecidos pelo Alan; origem e licença de cada um em `docs/ORIGEM_ASSETS.md` | Claude Code VS Code | **Opus alto** |
+
+## Andar 12 — Versão vendável (Bloco E) ☐
+
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
 | E1 | Núcleo neutro testado com base CC0 (inclui a antiga reserva R1, Quaternius) | Alan + Claude Code VS Code | **Opus alto** |
