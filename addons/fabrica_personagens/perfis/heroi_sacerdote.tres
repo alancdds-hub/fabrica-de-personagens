@@ -1,0 +1,38 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heroi"
+classe = "sacerdote"
+nome = "Herói: sacerdote"
+ordem = 8
+trajes = Array[Dictionary]([{
+"encaixes": ["conjunto"],
+"peso": 2.0,
+"pecas": {
+"conjunto": ["conjunto_f03", "conjunto_m03"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 1.0,
+"pecas": {
+"vestido": ["vestido_f03", "vestido_f05"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"pecas": {
+"cima": ["cima_f03", "cima_f04", "cima_m03", "cima_m04"],
+"baixo": ["baixo_f06", "baixo_m01", "baixo_m03"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f15", "cabelo_m02", "cabelo_m05", "cabelo_m06", "cabelo_m07"],
+"calcado": ["calcado_f01", "calcado_f03", "calcado_m01", "calcado_m03"]
+}
+paletas = {
+"cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.851, 0.702, 0.4235, 1, 0.9412, 0.8667, 0.6706, 1, 0.6667, 0.651, 0.6471, 1),
+"roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.9373, 0.8863, 0.7765, 1, 0.5608, 0.651, 0.8, 1)
+}

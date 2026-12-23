@@ -12,9 +12,11 @@ const ReceitaNpc := preload("../nucleo/receita_npc.gd")
 const CarregadorModelo := preload("../nucleo/carregador_modelo.gd")
 const Montador := preload("../nucleo/montador.gd")
 const Sorteador := preload("../nucleo/sorteador.gd")
+const PerfilDeSorteio := preload("../nucleo/perfil_de_sorteio.gd")
 const Previa3D := preload("previa_3d.gd")
 
 const TEXTO_NENHUMA := "(nenhuma)"
+const TEXTO_LIVRE := "Livre (qualquer peça)"
 const LADO_MINIATURA := 96
 
 ## EditorUndoRedoManager. Nulo fora do editor: as mudanças valem, só não há como desfazer.
@@ -23,6 +25,7 @@ var receita: ReceitaNpc
 var previa: Previa3D
 
 var _bases: Array[PerfilDeBase] = []
+var _perfis_de_sorteio: Array[PerfilDeSorteio] = []
 var _perfil: PerfilDeBase
 var _catalogo: CatalogoPecas
 ## Um por base: guarda as peças já lidas ao trocar de base e voltar.
@@ -38,6 +41,7 @@ var _sorte := RandomNumberGenerator.new()
 var _ao_confirmar := Callable()
 
 var _lista_bases: OptionButton
+var _lista_perfis: OptionButton
 var _campo_nome: LineEdit
 var _campo_semente: LineEdit
 var _caixa_pecas: VBoxContainer
@@ -80,6 +84,10 @@ func ao_abrir() -> void:
 	_bases = Configuracao.carregar_bases()
 	for perfil: PerfilDeBase in _bases:
 		_lista_bases.add_item(perfil.nome)
+	_perfis_de_sorteio = Configuracao.carregar_perfis_de_sorteio()
+	_lista_perfis.add_item(TEXTO_LIVRE)
+	for perfil_npc: PerfilDeSorteio in _perfis_de_sorteio:
+		_lista_perfis.add_item(perfil_npc.nome)
 	var falta := CarregadorModelo.falta_importador()
 	if not falta.is_empty():
 		_dizer(falta)
@@ -97,6 +105,10 @@ func mostrar_quedas(relatorios: PackedStringArray, pasta: String) -> void:
 func nova_receita(perfil: PerfilDeBase) -> void:
 	var nova := ReceitaNpc.new()
 	nova.usar_base(perfil)
+	# O perfil de sorteio continua escolhido: quem está fazendo guardas faz mais guardas.
+	if receita != null:
+		nova.perfil = receita.perfil
+		nova.classe = receita.classe
 	_abrir_documento("Nova receita", nova, "")
 
 
@@ -168,7 +180,18 @@ func sortear() -> void:
 func sortear_com(semente: int) -> void:
 	if receita == null or not _catalogo.erro.is_empty():
 		return
-	_mudar("Sortear", Sorteador.sortear(receita, semente, _catalogo))
+	var perfil_npc := _perfil_de_sorteio(receita.perfil, receita.classe)
+	_mudar("Sortear", Sorteador.sortear(receita, semente, _catalogo, perfil_npc))
+	if perfil_npc == null and not receita.perfil.is_empty():
+		_dizer("Não conheço o perfil \"%s\": sorteei livre" % receita.perfil)
+
+
+## Só orienta os próximos sorteios; o NPC da tela não muda. Id vazio = livre.
+func escolher_perfil(id: String, classe: String = "") -> void:
+	var nova := _copia()
+	nova.perfil = id
+	nova.classe = classe
+	_mudar("Mudar o perfil", nova)
 
 
 func _copia() -> ReceitaNpc:
@@ -216,6 +239,13 @@ func _aplicar(estado: Dictionary) -> void:
 		previa.atualizar()
 
 
+func _perfil_de_sorteio(id: String, classe: String) -> PerfilDeSorteio:
+	for perfil_npc: PerfilDeSorteio in _perfis_de_sorteio:
+		if perfil_npc.id == id and perfil_npc.classe == classe:
+			return perfil_npc
+	return null
+
+
 func _perfil_de(id: String) -> PerfilDeBase:
 	for perfil: PerfilDeBase in _bases:
 		if perfil.id == id:
@@ -249,6 +279,12 @@ func _remontar() -> void:
 
 func _atualizar_controles() -> void:
 	_marcar_base()
+	var perfil_npc := _perfil_de_sorteio(receita.perfil, receita.classe)
+	if perfil_npc != null:
+		_lista_perfis.select(_perfis_de_sorteio.find(perfil_npc) + 1)
+	else:
+		# -1 (nada marcado) para um perfil que este plugin não conhece.
+		_lista_perfis.select(0 if receita.perfil.is_empty() else -1)
 	if _campo_nome.text != receita.ficha["nome"]:
 		_campo_nome.text = receita.ficha["nome"]
 	_campo_semente.text = str(receita.semente)
@@ -313,6 +349,23 @@ func _montar_coluna() -> void:
 		if _bases[i] != _perfil:
 			_confirmar_descarte(func() -> void: nova_receita(_bases[i])))
 	coluna.add_child(_lista_bases)
+
+	var linha_perfil := HBoxContainer.new()
+	coluna.add_child(linha_perfil)
+	var rotulo_perfil := Label.new()
+	rotulo_perfil.text = "Perfil"
+	linha_perfil.add_child(rotulo_perfil)
+	_lista_perfis = OptionButton.new()
+	_lista_perfis.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lista_perfis.tooltip_text = "Orienta o próximo sorteio: peças e cores"
+	_lista_perfis.item_selected.connect(func(i: int) -> void:
+		if receita == null:
+			return
+		if i == 0:
+			escolher_perfil("")
+		else:
+			escolher_perfil(_perfis_de_sorteio[i - 1].id, _perfis_de_sorteio[i - 1].classe))
+	linha_perfil.add_child(_lista_perfis)
 
 	_campo_nome = LineEdit.new()
 	_campo_nome.placeholder_text = "Nome do NPC"

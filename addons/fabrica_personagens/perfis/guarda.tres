@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "guarda"
+classe = ""
+nome = "Guarda"
+ordem = 4
+trajes = Array[Dictionary]([{
+"encaixes": ["conjunto"],
+"peso": 2.0,
+"pecas": {
+"conjunto": ["conjunto_f01", "conjunto_f02", "conjunto_m01", "conjunto_m02"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"pecas": {
+"cima": ["cima_f04", "cima_f06", "cima_m04", "cima_m06"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f04", "cabelo_f07", "cabelo_f08", "cabelo_f09", "cabelo_f10", "cabelo_f15", "cabelo_m02", "cabelo_m03", "cabelo_m04", "cabelo_m05"],
+"calcado": ["calcado_f02", "calcado_m02"]
+}
+paletas = {
+"cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.6588, 0.2706, 0.1647, 1),
+"roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.651, 0.651, 0.651, 1, 0.5608, 0.651, 0.8, 1, 0.4667, 0.4431, 0.4941, 1)
+}

@@ -1,7 +1,8 @@
 @tool
 extends RefCounted
-## Sorteia peças e cores pela semente: mesma semente + mesmas travas (com o que está travado) +
-## mesmo catálogo = mesma receita. O que não está travado não influi no resultado.
+## Sorteia peças e cores pela semente: mesma semente + mesmo perfil de sorteio + mesmas travas (com o
+## que está travado) + mesmo catálogo = mesma receita. O que não está travado não influi no resultado.
+## Sem perfil de sorteio ("Livre"), vale o sorteio da base.
 ##
 ## Cada encaixe e cada cor tira sempre um número do gerador, travado ou não. Assim, travar o cabelo
 ## de um NPC e sortear a mesma semente de novo não muda o resto.
@@ -9,53 +10,87 @@ extends RefCounted
 const PerfilDeBase := preload("perfil_de_base.gd")
 const CatalogoPecas := preload("catalogo_pecas.gd")
 const ReceitaNpc := preload("receita_npc.gd")
+const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
 
 ## O JSON não guarda inteiros maiores que 2^53; 32 bits sobram.
 const SEMENTE_MAXIMA := 4294967295
 
 
-## Devolve uma receita nova; a recebida não muda.
-static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas) -> ReceitaNpc:
+## Devolve uma receita nova; a recebida não muda. O perfil de sorteio só diz o que pode sair: quem
+## grava "perfil" e "classe" na receita é quem chama.
+static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
+		perfil_npc: PerfilDeSorteio = null) -> ReceitaNpc:
 	var perfil := catalogo.perfil
 	var nova: ReceitaNpc = ReceitaNpc.de_dicionario(receita.para_dicionario())
 	nova.avisos = receita.avisos.duplicate()
 	nova.semente = clampi(semente, 0, SEMENTE_MAXIMA)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = nova.semente
-	_sortear_pecas(nova, rng, catalogo)
-	_sortear_cores(nova, rng, perfil)
+	_sortear_pecas(nova, rng, catalogo, perfil_npc)
+	_sortear_cores(nova, rng, perfil, perfil_npc)
 	return nova
 
 
-static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: CatalogoPecas) -> void:
+static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: CatalogoPecas,
+		perfil_npc: PerfilDeSorteio) -> void:
 	var perfil := catalogo.perfil
-	var traje := _escolher_traje(r, [rng.randf(), rng.randf()], catalogo)
+	var traje := _escolher_traje(r, [rng.randf(), rng.randf()], _trajes(catalogo, perfil_npc), catalogo)
+	var encaixes_do_traje: Array = traje.get("encaixes", [])
 	for encaixe: String in perfil.encaixes:
 		if not r.travado(encaixe):
 			r.pecas.erase(encaixe)
 	for encaixe: String in perfil.encaixes:
 		var numero := rng.randi()
-		if r.travado(encaixe) or not (traje.has(encaixe) or perfil.sempre.has(encaixe)):
+		if r.travado(encaixe) or not (encaixes_do_traje.has(encaixe) or perfil.sempre.has(encaixe)):
 			continue
 		if _briga(perfil, encaixe, r.pecas.keys()):
 			continue
-		var ids := _ids(catalogo, encaixe)
+		var ids: PackedStringArray
+		if encaixes_do_traje.has(encaixe):
+			ids = traje["ids"][encaixe]
+		else:
+			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {})
 		if not ids.is_empty():
 			r.pecas[encaixe] = ids[numero % ids.size()]
 
 
-## Encaixes do traje sorteado. O primeiro número escolhe entre todos; só se o escolhido brigar com uma
-## trava é que o segundo escolhe entre os que sobram. Assim travar o que saiu não muda o traje.
-static func _escolher_traje(r: ReceitaNpc, fracoes: Array[float], catalogo: CatalogoPecas) -> Array:
-	var perfil := catalogo.perfil
-	var primeiro := _pelo_peso(perfil.trajes, fracoes[0])
+## Os trajes que podem sair, já com os ids de cada encaixe: {"encaixes", "peso", "ids"}. Com perfil de
+## sorteio, só entra traje com peça em todos os encaixes, para não sair NPC pela metade; se a base não
+## tiver nenhum (base que o perfil não conhece), vale o sorteio livre.
+static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio) -> Array[Dictionary]:
+	var prontos: Array[Dictionary] = []
+	if perfil_npc != null:
+		for traje: Dictionary in perfil_npc.trajes:
+			var ids := {}
+			var completo := true
+			for encaixe: String in traje.get("encaixes", []):
+				var lista: Variant = traje.get("pecas", {}).get(encaixe, [])
+				ids[encaixe] = _so_os_da_lista(_ids(catalogo, encaixe), lista)
+				completo = completo and not ids[encaixe].is_empty()
+			if completo and not ids.is_empty():
+				prontos.append({"encaixes": traje["encaixes"], "peso": traje.get("peso", 1.0), "ids": ids})
+		if not prontos.is_empty():
+			return prontos
+	for traje: Dictionary in catalogo.perfil.trajes:
+		var ids := {}
+		for encaixe: String in traje.get("encaixes", []):
+			ids[encaixe] = _ids(catalogo, encaixe)
+		prontos.append({"encaixes": traje.get("encaixes", []), "peso": traje.get("peso", 1.0), "ids": ids})
+	return prontos
+
+
+## O traje sorteado. O primeiro número escolhe entre todos; só se o escolhido brigar com uma trava é que
+## o segundo escolhe entre os que sobram. Assim travar o que saiu não muda o traje.
+static func _escolher_traje(r: ReceitaNpc, fracoes: Array[float], trajes: Array[Dictionary],
+		catalogo: CatalogoPecas) -> Dictionary:
+	var primeiro := _pelo_peso(trajes, fracoes[0])
 	if _serve(r, primeiro, catalogo):
-		return primeiro.get("encaixes", [])
+		return primeiro
 	var possiveis: Array[Dictionary] = []
-	for traje: Dictionary in perfil.trajes:
+	for traje: Dictionary in trajes:
 		if _serve(r, traje, catalogo):
 			possiveis.append(traje)
-	return _pelo_peso(possiveis, fracoes[1]).get("encaixes", [])
+	return _pelo_peso(possiveis, fracoes[1])
 
 
 static func _pelo_peso(trajes: Array[Dictionary], fracao: float) -> Dictionary:
@@ -83,16 +118,19 @@ static func _serve(r: ReceitaNpc, traje: Dictionary, catalogo: CatalogoPecas) ->
 		if r.travado(encaixe):
 			tem = tem or r.pecas.has(encaixe)
 		else:
-			tem = tem or not _ids(catalogo, encaixe).is_empty()
+			tem = tem or not traje["ids"][encaixe].is_empty()
 	return tem
 
 
-static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: PerfilDeBase) -> void:
+static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: PerfilDeBase,
+		perfil_npc: PerfilDeSorteio) -> void:
 	for alvo: String in perfil.alvos_de_cor:
 		var numero := rng.randi()
 		if r.travado(ReceitaNpc.trava_de_cor(alvo)):
 			continue
 		var paleta: PackedColorArray = perfil.paletas.get(alvo, PackedColorArray())
+		if perfil_npc != null:
+			paleta = perfil_npc.paletas.get(alvo, paleta)
 		if paleta.is_empty():
 			r.cores.erase(alvo)
 		else:
@@ -120,3 +158,19 @@ static func _ids(catalogo: CatalogoPecas, encaixe: String) -> PackedStringArray:
 			ids.append(peca.id)
 	ids.sort()
 	return ids
+
+
+## Os ids da lista que o perfil permite no encaixe; sem lista (ou sem nenhum desta base), todos.
+static func _ids_do_perfil(catalogo: CatalogoPecas, encaixe: String, permitidas: Dictionary) -> PackedStringArray:
+	var todos := _ids(catalogo, encaixe)
+	var escolhidos := _so_os_da_lista(todos, permitidas.get(encaixe, []))
+	return todos if escolhidos.is_empty() else escolhidos
+
+
+## Mantém a ordem dos ids, para a ordem escrita no perfil não mudar o resultado da semente.
+static func _so_os_da_lista(ids: PackedStringArray, lista: Variant) -> PackedStringArray:
+	var saida := PackedStringArray()
+	for id: String in ids:
+		if lista.has(id):
+			saida.append(id)
+	return saida

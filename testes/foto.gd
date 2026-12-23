@@ -57,11 +57,31 @@ func _initialize() -> void:
 		for semente: int in 8:
 			receitas.append(Sorteador.sortear(base, semente + 1, catalogo))
 		await _folha(previa, montador, receitas, false, saida.path_join("sorteio_%s.png" % perfil.id))
+
+		# Uma folha com todos os perfis de sorteio: um por linha, seis NPCs em cada.
+		var linhas: Array[Image] = []
+		var vazia: ReceitaNpc = ReceitaNpc.de_dicionario({"base": perfil.id})
+		for perfil_npc in Configuracao.carregar_perfis_de_sorteio():
+			receitas.clear()
+			for semente: int in 6:
+				receitas.append(Sorteador.sortear(vazia, semente + 1, catalogo, perfil_npc))
+			linhas.append(await _linha(previa, montador, receitas, false))
+		var folha := Image.create_empty(linhas[0].get_width(), linhas[0].get_height() * linhas.size(),
+			false, Image.FORMAT_RGB8)
+		for i: int in linhas.size():
+			folha.blit_rect(linhas[i], Rect2i(Vector2i.ZERO, linhas[i].get_size()),
+				Vector2i(0, linhas[0].get_height() * i))
+		folha.resize(folha.get_width() / 2, folha.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+		folha.save_png(saida.path_join("perfis_%s.png" % perfil.id))
 	quit()
 
 
 func _folha(previa: Previa3D, montador: Montador, receitas: Array[ReceitaNpc], rosto: bool,
 		caminho: String) -> void:
+	(await _linha(previa, montador, receitas, rosto)).save_png(caminho)
+
+
+func _linha(previa: Previa3D, montador: Montador, receitas: Array[ReceitaNpc], rosto: bool) -> Image:
 	var folha := Image.create_empty(TAMANHO.x * receitas.size(), TAMANHO.y, false, Image.FORMAT_RGB8)
 	for i: int in receitas.size():
 		previa.mostrar(montador.montar(receitas[i]))
@@ -74,4 +94,4 @@ func _folha(previa: Previa3D, montador: Montador, receitas: Array[ReceitaNpc], r
 		var foto: Image = await previa.fotografar()
 		foto.convert(Image.FORMAT_RGB8)
 		folha.blit_rect(foto, Rect2i(Vector2i.ZERO, TAMANHO), Vector2i(TAMANHO.x * i, 0))
-	folha.save_png(caminho)
+	return folha

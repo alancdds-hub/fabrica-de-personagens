@@ -3,10 +3,12 @@ extends RefCounted
 ## Pastas do plugin. Ficam nos ajustes do projeto, em "fabrica_personagens/".
 
 const PerfilDeBase := preload("perfil_de_base.gd")
+const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
 
 const PASTA_PERSONAGENS := "fabrica_personagens/pastas/personagens"
 const PASTA_RECEITAS := "fabrica_personagens/pastas/receitas"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
+const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
 	PASTA_RECEITAS: "res://receitas",
@@ -40,4 +42,16 @@ static func carregar_bases() -> Array[PerfilDeBase]:
 			var perfil := load(PASTA_BASES.path_join(arquivo)) as PerfilDeBase
 			if perfil != null:
 				lista.append(perfil)
+	return lista
+
+
+## Os perfis de sorteio, na ordem do painel.
+static func carregar_perfis_de_sorteio() -> Array[PerfilDeSorteio]:
+	var lista: Array[PerfilDeSorteio] = []
+	for arquivo: String in ResourceLoader.list_directory(PASTA_PERFIS):
+		if arquivo.get_extension() == "tres":
+			var perfil := load(PASTA_PERFIS.path_join(arquivo)) as PerfilDeSorteio
+			if perfil != null:
+				lista.append(perfil)
+	lista.sort_custom(func(a: PerfilDeSorteio, b: PerfilDeSorteio) -> bool: return a.ordem < b.ordem)
 	return lista

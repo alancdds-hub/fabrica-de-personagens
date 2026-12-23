@@ -10,6 +10,7 @@ const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc
 const CarregadorModelo := preload("res://addons/fabrica_personagens/nucleo/carregador_modelo.gd")
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
+const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd")
 
 var _falhas := 0
 var _total := 0
@@ -22,10 +23,11 @@ func _initialize() -> void:
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
+		_testar_perfis(perfil)
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 1 + 4 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 1 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -256,6 +258,105 @@ func _testar_sorteio(perfil: PerfilDeBase) -> void:
 						brigas += 1
 		_ok(desrespeitadas == 0, "caso %d: travas respeitadas (%d falhas)" % [i, desrespeitadas])
 		_ok(brigas == 0, "caso %d: sem conflito com o sorteado (%d)" % [i, brigas])
+	_blocos_terminados += 1
+
+
+func _testar_perfis(perfil: PerfilDeBase) -> void:
+	var catalogo := _catalogo_de(perfil)
+	if catalogo == null:
+		_blocos_terminados += 1
+		return
+	var montador := Montador.new(catalogo)
+	var perfis := Configuracao.carregar_perfis_de_sorteio()
+	_ok(perfis.size() == 8, "camponês, artesão, nobre, guarda e quatro heróis: %d" % perfis.size())
+	var s := perfil.sexo
+	for perfil_npc: PerfilDeSorteio in perfis:
+		var nome := "%s/%s" % [perfil.id, perfil_npc.nome]
+		# Todo id escrito no perfil existe (nas bases em que está) e pode ser sorteado.
+		var permitidas: Dictionary[String, Array] = {}
+		var listas: Array[Dictionary] = [perfil_npc.pecas]
+		for traje: Dictionary in perfil_npc.trajes:
+			listas.append(traje["pecas"])
+		for lista: Dictionary in listas:
+			for encaixe: String in lista:
+				for id: String in lista[encaixe]:
+					if not id.substr(id.length() - 3).begins_with(s):
+						continue
+					var peca := catalogo.peca(id)
+					_ok(peca != null and peca.encaixe == encaixe, "%s: %s não existe em %s" % [nome, id, encaixe])
+					_ok(not perfil.fora_do_sorteio.has(id), "%s: %s está fora do sorteio" % [nome, id])
+					if not permitidas.has(encaixe):
+						permitidas[encaixe] = []
+					permitidas[encaixe].append(id)
+		# A base precisa de um traje de duas partes em cada perfil, senão travar "cima" o deixaria sem baixo.
+		var trajes := Sorteador._trajes(catalogo, perfil_npc)
+		var duas_partes := trajes.any(func(t: Dictionary) -> bool: return t["encaixes"].has("cima"))
+		_ok(duas_partes and trajes.all(func(t: Dictionary) -> bool:
+			return t["ids"].values().all(func(ids: PackedStringArray) -> bool: return not ids.is_empty())),
+			"%s: trajes completos" % nome)
+
+		var vazia := ReceitaNpc.new()
+		vazia.usar_base(perfil)
+		var erradas: Array[String] = []
+		var diferentes := {}
+		for semente: int in 300:
+			var r: ReceitaNpc = Sorteador.sortear(vazia, semente, catalogo, perfil_npc)
+			var texto := "semente %d: %s" % [semente, r.pecas]
+			diferentes[str(r.pecas) + str(r.cores)] = true
+			for encaixe: String in r.pecas:
+				if not permitidas.get(encaixe, []).has(r.pecas[encaixe]):
+					erradas.append("peça de fora do perfil, " + texto)
+			if not r.pecas.has("cabelo") or r.pecas.has("calcado") == r.pecas.has("conjunto"):
+				erradas.append("cabelo ou calçado errado, " + texto)
+			if not (r.pecas.has("conjunto") or r.pecas.has("vestido") or (r.pecas.has("cima") and r.pecas.has("baixo"))):
+				erradas.append("traje pela metade, " + texto)
+			for alvo: String in ["roupa", "cabelo"]:
+				if not perfil_npc.paletas[alvo].has(r.cores[alvo]):
+					erradas.append("cor de %s fora do perfil, %s" % [alvo, texto])
+			if r.cores["sobrancelha"] != r.cores["cabelo"]:
+				erradas.append("sobrancelha, " + texto)
+			if r.para_dicionario() != Sorteador.sortear(vazia, semente, catalogo, perfil_npc).para_dicionario():
+				erradas.append("semente não repete, " + texto)
+			if semente < 40:
+				var npc := montador.montar(r)
+				if npc == null or not montador.avisos.is_empty():
+					erradas.append("aviso %s, %s" % [montador.avisos, texto])
+				if npc != null:
+					npc.free()
+		_ok(erradas.is_empty(), "%s: %d problemas, ex.: %s" % [nome, erradas.size(), erradas.slice(0, 3)])
+		_ok(diferentes.size() > 100, "%s varia: %d diferentes em 300" % [nome, diferentes.size()])
+		var mudaram := 0
+		for semente: int in 100:
+			var r: ReceitaNpc = Sorteador.sortear(vazia, semente, catalogo, perfil_npc)
+			for chave: String in [perfil.encaixes[semente % perfil.encaixes.size()], "cabelo", "cor:cabelo"]:
+				r.travar(chave, true)
+			mudaram += int(Sorteador.sortear(r, semente, catalogo, perfil_npc).para_dicionario() != r.para_dicionario())
+		_ok(mudaram == 0, "%s: travar não muda o resto: %d mudaram" % [nome, mudaram])
+
+		# Travas, inclusive de peça que o perfil não usa: a trava vence e o resto continua vestido.
+		for caso: Dictionary in [
+				{"pecas": {"cima": "cima_%s02" % s}, "travas": ["cima"]},
+				{"pecas": {"baixo": "baixo_%s04" % s}, "travas": ["baixo", "cor:roupa"]},
+				{"pecas": {"cabelo": "cabelo_%s09" % s, "calcado": "calcado_%s04" % s}, "travas": ["cabelo", "calcado"]},
+				{"pecas": {"conjunto": "conjunto_%s06" % s}, "travas": ["conjunto", "cor:cabelo"]},
+				{"pecas": {"vestido": "vestido_%s02" % s}, "travas": ["vestido"]}]:
+			var antes: ReceitaNpc = ReceitaNpc.de_dicionario({"base": perfil.id, "pecas": caso["pecas"],
+				"cores": {"roupa": "#123456", "cabelo": "#654321"}, "travas": caso["travas"]})
+			var ruins := 0
+			for semente: int in 50:
+				var r: ReceitaNpc = Sorteador.sortear(antes, semente, catalogo, perfil_npc)
+				for chave: String in antes.travas:
+					var alvo := chave.trim_prefix("cor:")
+					if chave.begins_with("cor:"):
+						ruins += int(r.cores.get(alvo) != antes.cores.get(alvo))
+					else:
+						ruins += int(r.pecas.get(alvo, "") != antes.pecas.get(alvo, ""))
+				for a: String in r.pecas:
+					for b: String in r.pecas:
+						ruins += int(a != b and perfil.conflitam(a, b))
+				if r.pecas.has("cima") != r.pecas.has("baixo"):
+					ruins += 1
+			_ok(ruins == 0, "%s com %s: %d problemas" % [nome, caso["travas"], ruins])
 	_blocos_terminados += 1
 
 

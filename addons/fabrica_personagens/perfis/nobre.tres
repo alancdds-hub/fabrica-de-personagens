@@ -1,0 +1,38 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "nobre"
+classe = ""
+nome = "Nobre"
+ordem = 3
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"pecas": {
+"cima": ["cima_f02", "cima_f06", "cima_f07", "cima_f08", "cima_m06", "cima_m07", "cima_m08"],
+"baixo": ["baixo_f05", "baixo_f06", "baixo_m01", "baixo_m02", "baixo_m03"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 2.0,
+"pecas": {
+"vestido": ["vestido_f02", "vestido_f04"]
+}
+}, {
+"encaixes": ["conjunto"],
+"peso": 1.0,
+"pecas": {
+"conjunto": ["conjunto_f02", "conjunto_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m05", "cabelo_m06", "cabelo_m07", "cabelo_m11"],
+"calcado": ["calcado_f02", "calcado_f03", "calcado_f04", "calcado_m02", "calcado_m03"]
+}
+paletas = {
+"cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.6588, 0.2706, 0.1647, 1, 0.851, 0.702, 0.4235, 1, 0.9412, 0.8667, 0.6706, 1, 0.6667, 0.651, 0.6471, 1),
+"roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.6902, 0.3765, 0.3529, 1, 0.5608, 0.651, 0.8, 1, 0.6902, 0.6118, 0.7608, 1, 0.8471, 0.7412, 0.4471, 1)
+}
