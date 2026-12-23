@@ -13,6 +13,11 @@ Plano por etapas. Em cada etapa: **quem faz** e **em que modo**.
 
 Cada linha abaixo é **uma sessão**. Comece a sessão já no modo indicado.
 
+## Versão do Godot
+
+O plugin fica no **Godot 4.7.2** e só passa para o 4.8 depois que o **teste de troca do Bosque Errante** passar.
+No PC do Alan o 4.7.2 está em `D:\Desenvolvedor\Executavel do godot\`; o 4.8 que existe em `D:\` não é para abrir este projeto.
+
 ---
 
 ## Onde estão os arquivos de arte (fora do git)
@@ -175,14 +180,32 @@ O Alan escolhe por projeto o visual **anime** (VRoid) ou **realista** (MakeHuman
 | B5 | Mutação por semente (misturar partes de espécies) | Claude Code VS Code | **Opus alto** |
 | B6 | Assar monstro (usa A22 e A31) | Claude Code VS Code | **Opus alto** |
 
-## Bloco C — Animação (semana seguinte) ☐
+## Bloco C — Fábrica de animação ☐
+Fica **dentro deste mesmo plugin** e vem antes da versão vendável. O Alan descreve com as palavras dele uma pose ou uma sequência de poses, ela acontece no personagem, e ele corrige falando ("levanta mais o braço").
+
+A ordem das linhas é a ordem de fazer: o ajuste de mãos e pés (C4) vem **antes** do gesto por texto (C3).
+
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
-| C1 | Biblioteca de animações + prévia + retarget pelo esqueleto humanoide | Sonnet do Pro no VS Code | Sonnet Pro |
+| C1 | Biblioteca de animações prontas + prévia + retarget pelo esqueleto humanoide, anotando origem e licença de cada uma | Sonnet do Pro no VS Code | Sonnet Pro |
 | C2 | Mistura e camadas (andar + acenar) | Sonnet do Pro no VS Code | Sonnet Pro |
-| C3 | Gesto por texto: o Claude escreve poses e quadros-chave | Claude Code VS Code | **Opus alto** |
-| C4 | IK procedural (pé no chão, olhar, mão no alvo) | Claude Code VS Code | **Opus alto** |
+| C4 | Ajuste automático de mãos e pés (IK): pé no chão, mão no alvo, olhar | Claude Code VS Code | **Opus alto** |
+| C3.1 | Gesto por texto: formato da pose + **teste de 10 poses** para o Alan ver a qualidade. Só segue se ele aprovar | Claude Code VS Code + **Alan aprova** | **Opus extra alto** |
+| C3.2 | Sequência de poses (quadros-chave com tempo) + correção falando | Claude Code VS Code | **Opus alto** |
+| C3.3 | Luta, dança e corrida: partem de animações prontas, alteradas por texto | Claude Code VS Code | **Opus alto** |
 | C5 | Texto→animação por serviço externo + importação e retarget (serviço pago só com o OK do Alan) | Claude Code VS Code | **Opus alto** |
+
+## Bloco S — Fábrica de skills ☐
+Começa **depois da animação (se ela der certo)** e antes da versão vendável. Serve para criar skill nova **gastando poucos tokens**: blocos prontos nossos (projétil, área, escudo, rastro, impacto, som) e uma **receita curta por skill** (cor, tamanho, tempo, dano), com variações por semente. Os blocos rodam dentro do jogo, então ficam numa pasta separada da do plugin de personagens (que não vai no build).
+
+| # | Trabalho | Quem faz | Modo |
+|---|---|---|---|
+| S1 | Exemplos: os assets que o Alan fornecer e, primeiro, as skills do Survivor e do Bosque Errante. Origem e licença de cada pacote em `docs/ORIGEM_ASSETS.md` | **Alan** + Claude Code VS Code | **Opus alto** |
+| S2 | Formato da receita de skill e como os blocos entram no jogo | Claude Code VS Code | **Opus extra alto** |
+| S3 | Blocos próprios: projétil, área, escudo, rastro, impacto e som | Claude Code VS Code | **Opus alto** |
+| S4 | Variações por semente e travas | Sonnet do Pro no VS Code | Sonnet Pro |
+| S5 | Aba com prévia da skill | Sonnet do Pro no VS Code | Sonnet Pro |
+| S6 | Dicionário de comandos para o Claude escrever e editar receitas de skill | Claude na nuvem | Opus médio |
 
 ## Bloco D — IA avançada ☐
 | # | Trabalho | Quem faz | Modo |
@@ -196,7 +219,7 @@ O Alan escolhe por projeto o visual **anime** (VRoid) ou **realista** (MakeHuman
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
 | E1 | Núcleo neutro testado com base CC0 (inclui a antiga reserva R1, Quaternius) | Alan + Claude Code VS Code | **Opus alto** |
-| E2 | Pacote sem VRoid e sem Mixamo + demo com bases e animações CC0 | Sonnet do Pro no VS Code | Sonnet Pro |
+| E2 | Pacote sem VRoid e sem Mixamo + demo com bases e animações CC0; skills só com blocos nossos ou CC0 | Sonnet do Pro no VS Code | Sonnet Pro |
 | E3 | Exportar GLB | Sonnet do Pro no VS Code | Sonnet Pro |
 | E4 | Documentação em PT e EN + textos e fotos de loja | Claude na nuvem | Opus médio |
 | E5 | Licença do comprador (aviso VRoid) + escolha da loja; publicar só com o OK do Alan | Claude na nuvem + **Alan decide** | Opus médio |
@@ -205,7 +228,6 @@ O Alan escolhe por projeto o visual **anime** (VRoid) ou **realista** (MakeHuman
 ---
 
 ## Ideias guardadas (do Alan, ainda sem etapa)
-- **Fábrica de skills**: plugin irmão, depois da fábrica de movimentos (Bloco C).
 - **Roupas modulares procedurais do zero**, sem nada do VRoid.
 - **Claude criando roupas** por conta própria.
 - **Construtor de roupas dentro do jogo**, só com peças feitas do zero (com peças do VRoid a licença não deixa).

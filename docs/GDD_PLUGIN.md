@@ -1,4 +1,4 @@
-# GDD — Fábrica de Personagens (plugin do Godot 4.7)
+# GDD — Fábrica de Personagens (plugin do Godot 4.7.2)
 
 Documento de design do plugin. A pesquisa e a lista completa de ideias estão em `PESQUISA_E_IDEIAS.md`; a ordem de construção está no `CAMINHO.md`.
 
@@ -14,10 +14,11 @@ Documento de design do plugin. A pesquisa e a lista completa de ideias estão em
 9. Assar e desempenho
 10. Ligar aos jogos
 11. Monstros
-12. Animação
-13. Versão vendável
-14. Ordem de construção
-15. Riscos e perguntas abertas
+12. Fábrica de animação
+13. Fábrica de skills
+14. Versão vendável
+15. Ordem de construção
+16. Riscos e perguntas abertas
 
 ---
 
@@ -27,10 +28,12 @@ Aba do editor do Godot que cria NPCs e monstros 3D a partir de bases e peças, c
 ## 2. Objetivos e limites
 **Objetivos:** gerar NPCs bonitos e variados rápido; mulheres femininas (vestidos, sensual sem ser vulgar), homens robustos e bonitos; NPC leve no jogo; plugin completo o bastante para vender depois.
 **Limites:** o jogo não monta personagens em tempo de execução; o plugin não vai no build; nada de peças do VRoid em versão vendida.
+**Versão do Godot:** 4.7.2; só passa para o 4.8 depois que o teste de troca do Bosque Errante passar.
 
 ## 3. Regras de licença
 - Uso interno com VRoid: liberado (plugin privado, NPC assado).
 - Versão vendável: núcleo neutro de base, demo com bases CC0, sem peças do VRoid, sem clipes do Mixamo.
+- Skills e animações: anotar origem e licença de cada pacote; a versão vendável só usa o que for nosso ou CC0.
 - Detalhes: `PESQUISA_E_IDEIAS.md`, seção 2.
 
 ## 4. Arquitetura e conjuntos de estilo
@@ -66,7 +69,8 @@ Arquivo de texto legível (`.tres` ou JSON), um por NPC:
 4. **Conversa** — instruções do modo conversa e histórico de pedidos.
 5. **Monstros** — (bloco B).
 6. **Animação** — (bloco C).
-7. **Configurações** — pastas, perfis, paletas, orçamento de desempenho.
+7. **Skills** — (bloco S).
+8. **Configurações** — pastas, perfis, paletas, orçamento de desempenho.
 
 ## 7. Criação de personagens
 Do mais simples ao mais difícil:
@@ -104,20 +108,31 @@ Vilas com listas de NPCs assados; criação do grupo com heróis já assados; sa
 - **Mutação** por semente misturando partes de espécies.
 - Acessório novo por texto→3D (serviço externo), limpo e encaixado.
 
-## 12. Animação (depois da criação de personagens)
-1. Biblioteca e prévia (parado, andar, correr), retarget pelo esqueleto humanoide.
+## 12. Fábrica de animação (depois da criação de personagens)
+Fica dentro deste plugin. O Alan descreve com as palavras dele uma pose ou uma sequência de poses, ela acontece no personagem, e ele corrige falando ("levanta mais o braço"). Na ordem de construção:
+1. Biblioteca de animações prontas e prévia (parado, andar, correr), retarget pelo esqueleto humanoide.
 2. Mistura e camadas (andar + acenar).
-3. Gesto por texto: o Claude escreve poses e quadros-chave ("pulando num pé só batendo palma").
-4. IK procedural: pé no chão, olhar, mão no alvo.
-5. Texto→animação por IA externa (SayMotion, Uthana, Rokoko…) com importação e retarget automático.
+3. **Ajuste automático de mãos e pés** (IK): pé no chão, mão no alvo, olhar. Vem antes do gesto por texto, para as poses não saírem com o pé boiando ou a mão atravessando o corpo.
+4. **Gesto por texto**: o Claude escreve poses e quadros-chave ("pulando num pé só batendo palma"). Começa com um **teste de 10 poses** para o Alan ver a qualidade antes de seguir.
+5. Luta, dança e corrida **partem de animações prontas**, alteradas por texto (não são escritas do zero).
+6. Texto→animação por IA externa (SayMotion, Uthana, Rokoko…) com importação e retarget automático.
 
-## 13. Versão vendável
+## 13. Fábrica de skills
+Depois da animação (se ela der certo) e antes da versão vendável.
+- **Blocos próprios:** projétil, área, escudo, rastro, impacto, som.
+- **Receita curta por skill:** quais blocos, cor, tamanho, tempo e dano. Variações por semente.
+- **Objetivo:** criar skill nova gastando poucos tokens (o Claude escreve a receita, não o código).
+- **Exemplos:** assets fornecidos pelo Alan; as skills do Survivor e do Bosque Errante entram primeiro.
+- **Licença:** anotar origem e licença de cada pacote; a versão vendável só usa blocos nossos ou CC0.
+- **No jogo:** ao contrário do plugin de personagens, os blocos rodam durante o jogo, então ficam numa pasta que vai no build.
+
+## 14. Versão vendável
 Pacote sem VRoid e sem Mixamo; demo com bases e animações CC0; documentação em PT e EN; licença do comprador com aviso sobre VRoid; lojas: itch.io e Fab primeiro, Godot Asset Store quando abrir venda; selo "feito com IA" onde a loja pedir.
 
-## 14. Ordem de construção
-Bloco A personagens (com o conjunto realista depois do caminho VRoid) → Bloco B monstros → Bloco C animação → Bloco D IA avançada → Bloco E venda. Cada bloco vai do mais fácil ao mais difícil. Detalhes no `CAMINHO.md`.
+## 15. Ordem de construção
+Bloco A personagens (com o conjunto realista depois do caminho VRoid) → Bloco B monstros → Bloco C animação → Bloco S skills (se a animação der certo) → Bloco D IA avançada → Bloco E venda. Cada bloco vai do mais fácil ao mais difícil. Detalhes no `CAMINHO.md`.
 
-## 15. Riscos e perguntas abertas
+## 16. Riscos e perguntas abertas
 - Importador VRM no Godot 4.7 ainda não testado (F3.0).
 - Formas de corpo e rosto dependem do trabalho no Blender (F2).
 - Placa de vídeo de 6 GB não roda IA de animação ou 3D local; serviços pagos precisam do OK do Alan.
