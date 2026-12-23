@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_testar_colecao()
 	_testar_painel(bases)
 	_testar_modo_conversa(bases)
+	_testar_comandos(bases)
 	_testar_fotos(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
@@ -36,7 +37,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 6 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 7 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -367,6 +368,89 @@ func _testar_modo_conversa(bases: Array[PerfilDeBase]) -> void:
 	painel.free()
 	_apagar_pasta(pasta)
 	_blocos_terminados += 1
+
+
+## Os pedidos de docs/COMANDOS_RECEITA.md: o arquivo muda, continua válido e a prévia aceita sem avisos.
+## Em cada pedido, null apaga o campo.
+func _testar_comandos(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_blocos_terminados += 1
+		return
+	var pasta := _pasta_de_teste("comandos")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	var painel := Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	root.add_child(painel)
+	painel.ao_abrir()
+	var ana := {"versao": 1, "tipo": "personagem", "fonte": "vroid", "estilo": "anime", "base": "vroid_feminino",
+		"sexo": "f", "perfil": "campones",
+		"pecas": {"cabelo": "cabelo_f06", "cima": "cima_f04", "baixo": "baixo_f02", "calcado": "calcado_f01"},
+		"cores": {"pele": "#f2d5c0", "cabelo": "#6b4633", "sobrancelha": "#6b4633", "roupa": "#d2ab85"},
+		"ficha": {"nome": "Ana"}}
+	var pedidos: Array[Dictionary] = [
+		{"pedido": "cabelo mais claro", "cores": {"cabelo": "#93603c", "sobrancelha": "#93603c"}},
+		{"pedido": "olhos verdes e pele mais morena", "cores": {"olhos": "#5f9457", "pele": "#d6a47f"}},
+		{"pedido": "troca a bota", "pecas": {"calcado": "calcado_f02"}},
+		{"pedido": "cabelo comprido", "pecas": {"cabelo": "cabelo_f05"}},
+		{"pedido": "roupa azul", "cores": {"roupa": "#8fa6cc"}},
+		{"pedido": "volta a cor original da roupa", "cores": {"roupa": null}},
+		{"pedido": "põe um vestido", "pecas": {"vestido": "vestido_f01", "cima": null, "baixo": null}},
+		{"pedido": "deixa mais nobre", "campos": {"perfil": "nobre"}, "cores": {"roupa": "#b09cc2"},
+			"pecas": {"vestido": "vestido_f04", "calcado": "calcado_f04"}},
+		{"pedido": "cara de guerreira", "campos": {"perfil": "heroi", "classe": "guerreiro"},
+			"pecas": {"conjunto": "conjunto_f01", "vestido": null, "calcado": null}},
+		{"pedido": "tira o cabelo", "pecas": {"cabelo": null}},
+		{"pedido": "nome, profissão e não mexe mais na roupa", "ficha": {"nome": "Bia", "profissao": "guarda"},
+			"campos": {"travas": ["conjunto", "cor:roupa"]}},
+		{"pedido": "faz uma versão homem", "campos": {"base": "vroid_masculino", "sexo": "m", "travas": []},
+			"pecas": {"cabelo": "cabelo_m03", "conjunto": "conjunto_m01"}},
+	]
+	var caminho := pasta.path_join("ana.npc.json")
+	_escrever(caminho, JSON.stringify(ana, "\t", false))
+	painel.abrir_receita(caminho)
+	for pedido: Dictionary in pedidos:
+		var nome: String = pedido["pedido"]
+		ana.merge(pedido.get("campos", {}), true)
+		for campo: String in ["pecas", "cores", "ficha"]:
+			for chave: String in pedido.get(campo, {}):
+				if pedido[campo][chave] == null:
+					ana[campo].erase(chave)
+				else:
+					ana[campo][chave] = pedido[campo][chave]
+		_escrever(caminho, JSON.stringify(ana, "\t", false))
+		painel.verificar_arquivo()
+		_conferir_na_aba(painel, ana, nome)
+		_ok(painel._situacao.text.begins_with("Recarreguei") and not painel.tem_mudancas(),
+			"\"%s\": recarregou (%s)" % [nome, painel._situacao.text])
+
+	# "faz 5 variações": arquivos novos, todos diferentes, e o original fica igual.
+	var original := FileAccess.get_file_as_string(caminho)
+	var vistas := {}
+	for i: int in 5:
+		var v: Dictionary = ana.duplicate(true)
+		v["pecas"]["cabelo"] = "cabelo_m%02d" % [2, 3, 4, 5, 7][i]
+		v["cores"]["cabelo"] = ["#221c1b", "#3d2a22", "#a8452a", "#d9b36c", "#aaa6a5"][i]
+		v["cores"]["sobrancelha"] = v["cores"]["cabelo"]
+		var arquivo := pasta.path_join("ana_v%d.npc.json" % (i + 1))
+		_escrever(arquivo, JSON.stringify(v, "\t", false))
+		painel.abrir_receita(arquivo)
+		_conferir_na_aba(painel, v, "variação %d" % (i + 1))
+		vistas[str(painel.receita.para_dicionario())] = true
+	_ok(vistas.size() == 5 and FileAccess.get_file_as_string(caminho) == original, "5 variações, original intacto")
+
+	painel.free()
+	_apagar_pasta(pasta)
+	_blocos_terminados += 1
+
+
+func _conferir_na_aba(painel: Painel, esperada: Dictionary, nome: String) -> void:
+	var tem: Dictionary = painel.receita.para_dicionario()
+	for campo: String in ["base", "sexo", "perfil", "pecas", "cores"]:
+		_ok(tem[campo] == esperada[campo], "\"%s\": %s ficou %s" % [nome, campo, tem[campo]])
+	_ok(tem["ficha"]["nome"] == esperada["ficha"]["nome"], "\"%s\": ficha" % nome)
+	var avisos: PackedStringArray = painel.receita.avisos + painel._montadores[tem["base"]].avisos
+	_ok(avisos.is_empty() and painel.previa.personagem() != null, "\"%s\": prévia com avisos %s" % [nome, avisos])
 
 
 ## Sem tela só se testa a montagem da folha; as fotos são conferidas num editor de verdade.

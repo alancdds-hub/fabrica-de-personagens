@@ -1,0 +1,68 @@
+# Comandos para editar receitas
+
+Dicionário para o Claude Code mudar um `.npc.json` a partir de um pedido em português. O formato está em [RECEITA_NPC.md](RECEITA_NPC.md); aqui fica só o que fazer com cada pedido.
+
+**Para o Alan:** salve o NPC na aba, deixe a aba na tela e peça no Claude Code: "na receita `ana`, deixa o cabelo mais claro". A prévia muda sozinha e Ctrl+Z volta. Para falar em vez de digitar, clique na caixa de texto e aperte **Win+H** (digitação por voz do Windows).
+
+## Como editar (Claude)
+
+1. Abra a receita em `receitas/` (ou na pasta que o ajuste do projeto disser). Sem nome no pedido e com mais de uma receita, pergunte qual.
+2. Mude **só** os campos do pedido e deixe o resto igual, inclusive campos que você não conhece.
+3. `travas` só vale para o sorteio: não impede um pedido direto do Alan. Num pedido vago ("deixa mais nobre", "faz variações"), respeite as travas.
+4. Confira que o id existe no catálogo da base **daquela** receita e que as peças não brigam. Peça errada não dá erro: a prévia avisa e a deixa de fora.
+5. Diga em uma linha o que mudou (peça ou cor de antes → de agora).
+
+## Onde achar os valores
+
+| O quê | Onde |
+|---|---|
+| Peças que existem | `personagens/female/pecas/catalogo.json` ou `personagens/male/pecas/catalogo.json`: `nome` é o id, `tipo` é o encaixe. O arquivo é grande: busque só as linhas `"nome"` |
+| Como a peça é | `previas_pecas.png` na mesma pasta (todas, com o id embaixo) ou `_previas/<id>.png`. **Olhe a figura antes de escolher**: o id não descreve a peça |
+| Encaixes, conflitos e `fora_do_sorteio` | `addons/fabrica_personagens/bases/<base>.tres` |
+| Paletas de cor | `paletas` e `paletas_extras` em `addons/fabrica_personagens/nucleo/perfil_de_base.gd`; o `.tres` da base pode trocar |
+| Peças e cores de cada tipo de NPC | `addons/fabrica_personagens/perfis/*.tres` (cores em números de 0 a 1: converta para `#rrggbb`) |
+
+As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base feminina e as `_m`, da masculina. O mesmo número de **cabelo** não é o mesmo penteado nas duas.
+
+## Pedido → campo
+
+| Pedido | O que mudar |
+|---|---|
+| "cabelo mais claro / mais escuro / ruivo" | `cores.cabelo` **e** `cores.sobrancelha` (só o sorteio as junta sozinho). Mais claro = o próximo tom mais claro da paleta. Sem cor na receita, o ponto de partida é `cor_da_textura`, no `.tres` da base |
+| "pele mais morena", "olhos verdes" | `cores.pele`, `cores.olhos` |
+| "volta a cor original" | apague o alvo de `cores` |
+| "roupa azul" | `cores.roupa`: tinge **todas** as roupas e o calçado juntos e só escurece ou puxa o tom. Roupa escura não clareia; nesse caso, troque a peça |
+| "troca a bota", "outro cabelo", "cabelo comprido" | `pecas.calcado`, `pecas.cabelo`: outro id do mesmo encaixe |
+| "tira o sapato", "careca" | apague o encaixe de `pecas` |
+| "põe um vestido" | `pecas.vestido`, e apague `cima`, `baixo` e `conjunto` |
+| "põe calça e camisa" | `pecas.cima` e `pecas.baixo`, e apague `vestido` e `conjunto` |
+| "põe o conjunto de..." | `pecas.conjunto`, e apague tudo menos `cabelo` |
+| "deixa mais nobre", "cara de guarda" | peças **e** cores tiradas do `.tres` do perfil, mais `perfil` (herói: `perfil` = `heroi` e `classe`). Mudar só `perfil` não muda a aparência |
+| "o nome dela é Ana, padeira" | `ficha.nome`, `ficha.profissao`, `ficha.frase` |
+| "não mexe mais no cabelo" | `travas`: `"cabelo"` trava a peça e `"cor:cabelo"`, a cor |
+| "faz uma versão homem" | arquivo novo: `base`, `sexo` e **todas** as peças trocadas pelas da outra base, conferidas na figura |
+| "faz 5 variações" | veja abaixo |
+
+**Variações:** crie `<nome>_v1.npc.json` a `<nome>_v5.npc.json`, sem mexer no original nem sobrescrever arquivo que já exista. Em cada uma, mude 2 ou 3 coisas (cabelo, uma peça, cor da roupa ou do cabelo) e mantenha `base`, `perfil`, pele e travas, salvo pedido. Peças e cores saem do `.tres` do perfil, se houver, e nunca do `fora_do_sorteio`. A aba só acompanha o arquivo aberto: o Alan abre cada variação para ver. Mudar só a `semente` **não** cria variação. Para muitos NPCs de uma vez, melhor o **Folha de 20** da aba.
+
+## O que ainda não dá
+
+Diga que não dá e ofereça o mais próximo; não invente campo nem id.
+
+| Pedido | Situação |
+|---|---|
+| mais alto, gordo, forte, velho; nariz ou rosto diferente | `formas` é guardado, mas a prévia ainda não mostra (A15 e A16) |
+| cicatriz, tatuagem, barba, maquiagem, sujeira | `decalques`, etapa A20 |
+| sorriso, pose | A19 |
+| animação, gesto | `animacoes`, Bloco C |
+| cor só da calça ou só da bota; estampa | hoje há uma cor para a roupa toda |
+| cabelo mais comprido ou mais curto que os do catálogo | escolha outro cabelo |
+| chapéu, luva, arma, armadura de placas | não há peça; o que falta está no `CAMINHO.md`, abaixo da A8 |
+| usar peça feminina na base masculina, ou o contrário | cada base só usa o próprio catálogo |
+| sortear pelo Claude Code | o sorteio fica na aba; o Claude escolhe as peças à mão |
+
+## Se a prévia não mudou
+
+- A receita aberta na aba é outra, ou a aba do plugin não está na tela.
+- Há mudança não salva na aba: ela pergunta antes de trocar.
+- O JSON ficou inválido (vírgula sobrando, aspas faltando): o aviso diz a linha e o NPC anterior continua.
