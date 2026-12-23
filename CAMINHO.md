@@ -102,7 +102,7 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 | A6 ☑ | Semente e travas (`nucleo/sorteador.gd`) e acabamento da aba: miniaturas, anterior/próxima, Sortear, enquadrar corpo e rosto, desfazer/refazer (Ctrl+Z) e aviso de receita não salva | F3.4 | Sonnet no VS Code | Sonnet Pro |
 | A6.1 ☑ | Perfis de sorteio (camponês, artesão, nobre, guarda, herói guerreiro, arqueiro, mago e sacerdote): um `.tres` por perfil em `perfis/`, com peças e paletas; respeita travas e `fora_do_sorteio`; "Livre" sorteia como antes. **Alan confere** as escolhas; o que falta está logo abaixo da tabela | F3.4 | Sonnet no VS Code | Sonnet Pro |
 | A7 ☑ | Histórico dos sorteios (os 100 últimos, em `user://fabrica_personagens/historico.json`), favoritos (`receitas/favoritos.json`, vai com o projeto), código DNA (`nucleo/dna.gd`, ~80 letras) e comparar A e B lado a lado com a câmera junta. Desfazer e refazer são os da A6 | nova | Sonnet no VS Code | Sonnet Pro |
-| A8 | Estúdio de fotos: folha de contato de 20 NPCs e retratos; **Alan aprova** | F3.9 | Sonnet no VS Code | Sonnet Pro |
+| A8 ☑ | Estúdio de fotos: botões **Retrato**, **Folha de 20** (usa base, perfil e travas da tela) e **Abrir fotos** na aba. PNG em `fotos_npcs/` (fora do git), com um `.txt` ao lado da folha com o DNA de cada NPC. ☐ **Alan aprova** as folhas já geradas | F3.9 | Sonnet no VS Code | Sonnet Pro |
 
 **Peças que faltam para os perfis** (hoje entra a mais próxima; peça nova se acrescenta no `.tres` do perfil):
 
@@ -121,7 +121,7 @@ Meta reduzida: **feminino** 5 cabelos + 4 roupas (2 vestidos, 1 saia com blusa, 
 ### A.2 Fácil para médio
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A9 | **Modo conversa v1**: plugin recarrega a prévia quando a receita muda | nova | Sonnet no VS Code | Sonnet Pro |
+| A9 ☑ | **Modo conversa v1**: a prévia recarrega sozinha quando o arquivo da receita aberta muda por fora (Ctrl+Z volta). Com mudança não salva, a aba avisa e pergunta antes; arquivo inválido ou pela metade mostra aviso e mantém o NPC | nova | Sonnet no VS Code | Sonnet Pro |
 | A10 | Dicionário de comandos (`docs/COMANDOS_RECEITA.md`) para o Claude Code editar receitas; dica de voz com Win+H | nova | Claude na nuvem | Opus médio |
 | A11 | Lote (gerar muitos e filtrar) + variações vizinhas | nova | Sonnet no VS Code | Sonnet Pro |
 | A12 | Ficha do NPC (nome, profissão, frase) + regiões com paletas próprias | nova | Sonnet no VS Code | Sonnet Pro |

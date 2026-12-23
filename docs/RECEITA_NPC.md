@@ -47,4 +47,8 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 
 **Cores:** em `cabelo`, `olhos` e `sobrancelha` a textura vira cinza clara e é tingida (castanho vira loiro). Em `pele` e `roupa` a cor só multiplica a textura: os detalhes continuam, mas roupa escura não clareia. O material original nunca é alterado.
 
+**Modo conversa:** com a receita aberta ou salva na aba, o arquivo é olhado a cada meio segundo (com a aba na tela). Se mudar por fora, a prévia recarrega e Ctrl+Z volta. Se houver mudança não salva na aba, nada é trocado sem perguntar. JSON inválido ou pela metade, ou base que não existe, só mostra um aviso. Para começar: salve o NPC na aba e peça ao Claude Code para mudar esse `.npc.json`.
+
+**Fotos:** **Retrato** salva o busto do NPC da tela; **Folha de 20** sorteia 20 NPCs com a base, o perfil e as travas da tela, sem mexer no NPC atual, e grava ao lado um `.txt` com o DNA de cada um. A pasta padrão é `res://fotos_npcs` (muda nos ajustes do projeto) e leva um `.gdignore`, para as fotos não entrarem na exportação do jogo.
+
 **Editada à mão ou por IA:** campo que falta fica no padrão, valor errado vira aviso no painel e o resto carrega. Campo que o plugin não conhece volta igual ao salvar. O arquivo é gravado em `.novo` e só depois trocado, para nunca ficar pela metade.
