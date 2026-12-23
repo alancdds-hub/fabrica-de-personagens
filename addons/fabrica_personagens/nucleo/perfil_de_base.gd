@@ -17,6 +17,8 @@ extends Resource
 @export var arquivo_catalogo: String = "catalogo.json"
 @export var formato_peca: String = "{tipo}/{nome}.vrm"
 @export var formato_previa: String = "_previas/{nome}.png"
+## Quanto da pele a peça tapa (ferramentas/blender/mascaras.py).
+@export var formato_mascara: String = "_mascaras/{nome}.json"
 
 @export_group("Encaixes")
 ## Ordem em que aparecem no painel. O nome do encaixe é o "tipo" do catálogo.
@@ -70,6 +72,8 @@ extends Resource
 @export var nome_esqueleto: String = "GeneralSkeleton"
 ## Osso usado para enquadrar o rosto.
 @export var osso_cabeca: String = "Head"
+## Trecho do nome do material da pele do corpo, a que some debaixo da roupa.
+@export var material_pele_do_corpo: String = "Body_00_SKIN"
 
 
 func rotulo(encaixe: String) -> String:

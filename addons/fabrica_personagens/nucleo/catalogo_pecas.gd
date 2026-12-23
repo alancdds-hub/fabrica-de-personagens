@@ -11,6 +11,7 @@ class Peca:
 	var encaixe: String
 	var caminho: String
 	var caminho_previa: String
+	var caminho_mascara: String
 	## Quanto a sola levanta o personagem, em milímetros.
 	var salto_mm: float
 	var avisos: PackedStringArray
@@ -54,6 +55,7 @@ func recarregar() -> void:
 		peca.encaixe = tipo
 		peca.caminho = pasta.path_join(perfil.formato_peca.format(campos))
 		peca.caminho_previa = pasta.path_join(perfil.formato_previa.format(campos))
+		peca.caminho_mascara = pasta.path_join(perfil.formato_mascara.format(campos))
 		peca.salto_mm = float(item.get("salto_mm", 0.0))
 		peca.avisos = PackedStringArray(item.get("avisos", []))
 		_pecas[nome] = peca

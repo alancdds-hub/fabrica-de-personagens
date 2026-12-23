@@ -10,6 +10,7 @@ const CatalogoPecas := preload("catalogo_pecas.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const CarregadorModelo := preload("carregador_modelo.gd")
 const Pintor := preload("pintor.gd")
+const MascaraPele := preload("mascara_pele.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -26,6 +27,9 @@ class PecaLida:
 
 var catalogo: CatalogoPecas
 var pintor: Pintor
+var mascara: MascaraPele
+## Desligar mostra a pele toda, até a que atravessa a roupa (serve para comparar).
+var usar_mascaras := true
 ## Problemas da última montagem (peça que sumiu, conflito etc.).
 var avisos: PackedStringArray = []
 var _corpo: Node3D
@@ -36,6 +40,7 @@ var _pecas: Dictionary[String, PecaLida] = {}
 func _init(catalogo_: CatalogoPecas) -> void:
 	catalogo = catalogo_
 	pintor = Pintor.new(catalogo.perfil)
+	mascara = MascaraPele.new()
 
 
 func _notification(o_que: int) -> void:
@@ -58,6 +63,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var molas: Array[Resource] = _molas_de(personagem)
 	var salto_mm := 0.0
 	var vestidos: Array[String] = []
+	var mascaras: Array[String] = []
 
 	for encaixe: String in catalogo.perfil.encaixes:
 		if not receita.pecas.has(encaixe):
@@ -80,18 +86,31 @@ func montar(receita: ReceitaNpc) -> Node3D:
 			continue
 		_vestir(peca, encaixe, esqueleto, personagem, molas)
 		vestidos.append(encaixe)
+		mascaras.append(info.caminho_mascara)
 		salto_mm = maxf(salto_mm, info.salto_mm)
 
 	for encaixe: String in receita.pecas:
 		if not catalogo.perfil.encaixes.has(encaixe):
 			avisos.append("%s: encaixe desconhecido nesta base" % encaixe)
 
+	if usar_mascaras:
+		_esconder_pele(esqueleto, mascaras)
 	_por_molas(personagem, molas)
 	pintor.pintar(personagem, receita.cores)
 	# Levanta o esqueleto, e não a raiz: quem usa o personagem continua pondo a raiz no chão.
 	esqueleto.position.y += salto_mm / 1000.0
 	personagem.set_meta(&"salto_mm", salto_mm)
 	return personagem
+
+
+## Troca só a malha deste personagem; a do corpo guardado continua inteira.
+func _esconder_pele(esqueleto: Skeleton3D, mascaras: Array[String]) -> void:
+	for no: Node in esqueleto.get_children():
+		var malha := no as MeshInstance3D
+		if malha == null or malha.mesh.get_surface_count() != 1:
+			continue
+		if malha.mesh.surface_get_material(0).resource_name.contains(catalogo.perfil.material_pele_do_corpo):
+			malha.mesh = mascara.aplicar(malha.mesh, mascaras)
 
 
 func _garantir_corpo() -> bool:
