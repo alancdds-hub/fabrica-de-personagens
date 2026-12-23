@@ -14,6 +14,7 @@ const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil
 const Dna := preload("res://addons/fabrica_personagens/nucleo/dna.gd")
 const Colecao := preload("res://addons/fabrica_personagens/nucleo/colecao.gd")
 const Painel := preload("res://addons/fabrica_personagens/painel/painel_personagens.gd")
+const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 
 var _falhas := 0
 var _total := 0
@@ -26,6 +27,8 @@ func _initialize() -> void:
 	_testar_dna(bases)
 	_testar_colecao()
 	_testar_painel(bases)
+	_testar_modo_conversa(bases)
+	_testar_fotos(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -33,7 +36,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 4 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 6 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -252,6 +255,131 @@ func _testar_painel(bases: Array[PerfilDeBase]) -> void:
 
 	painel.free()
 	_apagar_pasta(pasta)
+	_blocos_terminados += 1
+
+
+func _escrever(caminho: String, texto: String) -> void:
+	var arquivo := FileAccess.open(caminho, FileAccess.WRITE)
+	arquivo.store_string(texto)
+	arquivo.close()
+
+
+## O arquivo da receita muda por fora e a aba acompanha, sem perder o que não foi salvo.
+func _testar_modo_conversa(bases: Array[PerfilDeBase]) -> void:
+	var quebrada := ReceitaNpc.de_texto('{ "base": "vroid_fem')
+	_ok(quebrada["receita"] == null and quebrada["erro"].begins_with("linha"), "JSON pela metade tem erro com linha")
+	_ok(ReceitaNpc.de_texto("")["receita"] == null and ReceitaNpc.de_texto("[1]")["receita"] == null,
+		"arquivo vazio ou que não é receita")
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_blocos_terminados += 1
+		return
+	var pasta := _pasta_de_teste("conversa")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	var painel := Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	root.add_child(painel)
+	painel.ao_abrir()
+	var npc := func() -> Dictionary: return painel.receita.para_dicionario()
+	var caminho := pasta.path_join("ana.npc.json")
+	painel.sortear_com(21)
+	painel.salvar_receita(caminho)
+	painel.verificar_arquivo()
+	_ok(not painel.tem_mudancas() and not painel._aviso_arquivo.visible, "salvar não conta como mudança de fora")
+	_ok(painel._rotulo_arquivo.text == "Arquivo: ana.npc.json", "o rótulo diz o arquivo")
+
+	# Sem mudança pendente, recarrega direto.
+	var mudada: Dictionary = npc.call()
+	mudada["cores"]["cabelo"] = "#336699"
+	mudada["ficha"]["nome"] = "Ana"
+	_escrever(caminho, JSON.stringify(mudada))
+	painel.verificar_arquivo()
+	_ok(painel.receita.cores["cabelo"] == Color("#336699") and painel._campo_nome.text == "Ana", "recarregou")
+	_ok(not painel.tem_mudancas() and painel._situacao.text.begins_with("Recarreguei"), "e conta como salvo")
+	_ok(painel.previa.personagem() != null, "com personagem na prévia")
+
+	# Peça trocada no arquivo remonta o personagem.
+	var antes_do_personagem: Node3D = painel.previa.personagem()
+	var outra_peca: Dictionary = npc.call()
+	outra_peca["pecas"]["cabelo"] = "cabelo_%s03" % bases[0].sexo
+	if outra_peca["pecas"] == npc.call()["pecas"]:
+		outra_peca["pecas"]["cabelo"] = "cabelo_%s04" % bases[0].sexo
+	_escrever(caminho, JSON.stringify(outra_peca))
+	painel.verificar_arquivo()
+	_ok(npc.call()["pecas"] == outra_peca["pecas"] and painel.previa.personagem() != antes_do_personagem,
+		"peça nova na prévia")
+
+	# Arquivo quebrado mantém o NPC.
+	var boa: Dictionary = npc.call()
+	for ruim: String in ['{ "base": "vroid_fem', "", "[]", JSON.stringify({"base": "nao_existe"}),
+			JSON.stringify(boa).left(40)]:
+		_escrever(caminho, ruim)
+		painel.verificar_arquivo()
+		_ok(npc.call() == boa and "Mantive o NPC atual" in painel._situacao.text, "mantém com: " + ruim.left(30))
+	_escrever(caminho, JSON.stringify(boa))
+	painel.verificar_arquivo()
+	_ok(npc.call() == boa and "igual" in painel._situacao.text, "arquivo consertado")
+	DirAccess.remove_absolute(caminho)
+	painel.verificar_arquivo()
+	_ok(npc.call() == boa, "arquivo apagado não mexe no NPC")
+
+	# Com mudança não salva: avisa e não troca.
+	painel.salvar_receita(caminho)
+	painel.pintar("roupa", Color("#111111"))
+	var meu: Dictionary = npc.call()
+	var deles: Dictionary = boa.duplicate(true)
+	deles["cores"]["cabelo"] = "#ff0000"
+	_escrever(caminho, JSON.stringify(deles))
+	painel.verificar_arquivo()
+	_ok(npc.call() == meu and painel._aviso_arquivo.visible, "avisa antes de perder o trabalho")
+	painel.ficar_com_o_meu()
+	painel.verificar_arquivo()
+	_ok(npc.call() == meu and not painel._aviso_arquivo.visible and painel.tem_mudancas(),
+		"ficar com o meu: não pergunta de novo e segue não salvo")
+	deles["cores"]["cabelo"] = "#00ff00"
+	_escrever(caminho, JSON.stringify(deles))
+	painel.verificar_arquivo()
+	_ok(painel._aviso_arquivo.visible, "mudança nova pergunta de novo")
+	painel.carregar_do_arquivo()
+	_ok(painel.receita.cores["cabelo"] == Color("#00ff00") and not painel.tem_mudancas()
+		and not painel._aviso_arquivo.visible, "carregar o arquivo")
+
+	# O arquivo ficou igual à tela: nada a perguntar.
+	painel.pintar("roupa", Color("#222222"))
+	_escrever(caminho, JSON.stringify(npc.call()))
+	painel.verificar_arquivo()
+	_ok(not painel._aviso_arquivo.visible and not painel.tem_mudancas(), "igual à tela já conta como salvo")
+
+	# Salvar por cima fecha o aviso; NPC novo não segue o arquivo antigo.
+	painel.pintar("roupa", Color("#333333"))
+	_escrever(caminho, JSON.stringify(boa))
+	painel.verificar_arquivo()
+	painel.salvar_receita(caminho)
+	_ok(not painel._aviso_arquivo.visible and not painel.tem_mudancas(), "salvar resolve o aviso")
+	painel.nova_receita(bases[0])
+	var nova: Dictionary = npc.call()
+	_escrever(caminho, JSON.stringify(boa))
+	painel.verificar_arquivo()
+	_ok(npc.call() == nova and not painel._rotulo_arquivo.visible, "NPC novo sem arquivo")
+	painel.abrir_receita(caminho)
+	_ok(npc.call() == boa and not painel.tem_mudancas(), "abrir o arquivo")
+
+	painel.free()
+	_apagar_pasta(pasta)
+	_blocos_terminados += 1
+
+
+## Sem tela só se testa a montagem da folha; as fotos são conferidas num editor de verdade.
+func _testar_fotos(bases: Array[PerfilDeBase]) -> void:
+	var fotos: Array[Image] = []
+	for i: int in 20:
+		var foto := Image.create_empty(EstudioFotos.CELULA.x, EstudioFotos.CELULA.y, false, Image.FORMAT_RGB8)
+		foto.fill(Color(i / 20.0, 0.0, 0.0))
+		fotos.append(foto)
+	var folha := EstudioFotos.juntar(fotos)
+	_ok(folha.get_size() == Vector2i(1800, 2560), "folha de 20 em 5 x 4: %s" % folha.get_size())
+	_ok(folha.get_pixel(1799, 2559).is_equal_approx(fotos[19].get_pixel(0, 0)), "a última foto no canto")
+	_ok(Configuracao.pasta_fotos() == "res://fotos_npcs", "pasta padrão das fotos")
 	_blocos_terminados += 1
 
 

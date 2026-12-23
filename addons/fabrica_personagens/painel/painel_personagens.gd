@@ -1,7 +1,8 @@
 @tool
 extends HSplitContainer
 ## Aba "Personagens": escolhe base, peças e cores, sorteia, mostra a prévia e salva ou abre receitas.
-## Também guarda o histórico dos sorteios e os favoritos, lê e copia o código DNA e compara dois NPCs.
+## Também guarda o histórico dos sorteios e os favoritos, lê e copia o código DNA, compara dois NPCs,
+## tira fotos e recarrega o NPC quando o arquivo da receita muda por fora (modo conversa).
 ##
 ## Toda mudança na receita passa por _mudar(), que guarda o antes e o depois no desfazer do editor, e
 ## é aplicada por _aplicar(). O personagem e os nós dele são recriados à vontade: nada os guarda.
@@ -18,12 +19,16 @@ const Previa3D := preload("previa_3d.gd")
 const Comparador := preload("comparador.gd")
 const Dna := preload("../nucleo/dna.gd")
 const Colecao := preload("../nucleo/colecao.gd")
+const EstudioFotos := preload("estudio_fotos.gd")
 
 const TEXTO_NENHUMA := "(nenhuma)"
 const TEXTO_LIVRE := "Livre (qualquer peça)"
 const LADO_MINIATURA := 96
 ## Sorteios guardados; passando disto, o mais antigo sai.
 const LIMITE_DO_HISTORICO := 100
+const FOTOS_DA_FOLHA := 20
+## De quanto em quanto tempo o arquivo da receita aberta é olhado, em segundos.
+const INTERVALO_DO_VIGIA := 0.5
 
 ## EditorUndoRedoManager. Nulo fora do editor: as mudanças valem, só não há como desfazer.
 var undo: Object
@@ -34,6 +39,9 @@ var comparador: Comparador
 ## histórico fica nos dados do usuário e os favoritos na pasta de receitas do projeto.
 var arquivo_historico := ""
 var arquivo_favoritos := ""
+## Onde as fotos são salvas. Vazio = a pasta dos ajustes do projeto.
+var pasta_fotos := ""
+var estudio: EstudioFotos
 
 var _bases: Array[PerfilDeBase] = []
 var _perfis_de_sorteio: Array[PerfilDeSorteio] = []
@@ -41,7 +49,8 @@ var _perfil: PerfilDeBase
 var _catalogo: CatalogoPecas
 ## Um por base: guarda as peças já lidas ao trocar de base e voltar.
 var _montadores: Dictionary[String, Montador] = {}
-## Cada "Nova" ou "Abrir" é um documento: {caminho, salvo (receita como está no disco), avisos}.
+## Cada "Nova" ou "Abrir" é um documento: {caminho, salvo (receita como está no disco), avisos,
+## texto (o arquivo como foi visto da última vez)}.
 ## O desfazer volta de um documento para o outro sem perder o que cada um tem salvo.
 var _documentos: Array[Dictionary] = []
 var _documento := -1
@@ -58,6 +67,9 @@ var _dnas_favoritos: Dictionary[String, bool] = {}
 var _lados: Array[Dictionary] = [{}, {}]
 ## O que cada prévia da comparação está mostrando.
 var _na_comparacao: Array[Dictionary] = [{}, {}]
+## Versão do arquivo esperando decisão, por haver mudança não salva: {documento, receita, avisos}.
+var _do_arquivo: Dictionary = {}
+var _fotografando := false
 
 var _lista_bases: OptionButton
 var _lista_perfis: OptionButton
@@ -75,6 +87,10 @@ var _linhas_pecas: Dictionary[String, Dictionary] = {}
 ## alvo -> {trava, seletor, original, amostras}
 var _linhas_cores: Dictionary[String, Dictionary] = {}
 var _aviso_queda: Button
+var _aviso_arquivo: VBoxContainer
+var _texto_aviso_arquivo: Label
+var _rotulo_arquivo: Label
+var _botoes_de_foto: Array[Button] = []
 var _situacao: Label
 var _dialogo_abrir: FileDialog
 var _dialogo_salvar: FileDialog
@@ -89,6 +105,15 @@ func _init() -> void:
 	_sorte.randomize()
 	_montar_coluna()
 	_montar_previa()
+	estudio = EstudioFotos.new()
+	add_child(estudio, false, Node.INTERNAL_MODE_BACK)
+	var vigia := Timer.new()
+	vigia.wait_time = INTERVALO_DO_VIGIA
+	vigia.autostart = true
+	vigia.timeout.connect(func() -> void:
+		if is_visible_in_tree():
+			verificar_arquivo())
+	add_child(vigia, false, Node.INTERNAL_MODE_BACK)
 	_dialogo_abrir = _criar_dialogo(FileDialog.FILE_MODE_OPEN_FILE, "Abrir receita", abrir_receita)
 	_dialogo_salvar = _criar_dialogo(FileDialog.FILE_MODE_SAVE_FILE, "Salvar receita", salvar_receita)
 	_dialogo_descartar = ConfirmationDialog.new()
@@ -112,6 +137,8 @@ func ao_abrir() -> void:
 		arquivo_historico = "user://fabrica_personagens/historico.json"
 	if arquivo_favoritos.is_empty():
 		arquivo_favoritos = Configuracao.pasta_receitas().path_join("favoritos.json")
+	if pasta_fotos.is_empty():
+		pasta_fotos = Configuracao.pasta_fotos()
 	_historico = Colecao.new(arquivo_historico, LIMITE_DO_HISTORICO)
 	_favoritos = Colecao.new(arquivo_favoritos)
 	_perfis_de_sorteio = Configuracao.carregar_perfis_de_sorteio()
@@ -144,14 +171,15 @@ func nova_receita(perfil: PerfilDeBase) -> void:
 
 
 func abrir_receita(caminho: String) -> void:
-	var lida: ReceitaNpc = ReceitaNpc.carregar(caminho)
+	var texto := FileAccess.get_file_as_string(caminho)
+	var lida: ReceitaNpc = ReceitaNpc.de_texto(texto)["receita"]
 	if lida == null:
 		_dizer("Não consegui ler %s" % caminho.get_file())
 		return
 	if _perfil_de(lida.base) == null:
 		_dizer("%s usa a base \"%s\", que não está instalada" % [caminho.get_file(), lida.base])
 		return
-	_abrir_documento("Abrir receita", lida, caminho)
+	_abrir_documento("Abrir receita", lida, caminho, texto)
 
 
 func salvar_receita(caminho: String) -> void:
@@ -163,8 +191,98 @@ func salvar_receita(caminho: String) -> void:
 		_dizer("Não consegui salvar %s: %s" % [caminho, error_string(err)])
 		return
 	_documentos[_documento]["caminho"] = caminho
-	_documentos[_documento]["salvo"] = receita.para_dicionario()
+	_marcar_no_disco(caminho, FileAccess.get_file_as_string(caminho), receita.para_dicionario())
+	_fechar_aviso_do_arquivo()
+	_atualizar_rotulo_do_arquivo()
 	_dizer("Salvo em %s" % caminho)
+
+
+## Olha o arquivo da receita aberta. Se mudou por fora (o Claude no VS Code, um editor de texto),
+## recarrega a prévia; se houver mudança não salva na aba, avisa antes e deixa escolher.
+func verificar_arquivo() -> void:
+	if receita == null:
+		return
+	var caminho: String = _documentos[_documento]["caminho"]
+	if caminho.is_empty() or not FileAccess.file_exists(caminho):
+		return
+	var texto := FileAccess.get_file_as_string(caminho)
+	# Outro programa com o arquivo aberto: fica para a próxima volta.
+	if FileAccess.get_open_error() != OK or texto == _documentos[_documento]["texto"]:
+		return
+	var nome := caminho.get_file()
+	var lida := ReceitaNpc.de_texto(texto)
+	var nova: ReceitaNpc = lida["receita"]
+	if nova == null or _perfil_de(nova.base) == null:
+		# Guarda o texto para avisar uma vez só; quando o arquivo ficar inteiro, ele muda de novo.
+		_documentos[_documento]["texto"] = texto
+		var porque: String = lida["erro"] if nova == null else "base \"%s\" não instalada" % nova.base
+		_dizer("%s mudou, mas está inválido ou pela metade (%s). Mantive o NPC atual" % [nome, porque])
+		return
+	var havia_mudancas := tem_mudancas()
+	var dados: Dictionary = nova.para_dicionario()
+	_marcar_no_disco(caminho, texto, dados)
+	if dados == receita.para_dicionario():
+		_fechar_aviso_do_arquivo()
+		_atualizar_rotulo_do_arquivo()
+		_dizer("%s está igual ao que está na tela" % nome)
+	elif havia_mudancas:
+		_do_arquivo = {"documento": _documento, "receita": dados, "avisos": nova.avisos.duplicate()}
+		_texto_aviso_arquivo.text = ("%s mudou fora do Godot, e há mudanças não salvas aqui. " +
+			"Nada foi trocado. O que você quer?") % nome
+		_aviso_arquivo.visible = true
+		_atualizar_rotulo_do_arquivo()
+		_dizer("")
+	else:
+		_recarregar(dados, nova.avisos, "Recarreguei %s (mudou fora do Godot). Ctrl+Z volta" % nome)
+
+
+## Resposta ao aviso: troca o NPC da aba pelo do arquivo. Ctrl+Z traz o trabalho de volta.
+func carregar_do_arquivo() -> void:
+	if _do_arquivo.is_empty() or _do_arquivo["documento"] != _documento:
+		return
+	var pedido := _do_arquivo
+	_fechar_aviso_do_arquivo()
+	_recarregar(pedido["receita"], pedido["avisos"], "Carreguei o arquivo. Ctrl+Z traz de volta o que você tinha")
+
+
+## Resposta ao aviso: fica com o trabalho da aba; o arquivo só muda se salvar.
+func ficar_com_o_meu() -> void:
+	_fechar_aviso_do_arquivo()
+	_dizer("Mantive o seu NPC. Salvar grava por cima do que está no arquivo")
+
+
+func _recarregar(dados: Dictionary, avisos: PackedStringArray, mensagem: String) -> void:
+	_fechar_aviso_do_arquivo()
+	_documentos[_documento]["avisos"] = avisos.duplicate()
+	_mudar("Recarregar do arquivo", ReceitaNpc.de_dicionario(dados))
+	_atualizar_rotulo_do_arquivo()
+	var linhas := PackedStringArray([mensagem]) + receita.avisos
+	if _montadores.has(_perfil.id):
+		linhas.append_array(_montadores[_perfil.id].avisos)
+	_dizer("\n".join(linhas))
+
+
+## O que está no disco, para todos os documentos abertos desse arquivo.
+func _marcar_no_disco(caminho: String, texto: String, dados: Dictionary) -> void:
+	for documento: Dictionary in _documentos:
+		if documento["caminho"] == caminho:
+			documento["texto"] = texto
+			documento["salvo"] = dados.duplicate(true)
+
+
+func _fechar_aviso_do_arquivo() -> void:
+	_do_arquivo = {}
+	_aviso_arquivo.visible = false
+
+
+func _atualizar_rotulo_do_arquivo() -> void:
+	var caminho: String = _documentos[_documento]["caminho"]
+	# Sem arquivo, a linha some: a coluna é apertada em tela pequena.
+	_rotulo_arquivo.visible = not caminho.is_empty()
+	if caminho.is_empty():
+		return
+	_rotulo_arquivo.text = "Arquivo: %s%s" % [caminho.get_file(), " (não salvo)" if tem_mudancas() else ""]
+	_rotulo_arquivo.tooltip_text = "%s\nA prévia recarrega quando ele muda" % ProjectSettings.globalize_path(caminho)
 
 
 func tem_mudancas() -> bool:
@@ -272,6 +390,126 @@ func remover_favorito(dna: String) -> void:
 		_dizer(_favoritos.erro)
 
 
+## Retrato do NPC da tela. Devolve o caminho do PNG, ou "" se não deu.
+func tirar_retrato() -> String:
+	if not _pode_fotografar():
+		return ""
+	var npc := _copia()
+	var perfil := _perfil
+	var personagem := _montador(perfil).montar(npc)
+	if personagem == null:
+		_dizer("Não consegui montar o NPC para a foto")
+		return ""
+	_ocupar_estudio(true)
+	_dizer("Tirando o retrato...")
+	var foto: Image = await estudio.foto_retrato(personagem, perfil)
+	estudio.limpar()
+	_ocupar_estudio(false)
+	var nome: String = npc.ficha["nome"].to_snake_case().validate_filename()
+	return _salvar_foto(foto, "retrato_%s_%s_%s" % [perfil.sexo, _nome_do_perfil_no_arquivo(npc),
+		nome if not nome.is_empty() else "semente_%d" % npc.semente])
+
+
+## Folha de contato de NPCs sorteados com a base, o perfil e as travas da tela; ao lado vai um .txt com
+## o DNA de cada um. O NPC da tela não muda. Devolve o caminho do PNG, ou "" se não deu.
+func tirar_folha(sementes: PackedInt64Array = PackedInt64Array()) -> String:
+	if not _pode_fotografar():
+		return ""
+	if sementes.is_empty():
+		for i: int in FOTOS_DA_FOLHA:
+			sementes.append(_sorte.randi())
+	var modelo := _copia()
+	modelo.ficha = {"nome": "", "profissao": "", "frase": ""}
+	var perfil := _perfil
+	var montador := _montador(perfil)
+	var perfil_npc := _perfil_de_sorteio(modelo.perfil, modelo.classe)
+	var titulo := "%s · %s · travas: %s" % [perfil.nome, perfil_npc.nome if perfil_npc != null else "Livre",
+		", ".join(modelo.travas) if not modelo.travas.is_empty() else "nenhuma"]
+	var linhas := PackedStringArray([titulo,
+		"Para trazer um NPC da folha: cole o DNA no campo DNA da aba Personagens e aperte Enter.", ""])
+	var fotos: Array[Image] = []
+	_ocupar_estudio(true)
+	for i: int in sementes.size():
+		_dizer("Foto %d de %d..." % [i + 1, sementes.size()])
+		var npc: ReceitaNpc = Sorteador.sortear(modelo, sementes[i], montador.catalogo, perfil_npc)
+		var personagem := montador.montar(npc)
+		var foto: Image = null
+		if personagem != null:
+			foto = await estudio.foto_corpo(personagem, perfil, "%02d · semente %d" % [i + 1, npc.semente])
+		if foto == null:
+			estudio.limpar()
+			_ocupar_estudio(false)
+			_dizer("Não consegui fotografar o NPC %d; a folha não foi salva" % (i + 1))
+			return ""
+		fotos.append(foto)
+		linhas.append("%02d  semente %d  %s" % [i + 1, npc.semente, ", ".join(PackedStringArray(npc.pecas.values()))])
+		linhas.append("    %s" % Dna.codificar(npc, _bases))
+	estudio.limpar()
+	_ocupar_estudio(false)
+	var caminho := _salvar_foto(EstudioFotos.juntar(fotos),
+		"folha_%s_%s" % [perfil.sexo, _nome_do_perfil_no_arquivo(modelo)])
+	if not caminho.is_empty():
+		var arquivo := FileAccess.open(caminho.get_basename() + ".txt", FileAccess.WRITE)
+		if arquivo != null:
+			arquivo.store_string("\n".join(linhas) + "\n")
+	return caminho
+
+
+func _nome_do_perfil_no_arquivo(npc: ReceitaNpc) -> String:
+	var perfil_npc := _perfil_de_sorteio(npc.perfil, npc.classe)
+	return "livre" if perfil_npc == null else "_".join([perfil_npc.id, perfil_npc.classe]).trim_suffix("_")
+
+
+func abrir_pasta_de_fotos() -> void:
+	if _preparar_pasta_de_fotos():
+		OS.shell_open(ProjectSettings.globalize_path(pasta_fotos))
+
+
+func _pode_fotografar() -> bool:
+	if receita == null or _fotografando or not _catalogo.erro.is_empty():
+		return false
+	if DisplayServer.get_name() == "headless":
+		_dizer("Foto precisa de tela")
+		return false
+	return true
+
+
+func _ocupar_estudio(ocupado: bool) -> void:
+	_fotografando = ocupado
+	for botao: Button in _botoes_de_foto:
+		botao.disabled = ocupado
+
+
+## O .gdignore impede o Godot de importar as fotos e de levá-las na exportação do jogo.
+func _preparar_pasta_de_fotos() -> bool:
+	var pasta := ProjectSettings.globalize_path(pasta_fotos)
+	if DirAccess.make_dir_recursive_absolute(pasta) != OK:
+		_dizer("Não consegui criar a pasta %s" % pasta)
+		return false
+	var ignorar := pasta.path_join(".gdignore")
+	if not FileAccess.file_exists(ignorar):
+		FileAccess.open(ignorar, FileAccess.WRITE)
+	return true
+
+
+func _salvar_foto(foto: Image, nome: String) -> String:
+	if foto == null or not _preparar_pasta_de_fotos():
+		return ""
+	var data := Time.get_datetime_string_from_system(false, true).replace(":", "").replace(" ", "_")
+	var sem_fim := pasta_fotos.path_join("%s_%s" % [nome, data])
+	var caminho := sem_fim + ".png"
+	var numero := 2
+	while FileAccess.file_exists(caminho):
+		caminho = "%s_%d.png" % [sem_fim, numero]
+		numero += 1
+	var err := foto.save_png(ProjectSettings.globalize_path(caminho))
+	if err != OK:
+		_dizer("Não consegui salvar a foto: %s" % error_string(err))
+		return ""
+	_dizer("Foto salva em %s" % ProjectSettings.globalize_path(caminho))
+	return caminho
+
+
 ## Fixa o NPC da tela no lado A (0) ou B (1) da comparação.
 func fixar(lado: int) -> void:
 	if receita == null:
@@ -319,7 +557,8 @@ func _trazer_npc(acao: String, nova: ReceitaNpc) -> void:
 		return
 	var vazia := ReceitaNpc.new()
 	vazia.usar_base(perfil)
-	_documentos.append({"caminho": "", "salvo": vazia.para_dicionario(), "avisos": nova.avisos.duplicate()})
+	_documentos.append({"caminho": "", "salvo": vazia.para_dicionario(), "avisos": nova.avisos.duplicate(),
+		"texto": ""})
 	_mudar(acao, nova, _documentos.size() - 1)
 
 
@@ -327,8 +566,9 @@ func _copia() -> ReceitaNpc:
 	return ReceitaNpc.de_dicionario(receita.para_dicionario())
 
 
-func _abrir_documento(acao: String, nova: ReceitaNpc, caminho: String) -> void:
-	_documentos.append({"caminho": caminho, "salvo": nova.para_dicionario(), "avisos": nova.avisos.duplicate()})
+func _abrir_documento(acao: String, nova: ReceitaNpc, caminho: String, texto: String = "") -> void:
+	_documentos.append({"caminho": caminho, "salvo": nova.para_dicionario(), "avisos": nova.avisos.duplicate(),
+		"texto": texto})
 	_mudar(acao, nova, _documentos.size() - 1)
 
 
@@ -358,6 +598,9 @@ func _aplicar(estado: Dictionary) -> void:
 	receita = nova
 	if trocou_base:
 		_usar_base(perfil)
+	# O aviso é do documento em que apareceu.
+	if not _do_arquivo.is_empty() and _do_arquivo["documento"] != _documento:
+		_fechar_aviso_do_arquivo()
 	_atualizar_controles()
 	if remontar:
 		_remontar()
@@ -503,6 +746,7 @@ func _atualizar_controles() -> void:
 	_campo_semente.text = str(receita.semente)
 	_campo_dna.text = codigo_dna()
 	_marcar_favorito()
+	_atualizar_rotulo_do_arquivo()
 	for encaixe: String in _linhas_pecas:
 		_marcar(_linhas_pecas[encaixe]["lista"], receita.pecas.get(encaixe, ""))
 		_marcar_trava(_linhas_pecas[encaixe]["trava"], receita.travado(encaixe))
@@ -558,6 +802,18 @@ func _montar_coluna() -> void:
 	_aviso_queda.visible = false
 	_aviso_queda.pressed.connect(func() -> void: OS.shell_open(ProjectSettings.globalize_path(_pasta_relatorios)))
 	coluna.add_child(_aviso_queda)
+
+	_aviso_arquivo = VBoxContainer.new()
+	_aviso_arquivo.visible = false
+	coluna.add_child(_aviso_arquivo)
+	_texto_aviso_arquivo = Label.new()
+	_texto_aviso_arquivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texto_aviso_arquivo.add_theme_color_override(&"font_color", Color(1.0, 0.82, 0.35))
+	_aviso_arquivo.add_child(_texto_aviso_arquivo)
+	var respostas := HBoxContainer.new()
+	_aviso_arquivo.add_child(respostas)
+	_botao(respostas, "Ficar com o meu", ficar_com_o_meu)
+	_botao(respostas, "Carregar o arquivo", carregar_do_arquivo)
 
 	_lista_bases = OptionButton.new()
 	_lista_bases.item_selected.connect(func(i: int) -> void:
@@ -663,6 +919,14 @@ func _montar_coluna() -> void:
 		if receita != null:
 			_confirmar_descarte(func() -> void: _abrir_dialogo(_dialogo_abrir)))
 	_botao(botoes, "Salvar...", func() -> void: _abrir_dialogo(_dialogo_salvar))
+	botoes.get_child(-1).tooltip_text = "Depois de salvo, a prévia recarrega quando o arquivo muda por fora"
+
+	_rotulo_arquivo = Label.new()
+	_rotulo_arquivo.clip_text = true
+	_rotulo_arquivo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Para a dica com o caminho inteiro aparecer.
+	_rotulo_arquivo.mouse_filter = Control.MOUSE_FILTER_PASS
+	coluna.add_child(_rotulo_arquivo)
 
 	_situacao = Label.new()
 	_situacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -714,6 +978,14 @@ func _montar_previa() -> void:
 	_botao_comparar.text = "Comparar A e B"
 	_botao_comparar.toggled.connect(comparar)
 	barra.add_child(_botao_comparar)
+	barra.add_child(VSeparator.new())
+	_botoes_de_foto = [
+		_botao_pequeno(barra, "Retrato", "Salva em PNG o busto do NPC da tela", tirar_retrato),
+		_botao_pequeno(barra, "Folha de %d" % FOTOS_DA_FOLHA,
+			"Sorteia %d NPCs (base, perfil e travas da tela) e salva numa folha PNG" % FOTOS_DA_FOLHA,
+			func() -> void: tirar_folha()),
+	]
+	_botao_pequeno(barra, "Abrir fotos", "Abre a pasta das fotos", abrir_pasta_de_fotos)
 
 
 func _montar_linhas_pecas() -> void:
