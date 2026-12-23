@@ -161,7 +161,7 @@ func ao_abrir() -> void:
 	_lista_regioes.add_item(TEXTO_SEM_REGIAO)
 	for regiao: Regiao in _regioes:
 		_lista_regioes.add_item(regiao.nome)
-	lote.configurar(func() -> ReceitaNpc: return null if receita == null else _copia(), _montador, _bases,
+	lote.configurar(func() -> ReceitaNpc: return null if receita == null else _copia(), _bases,
 		_perfis_de_sorteio, _regioes)
 	var falta := CarregadorModelo.falta_importador()
 	if not falta.is_empty():
@@ -1097,12 +1097,13 @@ func _montar_previa() -> void:
 
 
 ## Um NPC da aba Lote vai para a edição. O que já foi salvo abre pelo arquivo, para continuar ligado a ele.
+## Não pergunta nada: como no histórico, Ctrl+Z volta ao que estava.
 func _abrir_do_lote(npc: ReceitaNpc, caminho: String) -> void:
 	_abas_direita.current_tab = 0
 	if caminho.is_empty() or not FileAccess.file_exists(caminho):
 		_trazer_npc("Abrir do lote", ReceitaNpc.de_dicionario(npc.para_dicionario()))
 	else:
-		_confirmar_descarte(func() -> void: abrir_receita(caminho))
+		abrir_receita(caminho)
 
 
 func _montar_linhas_pecas() -> void:

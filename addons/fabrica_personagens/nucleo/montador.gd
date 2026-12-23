@@ -28,6 +28,9 @@ class PecaLida:
 var catalogo: CatalogoPecas
 var pintor: Pintor
 var mascara: MascaraPele
+## Acima de zero, as peças são lidas com as texturas reduzidas a este tamanho (para miniaturas). Vale
+## para o que ainda não foi lido.
+var lado_maximo_textura := 0
 ## Desligar mostra a pele toda, até a que atravessa a roupa (serve para comparar).
 var usar_mascaras := true
 ## Problemas da última montagem (peça que sumiu, conflito etc.).
@@ -128,7 +131,7 @@ func _esconder_pele(esqueleto: Skeleton3D, mascaras: Array[String]) -> void:
 func _garantir_corpo() -> bool:
 	if _corpo != null:
 		return true
-	var cena := CarregadorModelo.carregar(catalogo.caminho_corpo(), true)
+	var cena := CarregadorModelo.carregar(catalogo.caminho_corpo(), true, lado_maximo_textura)
 	if cena == null:
 		return false
 	var esqueleto := _esqueleto_de(cena)
@@ -144,7 +147,7 @@ func _garantir_corpo() -> bool:
 func _ler_peca(info: CatalogoPecas.Peca) -> PecaLida:
 	if _pecas.has(info.id):
 		return _pecas[info.id]
-	var cena := CarregadorModelo.carregar(info.caminho, false)
+	var cena := CarregadorModelo.carregar(info.caminho, false, lado_maximo_textura)
 	if cena == null:
 		return null
 	var esqueleto := _esqueleto_de(cena)

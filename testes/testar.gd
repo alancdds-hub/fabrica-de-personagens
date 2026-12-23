@@ -770,7 +770,7 @@ func _testar_aba_lote(bases: Array[PerfilDeBase]) -> void:
 	aba.marcar(2, true)
 	aba._lista.item_clicked.emit(2, Vector2.ZERO, MOUSE_BUTTON_LEFT)
 	aba._so_marcados.button_pressed = true
-	_ok(aba._lista.item_count == 2 and aba._situacao.text.ends_with("2 marcados."), "só os marcados")
+	_ok(aba._lista.item_count == 2 and aba._situacao.text.ends_with("marcados: 2."), "só os marcados")
 	aba._so_marcados.button_pressed = false
 	var caminhos := aba.salvar_marcados()
 	_ok(caminhos.size() == 2 and aba.salvar_marcados().is_empty(), "salva os marcados uma vez só")
@@ -783,6 +783,9 @@ func _testar_aba_lote(bases: Array[PerfilDeBase]) -> void:
 	aba.abrir(3)
 	_ok(painel.receita.para_dicionario() == aba.itens()[3]["receita"].para_dicionario() and painel.tem_mudancas(),
 		"abrir um ainda não salvo")
+	aba.abrir(1)
+	_ok(painel.receita.para_dicionario() == aba.itens()[1]["receita"].para_dicionario()
+		and not painel._dialogo_descartar.visible, "abrir um salvo por cima de um não salvo, sem perguntar")
 
 	aba._quantidade.value = 5
 	aba.variar()

@@ -16,12 +16,17 @@ const PerfilDeSorteio := preload("../nucleo/perfil_de_sorteio.gd")
 const Regiao := preload("../nucleo/regiao.gd")
 const ReceitaNpc := preload("../nucleo/receita_npc.gd")
 const Montador := preload("../nucleo/montador.gd")
+const CatalogoPecas := preload("../nucleo/catalogo_pecas.gd")
 const Sorteador := preload("../nucleo/sorteador.gd")
 const Lote := preload("../nucleo/lote.gd")
 const EstudioFotos := preload("estudio_fotos.gd")
 
 const QUANTIDADE_PADRAO := 20
-const TAMANHO_NA_LISTA := Vector2i(135, 240)
+const TAMANHO_NA_LISTA := Vector2i(99, 176)
+## Uma linha de miniaturas com o nome e a profissão; numa janela baixa, a aba rola.
+const ALTURA_DA_LISTA := 230
+## Tamanho máximo das texturas nas miniaturas: a memória cai cerca de 16 vezes.
+const TEXTURA_DA_MINIATURA := 512
 const COR_MARCADO := Color(0.30, 0.55, 0.25, 0.55)
 const SEXOS: Array[String] = ["", "f", "m"]
 
@@ -30,8 +35,8 @@ var pasta_receitas := ""
 
 ## () -> ReceitaNpc do NPC da tela, ou null.
 var _obter_receita: Callable
-## (PerfilDeBase) -> Montador, o mesmo da prévia: as peças lidas são aproveitadas.
-var _obter_montador: Callable
+## Um por base, só das miniaturas: a prévia tem os dela, com as texturas inteiras.
+var _montadores: Dictionary[String, Montador] = {}
 var _bases: Array[PerfilDeBase] = []
 var _perfis: Array[PerfilDeSorteio] = []
 var _regioes: Array[Regiao] = []
@@ -79,15 +84,14 @@ func _init() -> void:
 	add_child(_dialogo, false, Node.INTERNAL_MODE_BACK)
 
 
-func configurar(obter_receita: Callable, obter_montador: Callable, bases: Array[PerfilDeBase],
-		perfis: Array[PerfilDeSorteio], regioes: Array[Regiao]) -> void:
+func configurar(obter_receita: Callable, bases: Array[PerfilDeBase], perfis: Array[PerfilDeSorteio],
+		regioes: Array[Regiao]) -> void:
 	_obter_receita = obter_receita
-	_obter_montador = obter_montador
 	_bases = bases
 	_perfis = perfis
 	_regioes = regioes
 	_perfil.clear()
-	_perfil.add_item("Livre (qualquer peça)")
+	_perfil.add_item("Qualquer perfil")
 	for perfil_npc: PerfilDeSorteio in perfis:
 		_perfil.add_item(perfil_npc.nome)
 	_regiao.clear()
@@ -249,7 +253,7 @@ func _fotografar(npc: ReceitaNpc) -> Texture2D:
 			base = perfil
 	if base == null:
 		return null
-	var montador: Montador = _obter_montador.call(base)
+	var montador := _montador(base)
 	while montador.preparar_um(npc):
 		await get_tree().process_frame
 	if DisplayServer.get_name() == "headless":
@@ -259,6 +263,14 @@ func _fotografar(npc: ReceitaNpc) -> Texture2D:
 		return null
 	var foto: Image = await _estudio.foto_miniatura(personagem, base)
 	return null if foto == null else ImageTexture.create_from_image(foto)
+
+
+func _montador(base: PerfilDeBase) -> Montador:
+	if not _montadores.has(base.id):
+		var novo := Montador.new(CatalogoPecas.new(base, Configuracao.pasta_personagens()))
+		novo.lado_maximo_textura = TEXTURA_DA_MINIATURA
+		_montadores[base.id] = novo
+	return _montadores[base.id]
 
 
 ## Gerar de novo apaga a lista: com marcado sem salvar, pergunta antes.
@@ -359,7 +371,7 @@ func _atualizar_situacao() -> void:
 	var marcados := 0
 	for item: Dictionary in _itens:
 		marcados += int(item["marcado"])
-	_dizer("%s. %d NPCs, %d à vista, %d marcados." % [_resumo, _itens.size(), _lista.item_count, marcados])
+	_dizer("%s. %d NPCs, %d à vista, marcados: %d." % [_resumo, _itens.size(), _lista.item_count, marcados])
 
 
 func _dizer(texto: String) -> void:
@@ -367,22 +379,33 @@ func _dizer(texto: String) -> void:
 
 
 func _montar_tela() -> void:
+	var rolagem := ScrollContainer.new()
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(rolagem)
+	var tudo := VBoxContainer.new()
+	tudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tudo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.add_child(tudo)
+
+	# Sem rótulos na frente: a área é estreita com os painéis do editor abertos.
 	var controles := HFlowContainer.new()
-	add_child(controles)
-	_rotular(controles, "Quantos")
+	tudo.add_child(controles)
 	_quantidade = SpinBox.new()
 	_quantidade.min_value = 1
 	_quantidade.max_value = Lote.QUANTIDADE_MAXIMA
 	_quantidade.value = QUANTIDADE_PADRAO
+	_quantidade.suffix = "NPCs"
+	_quantidade.tooltip_text = "Quantos gerar"
+	_quantidade.custom_minimum_size.x = 130
 	controles.add_child(_quantidade)
 	_sexo = _opcoes(controles, ["Os dois sexos", "Feminino", "Masculino"])
-	_rotular(controles, "Perfil")
 	_perfil = _opcoes(controles, [])
-	_rotular(controles, "Região")
+	_perfil.tooltip_text = "Perfil dos NPCs do lote"
 	_regiao = _opcoes(controles, [])
-	_rotular(controles, "Semente")
+	_regiao.tooltip_text = "Região do lote: as cores"
 	_semente = LineEdit.new()
-	_semente.placeholder_text = "sorteada"
+	_semente.placeholder_text = "semente"
 	_semente.tooltip_text = "Vazia: um lote novo. Com um número: repete o mesmo lote"
 	_semente.custom_minimum_size.x = 120
 	controles.add_child(_semente)
@@ -397,7 +420,7 @@ func _montar_tela() -> void:
 
 	_andamento = HBoxContainer.new()
 	_andamento.visible = false
-	add_child(_andamento)
+	tudo.add_child(_andamento)
 	_barra = ProgressBar.new()
 	_barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_barra.show_percentage = false
@@ -405,16 +428,16 @@ func _montar_tela() -> void:
 	_botao(_andamento, "Cancelar", "Para de gerar; os prontos ficam", cancelar)
 
 	var filtros := HFlowContainer.new()
-	add_child(filtros)
-	_rotular(filtros, "Mostrar")
-	_filtro_sexo = _opcoes(filtros, ["Os dois sexos", "Feminino", "Masculino"])
+	tudo.add_child(filtros)
+	_filtro_sexo = _opcoes(filtros, ["Mostrar: todos", "Feminino", "Masculino"])
 	_filtro_traje = _opcoes(filtros, ["Todo traje", "conjunto", "vestido", "cima e baixo"])
 	_filtro_cabelo = _opcoes(filtros, ["Todo cabelo"])
 	for lista: OptionButton in [_filtro_sexo, _filtro_traje, _filtro_cabelo]:
 		lista.item_selected.connect(func(_i: int) -> void: _refazer_lista())
 	_filtro_texto = LineEdit.new()
-	_filtro_texto.placeholder_text = "Buscar nome, profissão, peça..."
-	_filtro_texto.custom_minimum_size.x = 220
+	_filtro_texto.placeholder_text = "Buscar..."
+	_filtro_texto.tooltip_text = "Nome, profissão, frase ou id de peça"
+	_filtro_texto.custom_minimum_size.x = 130
 	_filtro_texto.clear_button_enabled = true
 	_filtro_texto.text_changed.connect(func(_t: String) -> void: _refazer_lista())
 	filtros.add_child(_filtro_texto)
@@ -425,6 +448,7 @@ func _montar_tela() -> void:
 
 	_lista = ItemList.new()
 	_lista.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_lista.custom_minimum_size.y = ALTURA_DA_LISTA
 	_lista.max_columns = 0
 	_lista.icon_mode = ItemList.ICON_MODE_TOP
 	_lista.fixed_icon_size = TAMANHO_NA_LISTA
@@ -440,27 +464,21 @@ func _montar_tela() -> void:
 		elif botao == MOUSE_BUTTON_RIGHT:
 			abrir(indice))
 	_lista.item_activated.connect(func(i: int) -> void: abrir(_lista.get_item_metadata(i)))
-	add_child(_lista)
+	tudo.add_child(_lista)
 
 	_situacao = Label.new()
 	_situacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_situacao.text = "Clique marca; duplo clique ou botão direito abre na aba NPC."
-	add_child(_situacao)
+	tudo.add_child(_situacao)
 	var acoes := HFlowContainer.new()
-	add_child(acoes)
-	_botao(acoes, "Marcar os visíveis", "Marca tudo o que o filtro mostra", marcar_visiveis.bind(true))
-	_botao(acoes, "Desmarcar os visíveis", "Desmarca tudo o que o filtro mostra", marcar_visiveis.bind(false))
-	_botao(acoes, "Abrir na edição", "Leva o NPC selecionado para a aba NPC", func() -> void:
+	tudo.add_child(acoes)
+	_botao(acoes, "Marcar todos", "Marca tudo o que o filtro mostra", marcar_visiveis.bind(true))
+	_botao(acoes, "Desmarcar", "Desmarca tudo o que o filtro mostra", marcar_visiveis.bind(false))
+	_botao(acoes, "Abrir", "Leva o NPC selecionado para a aba NPC", func() -> void:
 		for i: int in _lista.get_selected_items():
 			abrir(_lista.get_item_metadata(i)))
 	_botao_salvar = _botao(acoes, "Salvar marcados", "Grava uma receita para cada marcado, sem sobrescrever",
 		func() -> void: salvar_marcados())
-
-
-func _rotular(pai: Control, texto: String) -> void:
-	var rotulo := Label.new()
-	rotulo.text = texto
-	pai.add_child(rotulo)
 
 
 func _opcoes(pai: Control, textos: Array) -> OptionButton:

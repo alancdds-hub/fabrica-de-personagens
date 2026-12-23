@@ -30,6 +30,27 @@ class SemExpressoes:
 		return ERR_SKIP
 
 
+## Reduz cada textura enquanto o arquivo é lido, antes de ela chegar à placa. Para miniaturas: com as
+## texturas inteiras, ler todas as peças de uma base passa de 1,4 GB.
+class TexturasPequenas:
+	extends GLTFDocumentExtension
+
+	var lado_maximo := 512
+
+	func _import_preflight(_estado: GLTFState, _extensoes: PackedStringArray) -> Error:
+		return OK
+
+	## Devolver OK com a imagem vazia deixa o Godot ler do jeito dele.
+	func _parse_image_data(_estado: GLTFState, dados: PackedByteArray, mime: String, imagem: Image) -> Error:
+		if mime == "image/png":
+			imagem.load_png_from_buffer(dados)
+		elif mime == "image/jpeg":
+			imagem.load_jpg_from_buffer(dados)
+		while not imagem.is_empty() and maxi(imagem.get_width(), imagem.get_height()) > lado_maximo:
+			imagem.shrink_x2()
+		return OK
+
+
 ## Texto vazio se o importador está no lugar; senão, o que fazer.
 static func falta_importador() -> String:
 	if ResourceLoader.exists(PASTA_VRM + "VRMC_vrm.gd") and ResourceLoader.exists(SHADER_MTOON):
@@ -37,8 +58,9 @@ static func falta_importador() -> String:
 	return "Falta o importador godot-vrm: rode ferramentas/godot/instalar_importador.ps1"
 
 
-## Devolve a cena do modelo (fora da árvore) ou null.
-static func carregar(caminho: String, com_expressoes: bool) -> Node3D:
+## Devolve a cena do modelo (fora da árvore) ou null. Com "lado_maximo" acima de zero, nenhuma textura
+## passa desse tamanho.
+static func carregar(caminho: String, com_expressoes: bool, lado_maximo: int = 0) -> Node3D:
 	if not FileAccess.file_exists(caminho):
 		push_warning("Modelo não encontrado: %s" % caminho)
 		return null
@@ -49,6 +71,11 @@ static func carregar(caminho: String, com_expressoes: bool) -> Node3D:
 			push_error(falta)
 			return null
 		registradas = _registrar_vrm(com_expressoes)
+	if lado_maximo > 0:
+		var pequenas := TexturasPequenas.new()
+		pequenas.lado_maximo = lado_maximo
+		GLTFDocument.register_gltf_document_extension(pequenas, true)
+		registradas.append(pequenas)
 
 	var documento := GLTFDocument.new()
 	var estado := GLTFState.new()
