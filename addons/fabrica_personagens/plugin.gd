@@ -15,6 +15,7 @@ func _enter_tree() -> void:
 	_registro = RegistroExecucao.iniciar("editor", PASTA_REGISTRO)
 	Configuracao.registrar()
 	_painel = PainelPersonagens.new()
+	_painel.undo = get_undo_redo()
 	_painel.mostrar_quedas(_registro.relatorios_novos, _registro.pasta_relatorios())
 	EditorInterface.get_editor_main_screen().add_child(_painel)
 	_make_visible(false)

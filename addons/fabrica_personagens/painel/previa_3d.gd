@@ -79,6 +79,11 @@ func personagem() -> Node3D:
 	return _personagem
 
 
+## Redesenha depois de uma mudança feita no personagem que está na tela.
+func atualizar() -> void:
+	_redesenhar()
+
+
 func ligar_molas(ligadas: bool) -> void:
 	_molas_ligadas = ligadas
 	if _personagem != null:
