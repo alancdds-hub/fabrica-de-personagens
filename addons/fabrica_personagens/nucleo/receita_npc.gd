@@ -190,9 +190,17 @@ func salvar(caminho: String) -> Error:
 static func carregar(caminho: String) -> RefCounted:
 	if not FileAccess.file_exists(caminho):
 		return null
+	var lida := de_texto(FileAccess.get_file_as_string(caminho))
+	if lida["receita"] == null:
+		push_warning("Receita ilegível: %s (%s)" % [caminho, lida["erro"]])
+	return lida["receita"]
+
+
+## {"receita", "erro"}: a receita escrita no texto, ou null e o porquê (JSON cortado, por exemplo).
+static func de_texto(texto: String) -> Dictionary:
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(caminho)) != OK or not json.data is Dictionary:
-		push_warning("Receita ilegível: %s (linha %d: %s)" % [
-			caminho, json.get_error_line(), json.get_error_message()])
-		return null
-	return de_dicionario(json.data)
+	if json.parse(texto) != OK:
+		return {"receita": null, "erro": "linha %d: %s" % [json.get_error_line() + 1, json.get_error_message()]}
+	if not json.data is Dictionary:
+		return {"receita": null, "erro": "não é uma receita"}
+	return {"receita": de_dicionario(json.data), "erro": ""}
