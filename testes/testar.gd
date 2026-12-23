@@ -25,6 +25,8 @@ var _blocos_terminados := 0
 
 
 func _initialize() -> void:
+	# A aba do lote cede quadros enquanto gera, e em _initialize a árvore ainda não começou.
+	await process_frame
 	var bases := Configuracao.carregar_bases()
 	_testar_receita()
 	_testar_dna(bases)
@@ -35,6 +37,7 @@ func _initialize() -> void:
 	_testar_fotos(bases)
 	_testar_ficha(bases)
 	_testar_lote(bases)
+	await _testar_aba_lote(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -42,7 +45,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 9 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 10 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -721,6 +724,101 @@ func _testar_lote(bases: Array[PerfilDeBase]) -> void:
 		"traje": Lote.traje(um["pecas"]), "texto": um["ficha"]["nome"].to_upper()}), "filtro que serve")
 	for fora: Dictionary in [{"sexo": "m"}, {"cabelo": "cabelo_x"}, {"traje": "outro"}, {"texto": "zzz"}]:
 		_ok(not Lote.passa(um, fora), "filtro que não serve: %s" % fora)
+	_blocos_terminados += 1
+
+
+## A aba do lote sem tela: tudo menos as miniaturas, que são conferidas num editor de verdade.
+func _testar_aba_lote(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_blocos_terminados += 1
+		return
+	var pasta := _pasta_de_teste("aba_lote")
+	var painel := Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	root.add_child(painel)
+	painel.ao_abrir()
+	var aba := painel.lote
+	aba.pasta_receitas = pasta.path_join("receitas")
+	aba._quantidade.value = 12
+	aba._semente.text = "7"
+	aba._perfil.select(4)  # Guarda, o quarto perfil.
+	var quadros := [0]
+	var contar := func() -> void: quadros[0] += 1
+	process_frame.connect(contar)
+	aba.gerar()
+	_ok(aba.gerando() and aba._botao_gerar.disabled and aba._andamento.visible, "o lote começa sem travar")
+	await aba.terminou
+	process_frame.disconnect(contar)
+	_ok(aba.itens().size() == 12 and aba._lista.item_count == 12 and not aba.gerando(), "12 na lista")
+	_ok(quadros[0] >= 12, "cedeu um quadro por NPC ou mais: %d" % quadros[0])
+	var primeiro: ReceitaNpc = aba.itens()[0]["receita"]
+	_ok(primeiro.perfil == "guarda", "o perfil escolhido na aba: " + primeiro.perfil)
+
+	aba._filtro_sexo.select(1)
+	aba._filtro_sexo.item_selected.emit(1)
+	_ok(aba._lista.item_count == 6, "filtro por sexo: %d" % aba._lista.item_count)
+	aba._filtro_sexo.select(0)
+	aba._filtro_texto.text = primeiro.ficha["nome"]
+	aba._filtro_texto.text_changed.emit(aba._filtro_texto.text)
+	_ok(aba._lista.item_count >= 1 and aba._lista.item_count < 12, "busca por nome")
+	aba._filtro_texto.text = ""
+	aba._filtro_texto.text_changed.emit("")
+
+	aba._lista.item_clicked.emit(0, Vector2.ZERO, MOUSE_BUTTON_LEFT)
+	aba.marcar(1, true)
+	aba.marcar(2, true)
+	aba._lista.item_clicked.emit(2, Vector2.ZERO, MOUSE_BUTTON_LEFT)
+	aba._so_marcados.button_pressed = true
+	_ok(aba._lista.item_count == 2 and aba._situacao.text.ends_with("2 marcados."), "só os marcados")
+	aba._so_marcados.button_pressed = false
+	var caminhos := aba.salvar_marcados()
+	_ok(caminhos.size() == 2 and aba.salvar_marcados().is_empty(), "salva os marcados uma vez só")
+	_ok(aba._lista.get_item_text(0).begins_with("✔"), "o salvo aparece na lista")
+	_ok(ReceitaNpc.carregar(caminhos[0]).para_dicionario() == primeiro.para_dicionario(), "a receita salva")
+
+	aba.abrir(0)
+	_ok(painel.receita.para_dicionario() == primeiro.para_dicionario() and not painel.tem_mudancas()
+		and painel._abas_direita.current_tab == 0 and painel.previa.personagem() != null, "abrir um salvo")
+	aba.abrir(3)
+	_ok(painel.receita.para_dicionario() == aba.itens()[3]["receita"].para_dicionario() and painel.tem_mudancas(),
+		"abrir um ainda não salvo")
+
+	aba._quantidade.value = 5
+	aba.variar()
+	await aba.terminou
+	_ok(aba.itens().size() == 5 and aba.itens().all(func(i: Dictionary) -> bool:
+		return i["receita"].ficha == painel.receita.ficha and i["receita"].base == painel.receita.base),
+		"variações do NPC da tela: %s" % aba._situacao.text)
+
+	aba.marcar(0, true)
+	aba.gerar()
+	_ok(not aba.gerando() and aba._dialogo.visible and aba.itens().size() == 5, "marcado sem salvar: pergunta")
+	aba._dialogo.hide()
+	aba.marcar(0, false)
+
+	aba._quantidade.value = 200
+	aba._semente.text = ""
+	aba.gerar()
+	for i: int in 30:
+		await process_frame
+	aba.cancelar()
+	if aba.gerando():
+		await aba.terminou
+	_ok(aba.itens().size() > 0 and aba.itens().size() < 200 and "cancelado" in aba._situacao.text
+		and not aba._botao_gerar.disabled, "cancelar: %d feitos" % aba.itens().size())
+
+	# Sai de dentro do aviso "terminou" antes de apagar a aba que o mandou.
+	await process_frame
+
+	aba._semente.text = "abc"
+	var antes := aba.itens().size()
+	aba.gerar()
+	_ok(aba.itens().size() == antes and "semente" in aba._situacao.text, "semente que não é número")
+
+	painel.free()
+	_apagar_pasta(pasta.path_join("receitas"))
+	_apagar_pasta(pasta)
 	_blocos_terminados += 1
 
 

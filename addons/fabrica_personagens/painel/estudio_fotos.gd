@@ -9,6 +9,8 @@ const PerfilDeBase := preload("../nucleo/perfil_de_base.gd")
 const CELULA := Vector2i(360, 640)
 const COLUNAS := 5
 const RETRATO := Vector2i(960, 1200)
+## Uma foto de corpo inteiro na lista do lote.
+const MINIATURA := Vector2i(180, 320)
 ## Altura mínima no quadro: assim a folha mantém a escala e o cabelo alto não sai cortado.
 const ALTURA_MINIMA := 1.8
 ## Giro em graus em torno do eixo para a frente do personagem.
@@ -32,7 +34,16 @@ func _init() -> void:
 
 ## Corpo inteiro com a legenda embaixo. O personagem passa a ser do estúdio.
 func foto_corpo(personagem: Node3D, perfil: PerfilDeBase, legenda: String) -> Image:
-	_preparar(personagem, perfil, CELULA, 35.0, legenda)
+	return await _foto_de_corpo(personagem, perfil, CELULA, legenda)
+
+
+## Corpo inteiro pequeno, sem legenda, para a lista do lote.
+func foto_miniatura(personagem: Node3D, perfil: PerfilDeBase) -> Image:
+	return await _foto_de_corpo(personagem, perfil, MINIATURA, "")
+
+
+func _foto_de_corpo(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i, legenda: String) -> Image:
+	_preparar(personagem, perfil, tamanho, 35.0, legenda)
 	var topo := ALTURA_MINIMA
 	var salto := float(personagem.get_meta(&"salto_mm", 0.0)) / 1000.0
 	for no: Node in personagem.find_children("*", "MeshInstance3D", true, false):

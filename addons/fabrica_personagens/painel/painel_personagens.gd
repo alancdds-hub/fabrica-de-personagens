@@ -1,6 +1,7 @@
 @tool
 extends HSplitContainer
 ## Aba "Personagens": escolhe base, peças e cores, sorteia, mostra a prévia e salva ou abre receitas.
+## À direita, a aba "Lote" (lote_painel.gd) gera muitos de uma vez.
 ## Também guarda o histórico dos sorteios e os favoritos, lê e copia o código DNA, compara dois NPCs,
 ## tira fotos e recarrega o NPC quando o arquivo da receita muda por fora (modo conversa).
 ##
@@ -22,6 +23,7 @@ const Colecao := preload("../nucleo/colecao.gd")
 const EstudioFotos := preload("estudio_fotos.gd")
 const Regiao := preload("../nucleo/regiao.gd")
 const Ficha := preload("../nucleo/ficha.gd")
+const LotePainel := preload("lote_painel.gd")
 
 const TEXTO_NENHUMA := "(nenhuma)"
 const TEXTO_LIVRE := "Livre (qualquer peça)"
@@ -38,6 +40,7 @@ var undo: Object
 var receita: ReceitaNpc
 var previa: Previa3D
 var comparador: Comparador
+var lote: LotePainel
 ## Onde o histórico e os favoritos são gravados. Vazio = o padrão, decidido quando a aba abre: o
 ## histórico fica nos dados do usuário e os favoritos na pasta de receitas do projeto.
 var arquivo_historico := ""
@@ -89,6 +92,8 @@ var _botao_favorito: Button
 var _lista_historico: ItemList
 var _lista_favoritos: ItemList
 var _botao_comparar: CheckButton
+## À direita: "NPC" (prévia) e "Lote".
+var _abas_direita: TabContainer
 ## encaixe -> {lista, trava}
 var _linhas_pecas: Dictionary[String, Dictionary] = {}
 ## alvo -> {trava, seletor, original, amostras}
@@ -156,6 +161,8 @@ func ao_abrir() -> void:
 	_lista_regioes.add_item(TEXTO_SEM_REGIAO)
 	for regiao: Regiao in _regioes:
 		_lista_regioes.add_item(regiao.nome)
+	lote.configurar(func() -> ReceitaNpc: return null if receita == null else _copia(), _montador, _bases,
+		_perfis_de_sorteio, _regioes)
 	var falta := CarregadorModelo.falta_importador()
 	if not falta.is_empty():
 		_dizer(falta)
@@ -1029,9 +1036,15 @@ func _montar_coluna() -> void:
 
 
 func _montar_previa() -> void:
+	_abas_direita = TabContainer.new()
+	_abas_direita.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_abas_direita)
 	var direita := VBoxContainer.new()
-	direita.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_child(direita)
+	direita.name = "NPC"
+	_abas_direita.add_child(direita)
+	lote = LotePainel.new()
+	lote.abrir_pedido.connect(_abrir_do_lote)
+	_abas_direita.add_child(lote)
 	previa = Previa3D.new()
 	previa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	direita.add_child(previa)
@@ -1081,6 +1094,15 @@ func _montar_previa() -> void:
 			func() -> void: tirar_folha()),
 	]
 	_botao_pequeno(barra, "Abrir fotos", "Abre a pasta das fotos", abrir_pasta_de_fotos)
+
+
+## Um NPC da aba Lote vai para a edição. O que já foi salvo abre pelo arquivo, para continuar ligado a ele.
+func _abrir_do_lote(npc: ReceitaNpc, caminho: String) -> void:
+	_abas_direita.current_tab = 0
+	if caminho.is_empty() or not FileAccess.file_exists(caminho):
+		_trazer_npc("Abrir do lote", ReceitaNpc.de_dicionario(npc.para_dicionario()))
+	else:
+		_confirmar_descarte(func() -> void: abrir_receita(caminho))
 
 
 func _montar_linhas_pecas() -> void:

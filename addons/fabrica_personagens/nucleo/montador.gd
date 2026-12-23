@@ -103,6 +103,18 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	return personagem
 
 
+## Lê do disco, no máximo, um modelo que a receita pede e ainda não foi lido. Devolve true se leu: quem
+## não pode travar a tela chama até dar false, esperando um quadro entre as chamadas, e depois monta.
+func preparar_um(receita: ReceitaNpc) -> bool:
+	if _corpo == null:
+		return _garantir_corpo()
+	for id: String in receita.pecas.values():
+		var info := catalogo.peca(id)
+		if info != null and not _pecas.has(id):
+			return _ler_peca(info) != null
+	return false
+
+
 ## Troca só a malha deste personagem; a do corpo guardado continua inteira.
 func _esconder_pele(esqueleto: Skeleton3D, mascaras: Array[String]) -> void:
 	for no: Node in esqueleto.get_children():
