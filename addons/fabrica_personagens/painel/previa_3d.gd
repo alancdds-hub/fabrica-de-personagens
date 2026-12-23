@@ -1,0 +1,156 @@
+@tool
+extends SubViewportContainer
+## Prévia do personagem num mundo próprio. Botão esquerdo ou direito gira, o do meio (ou Shift)
+## arrasta e a roda aproxima. Só desenha quando algo muda; com as molas ligadas, desenha sempre.
+
+const DISTANCIA_MINIMA := 0.35
+const DISTANCIA_MAXIMA := 6.0
+
+var _janela: SubViewport
+var _camera: Camera3D
+var _personagem: Node3D
+var _molas_ligadas := false
+var _giro := 0.35
+var _inclinacao := -0.08
+var _distancia := 2.9
+var _alvo := Vector3(0.0, 0.85, 0.0)
+
+
+func _init() -> void:
+	stretch = true
+	focus_mode = Control.FOCUS_CLICK
+	_janela = SubViewport.new()
+	_janela.own_world_3d = true
+	_janela.msaa_3d = Viewport.MSAA_4X
+	_janela.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(_janela)
+
+	var ambiente := Environment.new()
+	ambiente.background_mode = Environment.BG_COLOR
+	ambiente.background_color = Color(0.23, 0.25, 0.29)
+	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ambiente.ambient_light_color = Color.WHITE
+	ambiente.ambient_light_energy = 0.35
+	var mundo := WorldEnvironment.new()
+	mundo.environment = ambiente
+	_janela.add_child(mundo)
+
+	var sol := DirectionalLight3D.new()
+	sol.rotation_degrees = Vector3(-12.0, 15.0, 0.0)
+	sol.light_energy = 0.9
+	_janela.add_child(sol)
+
+	var chao := MeshInstance3D.new()
+	var disco := CylinderMesh.new()
+	disco.top_radius = 0.6
+	disco.bottom_radius = 0.6
+	disco.height = 0.02
+	chao.mesh = disco
+	chao.position.y = -0.01
+	var cor_chao := StandardMaterial3D.new()
+	cor_chao.albedo_color = Color(0.36, 0.39, 0.45)
+	chao.material_override = cor_chao
+	_janela.add_child(chao)
+
+	_camera = Camera3D.new()
+	_camera.fov = 35.0
+	_camera.near = 0.02
+	_janela.add_child(_camera)
+	_mover_camera()
+
+
+func _ready() -> void:
+	resized.connect(_redesenhar)
+	visibility_changed.connect(_redesenhar)
+
+
+## Fica com o personagem recebido e apaga o anterior.
+func mostrar(personagem: Node3D) -> void:
+	if _personagem != null:
+		_personagem.queue_free()
+	_personagem = personagem
+	if _personagem != null:
+		_aplicar_molas()
+		_janela.add_child(_personagem)
+	_redesenhar()
+
+
+func personagem() -> Node3D:
+	return _personagem
+
+
+func ligar_molas(ligadas: bool) -> void:
+	_molas_ligadas = ligadas
+	if _personagem != null:
+		_aplicar_molas()
+	_redesenhar()
+
+
+## Mostra o corpo inteiro, da cabeça aos pés.
+func enquadrar() -> void:
+	if _personagem == null:
+		return
+	var topo := 0.0
+	for no: Node in _personagem.find_children("*", "MeshInstance3D", true, false):
+		topo = maxf(topo, no.get_aabb().end.y)
+	_alvo = Vector3(0.0, topo * 0.5, 0.0)
+	_distancia = clampf(topo * 0.58 / tan(deg_to_rad(_camera.fov * 0.5)), DISTANCIA_MINIMA, DISTANCIA_MAXIMA)
+	_mover_camera()
+
+
+## Imagem do quadro atual (precisa de tela; em --headless vem vazia).
+func fotografar() -> Image:
+	_janela.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i: int in 3:
+		await RenderingServer.frame_post_draw
+	var imagem := _janela.get_texture().get_image()
+	_redesenhar()
+	return imagem
+
+
+func _aplicar_molas() -> void:
+	# Propriedade do godot-vrm; bases sem molas não têm.
+	if &"update_in_editor" in _personagem:
+		_personagem.set(&"update_in_editor", _molas_ligadas)
+
+
+func _redesenhar() -> void:
+	_janela.render_target_update_mode = (
+		SubViewport.UPDATE_WHEN_VISIBLE if _molas_ligadas else SubViewport.UPDATE_ONCE)
+
+
+func _mover_camera() -> void:
+	var direcao := Vector3(0.0, 0.0, 1.0).rotated(Vector3.RIGHT, _inclinacao).rotated(Vector3.UP, _giro)
+	_camera.position = _alvo + direcao * _distancia
+	_camera.basis = Basis.looking_at(-direcao)
+	_redesenhar()
+
+
+func _gui_input(evento: InputEvent) -> void:
+	var botao := evento as InputEventMouseButton
+	if botao != null and botao.pressed:
+		var fator := 0.0
+		if botao.button_index == MOUSE_BUTTON_WHEEL_UP:
+			fator = 0.9
+		elif botao.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			fator = 1.1
+		if fator > 0.0:
+			_distancia = clampf(_distancia * fator, DISTANCIA_MINIMA, DISTANCIA_MAXIMA)
+			_mover_camera()
+			accept_event()
+		return
+	var arrasto := evento as InputEventMouseMotion
+	if arrasto == null:
+		return
+	var mover := arrasto.button_mask & MOUSE_BUTTON_MASK_MIDDLE or (
+		arrasto.shift_pressed and arrasto.button_mask & MOUSE_BUTTON_MASK_LEFT)
+	if mover:
+		var passo := _distancia * 0.0012
+		_alvo += _camera.basis.x * -arrasto.relative.x * passo + _camera.basis.y * arrasto.relative.y * passo
+	elif arrasto.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT):
+		_giro -= arrasto.relative.x * 0.01
+		_inclinacao = clampf(_inclinacao - arrasto.relative.y * 0.01, -1.4, 1.4)
+	else:
+		return
+	_mover_camera()
+	accept_event()

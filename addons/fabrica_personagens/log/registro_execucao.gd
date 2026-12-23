@@ -57,6 +57,7 @@ func _abrir(canal: String, pasta: String) -> void:
 	_pasta_logs = pasta.path_join("logs")
 	_pasta_relatorios = pasta.path_join("relatorios")
 	DirAccess.make_dir_recursive_absolute(_pasta_logs)
+	DirAccess.make_dir_recursive_absolute(_pasta_relatorios)
 	_recolher_quedas(canal)
 	_limpar(_pasta_logs, canal, LOGS_GUARDADOS)
 	_limpar(_pasta_relatorios, canal, RELATORIOS_GUARDADOS)
@@ -86,7 +87,6 @@ func _recolher_quedas(canal: String) -> void:
 		var destino := _pasta_logs.path_join(fechado)
 		if DirAccess.rename_absolute(_pasta_logs.path_join(nome), destino) != OK:
 			continue
-		DirAccess.make_dir_recursive_absolute(_pasta_relatorios)
 		var relatorio := _pasta_relatorios.path_join(fechado)
 		if DirAccess.copy_absolute(destino, relatorio) == OK:
 			relatorios_novos.append(relatorio)
