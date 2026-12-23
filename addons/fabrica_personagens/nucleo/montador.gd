@@ -9,6 +9,7 @@ const PerfilDeBase := preload("perfil_de_base.gd")
 const CatalogoPecas := preload("catalogo_pecas.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const CarregadorModelo := preload("carregador_modelo.gd")
+const Pintor := preload("pintor.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -24,6 +25,7 @@ class PecaLida:
 
 
 var catalogo: CatalogoPecas
+var pintor: Pintor
 ## Problemas da última montagem (peça que sumiu, conflito etc.).
 var avisos: PackedStringArray = []
 var _corpo: Node3D
@@ -33,6 +35,7 @@ var _pecas: Dictionary[String, PecaLida] = {}
 
 func _init(catalogo_: CatalogoPecas) -> void:
 	catalogo = catalogo_
+	pintor = Pintor.new(catalogo.perfil)
 
 
 func _notification(o_que: int) -> void:
@@ -84,6 +87,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 			avisos.append("%s: encaixe desconhecido nesta base" % encaixe)
 
 	_por_molas(personagem, molas)
+	pintor.pintar(personagem, receita.cores)
 	# Levanta o esqueleto, e não a raiz: quem usa o personagem continua pondo a raiz no chão.
 	esqueleto.position.y += salto_mm / 1000.0
 	personagem.set_meta(&"salto_mm", salto_mm)
