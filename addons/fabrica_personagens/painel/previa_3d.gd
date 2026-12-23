@@ -3,6 +3,9 @@ extends SubViewportContainer
 ## Prévia do personagem num mundo próprio. Botão esquerdo ou direito gira, o do meio (ou Shift)
 ## arrasta e a roda aproxima. Só desenha quando algo muda; com as molas ligadas, desenha sempre.
 
+## A pessoa girou, arrastou ou aproximou a câmera com o mouse.
+signal camera_mexida
+
 const DISTANCIA_MINIMA := 0.35
 const DISTANCIA_MAXIMA := 6.0
 
@@ -119,9 +122,24 @@ func enquadrar_rosto(nome_esqueleto: String, osso_cabeca: String) -> void:
 		ponto = pai.transform * ponto
 		pai = pai.get_parent() as Node3D
 	_alvo = ponto + Vector3(0.0, 0.07, 0.0)
-	_distancia = 0.65
+	# Numa prévia estreita (comparação), afasta para o rosto não sair cortado dos lados.
+	_distancia = 0.65 * maxf(1.0, 0.75 * size.y / maxf(size.x, 1.0))
 	_inclinacao = 0.0
 	_mover_camera()
+
+## Olha do mesmo ponto que a outra prévia.
+func seguir(outra: SubViewportContainer) -> void:
+	_giro = outra._giro
+	_inclinacao = outra._inclinacao
+	_distancia = outra._distancia
+	_alvo = outra._alvo
+	_mover_camera()
+
+
+## Quão longe a câmera está do que olha, em metros.
+func distancia() -> float:
+	return _distancia
+
 
 ## Imagem do quadro atual (precisa de tela; em --headless vem vazia).
 func fotografar() -> Image:
@@ -163,6 +181,7 @@ func _gui_input(evento: InputEvent) -> void:
 			_distancia = clampf(_distancia * fator, DISTANCIA_MINIMA, DISTANCIA_MAXIMA)
 			_mover_camera()
 			accept_event()
+			camera_mexida.emit()
 		return
 	var arrasto := evento as InputEventMouseMotion
 	if arrasto == null:
@@ -179,3 +198,4 @@ func _gui_input(evento: InputEvent) -> void:
 		return
 	_mover_camera()
 	accept_event()
+	camera_mexida.emit()

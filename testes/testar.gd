@@ -11,6 +11,9 @@ const CarregadorModelo := preload("res://addons/fabrica_personagens/nucleo/carre
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
 const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd")
+const Dna := preload("res://addons/fabrica_personagens/nucleo/dna.gd")
+const Colecao := preload("res://addons/fabrica_personagens/nucleo/colecao.gd")
+const Painel := preload("res://addons/fabrica_personagens/painel/painel_personagens.gd")
 
 var _falhas := 0
 var _total := 0
@@ -20,6 +23,9 @@ var _blocos_terminados := 0
 func _initialize() -> void:
 	var bases := Configuracao.carregar_bases()
 	_testar_receita()
+	_testar_dna(bases)
+	_testar_colecao()
+	_testar_painel(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -27,7 +33,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 1 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 4 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -76,6 +82,176 @@ func _testar_receita() -> void:
 	})
 	_ok(ruim.avisos.size() == 6, "receita torta vira avisos, não erro: %s" % ruim.avisos)
 	_ok(ruim.formas["peso"] == 1.0, "forma presa entre -1 e 1")
+	_blocos_terminados += 1
+
+
+## Não precisa das peças: o código só leva texto.
+func _testar_dna(bases: Array[PerfilDeBase]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var erradas: Array[String] = []
+	var maior := 0
+	for i: int in 400:
+		var perfil := bases[i % bases.size()]
+		var s := perfil.sexo
+		var r := ReceitaNpc.new()
+		r.usar_base(perfil)
+		r.semente = rng.randi()
+		r.perfil = ["", "guarda", "heroi"][i % 3]
+		r.classe = "mago" if r.perfil == "heroi" else ""
+		for encaixe: String in perfil.encaixes:
+			if rng.randf() < 0.6:
+				r.pecas[encaixe] = "%s_%s%02d" % [encaixe, s, rng.randi_range(0, 120)]
+		for alvo: String in perfil.alvos_de_cor:
+			if rng.randf() < 0.8:
+				r.cores[alvo] = Color(rng.randf(), rng.randf(), rng.randf())
+		if i % 4 == 0:
+			r.ficha["nome"] = "Conceição d'Ávila"
+		var codigo := Dna.codificar(r, bases)
+		maior = maxi(maior, codigo.length())
+		var lido: ReceitaNpc = Dna.decodificar(codigo, bases)["receita"]
+		if lido == null or lido.para_dicionario() != r.para_dicionario() or not lido.avisos.is_empty():
+			erradas.append("%s -> %s" % [r.para_dicionario(), lido.para_dicionario() if lido else null])
+	_ok(erradas.is_empty(), "DNA ida e volta: %d problemas, ex.: %s" % [erradas.size(), erradas.slice(0, 2)])
+	_ok(maior < 140, "o código é curto: o maior teve %d letras" % maior)
+
+	# Tudo o que a receita pode ter fora do comum.
+	var cheia := ReceitaNpc.new()
+	cheia.usar_base(bases[0])
+	cheia.tipo = "monstro"
+	cheia.sexo = "m"
+	cheia.estilo = "outro"
+	cheia.regiao = "vale"
+	cheia.pecas = {"cabelo": "cabelo_m07", "chapeu": "chapeu_azul", "cima": "cima_f1"}
+	cheia.cores = {"pele": Color("#11223344"), "asa": Color("#abcdef"), "roupa": Color("#000000")}
+	cheia.formas = {"peso": 0.1, "idade": -0.333}
+	cheia.decalques = [{"tipo": "cicatriz", "onde": "rosto"}]
+	cheia.animacoes = ["andar"]
+	cheia.ficha = {"nome": "x".repeat(300), "profissao": "ferreiro", "frase": "Olá!"}
+	cheia.desconhecidos = {"do_futuro": {"a": "b"}}
+	cheia.travas = ["cabelo"]
+	var lido: ReceitaNpc = Dna.decodificar(Dna.codificar(cheia, bases), bases)["receita"]
+	var esperado := cheia.para_dicionario()
+	esperado["travas"] = []
+	_ok(lido != null and lido.para_dicionario() == esperado,
+		"DNA leva tudo menos as travas: %s" % [lido.para_dicionario() if lido else null])
+
+	var bom := Dna.codificar(cheia, bases)
+	var partido := " " + bom.substr(0, 20) + "\r\n " + bom.substr(20) + "\n"
+	_ok(Dna.decodificar(partido, bases)["receita"] != null, "aceita o código partido em linhas")
+	var trocada := bom.substr(0, 30) + ("A" if bom[30] != "A" else "B") + bom.substr(31)
+	for ruim: String in ["", "oi", "DNA1-", "DNA1-%%%", "DNA1-AAAA", bom.substr(0, bom.length() - 3), trocada, bom + "A"]:
+		var r: Dictionary = Dna.decodificar(ruim, bases)
+		_ok(r["receita"] == null and not r["erro"].is_empty(), "código ruim recusado: %s" % ruim.left(40))
+	_blocos_terminados += 1
+
+
+func _pasta_de_teste(nome: String) -> String:
+	return OS.get_temp_dir().path_join("fabrica_teste_%d_%s" % [OS.get_process_id(), nome])
+
+
+func _apagar_pasta(pasta: String) -> void:
+	for arquivo: String in DirAccess.get_files_at(pasta):
+		DirAccess.remove_absolute(pasta.path_join(arquivo))
+	DirAccess.remove_absolute(pasta)
+
+
+func _testar_colecao() -> void:
+	var pasta := _pasta_de_teste("colecao")
+	var c := Colecao.new(pasta.path_join("h.json"), 3)
+	_ok(c.itens().is_empty() and c.erro.is_empty(), "sem arquivo, lista vazia")
+	for dna: String in ["a", "a", "b", "c", "d"]:
+		c.adicionar(dna, {"n": dna})
+	var dnas := func() -> Array: return c.itens().map(func(i: Dictionary) -> String: return i["dna"])
+	_ok(dnas.call() == ["d", "c", "b"], "mais novo primeiro, sem repetido seguido e com limite: %s" % [dnas.call()])
+	c.adicionar("b", {"n": "b"})
+	_ok(dnas.call() == ["b", "d", "c"], "o histórico aceita repetir mais tarde: %s" % [dnas.call()])
+	c.adicionar("c", {"n": "c"}, true)
+	_ok(dnas.call() == ["c", "b", "d"], "sem repetir, sobe para a frente: %s" % [dnas.call()])
+	c.remover("b")
+	_ok(dnas.call() == ["c", "d"] and c.tem("d") and not c.tem("b"), "remover e procurar")
+
+	var arquivo := FileAccess.open(c.caminho, FileAccess.WRITE)
+	arquivo.store_string("{ estragado")
+	arquivo.close()
+	c.adicionar("z", {})
+	c.remover("c")
+	_ok(not c.erro.is_empty() and FileAccess.get_file_as_string(c.caminho) == "{ estragado",
+		"arquivo ilegível não é gravado por cima")
+	_apagar_pasta(pasta)
+	_blocos_terminados += 1
+
+
+## A aba sem tela e sem desfazer (o do editor é conferido num editor de verdade). Grava só em pasta
+## temporária, para não mexer no histórico nem nos favoritos do projeto.
+func _testar_painel(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_blocos_terminados += 1
+		return
+	var pasta := _pasta_de_teste("painel")
+	var painel := Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	root.add_child(painel)
+	painel.ao_abrir()
+	var npc := func() -> Dictionary: return painel.receita.para_dicionario()
+
+	painel.escolher_perfil("guarda")
+	painel.sortear_com(7)
+	painel.sortear_com(7)
+	_ok(painel._historico.itens().size() == 1, "o mesmo sorteio entra uma vez no histórico")
+	painel.sortear_com(8)
+	var oito: Dictionary = npc.call()
+	var codigo := painel.codigo_dna()
+	_ok(painel._historico.itens().size() == 2 and painel._lista_historico.item_count == 2, "histórico na lista")
+	_ok(painel._campo_dna.text == codigo, "o campo mostra o DNA do NPC")
+	painel.sortear_com(9)
+	painel.carregar_dna(codigo)
+	_ok(npc.call() == oito and painel.tem_mudancas(), "colar o DNA traz o mesmo NPC, ainda não salvo")
+	painel.carregar_dna("DNA1-lixo")
+	_ok(npc.call() == oito, "código ruim não mexe no NPC")
+
+	painel.alternar_favorito()
+	_ok(painel._lista_favoritos.item_count == 1 and painel._botao_favorito.text.begins_with("★"), "favoritar")
+	painel.alternar_favorito()
+	_ok(painel._lista_favoritos.item_count == 0 and painel._botao_favorito.text.begins_with("☆"), "tirar")
+	painel.alternar_favorito()
+	painel.sortear_com(10)
+	painel._lista_favoritos.item_activated.emit(0)
+	_ok(npc.call() == oito and painel._botao_favorito.text.begins_with("★"), "abrir um favorito")
+	painel._lista_historico.item_activated.emit(0)
+	_ok(painel.receita.semente == 10, "voltar a um sorteio pelo histórico")
+
+	painel.fixar(0)
+	var a: Dictionary = npc.call()
+	painel.sortear_com(11)
+	painel.comparar(true)
+	_ok(painel.comparador.visible and not painel.previa.visible, "comparação no lugar da prévia")
+	_ok(painel._na_comparacao[0] == a and painel._na_comparacao[1] == npc.call(), "A fixado, B na edição")
+	painel.sortear_com(12)
+	_ok(painel._na_comparacao[0] == a and painel._na_comparacao[1] == npc.call(), "B acompanha a edição")
+	painel.pintar("roupa", Color("123456"))
+	_ok(painel._na_comparacao[1] == npc.call(), "B acompanha a cor")
+	painel.fixar(1)
+	var b: Dictionary = npc.call()
+	painel.sortear_com(13)
+	_ok(painel._na_comparacao[1] == b, "B fixado não muda")
+	for tela: Node in painel.comparador.previas:
+		_ok(tela.personagem() != null, "os dois lados têm personagem")
+	painel.usar_lado(0)
+	_ok(npc.call() == a and painel.previa.visible and not painel._botao_comparar.button_pressed, "usar o A")
+
+	var guardado: Dictionary = npc.call()
+	painel.nova_receita(bases[1])
+	_ok(painel.receita.perfil == "guarda" and painel.receita.base == bases[1].id, "o perfil continua na base nova")
+	painel.sortear_com(14)
+	painel.comparar(true)
+	_ok(painel.comparador.previas[1].personagem() != null, "comparar entre bases diferentes")
+	painel.usar_lado(0)
+	_ok(npc.call() == guardado, "usar um NPC da outra base")
+
+	painel.free()
+	_apagar_pasta(pasta)
 	_blocos_terminados += 1
 
 

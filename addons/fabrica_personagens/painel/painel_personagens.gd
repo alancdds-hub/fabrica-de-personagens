@@ -1,6 +1,7 @@
 @tool
 extends HSplitContainer
 ## Aba "Personagens": escolhe base, peças e cores, sorteia, mostra a prévia e salva ou abre receitas.
+## Também guarda o histórico dos sorteios e os favoritos, lê e copia o código DNA e compara dois NPCs.
 ##
 ## Toda mudança na receita passa por _mudar(), que guarda o antes e o depois no desfazer do editor, e
 ## é aplicada por _aplicar(). O personagem e os nós dele são recriados à vontade: nada os guarda.
@@ -14,15 +15,25 @@ const Montador := preload("../nucleo/montador.gd")
 const Sorteador := preload("../nucleo/sorteador.gd")
 const PerfilDeSorteio := preload("../nucleo/perfil_de_sorteio.gd")
 const Previa3D := preload("previa_3d.gd")
+const Comparador := preload("comparador.gd")
+const Dna := preload("../nucleo/dna.gd")
+const Colecao := preload("../nucleo/colecao.gd")
 
 const TEXTO_NENHUMA := "(nenhuma)"
 const TEXTO_LIVRE := "Livre (qualquer peça)"
 const LADO_MINIATURA := 96
+## Sorteios guardados; passando disto, o mais antigo sai.
+const LIMITE_DO_HISTORICO := 100
 
 ## EditorUndoRedoManager. Nulo fora do editor: as mudanças valem, só não há como desfazer.
 var undo: Object
 var receita: ReceitaNpc
 var previa: Previa3D
+var comparador: Comparador
+## Onde o histórico e os favoritos são gravados. Vazio = o padrão, decidido quando a aba abre: o
+## histórico fica nos dados do usuário e os favoritos na pasta de receitas do projeto.
+var arquivo_historico := ""
+var arquivo_favoritos := ""
 
 var _bases: Array[PerfilDeBase] = []
 var _perfis_de_sorteio: Array[PerfilDeSorteio] = []
@@ -39,6 +50,14 @@ var _pasta_relatorios := ""
 var _miniaturas: Dictionary[String, Texture2D] = {}
 var _sorte := RandomNumberGenerator.new()
 var _ao_confirmar := Callable()
+var _historico: Colecao
+var _favoritos: Colecao
+## DNA -> true, para não reler o arquivo a cada mudança.
+var _dnas_favoritos: Dictionary[String, bool] = {}
+## Os dois lados da comparação (A e B): a receita fixada em cada um, ou vazio.
+var _lados: Array[Dictionary] = [{}, {}]
+## O que cada prévia da comparação está mostrando.
+var _na_comparacao: Array[Dictionary] = [{}, {}]
 
 var _lista_bases: OptionButton
 var _lista_perfis: OptionButton
@@ -46,6 +65,11 @@ var _campo_nome: LineEdit
 var _campo_semente: LineEdit
 var _caixa_pecas: VBoxContainer
 var _caixa_cores: VBoxContainer
+var _campo_dna: LineEdit
+var _botao_favorito: Button
+var _lista_historico: ItemList
+var _lista_favoritos: ItemList
+var _botao_comparar: CheckButton
 ## encaixe -> {lista, trava}
 var _linhas_pecas: Dictionary[String, Dictionary] = {}
 ## alvo -> {trava, seletor, original, amostras}
@@ -84,6 +108,12 @@ func ao_abrir() -> void:
 	_bases = Configuracao.carregar_bases()
 	for perfil: PerfilDeBase in _bases:
 		_lista_bases.add_item(perfil.nome)
+	if arquivo_historico.is_empty():
+		arquivo_historico = "user://fabrica_personagens/historico.json"
+	if arquivo_favoritos.is_empty():
+		arquivo_favoritos = Configuracao.pasta_receitas().path_join("favoritos.json")
+	_historico = Colecao.new(arquivo_historico, LIMITE_DO_HISTORICO)
+	_favoritos = Colecao.new(arquivo_favoritos)
 	_perfis_de_sorteio = Configuracao.carregar_perfis_de_sorteio()
 	_lista_perfis.add_item(TEXTO_LIVRE)
 	for perfil_npc: PerfilDeSorteio in _perfis_de_sorteio:
@@ -95,6 +125,7 @@ func ao_abrir() -> void:
 		_dizer("Nenhuma base em %s" % Configuracao.PASTA_BASES)
 	else:
 		nova_receita(_bases[0])
+		_atualizar_listas()
 
 
 func mostrar_quedas(relatorios: PackedStringArray, pasta: String) -> void:
@@ -182,6 +213,10 @@ func sortear_com(semente: int) -> void:
 		return
 	var perfil_npc := _perfil_de_sorteio(receita.perfil, receita.classe)
 	_mudar("Sortear", Sorteador.sortear(receita, semente, _catalogo, perfil_npc))
+	_historico.adicionar(codigo_dna(), receita.para_dicionario())
+	_atualizar_listas()
+	if not _historico.erro.is_empty():
+		_dizer(_historico.erro)
 	if perfil_npc == null and not receita.perfil.is_empty():
 		_dizer("Não conheço o perfil \"%s\": sorteei livre" % receita.perfil)
 
@@ -192,6 +227,100 @@ func escolher_perfil(id: String, classe: String = "") -> void:
 	nova.perfil = id
 	nova.classe = classe
 	_mudar("Mudar o perfil", nova)
+
+
+## O código DNA do NPC que está na tela.
+func codigo_dna() -> String:
+	return "" if receita == null else Dna.codificar(receita, _bases)
+
+
+## Traz o NPC de um código DNA colado.
+func carregar_dna(codigo: String) -> void:
+	if receita == null:
+		return
+	var lido: Dictionary = Dna.decodificar(codigo, _bases)
+	if lido["receita"] == null:
+		_dizer(lido["erro"])
+		return
+	_trazer_npc("Colar DNA", lido["receita"])
+
+
+func copiar_dna() -> void:
+	if receita != null:
+		DisplayServer.clipboard_set(codigo_dna())
+		_dizer("Código DNA copiado")
+
+
+## Põe o NPC da tela nos favoritos, ou tira se já estiver.
+func alternar_favorito() -> void:
+	if receita == null:
+		return
+	var dna := codigo_dna()
+	if _favoritos.tem(dna):
+		_favoritos.remover(dna)
+	else:
+		_favoritos.adicionar(dna, receita.para_dicionario(), true)
+	_atualizar_listas()
+	if not _favoritos.erro.is_empty():
+		_dizer(_favoritos.erro)
+
+
+func remover_favorito(dna: String) -> void:
+	_favoritos.remover(dna)
+	_atualizar_listas()
+	if not _favoritos.erro.is_empty():
+		_dizer(_favoritos.erro)
+
+
+## Fixa o NPC da tela no lado A (0) ou B (1) da comparação.
+func fixar(lado: int) -> void:
+	if receita == null:
+		return
+	_lados[lado] = receita.para_dicionario()
+	if _botao_comparar.button_pressed:
+		_atualizar_comparacao()
+	else:
+		_dizer("Guardado como %s. Ligue \"Comparar A e B\" para ver lado a lado" % "AB"[lado])
+
+
+## Mostra A e B lado a lado. Sem A fixado, o NPC da tela vira o A; sem B, o lado B acompanha a edição.
+func comparar(ligado: bool) -> void:
+	if receita == null:
+		return
+	_botao_comparar.set_pressed_no_signal(ligado)
+	if ligado and _lados[0].is_empty():
+		_lados[0] = receita.para_dicionario()
+	previa.visible = not ligado
+	comparador.visible = ligado
+	if ligado:
+		_na_comparacao = [{}, {}]
+		_atualizar_comparacao()
+		comparador.enquadrar()
+	else:
+		previa.atualizar()
+
+
+## Leva para a edição o NPC de um lado da comparação.
+func usar_lado(lado: int) -> void:
+	var dados := _lados[lado]
+	comparar(false)
+	if not dados.is_empty():
+		_trazer_npc("Usar o " + "AB"[lado], ReceitaNpc.de_dicionario(dados))
+
+
+## NPC vindo do histórico, dos favoritos, do DNA ou da comparação: entra como um documento novo, ainda
+## não salvo. Ctrl+Z volta ao que estava.
+func _trazer_npc(acao: String, nova: ReceitaNpc) -> void:
+	var perfil := _perfil_de(nova.base)
+	if perfil == null:
+		_dizer("Esse NPC usa a base \"%s\", que não está instalada" % nova.base)
+		return
+	if receita.para_dicionario() == nova.para_dicionario():
+		return
+	var vazia := ReceitaNpc.new()
+	vazia.usar_base(perfil)
+	_documentos.append({"caminho": "", "salvo": vazia.para_dicionario(), "avisos": nova.avisos.duplicate()})
+	_mudar(acao, nova, _documentos.size() - 1)
 
 
 func _copia() -> ReceitaNpc:
@@ -237,6 +366,92 @@ func _aplicar(estado: Dictionary) -> void:
 	elif repintar:
 		_montadores[perfil.id].pintor.pintar(previa.personagem(), receita.cores)
 		previa.atualizar()
+	if comparador.visible:
+		_atualizar_comparacao()
+
+
+func _atualizar_comparacao() -> void:
+	for lado: int in 2:
+		var fixado := not _lados[lado].is_empty()
+		var dados: Dictionary = _lados[lado] if fixado else receita.para_dicionario()
+		var npc: ReceitaNpc = ReceitaNpc.de_dicionario(dados)
+		var perfil := _perfil_de(npc.base)
+		var nome := str(dados.get("ficha", {}).get("nome", ""))
+		comparador.titular(lado, "%s%s\n%s" % ["AB"[lado], "" if fixado else " (na edição)",
+			nome if not nome.is_empty() else _perfil_e_sexo(dados)], _titulo(dados))
+		var antes := _na_comparacao[lado]
+		if perfil == null or antes == dados:
+			continue
+		_na_comparacao[lado] = dados
+		var montador := _montador(perfil)
+		var tela: Previa3D = comparador.previas[lado]
+		if antes.get("base") == dados["base"] and antes.get("pecas") == dados["pecas"] and tela.personagem() != null:
+			montador.pintor.pintar(tela.personagem(), npc.cores)
+			tela.atualizar()
+		else:
+			tela.mostrar(montador.montar(npc))
+			if antes.is_empty():
+				comparador.enquadrar()
+
+
+## Nome curto de um NPC para as listas: nome (ou a semente), perfil e sexo da base.
+func _titulo(dados: Dictionary) -> String:
+	var nome := str(dados.get("ficha", {}).get("nome", ""))
+	return "%s · %s" % [nome if not nome.is_empty() else "semente %d" % int(dados.get("semente", 0)),
+		_perfil_e_sexo(dados)]
+
+
+func _perfil_e_sexo(dados: Dictionary) -> String:
+	var perfil_npc := _perfil_de_sorteio(str(dados.get("perfil", "")), str(dados.get("classe", "")))
+	var perfil := _perfil_de(str(dados.get("base", "")))
+	return "%s · %s" % [perfil_npc.nome if perfil_npc != null else "Livre",
+		perfil.sexo.to_upper() if perfil != null else "?"]
+
+
+func _atualizar_listas() -> void:
+	_preencher(_lista_historico, _historico.itens())
+	var favoritos := _favoritos.itens()
+	_preencher(_lista_favoritos, favoritos)
+	_dnas_favoritos.clear()
+	for item: Dictionary in favoritos:
+		_dnas_favoritos[item["dna"]] = true
+	if receita != null:
+		_marcar_favorito()
+
+
+func _preencher(lista: ItemList, itens: Array[Dictionary]) -> void:
+	lista.clear()
+	for item: Dictionary in itens:
+		var dados: Dictionary = item["receita"]
+		var i := lista.add_item(_titulo(dados), _miniatura_do_npc(dados))
+		var pecas: Variant = dados.get("pecas")
+		lista.set_item_tooltip(i, "%s\n%s" % [str(item.get("quando", "")),
+			", ".join(PackedStringArray(pecas.values())) if pecas is Dictionary else ""])
+		lista.set_item_metadata(i, item)
+
+
+## A miniatura da peça que mais identifica o NPC: a roupa, ou o cabelo.
+func _miniatura_do_npc(dados: Dictionary) -> Texture2D:
+	var perfil := _perfil_de(str(dados.get("base", "")))
+	var pecas: Variant = dados.get("pecas")
+	if perfil == null or not pecas is Dictionary:
+		return null
+	for encaixe: String in ["conjunto", "vestido", "cima", "cabelo"]:
+		var peca := _montador(perfil).catalogo.peca(str(pecas.get(encaixe, "")))
+		if peca != null:
+			return _miniatura(peca, perfil)
+	return null
+
+
+func _marcar_favorito() -> void:
+	var favorito := _dnas_favoritos.has(codigo_dna())
+	_botao_favorito.text = "★ Favorito" if favorito else "☆ Favoritar"
+
+
+func _montador(perfil: PerfilDeBase) -> Montador:
+	if not _montadores.has(perfil.id):
+		_montadores[perfil.id] = Montador.new(CatalogoPecas.new(perfil, Configuracao.pasta_personagens()))
+	return _montadores[perfil.id]
 
 
 func _perfil_de_sorteio(id: String, classe: String) -> PerfilDeSorteio:
@@ -255,9 +470,7 @@ func _perfil_de(id: String) -> PerfilDeBase:
 
 func _usar_base(perfil: PerfilDeBase) -> void:
 	_perfil = perfil
-	if not _montadores.has(perfil.id):
-		_montadores[perfil.id] = Montador.new(CatalogoPecas.new(perfil, Configuracao.pasta_personagens()))
-	_catalogo = _montadores[perfil.id].catalogo
+	_catalogo = _montador(perfil).catalogo
 	_montar_linhas_pecas()
 	_montar_linhas_cores()
 
@@ -288,6 +501,8 @@ func _atualizar_controles() -> void:
 	if _campo_nome.text != receita.ficha["nome"]:
 		_campo_nome.text = receita.ficha["nome"]
 	_campo_semente.text = str(receita.semente)
+	_campo_dna.text = codigo_dna()
+	_marcar_favorito()
 	for encaixe: String in _linhas_pecas:
 		_marcar(_linhas_pecas[encaixe]["lista"], receita.pecas.get(encaixe, ""))
 		_marcar_trava(_linhas_pecas[encaixe]["trava"], receita.travado(encaixe))
@@ -388,15 +603,33 @@ func _montar_coluna() -> void:
 	botao_sortear.pressed.connect(sortear)
 	linha_semente.add_child(botao_sortear)
 
+	var abas := TabContainer.new()
+	abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	coluna.add_child(abas)
 	var rolagem := ScrollContainer.new()
-	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.name = "Aparência"
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	coluna.add_child(rolagem)
+	abas.add_child(rolagem)
 	var conteudo := VBoxContainer.new()
 	conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rolagem.add_child(conteudo)
 
-	conteudo.add_child(HSeparator.new())
+	_lista_historico = _criar_lista_de_npcs("Voltar a este sorteio")
+	_lista_historico.name = "Histórico"
+	abas.add_child(_lista_historico)
+
+	var aba_favoritos := VBoxContainer.new()
+	aba_favoritos.name = "Favoritos"
+	abas.add_child(aba_favoritos)
+	_lista_favoritos = _criar_lista_de_npcs("Abrir este favorito")
+	_lista_favoritos.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	aba_favoritos.add_child(_lista_favoritos)
+	var linha_favoritos := HBoxContainer.new()
+	aba_favoritos.add_child(linha_favoritos)
+	_botao(linha_favoritos, "Tirar o selecionado", func() -> void:
+		for i: int in _lista_favoritos.get_selected_items():
+			remover_favorito(_lista_favoritos.get_item_metadata(i)["dna"]))
+
 	_caixa_pecas = VBoxContainer.new()
 	conteudo.add_child(_caixa_pecas)
 	conteudo.add_child(HSeparator.new())
@@ -404,6 +637,23 @@ func _montar_coluna() -> void:
 	conteudo.add_child(_caixa_cores)
 
 	coluna.add_child(HSeparator.new())
+	var linha_dna := HBoxContainer.new()
+	coluna.add_child(linha_dna)
+	var rotulo_dna := Label.new()
+	rotulo_dna.text = "DNA"
+	linha_dna.add_child(rotulo_dna)
+	_campo_dna = LineEdit.new()
+	_campo_dna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_campo_dna.select_all_on_focus = true
+	_campo_dna.tooltip_text = "O código deste NPC. Cole outro aqui e aperte Enter para trazê-lo"
+	_campo_dna.text_submitted.connect(func(texto: String) -> void:
+		carregar_dna(texto)
+		if receita != null:
+			_campo_dna.text = codigo_dna())
+	linha_dna.add_child(_campo_dna)
+	_botao_pequeno(linha_dna, "Copiar", "Copia o código DNA", copiar_dna)
+	_botao_favorito = _botao_pequeno(linha_dna, "☆ Favoritar", "Põe ou tira dos favoritos", alternar_favorito)
+
 	var botoes := HBoxContainer.new()
 	coluna.add_child(botoes)
 	_botao(botoes, "Nova", func() -> void:
@@ -426,23 +676,44 @@ func _montar_previa() -> void:
 	previa = Previa3D.new()
 	previa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	direita.add_child(previa)
-	var barra := HBoxContainer.new()
-	barra.alignment = BoxContainer.ALIGNMENT_CENTER
+	comparador = Comparador.new()
+	comparador.visible = false
+	comparador.usar_pedido.connect(usar_lado)
+	direita.add_child(comparador)
+	var barra := HFlowContainer.new()
+	barra.alignment = FlowContainer.ALIGNMENT_CENTER
 	direita.add_child(barra)
 	var corpo := Button.new()
 	corpo.text = "Corpo inteiro"
-	corpo.pressed.connect(previa.enquadrar)
+	corpo.pressed.connect(func() -> void:
+		if comparador.visible:
+			comparador.enquadrar()
+		else:
+			previa.enquadrar())
 	barra.add_child(corpo)
 	var rosto := Button.new()
 	rosto.text = "Rosto"
 	rosto.pressed.connect(func() -> void:
-		if _perfil != null:
+		if _perfil == null:
+			return
+		if comparador.visible:
+			comparador.enquadrar_rosto(_perfil.nome_esqueleto, _perfil.osso_cabeca)
+		else:
 			previa.enquadrar_rosto(_perfil.nome_esqueleto, _perfil.osso_cabeca))
 	barra.add_child(rosto)
 	var molas := CheckBox.new()
 	molas.text = "Cabelo e saia balançando"
-	molas.toggled.connect(func(ligadas: bool) -> void: previa.ligar_molas(ligadas))
+	molas.toggled.connect(func(ligadas: bool) -> void:
+		previa.ligar_molas(ligadas)
+		comparador.ligar_molas(ligadas))
 	barra.add_child(molas)
+	barra.add_child(VSeparator.new())
+	_botao_pequeno(barra, "Fixar como A", "Guarda o NPC da tela no lado A", fixar.bind(0))
+	_botao_pequeno(barra, "Fixar como B", "Guarda o NPC da tela no lado B", fixar.bind(1))
+	_botao_comparar = CheckButton.new()
+	_botao_comparar.text = "Comparar A e B"
+	_botao_comparar.toggled.connect(comparar)
+	barra.add_child(_botao_comparar)
 
 
 func _montar_linhas_pecas() -> void:
@@ -528,7 +799,7 @@ func _pintar_amostra(amostra: Button, escolhida: bool) -> void:
 
 
 ## Miniatura da peça: o pedaço da prévia onde o encaixe aparece. Nulo se a prévia não abrir.
-func _miniatura(peca: CatalogoPecas.Peca) -> Texture2D:
+func _miniatura(peca: CatalogoPecas.Peca, perfil: PerfilDeBase = _perfil) -> Texture2D:
 	if _miniaturas.has(peca.caminho_previa):
 		return _miniaturas[peca.caminho_previa]
 	if not FileAccess.file_exists(peca.caminho_previa):
@@ -536,8 +807,8 @@ func _miniatura(peca: CatalogoPecas.Peca) -> Texture2D:
 	var imagem := Image.load_from_file(ProjectSettings.globalize_path(peca.caminho_previa))
 	if imagem == null:
 		return null
-	if _perfil.recortes_miniatura.has(peca.encaixe):
-		var recorte: Rect2i = _perfil.recortes_miniatura[peca.encaixe]
+	if perfil.recortes_miniatura.has(peca.encaixe):
+		var recorte: Rect2i = perfil.recortes_miniatura[peca.encaixe]
 		imagem = imagem.get_region(recorte.intersection(Rect2i(Vector2i.ZERO, imagem.get_size())))
 	var escala := float(LADO_MINIATURA) / maxi(imagem.get_width(), imagem.get_height())
 	imagem.resize(maxi(1, roundi(imagem.get_width() * escala)), maxi(1, roundi(imagem.get_height() * escala)),
@@ -604,6 +875,21 @@ func _botao_de_trava(pai: Control, chave: String) -> Button:
 	_marcar_trava(botao, false)
 	pai.add_child(botao)
 	return botao
+
+
+## Lista do histórico ou dos favoritos: um clique traz o NPC.
+func _criar_lista_de_npcs(dica: String) -> ItemList:
+	var lista := ItemList.new()
+	lista.fixed_icon_size = Vector2i(48, 48)
+	lista.tooltip_text = dica
+	var trazer := func(i: int) -> void:
+		var item: Dictionary = lista.get_item_metadata(i)
+		_trazer_npc(dica, ReceitaNpc.de_dicionario(item["receita"]))
+	lista.item_clicked.connect(func(i: int, _onde: Vector2, botao: int) -> void:
+		if botao == MOUSE_BUTTON_LEFT:
+			trazer.call(i))
+	lista.item_activated.connect(trazer)
+	return lista
 
 
 func _criar_dialogo(modo: FileDialog.FileMode, titulo: String, acao: Callable) -> FileDialog:
