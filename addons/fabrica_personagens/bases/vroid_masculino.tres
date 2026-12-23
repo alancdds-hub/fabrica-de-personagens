@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_base.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "vroid_masculino"
+nome = "VRoid masculino"
+fonte = "vroid"
+estilo = "anime"
+sexo = "m"
+pasta = "male/pecas"
+encaixes = PackedStringArray("cabelo", "conjunto", "vestido", "cima", "baixo", "calcado")
+rotulos = {
+"baixo": "Parte de baixo",
+"cabelo": "Cabelo",
+"calcado": "Calçado",
+"cima": "Parte de cima",
+"conjunto": "Conjunto completo",
+"vestido": "Vestido"
+}
+conflitos = {
+"conjunto": ["vestido", "cima", "baixo", "calcado"],
+"vestido": ["cima", "baixo"]
+}
