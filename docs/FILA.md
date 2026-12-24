@@ -25,7 +25,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [ ] **A22.2** guia para os jogos (Sonnet alto)
 - [ ] **A22.3** conferência automática (Opus alto)
 - [ ] **A22.4** prova em projeto vazio (Opus alto)
-- [ ] **A31** malhas juntas e atlas (Opus extra alto)
+- [ ] **A31** malhas juntas e atlas (Opus alto)
 - [ ] **A32** 4 níveis de qualidade (Opus extra alto)
 - [ ] **B1 a B7** monstros (Sonnet alto e Opus alto, conforme o CAMINHO)
 - [ ] **C1** animações prontas (Sonnet alto)
@@ -34,7 +34,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Regras da fila
 
-1. Uma etapa por vez, cada uma num subagente novo, com o modelo e o esforço do CAMINHO (na dúvida, o maior). Planejamento em Opus extra alto. Nunca Haiku.
+1. Uma etapa por vez, cada uma num subagente novo, com o modelo e o esforço do CAMINHO, passados de forma explícita (não herdar os da sessão). Subir de nível só na dúvida real. Opus extra alto só em planejamento e na A32. Nunca Haiku. Coordenação breve: poucas leituras, respostas curtas.
 2. Etapa pronta = testes passando, commit e push na `main`, CAMINHO marcado e este arquivo em dia.
 3. Dúvida do dono vai para `DUVIDAS_DEV.md` e a fila segue com o que não depende dela.
 4. Não mexer nas pastas do Bosque Errante e da Lumeria, fora o arquivo de trava abaixo. Não apagar nem descartar arquivos que não são nossos.

@@ -133,7 +133,7 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | A10 ☑ | Dicionário de comandos ([docs/COMANDOS_RECEITA.md](docs/COMANDOS_RECEITA.md)) para o Claude Code editar receitas; dica de voz com Win+H. 12 pedidos e 5 variações conferidos em `testes/testar.gd` | nova | Claude na nuvem | Opus médio |
 | A11 ☑ | Aba **Lote**: gera muitos (quantidade, sexo, perfil, região, semente que repete), sem repetidos, em miniaturas, com filtros, marcar e salvar; variações vizinhas do NPC da tela; cancelar. Núcleo em `nucleo/lote.gd`, sem a aba (a A22.1 usa). Lote de 100 num editor real: ~15 s na primeira vez, ~7 s depois, editor respondendo (maior parada ~0,3 s). ☐ **Alan confere** o uso. Sobra: o montador da **prévia** e da **Folha de 20** ainda guarda cada peça com as texturas inteiras (até ~1,4 GB por base); limitar antes que pese | nova | Sonnet no VS Code | Sonnet Pro |
 | A12 ☑ | Ficha sorteada pela semente (nome, profissão, frase, conforme sexo e perfil), escrita à mão com trava por campo; 3 regiões (floresta, litoral, montanha), um `.tres` por região em `regioes/`. Sementes, receitas e DNA antigos abrem iguais (conferido em 5400 sementes). ☐ **Alan confere** nomes, frases e cores das regiões | nova | Sonnet no VS Code | Sonnet Pro |
-| A12.1 | **Receita base + módulos só de dados**, para servir a vários tipos de jogo: cada módulo é uma lista de campos que a pessoa escolhe, importa ou cria do jeito que quiser, sempre com campo livre. Traz de exemplo: id fixo do NPC, campos de vida (família, sonho, medo, perda, segredo, fala), estado separado da receita e 10 espaços de equipamento (cabeça topo, meio e baixo, armadura, botas, capa, 2 mãos, 2 acessórios). Nada preso a um jogo só; receitas, sementes e DNA antigos continuam abrindo iguais | nova | Claude Code VS Code | **Opus alto** |
+| A12.1 | **Receita base + módulos só de dados**, para servir a vários tipos de jogo: cada módulo é uma lista de campos que a pessoa escolhe, importa ou cria do jeito que quiser, sempre com campo livre. Traz de exemplo: id fixo do NPC, campos de vida (família, sonho, medo, perda, segredo, fala), estado separado da receita e 10 espaços de equipamento (cabeça topo, meio e baixo, armadura, botas, capa, 2 mãos, 2 acessórios). Nada preso a um jogo só; receitas, sementes e DNA antigos continuam abrindo iguais. **Receita com versão**: abre igual quando entram peças novas, e peça removida ganha uma substituta | nova | Claude Code VS Code | **Opus alto** |
 | A12.2 | Tela para criar, importar e exportar módulos | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A13 | Famílias: cruzar duas receitas; o **filho herda a aparência dos pais**. Crianças só com roupas infantis comuns e discretas, fora dos perfis e das formas de adulto | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 
@@ -141,11 +141,11 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A18.0 | **Roupas que faltam** (hábito e túnica longa masculinos, armadura de placas, capuz, chapéu; tabela abaixo). Começa por **uma peça de teste**. Perfis novos: **Necromante, Druida, Assassino, Monge e Invocador**; **emblema de guilda**; silhueta de cada perfil **legível de longe** | nova | Claude Code VS Code | **Opus alto** |
+| A18.0 | **Roupas que faltam** (hábito e túnica longa masculinos, armadura de placas, capuz, chapéu; tabela abaixo). Começa por **uma peça de teste**. Perfis novos: **Necromante, Druida, Assassino, Monge e Invocador**; **emblema de guilda**; silhueta de cada perfil **legível de longe**. Mais perfis: ladrão, agiota, capanga, ferreiro, alquimista, joalheiro, taverneiro, e fiéis e líderes de duas religiões (**Chama** e **Maré**); o guarda já existe. **Perfil e classe são só dado**: criar um novo não mexe em código. **Etiquetas de personalidade e fama** pesam no sorteio de roupa e cor (a postura entra na A19). **Pontos fixos de encaixe** para arma, escudo e chapéu | nova | Claude Code VS Code | **Opus alto** |
 | A15 | Formas de corpo e rosto. ☑ Script `formas.py criar` (10 formas de corpo + 6 de rosto, de -1 a 1, feitas por conta, em `pecas/corpo_formas.blend` e `.vrm`, com `previas_formas.png`) e roteiro [docs/F2_ROTEIRO_FORMAS.md](docs/F2_ROTEIRO_FORMAS.md). ☐ **Alan** esculpe por cima no Blender (opcional: o resto funciona com as do script) | F2.3 | **Alan** no Blender, roteiro do Claude | — |
 | A18 | Copiar formas do corpo para as roupas e exportar. ☑ Script `formas.py copiar` pronto e testado (roupa e cabelo acompanham peso, quadril, busto, músculo). ☐ Rodar em todas as peças depois que o Alan esculpir (A15) | F2.4 | Alan roda o script | — |
-| A16 | Sliders de corpo e rosto no plugin + peso e idades **jovem, adulto e velho** | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
-| A19 | Expressões (feliz, triste, cansado, assustado, chorando, rindo, neutro), **piscar**, **olhar para** um ponto, e poses e **retratos com expressão** | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A16 | Sliders de corpo e rosto no plugin + peso e idades **jovem, adulto e velho**. **Criança, adulto e idoso saem da mesma receita**; a versão criança segue a regra da A13 (só roupa infantil comum e discreta, sem perfis nem formas de adulto) | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A19 | Expressões (feliz, triste, cansado, assustado, chorando, rindo, bravo, neutro), **piscar**, **olhar para** um ponto, e poses e **retratos com expressão**. **Retrato automático** para ficha e diálogos. As etiquetas de personalidade e fama (A18.0) também pesam na postura | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 
 **Peças que faltam para os perfis** (hoje entra a mais próxima; peça nova se acrescenta no `.tres` do perfil):
 
@@ -165,7 +165,7 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A20 | Decalques e camadas (tatuagem, cicatriz, bordado, sujeira, maquiagem, barba). **Cicatriz, sujeira e desgaste são estado** (mudam no jogo, fora da receita; ver A12.1) | nova | Claude Code VS Code | **Opus alto** |
+| A20 | Decalques e camadas (tatuagem, cicatriz, bordado, sujeira, maquiagem, barba). **Cicatriz, sujeira e desgaste são estado** (mudam no jogo, fora da receita; ver A12.1). Também como estado: **ferido, caído, roupa de luto e de festa** | nova | Claude Code VS Code | **Opus alto** |
 | A21 | Encaixe de roupa no corpo (formas sincronizadas; a pele escondida já veio na A17) e **roupa sobre roupa**: bota `calcado_01` atravessa as calças `baixo_02` e `baixo_03`, `calcado_02` aparece um pouco na barra delas, e casacos `cima_06`, `cima_07` e `cima_08` brigam com as saias `baixo_04` e `baixo_05`. As máscaras valem para o corpo sem formas: conferir de novo com as formas no máximo. Também aqui: roupa escura não clareia ao trocar a cor; sacerdote homem fica de pernas nuas; arqueiro homem parece camponês; todos os guerreiros saem de armadura preta; prévia e Folha de 20 usam texturas cheias (~1,4 GB por base) | F3.6 | Claude Code VS Code | **Opus alto** |
 
 ## Andar 5 — NPC pronto para jogo ☐
@@ -173,8 +173,8 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
 | A22.0 | **Licença do VRoid/pixiv para jogo que monta modelos em tempo real**: conferir nas páginas oficiais e anotar com link e data. Até haver resposta clara, vale a regra atual (nada montado no jogo). **Plano B:** estoque grande de NPCs já montados | nova | Claude Code VS Code | **Opus alto** |
-| A22 | Assar NPC: cena que roda sem o plugin + receita | F3.8 | Claude Code VS Code | **Opus alto** |
-| A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11) | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A22 | Assar NPC: cena que roda sem o plugin + receita. **Trocar só a roupa ou a arma**, mantendo rosto e cabelo. **Criar NPC durante o jogo**, sem editor e sem travar: montando peças só se a A22.0 liberar; senão, sorteando do estoque já montado | F3.8 | Claude Code VS Code | **Opus alto** |
+| A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade** | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.2 | Guia curto de uso para os jogos | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.3 | Conferência automática de cada NPC assado, com foto e aviso de peça atravessando | nova | Claude Code VS Code | **Opus alto** |
 | A22.4 | **Prova:** 1 NPC assado rodando num projeto vazio de teste, fora dos jogos | nova | Claude Code VS Code | **Opus alto** |
@@ -184,8 +184,8 @@ O original fica sempre guardado na maior qualidade, e os outros níveis saem del
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A31 | Juntar malhas e atlas de textura, **guardando o original na maior qualidade**; pensar em materiais além do MToon (reassar os NPCs depois) | F3.7 | Claude Code VS Code | **Opus extra alto** |
-| A32 | Níveis **máximo, alto, médio e baixo** gerados automaticamente do original (texturas, malha e LOD, contorno, ossos de mola, sombra), para NPC e monstro e para materiais além do MToon; o **baixo é medido na GTX 660** do Alan. Mais o selo de orçamento (verde, amarelo, vermelho). Vai da **RTX 5090 à GTX 660**. **Meta: 12 personagens + 120 monstros a 60 FPS na RTX 2060.** O gargalo medido é o **processador animando corpos** (Lumeria, 160 personagens: 28 a 37 FPS, e 65 a 83 sem animação; Bosque, 120 monstros na Alta: 107, e 150 sem animação). Por isso: menos malhas por NPC, versão simples de longe e animação reduzida ao longe | nova | Claude Code VS Code | **Opus extra alto** |
+| A31 | Juntar malhas e atlas de textura, **guardando o original na maior qualidade**; pensar em materiais além do MToon (reassar os NPCs depois) | F3.7 | Claude Code VS Code | **Opus alto** |
+| A32 | Níveis **máximo, alto, médio e baixo** gerados automaticamente do original (texturas, malha e LOD, contorno, ossos de mola, sombra), para NPC e monstro e para materiais além do MToon; o **baixo é medido na GTX 660** do Alan. Mais o selo de orçamento (verde, amarelo, vermelho). Vai da **RTX 5090 à GTX 660**. **Meta: 12 personagens + 120 monstros a 60 FPS na RTX 2060.** O gargalo medido é o **processador animando corpos** (Lumeria, 160 personagens: 28 a 37 FPS, e 65 a 83 sem animação; Bosque, 120 monstros na Alta: 107, e 150 sem animação). Por isso: menos malhas por NPC, versão simples de longe e animação reduzida ao longe. **Versão leve para multidão**, medida com 100 NPCs (celular fora por enquanto) | nova | Claude Code VS Code | **Opus extra alto** |
 
 ## Andar 7 — Monstros (Bloco B) ☐
 
