@@ -1,0 +1,59 @@
+# Fila da Fábrica de Personagens
+
+Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada etapa: [CAMINHO.md](../CAMINHO.md). Dúvidas do dono: [DUVIDAS_DEV.md](DUVIDAS_DEV.md).
+
+## Onde estamos
+
+- **Fazendo agora:** A12.1
+- **Próxima:** A12.2
+
+## Ordem
+
+- [ ] **A12.1** receita base + módulos (Opus alto)
+- [ ] **A12.2** tela de módulos (Sonnet alto)
+- [ ] **A13** famílias (Sonnet alto)
+- [ ] **A18.0** roupas que faltam e perfis novos (Opus alto)
+- [ ] **A15** formas de corpo e rosto (a escultura do Alan é opcional; seguir com as do script)
+- [ ] **A18** copiar formas para as roupas
+- [ ] **A16** sliders, peso e idades (Sonnet alto)
+- [ ] **A19** expressões, piscar, olhar, retratos (Sonnet alto)
+- [ ] **A20** decalques e camadas (Opus alto)
+- [ ] **A21** encaixe de roupa (Opus alto)
+- [ ] **A22.0** licença do VRoid (Opus alto)
+- [ ] **A22** assar NPC (Opus alto)
+- [ ] **A22.1** pedido em uma linha (Sonnet alto)
+- [ ] **A22.2** guia para os jogos (Sonnet alto)
+- [ ] **A22.3** conferência automática (Opus alto)
+- [ ] **A22.4** prova em projeto vazio (Opus alto)
+- [ ] **A31** malhas juntas e atlas (Opus extra alto)
+- [ ] **A32** 4 níveis de qualidade (Opus extra alto)
+- [ ] **B1 a B7** monstros (Sonnet alto e Opus alto, conforme o CAMINHO)
+- [ ] **C1** animações prontas (Sonnet alto)
+- [ ] **A23** ajustes depois da aprovação (Opus médio)
+- **PARAR antes da A24**: ela mexe nos repositórios dos jogos.
+
+## Regras da fila
+
+1. Uma etapa por vez, cada uma num subagente novo, com o modelo e o esforço do CAMINHO (na dúvida, o maior). Planejamento em Opus extra alto. Nunca Haiku.
+2. Etapa pronta = testes passando, commit e push na `main`, CAMINHO marcado e este arquivo em dia.
+3. Dúvida do dono vai para `DUVIDAS_DEV.md` e a fila segue com o que não depende dela.
+4. Não mexer nas pastas do Bosque Errante e da Lumeria, fora o arquivo de trava abaixo. Não apagar nem descartar arquivos que não são nossos.
+5. Se o limite do Pro acabar: deixar este arquivo em dia e programar a retomada para depois da renovação.
+
+## Rodízio de testes no PC
+
+Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosque, :20 a :38 Lumeria, :40 a :58 Fábrica**. Os 2 minutos finais servem para fechar tudo.
+
+- **Teste pesado, com janela, com mouse ou de FPS:** só na nossa vez, criando `D:\Bosque Errante\PC_EM_TESTE.txt` (linha 1 `FABRICA`, depois a hora e o que roda). Só o dono da trava apaga, no fim ou se falhar. FPS só quando os Godots dos outros terminarem; não fechar nenhum deles.
+- Se o dono da vez não criar a trava em 3 minutos, a vez fica livre para quem precisar, até ela acabar.
+- Precisa de mais tempo: escrever `MAIS TEMPO` na trava e usar também a vez seguinte, uma única vez. Depois, quem cedeu vai primeiro.
+- Trava dizendo **FPS** ou **JANELA**: não iniciar nada, só código e planejamento; o que já roda pode terminar.
+- Fora isso, testes leves sem janela a qualquer hora, **um Godot por vez**, conferindo a RAM livre (16 GB para as três filas).
+- Trava de outro com mais de 1 hora: não apagar, avisar o dono.
+- Teste que use o mouse e o teclado de verdade: terminar a resposta com `AVISO MOUSE:` e esperar o ok do dono só para esse teste, seguindo com o resto.
+- Fechar só os programas que a própria sessão abriu, pelo número do processo.
+
+## Diário
+
+| Etapa | Fim | Resumo |
+|---|---|---|
