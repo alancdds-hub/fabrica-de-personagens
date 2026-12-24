@@ -29,6 +29,7 @@ const ModulosPainel := preload("modulos_painel.gd")
 const BibliotecaModulos := preload("../nucleo/biblioteca_modulos.gd")
 const DefinicaoModulo := preload("../nucleo/definicao_modulo.gd")
 const ValoresModulos := preload("../nucleo/valores_modulos.gd")
+const TravaCrianca := preload("../nucleo/trava_crianca.gd")
 
 const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
@@ -98,6 +99,8 @@ var _fotografando := false
 var _lista_bases: OptionButton
 var _lista_perfis: OptionButton
 var _lista_regioes: OptionButton
+var _caixa_crianca: CheckBox
+var _aviso_crianca: Label
 var _campo_nome: LineEdit
 ## campo da ficha -> {texto, trava}
 var _linhas_ficha: Dictionary[String, Dictionary] = {}
@@ -370,6 +373,11 @@ func tem_mudancas() -> bool:
 
 
 func vestir(encaixe: String, id: String) -> void:
+	if receita.e_crianca() and not id.is_empty() and not _catalogo.infantis().has(id):
+		# A trava de criança: nem à mão se veste peça de adulto numa criança.
+		_dizer("Criança só veste peça infantil: %s fica de fora" % id)
+		_atualizar_controles()
+		return
 	var nova := _copia()
 	nova.vestir(encaixe, id, _perfil)
 	_mudar("Trocar " + _perfil.rotulo(encaixe).to_lower(), nova)
@@ -432,10 +440,30 @@ func sortear_com(semente: int, versao: int = 0) -> void:
 
 ## Só orienta os próximos sorteios; o NPC da tela não muda. Id vazio = livre.
 func escolher_perfil(id: String, classe: String = "") -> void:
+	if receita.e_crianca() and not id.is_empty():
+		_dizer("Criança não usa perfil de sorteio")
+		_atualizar_controles()
+		return
 	var nova := _copia()
 	nova.perfil = id
 	nova.classe = classe
 	_mudar("Mudar o perfil", nova)
+
+
+## Liga ou desliga a trava de criança no NPC da tela. Ligar tira o que criança não pode ter (peças de
+## adulto, perfil, formas) e, sem peça infantil no catálogo, não liga: a tela explica por quê.
+func marcar_crianca(ligada: bool) -> void:
+	if receita == null:
+		return
+	if ligada and not _catalogo.tem_infantis():
+		_dizer(TravaCrianca.EXPLICACAO)
+		_atualizar_controles()
+		return
+	var nova := _copia()
+	nova.idade = TravaCrianca.IDADE if ligada else ""
+	_mudar("Criança" if ligada else "Adulto", nova)
+	if ligada:
+		_dizer("\n".join(PackedStringArray(["Criança: só veste peça infantil."]) + receita.avisos))
 
 
 ## Como o perfil: só orienta os próximos sorteios. Id vazio = sem região.
@@ -798,6 +826,12 @@ func _abrir_documento(acao: String, nova: ReceitaNpc, caminho: String, texto: St
 
 ## "juntar" transforma mudanças seguidas de mesmo nome (digitar, arrastar a cor) num desfazer só.
 func _mudar(acao: String, nova: ReceitaNpc, documento: int = _documento, juntar: bool = false) -> void:
+	if nova.e_crianca():
+		# Qualquer caminho até aqui (sorteio, lote, DNA, favoritos, arquivo, edição) passa pela trava.
+		var tirou := nova.aplicar_trava_de_crianca(_montador_da_base(nova.base).catalogo.infantis())
+		if not tirou.is_empty():
+			nova.avisos.append_array(tirou)
+			_dizer("\n".join(tirou))
 	var depois := {"documento": documento, "receita": nova.para_dicionario()}
 	if receita == null or undo == null:
 		_aplicar(depois)
@@ -937,6 +971,10 @@ func _regiao(id: String) -> Regiao:
 	return null
 
 
+func _montador_da_base(id: String) -> Montador:
+	return _montador(_perfil_de(id) if _perfil_de(id) != null else _perfil)
+
+
 func _perfil_de(id: String) -> PerfilDeBase:
 	for perfil: PerfilDeBase in _bases:
 		if perfil.id == id:
@@ -987,6 +1025,12 @@ func _atualizar_controles() -> void:
 			caixa.text = texto
 		caixa.tooltip_text = texto
 		_marcar_trava(_linhas_ficha[campo]["trava"], receita.travado(ReceitaNpc.trava_de_ficha(campo)))
+	var sem_infantis := not _catalogo.tem_infantis()
+	_caixa_crianca.set_pressed_no_signal(receita.e_crianca())
+	# Desligada enquanto não houver peça infantil (e a criança que já existe pode voltar a adulto).
+	_caixa_crianca.disabled = sem_infantis and not receita.e_crianca()
+	_aviso_crianca.visible = _caixa_crianca.disabled
+	_lista_perfis.disabled = receita.e_crianca()
 	_campo_semente.text = str(receita.semente)
 	_campo_semente.tooltip_text = "%s\nVale no catálogo %d, o deste NPC" % [DICA_DA_SEMENTE, receita.catalogo]
 	_campo_dna.text = codigo_dna()
@@ -1098,6 +1142,20 @@ func _montar_coluna() -> void:
 		if receita != null:
 			escolher_regiao("" if i == 0 else _regioes[i - 1].id))
 	linha_regiao.add_child(_lista_regioes)
+
+	_caixa_crianca = CheckBox.new()
+	_caixa_crianca.text = "Criança"
+	_caixa_crianca.tooltip_text = "Criança só veste peça infantil, não tem perfil nem formas de adulto"
+	_caixa_crianca.toggled.connect(func(ligada: bool) -> void:
+		if receita != null and ligada != receita.e_crianca():
+			marcar_crianca(ligada))
+	coluna.add_child(_caixa_crianca)
+	_aviso_crianca = Label.new()
+	_aviso_crianca.text = TravaCrianca.EXPLICACAO
+	_aviso_crianca.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_aviso_crianca.add_theme_font_size_override(&"font_size", 12)
+	_aviso_crianca.visible = false
+	coluna.add_child(_aviso_crianca)
 
 	_campo_nome = _linha_de_ficha(coluna, "nome", "Nome do NPC")
 

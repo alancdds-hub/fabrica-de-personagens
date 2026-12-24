@@ -25,6 +25,7 @@ const EstadoNpc := preload("res://addons/fabrica_personagens/nucleo/estado_npc.g
 const VersoesCatalogo := preload("res://addons/fabrica_personagens/nucleo/versoes_catalogo.gd")
 const ModulosPainel := preload("res://addons/fabrica_personagens/painel/modulos_painel.gd")
 const ModulosDoNpc := preload("res://addons/fabrica_personagens/painel/modulos_do_npc.gd")
+const TestesFamilia := preload("res://testes/testes_familia.gd")
 
 var _falhas := 0
 var _total := 0
@@ -51,6 +52,12 @@ func _initialize() -> void:
 	await _testar_aba_lote(bases)
 	_testar_tela_de_modulos()
 	_testar_modulos_no_npc(bases)
+	# Trava de criança e famílias (A13): os testes ficam em testes/testes_familia.gd.
+	var familia := TestesFamilia.new(root)
+	await familia.rodar(bases)
+	_total += familia.total
+	_falhas += familia.falhas
+	_blocos_terminados += familia.blocos
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -58,7 +65,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 16 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 

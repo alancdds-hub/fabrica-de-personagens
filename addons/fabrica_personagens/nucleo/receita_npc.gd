@@ -5,6 +5,7 @@ extends RefCounted
 
 const PerfilDeBase := preload("perfil_de_base.gd")
 const Dados := preload("dados.gd")
+const TravaCrianca := preload("trava_crianca.gd")
 
 const VERSAO := 1
 const EXTENSAO := "npc.json"
@@ -25,6 +26,12 @@ var catalogo: int = 1
 var perfil: String = ""
 var classe: String = ""
 var regiao: String = ""
+## "" ou "adulto" = adulto; "crianca" liga a trava de criança (nucleo/trava_crianca.gd). Fora do arquivo
+## enquanto vazio, para receita antiga continuar igual.
+var idade: String = ""
+## Quem são os pais e os filhos, pelo id fixo dos NPCs: {"pais": [ids], "filhos": [ids]}. Só dado
+## (nucleo/familia.gd e nucleo/parentesco.gd). Fora do arquivo enquanto vazio.
+var parentesco: Dictionary = {}
 ## encaixe -> id da peça
 var pecas: Dictionary[String, String] = {}
 ## alvo -> cor
@@ -41,6 +48,32 @@ var modulos: Dictionary = {}
 var desconhecidos: Dictionary = {}
 ## Problemas da última leitura. Vazio = tudo certo.
 var avisos: PackedStringArray = []
+
+
+## A receita é de criança? Então vale a trava: só peça infantil, sem perfil e sem formas de adulto.
+func e_crianca() -> bool:
+	return idade == TravaCrianca.IDADE
+
+
+## Aplica a trava de criança: tira da receita o que criança não pode ter. "infantis" são os ids de peça
+## que o catálogo marca como infantis (id -> true). Devolve o que tirou, em avisos para mostrar; vazio se
+## nada saiu ou se a receita não é de criança.
+func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
+	var avisos_da_trava := PackedStringArray()
+	if not e_crianca():
+		return avisos_da_trava
+	for encaixe: String in pecas.keys():
+		if not infantis.has(pecas[encaixe]):
+			avisos_da_trava.append("Criança: tirei %s (%s), que não é peça infantil" % [pecas[encaixe], encaixe])
+			pecas.erase(encaixe)
+	if not perfil.is_empty() or not classe.is_empty():
+		avisos_da_trava.append("Criança: tirei o perfil \"%s\", que é de adulto" % " ".join([perfil, classe]).strip_edges())
+		perfil = ""
+		classe = ""
+	if not formas.is_empty():
+		avisos_da_trava.append("Criança: tirei as formas, que são de adulto")
+		formas.clear()
+	return avisos_da_trava
 
 
 func usar_base(perfil_base: PerfilDeBase) -> void:
@@ -125,6 +158,10 @@ func para_dicionario() -> Dictionary:
 		"ficha": ficha.duplicate(),
 		"animacoes": Array(animacoes),
 	})
+	if not idade.is_empty():
+		d["idade"] = idade
+	if not parentesco.is_empty():
+		d["parentesco"] = parentesco.duplicate(true)
 	if not modulos.is_empty():
 		d["modulos"] = modulos.duplicate(true)
 	d.merge(desconhecidos.duplicate(true))
@@ -144,7 +181,7 @@ func _ler(d: Dictionary) -> void:
 		avisos.append("versao: esperava número")
 	elif int(versao) > VERSAO:
 		avisos.append("receita da versão %d, mais nova que o plugin (%d)" % [int(versao), VERSAO])
-	for campo: String in ["tipo", "fonte", "estilo", "base", "sexo", "perfil", "classe", "regiao"]:
+	for campo: String in ["tipo", "fonte", "estilo", "base", "sexo", "perfil", "classe", "regiao", "idade"]:
 		if d.has(campo):
 			if d[campo] is String:
 				set(campo, d[campo])
@@ -197,11 +234,38 @@ func _ler(d: Dictionary) -> void:
 	for item: Variant in _pegar(d, "animacoes", TYPE_ARRAY, []):
 		animacoes.append(str(item))
 	modulos = Dados.arrumar(_pegar(d, "modulos", TYPE_DICTIONARY, {}))
+	_ler_parentesco(_pegar(d, "parentesco", TYPE_DICTIONARY, {}))
+	if e_crianca():
+		avisos.append_array(aplicar_trava_de_crianca(TravaCrianca.infantis_da_base(base)))
 
 	var conhecidos := para_dicionario()
 	for campo: Variant in d:
-		if not conhecidos.has(campo) and campo != "id" and not (campo == "modulos" and d[campo] in [null, {}]):
+		var vazio_conhecido: bool = campo in ["modulos", "parentesco"] and d[campo] in [null, {}]
+		if not conhecidos.has(campo) and campo not in ["id", "idade"] and not vazio_conhecido:
 			desconhecidos[campo] = d[campo]
+
+
+## Pais e filhos: listas de ids de NPC. Id mal escrito vira aviso e fica de fora; o resto volta igual.
+func _ler_parentesco(lido: Dictionary) -> void:
+	parentesco = Dados.arrumar(lido)
+	for lado: String in ["pais", "filhos"]:
+		if not parentesco.has(lado):
+			continue
+		var ids: Array = []
+		var valor: Variant = parentesco[lado]
+		if valor is Array:
+			for id: Variant in valor:
+				if id is String and id_valido(id):
+					if not ids.has(id):
+						ids.append(id)
+				else:
+					avisos.append("parentesco.%s: id de NPC inválido: %s" % [lado, str(id).left(40)])
+		else:
+			avisos.append("parentesco.%s: esperava uma lista de ids" % lado)
+		if ids.is_empty():
+			parentesco.erase(lado)
+		else:
+			parentesco[lado] = ids
 
 
 func _pegar(d: Dictionary, campo: String, tipo_esperado: int, padrao: Variant) -> Variant:

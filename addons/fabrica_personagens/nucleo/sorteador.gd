@@ -25,15 +25,22 @@ const SEMENTE_MAXIMA := 4294967295
 
 ## Devolve uma receita nova; a recebida não muda. O perfil de sorteio e a região só dizem o que pode
 ## sair: quem grava "perfil", "classe" e "regiao" na receita é quem chama.
+## Receita de criança (idade "crianca"): sem perfil de sorteio, sem formas, e só peças que o catálogo
+## marca como infantis (nucleo/trava_crianca.gd). Sem peça infantil, ela fica sem roupa; nunca veste a de
+## adulto.
 static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 		perfil_npc: PerfilDeSorteio = null, regiao: Regiao = null) -> ReceitaNpc:
 	var perfil := catalogo.perfil
 	var nova: ReceitaNpc = ReceitaNpc.de_dicionario(receita.para_dicionario())
 	nova.avisos = receita.avisos.duplicate()
 	nova.semente = clampi(semente, 0, SEMENTE_MAXIMA)
+	var infantil := nova.e_crianca()
+	if infantil:
+		perfil_npc = null
+		nova.aplicar_trava_de_crianca(catalogo.infantis())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = nova.semente
-	_sortear_pecas(nova, rng, catalogo, perfil_npc)
+	_sortear_pecas(nova, rng, catalogo, perfil_npc, infantil)
 	_sortear_cores(nova, rng, perfil, perfil_npc, regiao)
 	var fichas_travadas := PackedStringArray()
 	for campo: String in Ficha.CAMPOS:
@@ -41,6 +48,11 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 			fichas_travadas.append(campo)
 	Ficha.sortear(nova.ficha, fichas_travadas, nova.semente, perfil.sexo, perfil_npc,
 		Configuracao.carregar_banco_de_ficha())
+	if infantil:
+		# Criança não tem ofício: a profissão sai, a não ser que esteja travada (escrita à mão).
+		if not fichas_travadas.has("profissao"):
+			nova.ficha["profissao"] = ""
+		nova.aplicar_trava_de_crianca(catalogo.infantis())
 	return nova
 
 
@@ -56,9 +68,10 @@ static func paleta_de(alvo: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSo
 
 
 static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: CatalogoPecas,
-		perfil_npc: PerfilDeSorteio) -> void:
+		perfil_npc: PerfilDeSorteio, infantil: bool = false) -> void:
 	var perfil := catalogo.perfil
-	var traje := _escolher_traje(r, [rng.randf(), rng.randf()], _trajes(catalogo, perfil_npc, r.catalogo), catalogo)
+	var traje := _escolher_traje(r, [rng.randf(), rng.randf()],
+		_trajes(catalogo, perfil_npc, r.catalogo, infantil), catalogo)
 	var encaixes_do_traje: Array = traje.get("encaixes", [])
 	for encaixe: String in perfil.encaixes:
 		if not r.travado(encaixe):
@@ -75,7 +88,7 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 		if encaixes_do_traje.has(encaixe):
 			ids = traje["ids"][encaixe]
 		else:
-			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {}, r.catalogo)
+			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {}, r.catalogo, infantil)
 		if not ids.is_empty():
 			r.pecas[encaixe] = ids[numero % ids.size()]
 
@@ -83,7 +96,8 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 ## Os trajes que podem sair, já com os ids de cada encaixe: {"encaixes", "peso", "ids"}. Com perfil de
 ## sorteio, só entra traje com peça em todos os encaixes, para não sair NPC pela metade; se a base não
 ## tiver nenhum (base que o perfil não conhece), vale o sorteio livre.
-static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao: int = 0) -> Array[Dictionary]:
+static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao: int = 0,
+		infantil: bool = false) -> Array[Dictionary]:
 	var prontos: Array[Dictionary] = []
 	if perfil_npc != null:
 		for traje: Dictionary in perfil_npc.trajes:
@@ -91,7 +105,7 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 			var completo := true
 			for encaixe: String in traje.get("encaixes", []):
 				var lista: Variant = traje.get("pecas", {}).get(encaixe, [])
-				ids[encaixe] = _so_os_da_lista(_ids(catalogo, encaixe, versao), lista)
+				ids[encaixe] = _so_os_da_lista(_ids(catalogo, encaixe, versao, infantil), lista)
 				completo = completo and not ids[encaixe].is_empty()
 			if completo and not ids.is_empty():
 				prontos.append({"encaixes": traje["encaixes"], "peso": traje.get("peso", 1.0), "ids": ids})
@@ -102,7 +116,7 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 			continue
 		var ids := {}
 		for encaixe: String in traje.get("encaixes", []):
-			ids[encaixe] = _ids(catalogo, encaixe, versao)
+			ids[encaixe] = _ids(catalogo, encaixe, versao, infantil)
 		prontos.append({"encaixes": traje.get("encaixes", []), "peso": traje.get("peso", 1.0), "ids": ids})
 	return prontos
 
@@ -177,10 +191,12 @@ static func _briga(perfil: PerfilDeBase, encaixe: String, outros: Array) -> bool
 
 
 ## Ids que o sorteio pode usar, em ordem fixa para a semente não depender da ordem do catálogo.
-static func _ids(catalogo: CatalogoPecas, encaixe: String, versao: int) -> PackedStringArray:
+static func _ids(catalogo: CatalogoPecas, encaixe: String, versao: int, infantil: bool = false) -> PackedStringArray:
 	var ids := PackedStringArray()
+	var infantis := catalogo.infantis()
 	for id: String in catalogo.ids_da_versao(encaixe, versao):
-		if not catalogo.perfil.fora_do_sorteio.has(id):
+		# Peça infantil é só de criança, e criança só usa peça infantil.
+		if not catalogo.perfil.fora_do_sorteio.has(id) and infantis.has(id) == infantil:
 			ids.append(id)
 	return ids
 
@@ -188,19 +204,19 @@ static func _ids(catalogo: CatalogoPecas, encaixe: String, versao: int) -> Packe
 ## Tudo o que o sorteio pode pôr num encaixe com este perfil, somando as listas dos trajes e a geral.
 ## Sem perfil, ou sem nada dele nesta base, todas as peças do sorteio. Usado pelas variações do lote.
 static func opcoes_de_peca(catalogo: CatalogoPecas, encaixe: String, perfil_npc: PerfilDeSorteio,
-		versao: int = 0) -> PackedStringArray:
+		versao: int = 0, infantil: bool = false) -> PackedStringArray:
 	var permitidas := []
 	if perfil_npc != null:
 		permitidas.append_array(perfil_npc.pecas.get(encaixe, []))
 		for traje: Dictionary in perfil_npc.trajes:
 			permitidas.append_array(traje.get("pecas", {}).get(encaixe, []))
-	return _ids_do_perfil(catalogo, encaixe, {encaixe: permitidas}, versao)
+	return _ids_do_perfil(catalogo, encaixe, {encaixe: permitidas}, versao, infantil)
 
 
 ## Os ids da lista que o perfil permite no encaixe; sem lista (ou sem nenhum desta base), todos.
 static func _ids_do_perfil(catalogo: CatalogoPecas, encaixe: String, permitidas: Dictionary,
-		versao: int) -> PackedStringArray:
-	var todos := _ids(catalogo, encaixe, versao)
+		versao: int, infantil: bool = false) -> PackedStringArray:
+	var todos := _ids(catalogo, encaixe, versao, infantil)
 	var escolhidos := _so_os_da_lista(todos, permitidas.get(encaixe, []))
 	return todos if escolhidos.is_empty() else escolhidos
 

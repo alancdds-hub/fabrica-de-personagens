@@ -19,6 +19,7 @@ const Regiao := preload("regiao.gd")
 const CatalogoPecas := preload("catalogo_pecas.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const Sorteador := preload("sorteador.gd")
+const TravaCrianca := preload("trava_crianca.gd")
 
 const QUANTIDADE_MAXIMA := 1000
 ## Sementes tentadas para achar um NPC que ainda não saiu, antes de dar o lote por esgotado.
@@ -65,8 +66,9 @@ func gerar(pedido: Dictionary) -> Array[ReceitaNpc]:
 
 ## Pedido: {"quantidade", "semente", "sexo" ("f", "m" ou "" = os dois, alternados), "perfil" e
 ## "classe" (vazios = livre), "regiao" (vazio = sem), "modelo" (receita cujas travas valem: as de cor
-## para todos, as de peça só para a mesma base), "catalogo" (versão do catálogo; sem ele, a de hoje)}. Só
-## "quantidade" é obrigatório.
+## para todos, as de peça só para a mesma base), "catalogo" (versão do catálogo; sem ele, a de hoje),
+## "idade" ("crianca" liga a trava de criança: sem perfil, só peça infantil; sem peça infantil no catálogo o
+## pedido é recusado)}. Só "quantidade" é obrigatório.
 func iniciar(pedido: Dictionary) -> bool:
 	_trabalho = {}
 	_feitos = 0
@@ -85,20 +87,28 @@ func iniciar(pedido: Dictionary) -> bool:
 		return false
 	var modelo: ReceitaNpc = pedido.get("modelo")
 	var sexo := str(pedido.get("sexo", ""))
+	var idade := str(pedido.get("idade", ""))
+	if idade == TravaCrianca.IDADE and not id_perfil.is_empty():
+		erro = "Criança não usa perfil de sorteio"
+		return false
 	var sexos := {}  # sexo -> base
 	for base: PerfilDeBase in bases:
 		if not (sexo.is_empty() or base.sexo == sexo):
 			continue
-		if catalogo(base).erro.is_empty() and (not sexos.has(base.sexo) or (modelo != null and modelo.base == base.id)):
+		if not catalogo(base).erro.is_empty():
+			continue
+		if idade == TravaCrianca.IDADE and not catalogo(base).tem_infantis():
+			continue
+		if not sexos.has(base.sexo) or (modelo != null and modelo.base == base.id):
 			sexos[base.sexo] = base
 	if sexos.is_empty():
-		erro = "Nenhuma base com peças para esse pedido"
+		erro = TravaCrianca.EXPLICACAO if idade == TravaCrianca.IDADE else "Nenhuma base com peças para esse pedido"
 		return false
 	_rng.seed = clampi(int(pedido.get("semente", 0)), 0, Sorteador.SEMENTE_MAXIMA)
 	_pedidos = clampi(int(pedido.get("quantidade", 0)), 0, QUANTIDADE_MAXIMA)
 	var versao := int(pedido.get("catalogo", 0))
 	_trabalho = {"sexos": sexos.values(), "perfil": perfil_npc, "regiao": regiao, "modelo": modelo,
-		"catalogo": versao if versao > 0 else catalogo(sexos.values()[0]).versoes.atual()}
+		"idade": idade, "catalogo": versao if versao > 0 else catalogo(sexos.values()[0]).versoes.atual()}
 	return true
 
 
@@ -282,6 +292,7 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 	var r := ReceitaNpc.new()
 	r.usar_base(base)
 	r.catalogo = _trabalho["catalogo"]
+	r.idade = _trabalho.get("idade", "")
 	if perfil_npc != null:
 		r.perfil = perfil_npc.id
 		r.classe = perfil_npc.classe
@@ -313,7 +324,7 @@ func _opcoes_de_mudanca(receita: ReceitaNpc, pecas: CatalogoPecas, perfil_npc: P
 	for encaixe: String in pecas.perfil.encaixes:
 		if receita.travado(encaixe) or not receita.pecas.has(encaixe):
 			continue
-		var ids := Sorteador.opcoes_de_peca(pecas, encaixe, perfil_npc, versao)
+		var ids := Sorteador.opcoes_de_peca(pecas, encaixe, perfil_npc, versao, receita.e_crianca())
 		var outras := PackedStringArray()
 		for id: String in ids:
 			if id != receita.pecas[encaixe] and pecas.peca(id) != null:

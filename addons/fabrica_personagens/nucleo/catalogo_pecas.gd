@@ -19,6 +19,9 @@ class Peca:
 	var avisos: PackedStringArray
 	## O que serve para achar uma peça parecida (nucleo/versoes_catalogo.gd).
 	var medidas: Dictionary
+	## O catálogo marca a peça como infantil ("infantil": true no catalogo.json). Só peça marcada veste
+	## criança (nucleo/trava_crianca.gd).
+	var infantil: bool = false
 
 
 var perfil: PerfilDeBase
@@ -28,6 +31,7 @@ var erro: String = ""
 var versoes: VersoesCatalogo
 var _pecas: Dictionary[String, Peca] = {}
 var _por_encaixe: Dictionary[String, Array] = {}
+var _infantis := {}
 
 
 func _init(perfil_: PerfilDeBase, pasta_personagens: String, versoes_: VersoesCatalogo = null) -> void:
@@ -41,6 +45,7 @@ func recarregar() -> void:
 	erro = ""
 	_pecas.clear()
 	_por_encaixe.clear()
+	_infantis = {}
 	var caminho := pasta.path_join(perfil.arquivo_catalogo)
 	if not FileAccess.file_exists(caminho):
 		erro = "Catálogo não encontrado: %s (rode ferramentas/blender/separar.py)" % caminho
@@ -66,10 +71,32 @@ func recarregar() -> void:
 		peca.salto_mm = float(item.get("salto_mm", 0.0))
 		peca.avisos = PackedStringArray(item.get("avisos", []))
 		peca.medidas = _medidas(item)
+		peca.infantil = item.get("infantil", false) == true
+		if peca.infantil:
+			_infantis[nome] = true
 		_pecas[nome] = peca
 		if not _por_encaixe.has(tipo):
 			_por_encaixe[tipo] = []
 		_por_encaixe[tipo].append(peca)
+
+
+## As peças que o catálogo marca como infantis: id -> true. Sem nenhuma, criança não tem o que vestir.
+## Não mude o que volta: é o mesmo dicionário nas próximas chamadas.
+func infantis() -> Dictionary:
+	return _infantis
+
+
+## Só para teste: marca estas peças como infantis sem mexer no arquivo.
+func fingir_infantis(ids: Array) -> void:
+	_infantis = {}
+	for id: Variant in ids:
+		if _pecas.has(id):
+			_pecas[id].infantil = true
+			_infantis[id] = true
+
+
+func tem_infantis() -> bool:
+	return not _infantis.is_empty()
 
 
 func caminho_corpo() -> String:

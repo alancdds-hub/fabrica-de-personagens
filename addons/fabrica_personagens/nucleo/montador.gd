@@ -76,6 +76,10 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		if info == null:
 			avisos.append("%s: a peça %s não existe nesta base" % [encaixe, id])
 			continue
+		if receita.e_crianca() and not info.infantil:
+			# Última guarda da regra do dono: criança nunca veste peça de adulto, venha a receita de onde vier.
+			avisos.append("%s: %s não é peça infantil e criança só veste peça infantil; ficou de fora" % [encaixe, info.id])
+			continue
 		var briga := ""
 		for outro: String in vestidos:
 			if catalogo.perfil.conflitam(encaixe, outro):
