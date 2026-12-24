@@ -23,6 +23,8 @@ const DefinicaoModulo := preload("res://addons/fabrica_personagens/nucleo/defini
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
 const EstadoNpc := preload("res://addons/fabrica_personagens/nucleo/estado_npc.gd")
 const VersoesCatalogo := preload("res://addons/fabrica_personagens/nucleo/versoes_catalogo.gd")
+const ModulosPainel := preload("res://addons/fabrica_personagens/painel/modulos_painel.gd")
+const ModulosDoNpc := preload("res://addons/fabrica_personagens/painel/modulos_do_npc.gd")
 
 var _falhas := 0
 var _total := 0
@@ -43,9 +45,12 @@ func _initialize() -> void:
 	_testar_ficha(bases)
 	_testar_lote(bases)
 	_testar_modulos(bases)
+	_testar_edicao_de_modulos()
 	_testar_id_e_estado(bases)
 	_testar_versoes_do_catalogo(bases)
 	await _testar_aba_lote(bases)
+	_testar_tela_de_modulos()
+	_testar_modulos_no_npc(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -53,7 +58,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 13 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -753,14 +758,15 @@ func _testar_modulos(bases: Array[PerfilDeBase]) -> void:
 	_ok(ids_de.call(vida) == ["familia", "sonho", "medo", "perda", "segredo", "fala"], "campos de vida")
 	_ok(ids_de.call(b.modulo("equipamento")) == ["cabeca_topo", "cabeca_meio", "cabeca_baixo", "armadura", "botas", "capa",
 		"mao_direita", "mao_esquerda", "acessorio_1", "acessorio_2"], "10 espaços de equipamento")
-	# Os exemplos não são caso especial: nenhum script do plugin fala deles.
-	for arquivo: String in DirAccess.get_files_at("res://addons/fabrica_personagens/nucleo"):
-		var codigo := ""
-		if arquivo.get_extension() == "gd":
-			for linha: String in FileAccess.get_file_as_string("res://addons/fabrica_personagens/nucleo/" + arquivo).split("\n"):
-				codigo += "" if linha.strip_edges().begins_with("#") else linha
-		_ok(not codigo.contains("\"vida\"") and not codigo.contains("equipamento") and not codigo.contains("cabeca_topo"),
-			"%s não conhece os módulos de exemplo" % arquivo)
+	# Os exemplos não são caso especial: nenhum script do plugin fala deles, nem as telas.
+	for pasta_de_codigo: String in ["nucleo", "painel"]:
+		for arquivo: String in DirAccess.get_files_at("res://addons/fabrica_personagens/" + pasta_de_codigo):
+			var codigo := ""
+			if arquivo.get_extension() == "gd":
+				for linha: String in FileAccess.get_file_as_string("res://addons/fabrica_personagens/%s/%s" % [pasta_de_codigo, arquivo]).split("\n"):
+					codigo += "" if linha.strip_edges().begins_with("#") else linha
+			_ok(not codigo.contains("\"vida\"") and not codigo.contains("equipamento") and not codigo.contains("cabeca_topo"),
+				"%s/%s não conhece os módulos de exemplo" % [pasta_de_codigo, arquivo])
 
 	# Criar do zero, como a tela fará.
 	var fama := b.criar("  Fama & Reputação ")
@@ -1276,6 +1282,536 @@ func _testar_aba_lote(bases: Array[PerfilDeBase]) -> void:
 
 	painel.free()
 	_apagar_pasta(pasta.path_join("receitas"))
+	_apagar_pasta(pasta)
+	_blocos_terminados += 1
+
+
+## Um desfazer de mentira, com a mesma cara do EditorUndoRedoManager, para conferir o Ctrl+Z sem editor.
+class DesfazerFalso extends RefCounted:
+	var historico: Array[Dictionary] = []
+	var posicao := 0
+	var _atual: Dictionary = {}
+
+	func create_action(nome: String, juntar: int = 0, _contexto: Object = null, _inverso: bool = false, _marcar: bool = true) -> void:
+		_atual = {"nome": nome, "juntar": juntar, "do": [], "undo": []}
+
+	func add_do_method(objeto: Object, metodo: StringName, argumento: Variant = null) -> void:
+		_atual["do"].append([objeto, metodo, argumento])
+
+	func add_undo_method(objeto: Object, metodo: StringName, argumento: Variant = null) -> void:
+		_atual["undo"].append([objeto, metodo, argumento])
+
+	func commit_action() -> void:
+		historico.resize(posicao)
+		if _atual["juntar"] == UndoRedo.MERGE_ENDS and not historico.is_empty() and historico[-1]["nome"] == _atual["nome"]:
+			historico[-1]["do"] = _atual["do"]
+		else:
+			historico.append(_atual)
+			posicao += 1
+		_rodar(_atual["do"])
+
+	func desfazer() -> void:
+		if posicao > 0:
+			posicao -= 1
+			_rodar(historico[posicao]["undo"])
+
+	func refazer() -> void:
+		if posicao < historico.size():
+			_rodar(historico[posicao]["do"])
+			posicao += 1
+
+	func _rodar(chamadas: Array) -> void:
+		for c: Array in chamadas:
+			c[0].call(c[1], c[2])
+
+
+## Editar um módulo: tirar, mover, renomear e mudar o tipo de campos, copiar, trocar por outro de mesmo id,
+## e ler o que o NPC tem sem estragar. Tudo no núcleo, sem tela.
+func _testar_edicao_de_modulos() -> void:
+	var m := DefinicaoModulo.new()
+	m.id = "tropa"
+	m.nome = "Tropa"
+	for nome: String in ["Soldados", "Moral", "Comandante", "Lema"]:
+		m.adicionar_campo(nome)
+	var ids := func(d: DefinicaoModulo) -> Array: return d.campos.map(func(c: Dictionary) -> String: return c["id"])
+	_ok(m.mover_campo("lema", -1) and ids.call(m) == ["soldados", "moral", "lema", "comandante"], "mover para cima")
+	_ok(m.mover_campo("soldados", 5) and ids.call(m) == ["moral", "lema", "comandante", "soldados"], "mover passa do fim: para no fim")
+	_ok(not m.mover_campo("soldados", 1) and not m.mover_campo("moral", -1) and not m.mover_campo("x", 1), "não anda além das pontas")
+	_ok(m.remover_campo("lema") and not m.remover_campo("lema") and ids.call(m) == ["moral", "comandante", "soldados"], "tirar campo")
+	_ok(m.renomear_campo("moral", "Ânimo da tropa").is_empty() and m.campo("moral")["nome"] == "Ânimo da tropa"
+		and not m.renomear_campo("moral", "  ").is_empty() and not m.renomear_campo("moral", "a\nb").is_empty()
+		and not m.renomear_campo("nada", "x").is_empty() and m.campo("moral")["nome"] == "Ânimo da tropa", "renomear mantém o id")
+	m.campo("soldados").merge({"minimo": 0, "maximo": 9})
+	_ok(m.mudar_tipo("soldados", "numero").is_empty() and m.campo("soldados").has("minimo")
+		and m.mudar_tipo("soldados", "lista").is_empty() and not m.campo("soldados").has("minimo")
+		and not m.campo("soldados").has("maximo") and not m.mudar_tipo("soldados", "codigo").is_empty()
+		and m.campo("soldados")["tipo"] == "lista", "mudar tipo: limites só em número")
+	var c := m.duplicar() as DefinicaoModulo
+	c.campos[0]["nome"] = "Outro"
+	c.desconhecidos["x"] = 1
+	_ok(m.campos[0]["nome"] != "Outro" and m.desconhecidos.is_empty() and not c.e_igual_a(m) and m.e_igual_a(m.duplicar()),
+		"duplicar não divide nada com o original")
+	var mais_nova := m.duplicar()
+	mais_nova.versao = 7
+	_ok(m.e_igual_a(mais_nova), "a versão não conta para ser igual")
+
+	# Copiar um módulo (a tela usa para mudar um exemplo).
+	var pasta := _pasta_de_teste("modulos_edicao")
+	var b := BibliotecaModulos.new(pasta)
+	var vida := b.copiar("vida")
+	_ok(vida.id == "vida_copia" and vida.nome == "Vida (cópia)" and vida.versao == 1 and vida.campos == b.modulo("vida").campos
+		and b.modulo("vida_copia") == null and b.copiar("nada") == null, "copiar: outro id, ainda não salvo")
+	vida.campos[0]["nome"] = "Parentes"
+	_ok(b.salvar(vida).is_empty() and b.modulo("vida").campos[0]["nome"] == "Família" and not b.e_de_exemplo("vida_copia")
+		and b.modulo("vida_copia").campos[0]["nome"] == "Parentes", "salvar a cópia não mexe no exemplo")
+	var grande := b.modulo("vida_copia")
+	grande.nome = "N".repeat(DefinicaoModulo.NOME_MAXIMO)
+	b.salvar(grande)
+	_ok(b.copiar("vida_copia").conferir().is_empty(), "copiar de nome comprido continua válido: %s" % b.copiar("vida_copia").conferir())
+
+	# Trocar por um importado de versão menor nunca baixa a versão.
+	var tres := b.modulo("vida_copia")
+	tres.adicionar_campo("Mais um")
+	b.salvar(tres)
+	tres.adicionar_campo("E outro")
+	b.salvar(tres)
+	var velho := b.modulo("vida_copia")
+	var versao_boa := velho.versao
+	velho.versao = 1
+	velho.campos.pop_back()
+	var lido := b.importar_texto(JSON.stringify(velho.para_dicionario()), true)
+	_ok(lido["erro"].is_empty() and b.modulo("vida_copia").versao == versao_boa + 1,
+		"importar por cima de versão maior: sobe, não baixa: %d" % b.modulo("vida_copia").versao)
+	var igual := b.modulo("vida_copia")
+	var antes_versao := igual.versao
+	igual.versao = 1
+	_ok(b.importar_texto(JSON.stringify(igual.para_dicionario()), true)["erro"].is_empty() and b.modulo("vida_copia").versao == antes_versao,
+		"importar igual não sobe a versão")
+
+	# O que o NPC tem.
+	var tropa := DefinicaoModulo.new()
+	tropa.id = "tropa"
+	tropa.nome = "Tropa"
+	tropa.adicionar_campo("Soldados", "numero")
+	tropa.adicionar_campo("Lema")
+	var modulos := {}
+	_ok(ValoresModulos.situacao(modulos, "tropa", tropa) == "formato" or ValoresModulos.situacao(modulos, "tropa", tropa) == "ok",
+		"situação de módulo que o NPC ainda não tem não quebra")
+	_ok(ValoresModulos.situacao(modulos, "tropa", null) == "nao_instalado", "situação: sem definição")
+	ValoresModulos.adicionar(modulos, tropa)
+	_ok(ValoresModulos.situacao(modulos, "tropa", tropa) == "ok" and ValoresModulos.preenchidos(modulos, "tropa") == 0, "recém-posto: nada preenchido")
+	ValoresModulos.definir(modulos, tropa, "soldados", 30)
+	ValoresModulos.definir(modulos, tropa, "lema", "Avante")
+	ValoresModulos.definir_livre(modulos, "tropa", "Bandeira", "azul")
+	_ok(ValoresModulos.preenchidos(modulos, "tropa") == 3 and ValoresModulos.preenchidos(modulos, "naves") == 0, "preenchidos conta campos e livres")
+	_ok(ValoresModulos.definir(modulos, tropa, "soldados", null).is_empty() and not modulos["tropa"]["campos"].has("soldados")
+		and not ValoresModulos.definir(modulos, tropa, "inexistente", null).is_empty()
+		and ValoresModulos.definir({}, tropa, "soldados", null).is_empty(), "null limpa o campo, de qualquer tipo, sem criar módulo")
+	ValoresModulos.definir(modulos, tropa, "soldados", 30)
+	tropa.remover_campo("lema")
+	_ok(ValoresModulos.orfaos(modulos, tropa) == PackedStringArray(["lema"]) and ValoresModulos.valor(modulos, "tropa", "lema") == "Avante",
+		"campo tirado do módulo: o valor continua no NPC")
+	_ok(not ValoresModulos.conferir(modulos, [tropa]).is_empty(), "e a conferência avisa")
+	ValoresModulos.tirar_valor(modulos, "tropa", "lema")
+	_ok(ValoresModulos.orfaos(modulos, tropa).is_empty() and ValoresModulos.valor(modulos, "tropa", "soldados") == 30, "tirar o valor órfão só tira ele")
+	var versao_nova := {"tropa": {"versao": 9, "campos": {}}}
+	var estranho := {"tropa": [1, 2], "livre_ruim": {"campos": {}, "livres": 5}}
+	_ok(ValoresModulos.situacao(versao_nova, "tropa", tropa) == "mais_nova" and ValoresModulos.situacao(estranho, "tropa", tropa) == "formato"
+		and ValoresModulos.situacao(estranho, "livre_ruim", tropa) == "formato", "situação: versão mais nova e formato estranho")
+	_ok(ValoresModulos.como_texto(true) == "sim" and ValoresModulos.como_texto(["a", 2]) == "a, 2" and ValoresModulos.como_texto(null) == "null"
+		and ValoresModulos.como_texto("x".repeat(500), 10) == "xxxxxxxxxx..." and ValoresModulos.como_texto({"a": 1}) == "{\"a\":1}",
+		"como_texto")
+	_ok(ValoresModulos.numero_de_texto(" 12 ") == 12 and ValoresModulos.numero_de_texto("-2,5") == -2.5 and ValoresModulos.numero_de_texto("1.5") == 1.5
+		and ValoresModulos.numero_de_texto("abc") == null and ValoresModulos.numero_de_texto("") == null and ValoresModulos.numero_de_texto("-") == null
+		and ValoresModulos.numero_de_texto("1".repeat(20)) == null, "número digitado")
+	_apagar_pasta(pasta)
+	_blocos_terminados += 1
+
+
+## A tela que cria, copia, importa, exporta e apaga módulos, com o desfazer. Só o que a tela faz: os
+## arquivos são da biblioteca, já testada acima.
+func _testar_tela_de_modulos() -> void:
+	var pasta := _pasta_de_teste("tela_modulos")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	var tela := ModulosPainel.new()
+	var desfazer := DesfazerFalso.new()
+	tela.undo = desfazer
+	var salvos := [0]
+	tela.mudou.connect(func() -> void: salvos[0] += 1)
+	root.add_child(tela)
+	var biblioteca := BibliotecaModulos.new(pasta)
+	var do_npc := {"modulos": {}}
+	tela.configurar(biblioteca, func() -> Dictionary: return do_npc["modulos"])
+	_ok(tela._lista.item_count == 2 and tela._lista.get_item_text(0) == "Equipamento (exemplo)" and not tela._editor.visible, "lista: os dois de exemplo")
+
+	# Exemplo: só leitura, copia-se.
+	tela.abrir("vida")
+	_ok(tela.rascunho().id == "vida" and tela.somente_leitura() and tela._editor.visible and tela._botao_apagar.disabled
+		and tela._botao_salvar.disabled and not tela._botao_copiar.disabled, "exemplo abre só para ler")
+	tela.mudar_nome("Outro")
+	_ok(tela.adicionar_campo("Novo") == "" and tela.rascunho().nome == "Vida" and tela.situacao().contains("Copiar"), "exemplo não muda")
+	tela.pedir_apagar()
+	_ok(not tela._dialogo_apagar.visible and biblioteca.modulo("vida") != null, "exemplo não se apaga")
+	tela.copiar()
+	_ok(tela.rascunho().id == "vida_copia" and tela.rascunho().nome == "Vida (cópia)" and not tela.somente_leitura() and tela.aberto().is_empty()
+		and tela.tem_mudancas() and biblioteca.modulo("vida_copia") == null and tela.rascunho().campos.size() == 6,
+		"copiar um de exemplo: rascunho novo com os mesmos campos")
+	tela.descartar()
+	_ok(tela.rascunho() == null, "descartar a cópia")
+	tela.novo()
+	_ok(tela.rascunho().nome == "Novo módulo" and tela.rascunho().campos.is_empty() and tela.tem_mudancas() and tela._editor.visible, "módulo em branco")
+	tela.mudar_nome("Tropa")
+	_ok(tela.adicionar_campo("Soldados", "numero") == "soldados" and tela.adicionar_campo("Soldados") == "soldados_2"
+		and tela.adicionar_campo("  ") == "" and tela.adicionar_campo("Lema") == "lema", "campos novos")
+	tela.mudar_limite("soldados", "minimo", "0")
+	tela.mudar_limite("soldados", "maximo", "1000")
+	tela.mudar_limite("soldados", "maximo", "mil")
+	_ok(tela.rascunho().campo("soldados")["minimo"] == 0 and tela.rascunho().campo("soldados")["maximo"] == 1000
+		and tela.situacao().contains("esperava número"), "limites do número")
+	tela.mudar_opcoes("lema", "Avante\n\n Por todos \n")
+	tela.mudar_dica("lema", "Grito de guerra")
+	tela.mudar_tipo("soldados_2", "sim_nao")
+	tela.renomear_campo("soldados_2", "Veteranos")
+	tela.mover_campo("lema", -2)
+	_ok(tela.rascunho().campos.map(func(c: Dictionary) -> String: return c["id"]) == ["lema", "soldados", "soldados_2"]
+		and tela.rascunho().campo("lema")["opcoes"] == ["Avante", "Por todos"] and tela.rascunho().campo("lema")["dica"] == "Grito de guerra"
+		and tela.rascunho().campo("soldados_2")["nome"] == "Veteranos" and tela.rascunho().campo("soldados_2")["tipo"] == "sim_nao",
+		"opções, dica, tipo, nome e ordem")
+	_ok(tela._caixa_campos.get_child_count() == 3 and tela._linhas["soldados"].has("minimo") and not tela._linhas["soldados_2"].has("opcoes"),
+		"a tela tem um cartão por campo, com o que cada tipo pede")
+
+	# Desfazer: tirar um campo e trazer de volta; digitar vira um desfazer só.
+	var antes := tela.rascunho().duplicar()
+	do_npc["modulos"] = {"tropa": {"versao": 1, "campos": {"lema": "Avante"}}}
+	tela.copiar()
+	_ok(tela.rascunho().nome == "Tropa (cópia)" and tela.aberto().is_empty(), "copiar de um rascunho novo copia o que está na tela")
+	desfazer.desfazer()
+	_ok(tela.rascunho().e_igual_a(antes) and tela.rascunho().id == antes.id, "Ctrl+Z desfaz a cópia")
+	tela.descartar()
+	_ok(tela.rascunho() == null and not tela._editor.visible, "descartar o novo fecha")
+	desfazer.desfazer()
+	_ok(tela.rascunho() != null and tela.rascunho().e_igual_a(antes), "Ctrl+Z traz de volta o que foi descartado")
+	tela.remover_campo("lema")
+	_ok(tela.rascunho().campo("lema").is_empty() and tela._caixa_campos.get_child_count() == 2 and tela.situacao().contains("Ctrl+Z")
+		and tela.situacao().contains("guardam o valor"), "tirar campo: avisa que o valor fica guardado")
+	desfazer.desfazer()
+	_ok(not tela.rascunho().campo("lema").is_empty() and tela.rascunho().e_igual_a(antes) and tela._caixa_campos.get_child_count() == 3,
+		"Ctrl+Z traz o campo de volta")
+	desfazer.refazer()
+	_ok(tela.rascunho().campo("lema").is_empty(), "refazer tira de novo")
+	desfazer.desfazer()
+	var passos := desfazer.posicao
+	for letras: String in ["T", "Tr", "Tro", "Trop", "Tropa 2"]:
+		tela._campo_nome.text = letras
+		tela._campo_nome.text_changed.emit(letras)
+	_ok(desfazer.posicao == passos + 1 and tela.rascunho().nome == "Tropa 2", "digitar o nome é um desfazer só")
+	desfazer.desfazer()
+	_ok(tela.rascunho().nome == "Tropa" and tela._campo_nome.text == "Tropa", "e volta ao nome de antes: %s" % tela._campo_nome.text)
+
+	# Salvar.
+	_ok(tela.salvar().is_empty() and tela.aberto() == "tropa" and not tela.tem_mudancas() and biblioteca.modulo("tropa").campos.size() == 3
+		and FileAccess.file_exists(pasta.path_join("tropa.modulo.json")) and salvos[0] == 1 and tela._lista.item_count == 3,
+		"salvar: o id sai do nome")
+	tela.mudar_nome("Tropa do Norte")
+	_ok(tela.rascunho().id == "tropa" and tela.tem_mudancas() and biblioteca.modulo("tropa").nome == "Tropa", "mudar o nome não muda o id")
+	tela.adicionar_campo("Cavalos", "numero")
+	_ok(tela.salvar().is_empty() and biblioteca.modulo("tropa").versao == 2 and biblioteca.modulo("tropa").nome == "Tropa do Norte",
+		"campo novo: versão sobe ao salvar")
+	tela.mudar_nome("")
+	_ok(not tela.salvar().is_empty() and biblioteca.modulo("tropa").nome == "Tropa do Norte" and tela.situacao().begins_with("Não salvei"),
+		"módulo sem nome não grava, e a tela diz por quê")
+	tela.descartar()
+	_ok(tela.rascunho().nome == "Tropa do Norte" and not tela.tem_mudancas(), "descartar volta ao salvo")
+
+	# Abrir outro com mudança não salva pergunta.
+	tela.mudar_descricao("rascunho")
+	tela.abrir("equipamento")
+	_ok(tela._dialogo_descartar.visible and tela.rascunho().id == "tropa", "mudança não salva: pergunta antes de abrir outro")
+	tela._dialogo_descartar.confirmed.emit()
+	_ok(tela.rascunho().id == "equipamento" and tela.somente_leitura(), "confirmado: abre o outro")
+	tela._dialogo_descartar.hide()
+
+	# Exportar e importar.
+	var troca := _pasta_de_teste("tela_troca")
+	DirAccess.make_dir_recursive_absolute(troca)
+	tela.abrir("tropa")
+	_ok(tela.exportar_para(troca.path_join("tropa_norte")).is_empty() and FileAccess.file_exists(troca.path_join("tropa_norte.modulo.json")), "exportar")
+	tela.copiar()
+	_ok(tela.exportar_para(troca.path_join("x")) != "" and tela.situacao().contains("Salve"), "novo, não salvo: não exporta")
+	desfazer.desfazer()
+	var salvos_antes: int = salvos[0]
+	for ruim: String in ["{ oi", "[1]", "{\"formato\": \"outro\"}"]:
+		_escrever(troca.path_join("ruim.modulo.json"), ruim)
+		tela.importar_arquivo(troca.path_join("ruim.modulo.json"))
+		_ok(tela.situacao().begins_with("Não importei ruim.modulo.json: ") and tela.situacao().length() < 200 and salvos[0] == salvos_antes
+			and biblioteca.modulos().size() == 3, "erro de importação em texto claro: %s" % tela.situacao())
+	tela.importar_arquivo(troca.path_join("nao_existe.modulo.json"))
+	_ok(tela.situacao().begins_with("Não importei") and salvos[0] == salvos_antes, "arquivo que não existe")
+	tela.importar_arquivo(troca.path_join("tropa_norte.modulo.json"))
+	_ok(tela._dialogo_substituir.visible and tela._dialogo_substituir.dialog_text.contains("Já existe") and salvos[0] == salvos_antes
+		and biblioteca.modulos().size() == 3, "id repetido: pergunta, sem trocar")
+	tela._dialogo_substituir.hide()
+	var de_fora: Dictionary = biblioteca.modulo("tropa").para_dicionario()
+	de_fora["id"] = "fama"
+	de_fora["nome"] = "[b]Fama[/b] [url=x]clique[/url]"
+	de_fora["descricao"] = "[color=red]texto de terceiros[/color]"
+	de_fora["campos"][0]["nome"] = "[b]Pontos[/b]"
+	_escrever(troca.path_join("fama.modulo.json"), JSON.stringify(de_fora))
+	tela.importar_arquivo(troca.path_join("fama.modulo.json"))
+	_ok(biblioteca.modulo("fama") != null and tela.rascunho().id == "fama" and salvos[0] == salvos_antes + 1 and tela._lista.item_count == 4
+		and tela.situacao().begins_with("Importei"), "importar: entra e abre")
+	_ok(tela._lista.get_item_text(tela._lista.get_selected_items()[0]).begins_with("[b]Fama[/b]"), "o nome de terceiros aparece como texto, sem formatação")
+	de_fora["nome"] = "Fama 2"
+	_escrever(troca.path_join("fama.modulo.json"), JSON.stringify(de_fora))
+	tela.importar_arquivo(troca.path_join("fama.modulo.json"))
+	_ok(tela._dialogo_substituir.visible and biblioteca.modulo("fama").nome.begins_with("[b]"), "repetido: pergunta")
+	tela._dialogo_substituir.confirmed.emit()
+	_ok(biblioteca.modulo("fama").nome == "Fama 2" and tela.rascunho().nome == "Fama 2", "confirmado: substitui e a tela mostra o novo")
+	tela._dialogo_substituir.hide()
+	_ok(_nos_do_tipo(tela, "RichTextLabel").is_empty(), "a tela de módulos não usa RichTextLabel")
+
+	# Apagar.
+	tela.abrir("fama")
+	tela.pedir_apagar()
+	_ok(tela._dialogo_apagar.visible and FileAccess.file_exists(pasta.path_join("fama.modulo.json")), "apagar pergunta antes")
+	tela._dialogo_apagar.confirmed.emit()
+	_ok(not FileAccess.file_exists(pasta.path_join("fama.modulo.json")) and tela.rascunho() == null and biblioteca.modulo("fama") == null
+		and tela._lista.item_count == 3, "apagado")
+	tela._dialogo_apagar.hide()
+	tela.reler()
+	_ok(biblioteca.modulos().size() == 3 and tela.situacao().contains("3 módulos"), "reler")
+	_escrever(pasta.path_join("estragado.modulo.json"), "{ oi")
+	tela.reler()
+	_ok(tela._erros_de_leitura.visible and tela._erros_de_leitura.text.contains("estragado"), "arquivo que não dá para ler aparece na tela")
+
+	# Cabe e rola em painel estreito.
+	var estreito := Control.new()
+	estreito.size = Vector2(360, 600)
+	root.add_child(estreito)
+	root.remove_child(tela)
+	estreito.add_child(tela)
+	tela.abrir("tropa")
+	tela.adicionar_campo("Um nome de campo bem comprido que não cabe numa linha estreita", "lista")
+	tela.mudar_nome("N".repeat(80))
+	_ok(tela.get_combined_minimum_size().x <= 370, "tela de módulos num painel de 360 px: largura mínima %s" % tela.get_combined_minimum_size().x)
+	_ok(tela.get_child(0) is ScrollContainer and (tela.get_child(0) as ScrollContainer).horizontal_scroll_mode
+		== ScrollContainer.SCROLL_MODE_DISABLED, "rola na vertical")
+	estreito.free()
+	_apagar_pasta(pasta)
+	_apagar_pasta(troca)
+	_blocos_terminados += 1
+
+
+func _nos_do_tipo(no: Node, tipo: String) -> Array[Node]:
+	var achados: Array[Node] = []
+	if no.is_class(tipo):
+		achados.append(no)
+	for filho: Node in no.get_children(true):
+		achados.append_array(_nos_do_tipo(filho, tipo))
+	return achados
+
+
+func _textos_dos_rotulos(no: Node) -> Array[String]:
+	var textos: Array[String] = []
+	for rotulo: Node in _nos_do_tipo(no, "Label"):
+		textos.append((rotulo as Label).text)
+	return textos
+
+
+## Escolher módulos no NPC e preencher: sempre pelo desfazer, sem mexer na aparência, sem perder o que
+## esta versão não conhece.
+func _testar_modulos_no_npc(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_blocos_terminados += 1
+		return
+	var pasta := _pasta_de_teste("npc_modulos")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	var tropa := DefinicaoModulo.new()
+	tropa.id = "tropa"
+	tropa.nome = "Tropa [b]forte[/b]"
+	tropa.descricao = "[color=red]Soldados e afins"
+	tropa.adicionar_campo("Soldados", "numero")
+	tropa.campos[0].merge({"minimo": 0, "maximo": 100})
+	tropa.adicionar_campo("Lema", "texto", PackedStringArray(["Avante", "Por todos"]))
+	tropa.adicionar_campo("Hino", "texto_longo")
+	tropa.adicionar_campo("Veterana", "sim_nao")
+	tropa.adicionar_campo("Armas", "lista", PackedStringArray(["espada", "arco"]))
+	_ok(BibliotecaModulos.new(pasta).salvar(tropa).is_empty(), "módulo de teste")
+
+	var painel := Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	painel.pasta_modulos = pasta
+	var desfazer := DesfazerFalso.new()
+	painel.undo = desfazer
+	root.add_child(painel)
+	painel.ao_abrir()
+	painel.sortear_com(11)
+	painel.escrever_ficha("nome", "Teste")
+	painel.travar("cabelo", true)
+	var tab := painel.modulos_npc
+	var aparencia := func() -> Dictionary:
+		var d: Dictionary = painel.receita.para_dicionario()
+		d.erase("modulos")
+		return d
+	var base: Dictionary = aparencia.call()
+	var dna_antes := painel.codigo_dna()
+	_ok(painel.modulos_tela.undo == desfazer and tab.total() == 0 and painel.receita.modulos.is_empty(), "o NPC novo não usa módulo")
+	_ok(tab._escolha.item_count == 4, "escolher: três módulos para usar (Equipamento, Tropa, Vida) e o aviso: %d" % tab._escolha.item_count)
+
+	# Usar.
+	var passos := desfazer.posicao
+	for i: int in tab._escolha.item_count:
+		if tab._escolha.get_item_metadata(i) == "tropa":
+			tab._escolha.select(i)
+	tab._botao_usar.pressed.emit()
+	_ok(painel.receita.modulos.has("tropa") and tab.total() == 1 and desfazer.posicao == passos + 1 and tab._escolha.item_count == 3,
+		"usar o módulo: entra no NPC, sai da lista de escolha")
+	_ok(tab.controle("tropa", "soldados") is LineEdit and tab.controle("tropa", "hino") is TextEdit and tab.controle("tropa", "veterana") is OptionButton
+		and tab.controle("tropa", "armas") is TextEdit and tab.controle("tropa", "lema") is LineEdit, "um controle de cada tipo")
+	desfazer.desfazer()
+	_ok(painel.receita.modulos.is_empty() and tab.total() == 0, "Ctrl+Z tira o módulo que entrou")
+	desfazer.refazer()
+
+	# Preencher: texto livre, sugestão, número, sim/não, lista e texto longo, pelos controles de verdade.
+	var lema: LineEdit = tab.controle("tropa", "lema")
+	lema.text = "Nenhuma das sugestões"
+	lema.text_changed.emit(lema.text)
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "lema") == "Nenhuma das sugestões", "texto livre vale")
+	var menu: PopupMenu = (lema.get_parent().get_child(1) as MenuButton).get_popup()
+	menu.id_pressed.emit(1)
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "lema") == "Por todos" and lema.text == "Por todos", "sugestão escolhida no menu")
+	var soldados: LineEdit = tab.controle("tropa", "soldados")
+	var erro_soldados: Label = soldados.get_parent().get_parent().get_child(2)
+	soldados.text = "250"
+	soldados.text_changed.emit("250")
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "soldados") == null and soldados.text == "250" and erro_soldados.visible
+		and erro_soldados.text.contains("fora do limite"), "número fora do limite: mostra o motivo e não grava")
+	for digitado: String in ["7", "75", "75,5"]:
+		soldados.text = digitado
+		soldados.text_changed.emit(digitado)
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "soldados") == 75.5 and soldados.text == "75,5" and not erro_soldados.visible,
+		"número com vírgula; o texto digitado fica como está")
+	soldados.text = ""
+	soldados.text_changed.emit("")
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "soldados") == null and not painel.receita.modulos["tropa"]["campos"].has("soldados"),
+		"número apagado sai da receita")
+	soldados.text = "12"
+	soldados.text_changed.emit("12")
+	var veterana: OptionButton = tab.controle("tropa", "veterana")
+	veterana.select(2)
+	veterana.item_selected.emit(2)
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "veterana") == false, "não é diferente de vazio")
+	var armas: TextEdit = tab.controle("tropa", "armas")
+	armas.text = "espada\n\nlança\n"
+	armas.text_changed.emit()
+	var hino: TextEdit = tab.controle("tropa", "hino")
+	hino.text = "Linha 1\nLinha 2"
+	hino.text_changed.emit()
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "armas") == ["espada", "lança"]
+		and ValoresModulos.valor(painel.receita.modulos, "tropa", "hino") == "Linha 1\nLinha 2" and hino.text == "Linha 1\nLinha 2",
+		"lista e texto longo")
+	_ok(aparencia.call() == base and painel.codigo_dna() != dna_antes, "mexer em módulo não muda aparência, semente, travas nem ficha")
+	_ok(painel.preencher_modulo("tropa", "soldados", "muitos") != "" and painel.preencher_modulo("tropa", "nao_tem", "x") != ""
+		and painel.preencher_modulo("nada", "x", "y") != "", "valor que não serve é recusado")
+
+	# Desfazer de digitação: um passo por campo.
+	desfazer.desfazer()
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "armas") == ["espada", "lança"] and ValoresModulos.valor(painel.receita.modulos, "tropa", "hino") == null
+		and hino.text == "", "Ctrl+Z desfaz o texto longo, e a caixa acompanha")
+	desfazer.desfazer()
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "armas") == null and armas.text == "", "Ctrl+Z desfaz a lista")
+	desfazer.refazer()
+	desfazer.refazer()
+
+	# Campo livre: sempre pode acrescentar.
+	var livre_nome := tab._caixa.find_children("*", "LineEdit", true, false).filter(func(l: LineEdit) -> bool: return l.placeholder_text == "novo campo livre")[0] as LineEdit
+	var livre_texto := tab._caixa.find_children("*", "LineEdit", true, false).filter(func(l: LineEdit) -> bool: return l.placeholder_text == "texto")[0] as LineEdit
+	livre_nome.text = "Bandeira"
+	livre_texto.text = "azul"
+	(livre_texto.get_parent().get_child(2) as Button).pressed.emit()
+	_ok(ValoresModulos.livres(painel.receita.modulos, "tropa") == {"Bandeira": "azul"} and tab.controle("tropa", "livre:Bandeira") != null, "campo livre acrescentado")
+	var livre: LineEdit = tab.controle("tropa", "livre:Bandeira")
+	livre.text = "vermelha"
+	livre.text_changed.emit("vermelha")
+	_ok(ValoresModulos.livres(painel.receita.modulos, "tropa") == {"Bandeira": "vermelha"}, "campo livre mudado")
+	_ok(painel.escrever_livre("tropa", " ", "x") != "" and painel.escrever_livre("naves", "a", "b") != "", "campo livre sem nome ou em módulo que o NPC não usa")
+	var livres_antes: Dictionary = painel.receita.modulos["tropa"].duplicate(true)
+	livre.text = ""
+	livre.text_changed.emit("")
+	_ok(ValoresModulos.livres(painel.receita.modulos, "tropa").is_empty() and "Ctrl+Z" in painel._situacao.text, "campo livre esvaziado sai, e a aba avisa")
+	desfazer.desfazer()
+	_ok(painel.receita.modulos["tropa"] == livres_antes, "Ctrl+Z traz o campo livre de volta")
+
+	# Tirar módulo com valores: pergunta, avisa, e o desfazer traz tudo de volta.
+	var cheio: Dictionary = painel.receita.modulos.duplicate(true)
+	tab.tirar_pedido.emit("tropa")
+	_ok(painel._dialogo_tirar_modulo.visible and painel.receita.modulos == cheio and "valores" in painel._dialogo_tirar_modulo.dialog_text,
+		"tirar módulo com valores: pergunta e não tira")
+	painel._dialogo_tirar_modulo.hide()
+	painel._dialogo_tirar_modulo.confirmed.emit()
+	_ok(not painel.receita.modulos.has("tropa") and tab.total() == 0 and "valores saíram" in painel._situacao.text and "Ctrl+Z" in painel._situacao.text,
+		"confirmado: sai, e a aba avisa")
+	desfazer.desfazer()
+	_ok(painel.receita.modulos == cheio and ValoresModulos.valor(painel.receita.modulos, "tropa", "lema") == "Por todos"
+		and (tab.controle("tropa", "lema") as LineEdit).text == "Por todos", "Ctrl+Z traz o módulo e tudo o que estava preenchido")
+	_ok(aparencia.call() == base, "a aparência continua a mesma")
+
+	# Módulo sem nada preenchido sai sem perguntar.
+	painel.usar_modulo("vida")
+	painel.tirar_modulo("vida")
+	_ok(not painel.receita.modulos.has("vida") and not painel._dialogo_tirar_modulo.visible, "vazio sai sem perguntar")
+
+	# O módulo muda depois que o NPC já o usa: campo que sai fica guardado e aparece.
+	var tropa2 := BibliotecaModulos.new(pasta).modulo("tropa")
+	tropa2.remover_campo("lema")
+	_ok(painel.biblioteca.salvar(tropa2).is_empty(), "módulo salvo sem o campo lema")
+	painel.modulos_tela.mudou.emit()
+	_ok(tab.controle("tropa", "lema") == null and ValoresModulos.valor(painel.receita.modulos, "tropa", "lema") == "Por todos"
+		and not _textos_dos_rotulos(tab).filter(func(t: String) -> bool: return t.begins_with("lema: Por todos")).is_empty()
+		and not tab._avisos.text.is_empty(), "campo tirado do módulo: o valor aparece como guardado, com aviso")
+	var com_orfao: Dictionary = painel.receita.modulos.duplicate(true)
+	tab.orfao_pedido.emit("tropa", "lema")
+	_ok(ValoresModulos.valor(painel.receita.modulos, "tropa", "lema") == null and "Ctrl+Z" in painel._situacao.text, "tirar o valor órfão avisa")
+	desfazer.desfazer()
+	_ok(painel.receita.modulos == com_orfao, "Ctrl+Z traz o valor órfão")
+
+	# Desconhecido, de versão mais nova ou em formato estranho: aparece como tal, não se mexe, é mantido ao salvar.
+	var estranhos := {
+		"naves": {"versao": 1, "campos": {"motor": "V8"}, "extra": [1, 2]},
+		"tropa": {"versao": 9, "campos": {"lema": "Do futuro", "soldados": 5}, "novidade": {"a": 1}},
+		"lista_estranha": [1, 2, {"a": 3}],
+		"vida": [1, 2],
+	}
+	var dados: Dictionary = painel.receita.para_dicionario()
+	dados["modulos"] = estranhos.duplicate(true)
+	painel._mudar("Teste", ReceitaNpc.de_dicionario(dados))
+	_ok(tab.total() == 4 and tab.controle("tropa", "soldados") == null and tab.controle("naves", "motor") == null, "só leitura: nenhum campo editável")
+	var rotulos := _textos_dos_rotulos(tab)
+	_ok(rotulos.any(func(t: String) -> bool: return t.begins_with("Módulo não instalado")) and rotulos.any(func(t: String) -> bool: return "versão 9" in t)
+		and rotulos.any(func(t: String) -> bool: return t.begins_with("O que o NPC tem neste módulo está num formato")), "aparecem como não instalado, mais novo e estranho")
+	var arquivo := pasta.path_join("estranho.npc.json")
+	painel.salvar_receita(arquivo)
+	var salvo := ReceitaNpc.carregar(arquivo)
+	_ok(salvo.modulos == estranhos, "salvar mantém tudo como estava: %s" % salvo.modulos)
+	_ok(painel.preencher_modulo("tropa", "lema", "x") != "" and painel.receita.modulos == estranhos, "e a receita não aceita escrita nele")
+	tab.tirar_pedido.emit("naves")
+	_ok(painel._dialogo_tirar_modulo.visible and painel.receita.modulos.has("naves"), "tirar dado desconhecido pergunta")
+	painel._dialogo_tirar_modulo.hide()
+
+	# Texto de terceiros não vira BBCode, e a aba cabe numa coluna estreita.
+	_ok(_nos_do_tipo(tab, "RichTextLabel").is_empty(), "a aba Módulos do NPC não usa RichTextLabel")
+	var estreito := Control.new()
+	estreito.size = Vector2(360, 600)
+	root.add_child(estreito)
+	painel.modulos_npc.get_parent().remove_child(tab)
+	estreito.add_child(tab)
+	tab.atualizar(cheio, BibliotecaModulos.new(pasta).modulos())
+	_ok(tab.get_combined_minimum_size().x <= 370, "aba Módulos num painel de 360 px: largura mínima %s" % tab.get_combined_minimum_size().x)
+	_ok(tab.get_child(0) is ScrollContainer and (tab.get_child(0) as ScrollContainer).horizontal_scroll_mode
+		== ScrollContainer.SCROLL_MODE_DISABLED, "rola na vertical, sem barra de lado")
+	estreito.free()
+	painel.free()
 	_apagar_pasta(pasta)
 	_blocos_terminados += 1
 

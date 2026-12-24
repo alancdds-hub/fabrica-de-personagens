@@ -34,12 +34,14 @@ static func livres(modulos: Dictionary, id: String) -> Dictionary:
 	return _parte(modulos, id, "livres").duplicate(true)
 
 
-## Escreve num campo do módulo. Devolve por que não deu, ou "". Texto ou lista vazia apaga o campo; com
-## "guardar_vazio" fica o vazio escrito (o estado usa, para dizer que o NPC perdeu o que tinha).
+## Escreve num campo do módulo. Devolve por que não deu, ou "". Texto ou lista vazia, ou null, apaga o campo;
+## com "guardar_vazio" fica o vazio escrito (o estado usa, para dizer que o NPC perdeu o que tinha).
 static func definir(modulos: Dictionary, definicao: DefinicaoModulo, campo: String, novo: Variant,
 		guardar_vazio: bool = false) -> String:
 	if novo is PackedStringArray:
 		novo = Array(novo)
+	if novo == null:
+		return _limpar(modulos, definicao, campo)
 	var erro := definicao.erro_do_valor(campo, novo)
 	if erro.is_empty():
 		erro = _preparar(modulos, definicao.id, "campos", definicao.versao)
@@ -51,6 +53,18 @@ static func definir(modulos: Dictionary, definicao: DefinicaoModulo, campo: Stri
 	else:
 		campos[campo] = novo.duplicate(true) if novo is Array else novo
 	return ""
+
+
+## Tira o valor do campo, de qualquer tipo (número e sim/não não têm "vazio"). Não cria o módulo no NPC.
+static func _limpar(modulos: Dictionary, definicao: DefinicaoModulo, campo: String) -> String:
+	if definicao.campo(campo).is_empty():
+		return "O módulo %s não tem o campo %s" % [definicao.nome, campo]
+	if not modulos.has(definicao.id):
+		return ""
+	var erro := _preparar(modulos, definicao.id, "campos", definicao.versao)
+	if erro.is_empty():
+		modulos[definicao.id]["campos"].erase(campo)
+	return erro
 
 
 ## Campo livre: qualquer nome e qualquer texto, em qualquer módulo. Texto vazio apaga.
@@ -73,6 +87,72 @@ static func definir_livre(modulos: Dictionary, id: String, nome: String, texto: 
 	if parte.is_empty():
 		modulos[id].erase("livres")
 	return ""
+
+
+## Em que pé está o módulo deste NPC, para a tela saber se pode mexer nele:
+## "ok", "nao_instalado" (a definição não existe aqui), "formato" (o que está na receita não é o que este
+## plugin escreve) ou "mais_nova" (o NPC usa uma versão do módulo maior que a instalada). Só o "ok" se edita.
+static func situacao(modulos: Dictionary, id: String, definicao: DefinicaoModulo) -> String:
+	if definicao == null:
+		return "nao_instalado"
+	var m: Variant = modulos.get(id)
+	if not (m is Dictionary and m.get("campos", {}) is Dictionary and m.get("livres", {}) is Dictionary):
+		return "formato"
+	var versao: Variant = m.get("versao", 1)
+	if versao is int and versao > definicao.versao:
+		return "mais_nova"
+	return "ok"
+
+
+## Quantos valores o NPC tem preenchidos neste módulo (campos e livres). Vazio não conta.
+static func preenchidos(modulos: Dictionary, id: String) -> int:
+	var total := 0
+	for parte: String in ["campos", "livres"]:
+		for chave: Variant in _parte(modulos, id, parte):
+			if not _parte(modulos, id, parte)[chave] in [null, ""]:
+				total += 1
+	return total
+
+
+## Campos que o NPC tem preenchidos e o módulo não tem (mais): o valor continua guardado.
+static func orfaos(modulos: Dictionary, definicao: DefinicaoModulo) -> PackedStringArray:
+	var lista := PackedStringArray()
+	for campo: String in _parte(modulos, definicao.id, "campos"):
+		if definicao.campo(campo).is_empty():
+			lista.append(campo)
+	return lista
+
+
+## Tira do NPC o valor de um campo (a tela usa para os que o módulo não tem mais, depois de avisar).
+static func tirar_valor(modulos: Dictionary, id: String, campo: String) -> void:
+	if modulos.get(id) is Dictionary and modulos[id].get("campos") is Dictionary:
+		modulos[id]["campos"].erase(campo)
+
+
+## O valor como texto, para mostrar. Nunca é BBCode: quem mostra usa um Label comum.
+static func como_texto(valor: Variant, limite: int = 300) -> String:
+	var texto: String
+	if valor is String:
+		texto = valor
+	elif valor is bool:
+		texto = "sim" if valor else "não"
+	elif valor is Array:
+		texto = ", ".join(PackedStringArray(valor.map(func(item: Variant) -> String: return str(item))))
+	elif valor is int or valor is float:
+		texto = str(valor)
+	else:
+		texto = JSON.stringify(valor)
+	return texto if texto.length() <= limite else texto.left(limite) + "..."
+
+
+## O número que a pessoa digitou ("3", "-2,5", "1.5"), ou null se não for número.
+static func numero_de_texto(texto: String) -> Variant:
+	texto = texto.strip_edges().replace(",", ".")
+	if texto.is_valid_int():
+		return texto.to_int() if texto.length() <= 15 else null
+	if texto.is_valid_float() and is_finite(texto.to_float()):
+		return texto.to_float()
+	return null
 
 
 ## Problemas para mostrar na tela. Nada é apagado nem consertado sozinho.

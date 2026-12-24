@@ -101,7 +101,14 @@ Por cima da aparência, cada NPC pode ter módulos: listas de campos que você e
 - **Nada se perde:** módulo que não está instalado, de versão mais nova ou num formato estranho fica na receita como veio. Trocar ou apagar a definição não apaga o que os NPCs têm. A `versao` sobe sozinha quando um módulo muda. Número com mais de 15 algarismos: guarde como texto.
 - **Sorteio:** não mexe nos módulos, e eles não mexem no sorteio.
 
-**No código:** `nucleo/biblioteca_modulos.gd` lista, cria, salva, importa, exporta e apaga; `nucleo/definicao_modulo.gd` é um módulo; `nucleo/valores_modulos.gd` lê e escreve em `receita.modulos` (`definir`, `definir_livre`, `valor`, `conferir`).
+**Na aba Personagens:**
+
+- **Escolher os módulos do NPC** (aba **Módulos**, à esquerda): em "Acrescentar módulo..." escolha um e aperte **Usar**; cada módulo vira uma seção com os campos dele. Escreva o que quiser: "Ideias" só preenche a caixa, e qualquer outro texto vale. Todo módulo tem **campos livres** ("novo campo livre" + texto + Acrescentar). **Tirar** o módulo pergunta antes se houver valores, avisa quantos saíram da receita, e Ctrl+Z traz tudo de volta. Módulos não instalados, de versão mais nova ou em formato estranho aparecem como tais, só para leitura, e ficam como estão ao salvar. Isto não muda aparência, semente, travas nem DNA de aparência (o código DNA só fica maior).
+- **Criar, copiar, importar e apagar módulos** (aba **Criar módulos**, à direita): **Novo** começa em branco; **Copiar** faz uma cópia do aberto para mudar (os de exemplo só abrem para leitura: copie e mude a cópia); em cada campo mude nome, tipo, dica, sugestões (uma por linha), mínimo e máximo (número), ▲ ▼ para reordenar e ✕ para tirar; **Adicionar campo** põe no fim. Tudo vai para o Ctrl+Z da aba, e **Salvar módulo** grava o arquivo em `res://modulos` (o id sai do nome na primeira vez e não muda mais; a versão sobe sozinha). **Importar...** lê um `.modulo.json`: se o id já existe, a tela pergunta antes de substituir, e erro de arquivo aparece em texto claro. **Exportar...** grava o módulo salvo. **Apagar** pergunta antes e só apaga o arquivo do módulo.
+- **O que fica guardado:** tirar um campo de um módulo não apaga o que os NPCs já escreveram nele: o valor continua na receita, e a aba Módulos mostra "o módulo não tem mais estes campos" com um botão **Tirar do NPC** (Ctrl+Z traz de volta). Mudar o tipo de um campo também não mexe nos valores; o que não servir ao tipo novo é avisado.
+- Os textos dos módulos (nome, dica, sugestões) são de terceiros: aparecem sempre como texto simples, nunca como formatação.
+
+**No código:** `nucleo/biblioteca_modulos.gd` lista, cria, salva, importa, exporta e apaga; `nucleo/definicao_modulo.gd` é um módulo; `nucleo/valores_modulos.gd` lê e escreve em `receita.modulos` (`definir`, `definir_livre`, `valor`, `conferir`, `situacao`, `orfaos`). As telas são `painel/modulos_painel.gd` (criar e importar) e `painel/modulos_do_npc.gd` (os módulos de cada NPC); nenhuma sabe de módulo nenhum em especial.
 
 ## Estado
 

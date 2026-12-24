@@ -70,14 +70,23 @@ func criar(nome: String) -> DefinicaoModulo:
 	return m
 
 
+## Um módulo novo igual ao que tem este id, com outro id e outro nome ("Vida" -> "Vida (cópia)"), para
+## mudar à vontade. Como criar(), só entra na lista com salvar(). null se não houver o módulo.
+func copiar(id: String, nome_novo: String = "") -> DefinicaoModulo:
+	if not _modulos.has(id):
+		return null
+	var m: DefinicaoModulo = _copia(_modulos[id])
+	m.nome = nome_novo.strip_edges() if not nome_novo.strip_edges().is_empty() else "%s (cópia)" % m.nome
+	m.nome = m.nome.left(DefinicaoModulo.NOME_MAXIMO)
+	m.id = criar(m.nome).id
+	m.versao = 1
+	return m
+
+
 ## Grava na pasta do projeto. Se já havia um com esse id e os campos mudaram, a versão sobe sozinha.
 ## Devolve por que não deu, ou "".
 func salvar(m: DefinicaoModulo) -> String:
-	var antes := modulo(m.id)
-	if antes != null and m.versao <= antes.versao:
-		m.versao = antes.versao
-		if m.para_dicionario() != antes.para_dicionario():
-			m.versao += 1
+	_acertar_versao(m)
 	return _gravar(m)
 
 
@@ -121,8 +130,18 @@ func _importar(lido: Dictionary, substituir: bool) -> Dictionary:
 		lido["ja_existe"] = true
 		lido["erro"] = "Já existe um módulo \"%s\" (%s, versão %d)" % [m.id, _modulos[m.id].nome, _modulos[m.id].versao]
 		return lido
+	_acertar_versao(m)
 	lido["erro"] = _gravar(m)
 	return lido
+
+
+## Trocar um módulo por outro de mesmo id nunca baixa a versão (os NPCs avisariam), e sobe se mudou.
+func _acertar_versao(m: DefinicaoModulo) -> void:
+	var antes := modulo(m.id)
+	if antes != null and m.versao <= antes.versao:
+		m.versao = antes.versao
+		if m.para_dicionario() != antes.para_dicionario():
+			m.versao += 1
 
 
 func _gravar(m: DefinicaoModulo) -> String:
@@ -163,11 +182,4 @@ func _ler_pasta(de: String, do_projeto: bool) -> void:
 
 
 static func _copia(m: DefinicaoModulo) -> DefinicaoModulo:
-	var c := DefinicaoModulo.new()
-	c.id = m.id
-	c.nome = m.nome
-	c.descricao = m.descricao
-	c.versao = m.versao
-	c.campos = m.campos.duplicate(true)
-	c.desconhecidos = m.desconhecidos.duplicate(true)
-	return c
+	return m.duplicar() as DefinicaoModulo

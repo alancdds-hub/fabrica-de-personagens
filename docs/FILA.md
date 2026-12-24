@@ -4,13 +4,13 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada (A12.1 entregue)
-- **Próxima:** A12.2
+- **Fazendo agora:** nada (A12.2 entregue)
+- **Próxima:** A13
 
 ## Ordem
 
 - [x] **A12.1** receita base + módulos (Opus alto)
-- [ ] **A12.2** tela de módulos (Sonnet alto)
+- [x] **A12.2** tela de módulos (Sonnet alto)
 - [ ] **A13** famílias (Sonnet alto)
 - [ ] **A18.0** roupas que faltam e perfis novos (Opus alto)
 - [ ] **A15** formas de corpo e rosto (a escultura do Alan é opcional; seguir com as do script)
@@ -58,3 +58,4 @@ Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosq
 | Etapa | Fim | Resumo |
 |---|---|---|
 | A12.1 | 24/12/2026 | Módulos, id fixo, estado e versões do catálogo com peça substituta. 7736 verificações, 0 falhas. Para a A12.2: `nucleo/biblioteca_modulos.gd` e `nucleo/valores_modulos.gd`. Para a A18.0: registrar as peças novas (`registrar_catalogo.gd`) |
+| A12.2 | 24/12/2026 | Aba Módulos do NPC e aba Criar módulos, com desfazer; núcleo completado (tirar, mover, renomear e copiar campo; versão não baixa ao importar). Testes sem janela: 7862 verificações, 0 falhas. Num editor com janela (cópia isolada, plugin de teste): Ctrl+Z real do editor, registro automático de peças e as duas telas, 0 falhas. Para a A13: módulos vão na receita e no DNA, então o filho pode herdá-los pelo mesmo caminho |

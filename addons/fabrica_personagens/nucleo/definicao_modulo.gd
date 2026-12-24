@@ -75,6 +75,73 @@ func adicionar_campo(nome_do_campo: String, tipo: String = "texto", opcoes: Pack
 	return novo
 
 
+## Tira o campo da lista. O que os NPCs já escreveram nele não é tocado: continua nas receitas, e a
+## tela avisa que o módulo não tem mais o campo. Devolve false se não havia esse campo.
+func remover_campo(id_do_campo: String) -> bool:
+	for i: int in campos.size():
+		if campos[i]["id"] == id_do_campo:
+			campos.remove_at(i)
+			return true
+	return false
+
+
+## Anda com o campo para cima (passo negativo) ou para baixo (positivo). Devolve false se não anda.
+func mover_campo(id_do_campo: String, passo: int) -> bool:
+	for i: int in campos.size():
+		if campos[i]["id"] == id_do_campo:
+			var destino := clampi(i + passo, 0, campos.size() - 1)
+			if destino == i:
+				return false
+			var c: Dictionary = campos[i]
+			campos.remove_at(i)
+			campos.insert(destino, c)
+			return true
+	return false
+
+
+## Muda o nome que aparece. O id não muda, para os NPCs continuarem ligados ao campo.
+func renomear_campo(id_do_campo: String, novo_nome: String) -> String:
+	var c := campo(id_do_campo)
+	if c.is_empty():
+		return "O módulo %s não tem o campo %s" % [nome, id_do_campo]
+	var problema := _erro_de_nome(novo_nome)
+	if problema.is_empty():
+		c["nome"] = novo_nome
+	return problema
+
+
+## Muda o tipo do campo. Mínimo e máximo só existem em número; o que os NPCs escreveram não é tocado.
+func mudar_tipo(id_do_campo: String, tipo: String) -> String:
+	var c := campo(id_do_campo)
+	if c.is_empty():
+		return "O módulo %s não tem o campo %s" % [nome, id_do_campo]
+	if not TIPOS.has(tipo):
+		return "Tipo desconhecido \"%s\"" % tipo
+	c["tipo"] = tipo
+	if tipo != "numero":
+		c.erase("minimo")
+		c.erase("maximo")
+	return ""
+
+
+## Uma cópia que se pode mexer sem mudar o original.
+func duplicar() -> RefCounted:
+	var c: RefCounted = get_script().new()
+	c.id = id
+	c.nome = nome
+	c.descricao = descricao
+	c.versao = versao
+	c.campos = campos.duplicate(true)
+	c.desconhecidos = desconhecidos.duplicate(true)
+	return c
+
+
+## Os dois dizem a mesma coisa? A versão não conta: ela só sobe quando se salva.
+func e_igual_a(outro: RefCounted) -> bool:
+	return id == outro.id and nome == outro.nome and descricao == outro.descricao \
+		and campos == outro.campos and desconhecidos == outro.desconhecidos
+
+
 ## O que está errado no módulo, ou "" se ele pode ser salvo.
 func conferir() -> String:
 	return de_dicionario(para_dicionario())["erro"]

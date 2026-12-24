@@ -24,6 +24,11 @@ const EstudioFotos := preload("estudio_fotos.gd")
 const Regiao := preload("../nucleo/regiao.gd")
 const Ficha := preload("../nucleo/ficha.gd")
 const LotePainel := preload("lote_painel.gd")
+const ModulosDoNpc := preload("modulos_do_npc.gd")
+const ModulosPainel := preload("modulos_painel.gd")
+const BibliotecaModulos := preload("../nucleo/biblioteca_modulos.gd")
+const DefinicaoModulo := preload("../nucleo/definicao_modulo.gd")
+const ValoresModulos := preload("../nucleo/valores_modulos.gd")
 
 const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
@@ -37,11 +42,22 @@ const FOTOS_DA_FOLHA := 20
 const INTERVALO_DO_VIGIA := 0.5
 
 ## EditorUndoRedoManager. Nulo fora do editor: as mudanças valem, só não há como desfazer.
-var undo: Object
+var undo: Object:
+	set(valor):
+		undo = valor
+		if modulos_tela != null:
+			modulos_tela.undo = valor
 var receita: ReceitaNpc
 var previa: Previa3D
 var comparador: Comparador
 var lote: LotePainel
+## Os módulos do NPC da tela (aba Módulos, à esquerda) e a tela que cria e importa módulos (à direita).
+var modulos_npc: ModulosDoNpc
+var modulos_tela: ModulosPainel
+## Os módulos que o projeto tem. Criada ao abrir a aba, na pasta de módulos dos ajustes do projeto.
+var biblioteca: BibliotecaModulos
+## Onde ficam os módulos do projeto. Vazio = o padrão dos ajustes.
+var pasta_modulos := ""
 ## Onde o histórico e os favoritos são gravados. Vazio = o padrão, decidido quando a aba abre: o
 ## histórico fica nos dados do usuário e os favoritos na pasta de receitas do projeto.
 var arquivo_historico := ""
@@ -108,6 +124,8 @@ var _situacao: Label
 var _dialogo_abrir: FileDialog
 var _dialogo_salvar: FileDialog
 var _dialogo_descartar: ConfirmationDialog
+var _dialogo_tirar_modulo: ConfirmationDialog
+var _modulo_a_tirar := ""
 
 
 func _init() -> void:
@@ -136,6 +154,11 @@ func _init() -> void:
 	_dialogo_descartar.confirmed.connect(func() -> void: _ao_confirmar.call())
 	_dialogo_descartar.canceled.connect(_marcar_base)
 	add_child(_dialogo_descartar, false, Node.INTERNAL_MODE_BACK)
+	_dialogo_tirar_modulo = ConfirmationDialog.new()
+	_dialogo_tirar_modulo.title = "Tirar o módulo do NPC"
+	_dialogo_tirar_modulo.ok_button_text = "Tirar"
+	_dialogo_tirar_modulo.confirmed.connect(func() -> void: tirar_modulo(_modulo_a_tirar, true))
+	add_child(_dialogo_tirar_modulo, false, Node.INTERNAL_MODE_BACK)
 
 
 ## Chamado quando a aba aparece. Só aqui lê catálogo e modelos: abrir o editor não fica mais lento.
@@ -143,6 +166,9 @@ func ao_abrir() -> void:
 	if _ja_abriu:
 		return
 	_ja_abriu = true
+	if biblioteca == null:
+		biblioteca = BibliotecaModulos.new(pasta_modulos)
+	modulos_tela.configurar(biblioteca, func() -> Dictionary: return {} if receita == null else receita.modulos)
 	_bases = Configuracao.carregar_bases()
 	for perfil: PerfilDeBase in _bases:
 		_lista_bases.add_item(perfil.nome)
@@ -441,6 +467,98 @@ func preencher_ficha() -> void:
 		if nova.ficha.get(campo, "").is_empty():
 			nova.ficha[campo] = sorteada.get(campo, "")
 	_mudar("Preencher a ficha", nova)
+
+
+## Põe o módulo no NPC, ainda sem nada preenchido.
+func usar_modulo(id: String) -> void:
+	var definicao := _definicao_do_modulo(id)
+	if receita == null or definicao == null:
+		_dizer("Não conheço o módulo \"%s\"" % id)
+		return
+	if receita.modulos.has(id):
+		_dizer("O NPC já usa %s" % definicao.nome)
+		return
+	var nova := _copia()
+	ValoresModulos.adicionar(nova.modulos, definicao)
+	_mudar("Usar o módulo " + definicao.nome, nova)
+	_dizer("%s entrou no NPC. Preencha o que quiser; nada é obrigatório" % definicao.nome)
+
+
+## Tira o módulo do NPC. Com valores preenchidos (ou dados que esta versão não entende), pergunta antes,
+## porque eles saem da receita; Ctrl+Z traz de volta. "confirmado" é a resposta já dada.
+func tirar_modulo(id: String, confirmado: bool = false) -> void:
+	if receita == null or not receita.modulos.has(id):
+		return
+	var definicao := _definicao_do_modulo(id)
+	var nome := id if definicao == null else definicao.nome
+	var preenchidos := ValoresModulos.preenchidos(receita.modulos, id)
+	var guardado := ValoresModulos.situacao(receita.modulos, id, definicao) != "ok"
+	if (preenchidos > 0 or guardado) and not confirmado:
+		_modulo_a_tirar = id
+		_dialogo_tirar_modulo.dialog_text = ("O NPC tem %s em \"%s\". Tirar o módulo apaga isso da receita. " +
+			"Ctrl+Z traz de volta. Tirar mesmo?") % [("%d valores" % preenchidos) if preenchidos > 0 else "dados guardados", nome]
+		_dialogo_tirar_modulo.popup_centered()
+		return
+	var nova := _copia()
+	ValoresModulos.remover(nova.modulos, id)
+	_mudar("Tirar o módulo " + nome, nova)
+	_dizer("Tirei %s do NPC%s. Ctrl+Z traz de volta" % [nome,
+		" (%d valores saíram da receita)" % preenchidos if preenchidos > 0 else ""])
+
+
+## Escreve num campo de um módulo do NPC. Valor null (ou texto vazio) limpa. Devolve por que não deu, ou "".
+func preencher_modulo(id: String, campo: String, valor: Variant) -> String:
+	var definicao := _definicao_do_modulo(id)
+	if receita == null or definicao == null:
+		return "Não conheço o módulo \"%s\"" % id
+	var nova := _copia()
+	var erro := ValoresModulos.definir(nova.modulos, definicao, campo, valor)
+	if not erro.is_empty():
+		_dizer(erro)
+		return erro
+	_mudar("Mudar %s: %s" % [definicao.nome, campo], nova, _documento, true)
+	return ""
+
+
+## Escreve num campo livre do módulo (qualquer nome, qualquer texto). Texto vazio tira o campo.
+func escrever_livre(id: String, nome: String, texto: String) -> String:
+	if receita == null or not receita.modulos.has(id):
+		return "O NPC não usa o módulo \"%s\"" % id
+	var nova := _copia()
+	var existia := ValoresModulos.livres(nova.modulos, id).has(nome.strip_edges())
+	var erro := ValoresModulos.definir_livre(nova.modulos, id, nome, texto)
+	if not erro.is_empty():
+		_dizer(erro)
+		return erro
+	_mudar("Mudar o campo livre " + nome.strip_edges(), nova, _documento, existia and not texto.is_empty())
+	if texto.is_empty() and existia:
+		_dizer("Tirei o campo livre \"%s\" do NPC. Ctrl+Z traz de volta" % nome.strip_edges())
+	return ""
+
+
+## Tira do NPC o valor de um campo que o módulo não tem mais.
+func tirar_valor_orfao(id: String, campo: String) -> void:
+	if receita == null or not receita.modulos.has(id):
+		return
+	var nova := _copia()
+	var antes: Variant = ValoresModulos.valor(nova.modulos, id, campo)
+	ValoresModulos.tirar_valor(nova.modulos, id, campo)
+	_mudar("Tirar o valor de " + campo, nova)
+	_dizer("Tirei \"%s\" (%s) do NPC. Ctrl+Z traz de volta" % [campo, ValoresModulos.como_texto(antes, 60)])
+
+
+func _definicao_do_modulo(id: String) -> DefinicaoModulo:
+	return null if biblioteca == null else biblioteca.modulo(id)
+
+
+func _atualizar_modulos() -> void:
+	if biblioteca != null and receita != null:
+		modulos_npc.atualizar(receita.modulos, biblioteca.modulos())
+
+
+## A lista de módulos mudou (criou, importou, apagou): a aba do NPC mostra a lista nova.
+func _modulos_mudaram() -> void:
+	_atualizar_modulos()
 
 
 ## O código DNA do NPC que está na tela.
@@ -874,6 +992,7 @@ func _atualizar_controles() -> void:
 	_campo_dna.text = codigo_dna()
 	_marcar_favorito()
 	_atualizar_rotulo_do_arquivo()
+	_atualizar_modulos()
 	for encaixe: String in _linhas_pecas:
 		_marcar(_linhas_pecas[encaixe]["lista"], receita.pecas.get(encaixe, ""))
 		_marcar_trava(_linhas_pecas[encaixe]["trava"], receita.travado(encaixe))
@@ -1024,6 +1143,17 @@ func _montar_coluna() -> void:
 	explicacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	aba_ficha.add_child(explicacao)
 
+	modulos_npc = ModulosDoNpc.new()
+	abas.add_child(modulos_npc)
+	modulos_npc.usar_pedido.connect(usar_modulo)
+	modulos_npc.tirar_pedido.connect(func(id: String) -> void: tirar_modulo(id))
+	modulos_npc.valor_pedido.connect(func(id: String, campo: String, valor: Variant) -> void:
+		modulos_npc.erro_do_campo(id, campo, preencher_modulo(id, campo, valor)))
+	modulos_npc.livre_pedido.connect(func(id: String, nome: String, texto: String) -> void:
+		escrever_livre(id, nome, texto))
+	modulos_npc.orfao_pedido.connect(tirar_valor_orfao)
+	modulos_npc.biblioteca_pedida.connect(func() -> void: _abas_direita.current_tab = modulos_tela.get_index())
+
 	_lista_historico = _criar_lista_de_npcs("Voltar a este sorteio")
 	_lista_historico.name = "Histórico"
 	abas.add_child(_lista_historico)
@@ -1097,6 +1227,10 @@ func _montar_previa() -> void:
 	lote = LotePainel.new()
 	lote.abrir_pedido.connect(_abrir_do_lote)
 	_abas_direita.add_child(lote)
+	modulos_tela = ModulosPainel.new()
+	modulos_tela.undo = undo
+	modulos_tela.mudou.connect(_modulos_mudaram)
+	_abas_direita.add_child(modulos_tela)
 	previa = Previa3D.new()
 	previa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	direita.add_child(previa)
