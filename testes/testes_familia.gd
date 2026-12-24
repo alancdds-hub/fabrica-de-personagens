@@ -24,7 +24,7 @@ const OURO_QUANTOS := 1660
 const OURO_HASH := "07b690fb8696112d95f9c7d5670ab4df"
 
 ## Quantos blocos rodar() termina; testar.gd confere.
-const BLOCOS := 6
+const BLOCOS := 7
 
 var total := 0
 var falhas := 0
@@ -71,6 +71,7 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 	await _testar_trava_na_tela(bases)
 	_testar_familia(bases)
 	_testar_familia_de_crianca(bases)
+	await _testar_aba_familia(bases)
 
 
 ## Sorteio, DNA e lote de antes da A13 dão exatamente o mesmo de antes.
@@ -656,4 +657,123 @@ func _testar_familia_de_crianca(bases: Array[PerfilDeBase]) -> void:
 	ok(cabelos.keys().all(func(id: String) -> bool: return id == "" or infantis.has(id)), "penteado de criança só infantil: %s" % [cabelos.keys()])
 	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
 	apagar_pasta(montado["pasta"])
+	blocos += 1
+
+
+func _testar_aba_familia(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return catalogo_de(p) == null):
+		blocos += 1
+		return
+	var pasta := pasta_de_teste("aba_familia")
+	var pasta_real := Configuracao.pasta_personagens()
+	var painel := Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	raiz.add_child(painel)
+	painel.ao_abrir()
+	var aba := painel.familia
+	aba.pasta_receitas = pasta.path_join("receitas")
+	ok(aba.get_parent() == painel._abas_direita and aba.name == "Família", "a aba Família está ao lado das outras")
+	ok(not aba.lista._controles.visible and aba.lista._lista != null, "dentro dela, a lista do lote sem os controles de geração")
+	ok(aba.gerar() == "Escolha os dois pais primeiro", "sem pais não gera: %s" % aba._situacao.text)
+	ok(aba._crianca.disabled and aba._aviso_crianca.visible and aba._aviso_crianca.text == TravaCrianca.EXPLICACAO,
+		"sem peça infantil, a opção criança aparece desligada com a explicação")
+
+	# Pai da tela (salvo), mãe de arquivo, e um favorito.
+	painel.sortear_com(40)
+	var arquivo_pai := pasta.path_join("receitas/pai.npc.json")
+	painel.salvar_receita(arquivo_pai)
+	var id_pai := painel.receita.id
+	ok(not id_pai.is_empty() and aba.escolher_da_tela(0) == "" and aba.pai(0).id == id_pai, "escolher o NPC da tela, salvo")
+	ok(aba._descricoes[0].text.begins_with("NPC da tela") and not aba._descricoes[0].text.contains("ainda não salvo"), "origem à vista")
+	painel.nova_receita(bases[1])
+	painel.sortear_com(41)
+	var arquivo_mae := pasta.path_join("receitas/mae.npc.json")
+	painel.salvar_receita(arquivo_mae)
+	var id_mae := painel.receita.id
+	ok(aba.escolher_arquivo(1, arquivo_mae) == "" and aba.pai(1).id == id_mae and aba._descricoes[1].text.begins_with("mae.npc.json"),
+		"escolher um arquivo")
+	ok(aba.escolher_arquivo(1, pasta.path_join("nao_existe.npc.json")).contains("Não consegui ler") and aba.pai(1).id == id_mae,
+		"arquivo que não existe não troca o pai")
+	painel.sortear_com(42)
+	painel.alternar_favorito()
+	aba.atualizar()
+	ok(aba._escolher_favorito[0].item_count == 2 and not aba._escolher_favorito[0].disabled, "o favorito aparece na lista de escolha")
+	ok(aba.escolher_favorito(0, 0) == "" and aba.pai(0).semente == 42 and aba._descricoes[0].text.contains("favorito"), "escolher um favorito")
+	ok(aba._descricoes[0].text.contains("ainda não salvo") or not painel.receita.id.is_empty(), "NPC sem id avisa que não fica ligado")
+	aba.escolher_arquivo(0, arquivo_pai)
+	ok(aba.pai(0).id == id_pai, "voltou ao pai do arquivo")
+
+	# Gerar os irmãos.
+	aba._quantidade.value = 8
+	aba._semente.text = "7"
+	aba.gerar()
+	ok(aba.lista.gerando(), "gerar os filhos começa sem travar")
+	await aba.lista.terminou
+	var irmaos: Array = aba.lista.itens().map(func(item: Dictionary) -> ReceitaNpc: return item["receita"])
+	ok(irmaos.size() == 8 and irmaos.all(func(r: ReceitaNpc) -> bool: return r.parentesco.get("pais", []) == [id_pai, id_mae] and not r.e_crianca()),
+		"8 filhos ligados aos dois pais: %d" % irmaos.size())
+	var assinaturas := {}
+	for r: ReceitaNpc in irmaos:
+		assinaturas[Lote.assinatura(r)] = true
+	ok(assinaturas.size() == 8 and irmaos.any(func(r: ReceitaNpc) -> bool: return r.sexo == "f") and irmaos.any(func(r: ReceitaNpc) -> bool: return r.sexo == "m"),
+		"irmãos diferentes entre si, dos dois sexos")
+	ok(aba.lista._situacao.text.contains("Filhos de"), "a situação diz de quem são os filhos: %s" % aba.lista._situacao.text)
+	var de_novo: Array = []
+	aba.gerar()
+	await aba.lista.terminou
+	de_novo = aba.lista.itens().map(func(item: Dictionary) -> Dictionary: return item["receita"].para_dicionario())
+	ok(de_novo == irmaos.map(func(r: ReceitaNpc) -> Dictionary: return r.para_dicionario()), "a mesma semente dá os mesmos filhos")
+
+	# Marcar e salvar os escolhidos.
+	aba.lista.marcar(1, true)
+	aba.lista.marcar(4, true)
+	var caminhos := aba.lista.salvar_marcados()
+	ok(caminhos.size() == 2 and FileAccess.file_exists(caminhos[0]), "salvar os dois marcados")
+	var salvo: ReceitaNpc = ReceitaNpc.carregar(caminhos[0])
+	ok(salvo.parentesco == {"pais": [id_pai, id_mae]} and not salvo.id.is_empty() and salvo.id != id_pai, "o filho salvo tem id e pais")
+	ok(Parentesco.filhos_na_pasta(id_pai, pasta.path_join("receitas")).size() == 2, "os pais acham os dois filhos salvos")
+	# Abrir um filho na edição.
+	aba.lista.abrir(1)
+	ok(painel._abas_direita.current_tab == 0 and painel.receita.parentesco.get("pais", []) == [id_pai, id_mae], "abrir o filho na aba NPC")
+	ok(painel.receita.id == salvo.id, "o filho já salvo abre pelo arquivo, com o mesmo id")
+
+	# Pais de outra forma: criança não serve de pai; pai que não existe.
+	var pequeno := ReceitaNpc.de_dicionario(painel.receita.para_dicionario())
+	pequeno.idade = TravaCrianca.IDADE
+	ok(aba.definir_pai(0, pequeno, "x").contains("Criança") and aba.pai(0).id == id_pai, "criança não é pai nem mãe")
+	ok(aba.definir_pai(0, ReceitaNpc.de_dicionario({"base": "nao_existe"}), "x").contains("não está instalada"), "base que não existe")
+	await raiz.get_tree().process_frame
+	painel.free()
+
+	# Com peças infantis no catálogo, a opção criança liga e os filhos vêm infantis.
+	var montado := _catalogos_com_infantis(bases, 3)
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, montado["pasta"])
+	painel = Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico2.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos2.json")
+	raiz.add_child(painel)
+	painel.ao_abrir()
+	aba = painel.familia
+	aba.pasta_receitas = pasta.path_join("receitas2")
+	ok(not aba._crianca.disabled and not aba._aviso_crianca.visible, "com peça infantil, a opção criança liga")
+	aba.escolher_arquivo(0, arquivo_pai)
+	aba.escolher_arquivo(1, arquivo_mae)
+	aba._crianca.button_pressed = true
+	ok(aba._perfil.disabled, "criança: sem perfil")
+	aba._quantidade.value = 5
+	aba._semente.text = "3"
+	aba.gerar()
+	await aba.lista.terminou
+	var infantis: Dictionary = montado["ids"][bases[0].id].duplicate()
+	infantis.merge(montado["ids"][bases[1].id])
+	var criancas: Array = aba.lista.itens().map(func(item: Dictionary) -> ReceitaNpc: return item["receita"])
+	ok(criancas.size() == 5 and criancas.all(func(r: ReceitaNpc) -> bool:
+		return r.e_crianca() and r.perfil.is_empty() and r.pecas.values().all(func(id: String) -> bool: return infantis.has(id))),
+		"filhos crianças só com peça infantil (%d)" % criancas.size())
+	await raiz.get_tree().process_frame
+	painel.free()
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
+	apagar_pasta(montado["pasta"])
+	apagar_pasta(pasta)
 	blocos += 1

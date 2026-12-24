@@ -48,6 +48,9 @@ var _sorte := RandomNumberGenerator.new()
 var _resumo := ""
 var _estudio: EstudioFotos
 
+## A fileira de controles de cima (quantidade, sexo, perfil...). Quem usa a lista com outro jeito de gerar
+## (a aba Família) esconde esta fileira.
+var _controles: HFlowContainer
 var _quantidade: SpinBox
 var _sexo: OptionButton
 var _perfil: OptionButton
@@ -149,6 +152,24 @@ func variar() -> void:
 			return
 		var nome: String = receita.ficha.get("nome", "")
 		_rodar(lote, "Variações de %s com a semente %d" % [nome if not nome.is_empty() else "NPC da tela", semente]))
+
+
+## Esconde (ou mostra) a fileira de controles de geração. A lista, os filtros e o salvar continuam.
+func esconder_controles(esconder: bool = true) -> void:
+	_controles.visible = not esconder
+
+
+## Roda um lote já preparado por quem chama (veja nucleo/lote.gd), no lugar de gerar o da tela. Pergunta antes
+## se houver marcados sem salvar. "resumo" é o começo da frase de situação.
+func gerar_com(lote: Lote, resumo: String) -> void:
+	if _ocupado:
+		return
+	_antes_de_trocar(func() -> void: _rodar(lote, resumo))
+
+
+## A miniatura de um NPC, ou null (sem janela ou sem modelo). Só ela é feita: nada entra na lista.
+func miniatura_de(npc: ReceitaNpc) -> Texture2D:
+	return await _fotografar(npc)
 
 
 ## Para depois do NPC que está sendo feito; os prontos ficam.
@@ -390,6 +411,7 @@ func _montar_tela() -> void:
 
 	# Sem rótulos na frente: a área é estreita com os painéis do editor abertos.
 	var controles := HFlowContainer.new()
+	_controles = controles
 	tudo.add_child(controles)
 	_quantidade = SpinBox.new()
 	_quantidade.min_value = 1

@@ -24,6 +24,7 @@ const EstudioFotos := preload("estudio_fotos.gd")
 const Regiao := preload("../nucleo/regiao.gd")
 const Ficha := preload("../nucleo/ficha.gd")
 const LotePainel := preload("lote_painel.gd")
+const FamiliaPainel := preload("familia_painel.gd")
 const ModulosDoNpc := preload("modulos_do_npc.gd")
 const ModulosPainel := preload("modulos_painel.gd")
 const BibliotecaModulos := preload("../nucleo/biblioteca_modulos.gd")
@@ -52,6 +53,8 @@ var receita: ReceitaNpc
 var previa: Previa3D
 var comparador: Comparador
 var lote: LotePainel
+## Aba Família: escolhe os dois pais e gera os filhos.
+var familia: FamiliaPainel
 ## Os módulos do NPC da tela (aba Módulos, à esquerda) e a tela que cria e importa módulos (à direita).
 var modulos_npc: ModulosDoNpc
 var modulos_tela: ModulosPainel
@@ -193,6 +196,11 @@ func ao_abrir() -> void:
 		_lista_regioes.add_item(regiao.nome)
 	lote.configurar(func() -> ReceitaNpc: return null if receita == null else _copia(), _bases,
 		_perfis_de_sorteio, _regioes)
+	familia.configurar(func() -> ReceitaNpc: return null if receita == null else _copia(),
+		func() -> Array[Dictionary]: return _favoritos.itens(),
+		func() -> Array: return biblioteca.modulos(),
+		func() -> bool: return _bases.any(func(base: PerfilDeBase) -> bool: return _montador(base).catalogo.tem_infantis()),
+		_bases, _perfis_de_sorteio, _regioes)
 	var falta := CarregadorModelo.falta_importador()
 	if not falta.is_empty():
 		_dizer(falta)
@@ -1285,6 +1293,9 @@ func _montar_previa() -> void:
 	lote = LotePainel.new()
 	lote.abrir_pedido.connect(_abrir_do_lote)
 	_abas_direita.add_child(lote)
+	familia = FamiliaPainel.new()
+	familia.abrir_pedido.connect(_abrir_do_lote)
+	_abas_direita.add_child(familia)
 	modulos_tela = ModulosPainel.new()
 	modulos_tela.undo = undo
 	modulos_tela.mudou.connect(_modulos_mudaram)
