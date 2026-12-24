@@ -1,0 +1,75 @@
+{
+	"formato": "fabrica_modulo",
+	"formato_versao": 1,
+	"id": "equipamento",
+	"nome": "Equipamento",
+	"descricao": "Dez espaços. Em cada um vai o nome ou o id do item, como o seu jogo o chama. Só dado: a prévia ainda não mostra.",
+	"versao": 1,
+	"campos": [
+		{
+			"id": "cabeca_topo",
+			"nome": "Cabeça (topo)",
+			"tipo": "texto",
+			"dica": "Chapéu, capuz, coroa, elmo",
+			"opcoes": ["Chapéu", "Capuz", "Elmo", "Boné"]
+		},
+		{
+			"id": "cabeca_meio",
+			"nome": "Cabeça (meio)",
+			"tipo": "texto",
+			"dica": "Olhos e orelhas: óculos, máscara, brinco",
+			"opcoes": ["Óculos", "Máscara", "Brinco"]
+		},
+		{
+			"id": "cabeca_baixo",
+			"nome": "Cabeça (baixo)",
+			"tipo": "texto",
+			"dica": "Boca e pescoço: lenço, respirador, colar",
+			"opcoes": ["Lenço", "Colar"]
+		},
+		{
+			"id": "armadura",
+			"nome": "Armadura",
+			"tipo": "texto",
+			"dica": "O que protege o corpo",
+			"opcoes": ["Roupa comum", "Colete", "Armadura leve", "Armadura pesada"]
+		},
+		{
+			"id": "botas",
+			"nome": "Botas",
+			"tipo": "texto",
+			"opcoes": ["Botas", "Sandálias", "Tênis"]
+		},
+		{
+			"id": "capa",
+			"nome": "Capa",
+			"tipo": "texto",
+			"dica": "O que vai nas costas",
+			"opcoes": ["Capa", "Mochila"]
+		},
+		{
+			"id": "mao_direita",
+			"nome": "Mão direita",
+			"tipo": "texto",
+			"opcoes": ["Espada", "Cajado", "Ferramenta", "Lanterna"]
+		},
+		{
+			"id": "mao_esquerda",
+			"nome": "Mão esquerda",
+			"tipo": "texto",
+			"opcoes": ["Escudo", "Livro", "Tocha"]
+		},
+		{
+			"id": "acessorio_1",
+			"nome": "Acessório 1",
+			"tipo": "texto",
+			"opcoes": ["Anel", "Cinto", "Amuleto"]
+		},
+		{
+			"id": "acessorio_2",
+			"nome": "Acessório 2",
+			"tipo": "texto",
+			"opcoes": ["Anel", "Cinto", "Amuleto"]
+		}
+	]
+}

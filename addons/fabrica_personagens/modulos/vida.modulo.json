@@ -1,0 +1,50 @@
+{
+	"formato": "fabrica_modulo",
+	"formato_versao": 1,
+	"id": "vida",
+	"nome": "Vida",
+	"descricao": "Quem o NPC é por dentro. As opções são só ideias: escreva o que quiser.",
+	"versao": 1,
+	"campos": [
+		{
+			"id": "familia",
+			"nome": "Família",
+			"tipo": "texto_longo",
+			"dica": "Com quem vive, de quem veio, quem ficou longe",
+			"opcoes": ["Vive só", "Mora com a mãe", "Tem dois filhos pequenos", "Cria a irmã mais nova", "A família ficou em outra terra"]
+		},
+		{
+			"id": "sonho",
+			"nome": "Sonho",
+			"tipo": "texto",
+			"dica": "O que faria se pudesse",
+			"opcoes": ["Ver o mar", "Ter a própria casa", "Aprender a ler", "Ser lembrado por alguma coisa", "Voltar para casa"]
+		},
+		{
+			"id": "medo",
+			"nome": "Medo",
+			"tipo": "texto",
+			"opcoes": ["Ficar sozinho", "Escuro", "Água funda", "Ser descoberto", "Envelhecer"]
+		},
+		{
+			"id": "perda",
+			"nome": "Perda",
+			"tipo": "texto",
+			"dica": "O que não volta",
+			"opcoes": ["Um irmão", "A casa onde nasceu", "O melhor amigo", "Um grande amor", "A confiança em alguém"]
+		},
+		{
+			"id": "segredo",
+			"nome": "Segredo",
+			"tipo": "texto_longo",
+			"dica": "O que só o jogo sabe até alguém descobrir",
+			"opcoes": ["Usa um nome que não é o seu", "Deve um favor perigoso", "Sabe quem foi o culpado", "Guarda algo que não lhe pertence"]
+		},
+		{
+			"id": "fala",
+			"nome": "Fala",
+			"tipo": "lista",
+			"dica": "Frases que ele costuma dizer, uma por linha"
+		}
+	]
+}

@@ -5,12 +5,14 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 ```json
 {
 	"versao": 1,
+	"id": "npc_4f1c09a27be35d80",
 	"tipo": "personagem",
 	"fonte": "vroid",
 	"estilo": "anime",
 	"base": "vroid_feminino",
 	"sexo": "f",
 	"semente": 0,
+	"catalogo": 1,
 	"perfil": "",
 	"classe": "",
 	"regiao": "",
@@ -20,25 +22,37 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 	"decalques": [],
 	"travas": [],
 	"ficha": { "nome": "Ana", "profissao": "padeira", "frase": "Volte amanhã, ainda falta o acabamento." },
-	"animacoes": []
+	"animacoes": [],
+	"modulos": {
+		"vida": { "versao": 1, "campos": { "sonho": "Ver o mar" }, "livres": { "Comida preferida": "pão de milho" } }
+	}
 }
 ```
 
 | Campo | O que é | Já muda a prévia? |
 |---|---|---|
+| `id` | quem é o NPC, para sempre; o plugin põe ao salvar (veja **Id fixo**) | — |
 | `base` | id de um `.tres` em `addons/fabrica_personagens/bases/` | sim |
 | `pecas` | encaixe → id da peça; sem o encaixe, fica sem a peça | sim |
 | `ficha.nome`, `ficha.profissao`, `ficha.frase` | ficha do NPC; aparece na aba, nas listas e na folha | — |
 | `cores` | alvo → cor: `pele`, `cabelo`, `olhos`, `sobrancelha`, `roupa`; sem o alvo, fica a cor da textura | sim |
 | `semente` | 0 a 4294967295; é o último sorteio usado | só ao sortear |
+| `catalogo` | versão do catálogo em que a semente vale; sem o campo, 1 (veja **Versões do catálogo**) | só ao sortear |
 | `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`), `cor:` + alvo (`"cor:cabelo"`) ou `ficha:` + campo (`"ficha:nome"`, `"ficha:profissao"`, `"ficha:frase"`) | só ao sortear |
 | `perfil`, `classe` | perfil de sorteio: `campones`, `artesao`, `nobre`, `guarda` ou `heroi` com classe `guerreiro`, `arqueiro`, `mago` ou `sacerdote`; vazio = livre | só ao sortear |
 | `regiao` | `floresta`, `litoral` ou `montanha`; vazio = sem região. Muda as cores do sorteio | só ao sortear |
+| `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | não: é só dado |
 | `formas` (−1 a 1), `decalques`, `animacoes` | guardados; etapas futuras | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
 
-**Sorteio:** mesma semente + mesmo perfil + mesma região + mesmas travas (com o que está travado) + mesmo catálogo = mesma receita. Peça nova no catálogo muda o resultado de uma semente, mas a receita salva guarda as peças e não muda. Travar o que saiu e sortear a mesma semente não mexe no resto; se a peça travada briga com o traje, a trava vence. Trajes, pesos, peças fora do sorteio (`fora_do_sorteio`), paletas e a tabela de materiais que recebem cor ficam no `PerfilDeBase`.
+**Sorteio:** mesma semente + mesmo perfil + mesma região + mesmas travas (com o que está travado) + mesma versão do catálogo = mesma receita. Peça nova não muda o que uma semente antiga dá. Travar o que saiu e sortear a mesma semente não mexe no resto; se a peça travada briga com o traje, a trava vence. Trajes, pesos, peças fora do sorteio (`fora_do_sorteio`), paletas e a tabela de materiais que recebem cor ficam no `PerfilDeBase`.
+
+**Id fixo:** a receita ganha o `id` na primeira vez que é salva. Editar, sortear de novo, renomear o arquivo e reabrir não mudam o id, e desfazer não o tira. Receita antiga abre sem id e ganha um ao salvar. **Salvar com outro nome**, com o arquivo antigo ainda lá, faz outro NPC, com outro id; salvar por cima de um NPC que já existe continua sendo aquele NPC. O que vem do histórico, dos favoritos, do DNA, do lote ou das variações também é outro NPC. Quem copiar o arquivo à mão apaga a linha `"id"` da cópia. Pode ser escrito à mão: de 8 a 64 letras minúsculas sem acento, números, `_` ou `-`.
+
+**Versões do catálogo** (`nucleo/versoes_catalogo.gd`): `catalogos/versoes.json` anota que peças existiam em cada versão, com ids e medidas e nenhuma arte. **Sortear** usa o catálogo de hoje; **semente digitada** vale no catálogo daquele NPC, que aparece na dica do campo; o DNA leva a versão junto. Peças que entram ou saem viram uma versão nova quando a aba abre no editor, ou sem ele com `godot --headless --path . --script ferramentas/godot/registrar_catalogo.gd`. Antes disso, a peça nova já pode ser escolhida à mão, mas não sai no sorteio. Faça isso neste projeto e mande o `versoes.json` para o git: a numeração tem de ser a mesma nos jogos. O que ainda muda uma semente antiga é mexer em paleta, peso, `fora_do_sorteio` ou lista de peças antigas de um perfil.
+
+**Peça que saiu do catálogo:** no lugar vai a mais parecida do mesmo encaixe e da mesma base (salto, molas, pele coberta, malha, materiais e perfis em que aparece), e a aba avisa. A receita continua guardando o id original: se a peça voltar, ela volta. A substituta é escolhida uma vez, quando a peça sai, e fica em `removidas` no `versoes.json`; para trocar, mude ali. Id que nunca existiu não ganha substituta: fica de fora, com aviso.
 
 **Perfis de sorteio:** um `.tres` por perfil em `addons/fabrica_personagens/perfis/` (`nucleo/perfil_de_sorteio.gd`), com os trajes, as peças de cada encaixe (ids de todas as bases juntos) e as paletas de roupa e cabelo. A trava vence o perfil, e o `fora_do_sorteio` da base continua valendo.
 
@@ -46,9 +60,9 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 
 **Regiões:** um `.tres` por região em `addons/fabrica_personagens/regioes/` (`nucleo/regiao.gd`), só com `id`, `nome`, `ordem` e `paletas`. A paleta da região vale mais que a do perfil, e a do perfil mais que a da base; o alvo que a região não define segue o perfil. Peças e ficha não mudam, e a trava vence. Região nova = um arquivo novo na pasta.
 
-**Lote e variações** (`nucleo/lote.gd`, aba **Lote**): gera muitos NPCs sem repetir no mesmo lote (mesmas peças e mesmas cores de pele, cabelo e roupa contam como repetido) e, enquanto houver, sem repetir nome. Mesma semente de lote + mesmas opções + mesmo catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10. Cada NPC guarda a própria semente, que o recria na aba. Com "Manter o travado", as cores travadas valem para todos e as peças, para o mesmo sexo; nome e frase travados não se copiam. **Variações** mudam uma ou duas coisas do NPC da tela (cabelo, uma peça, cor do cabelo ou da roupa), nunca pele, olhos, ficha nem o que está travado. **Salvar marcados** grava `<nome>.npc.json` na pasta de receitas, com `_2`, `_3` se já houver. O núcleo não depende da aba: `Lote.new().gerar({"quantidade": 12, "perfil": "guarda", "semente": 7})`.
+**Lote e variações** (`nucleo/lote.gd`, aba **Lote**): gera muitos NPCs sem repetir no mesmo lote (mesmas peças e mesmas cores de pele, cabelo e roupa contam como repetido) e, enquanto houver, sem repetir nome. Mesma semente de lote + mesmas opções + mesma versão do catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10. Cada NPC guarda a própria semente, que o recria na aba. Com "Manter o travado", as cores travadas valem para todos e as peças, para o mesmo sexo; nome e frase travados não se copiam. **Variações** mudam uma ou duas coisas do NPC da tela (cabelo, uma peça, cor do cabelo ou da roupa), nunca pele, olhos, ficha nem o que está travado. **Salvar marcados** grava `<nome>.npc.json` na pasta de receitas, com `_2`, `_3` se já houver. O núcleo não depende da aba: `Lote.new().gerar({"quantidade": 12, "perfil": "guarda", "semente": 7})`.
 
-**Código DNA:** a receita num texto curto (`DNA1-...`, umas 80 letras, ou perto de 200 com a ficha), em `nucleo/dna.gd`. Leva tudo menos as travas e não depende do catálogo. Na aba: copie pelo botão, ou cole no campo DNA e aperte Enter. Código cortado ou alterado é recusado.
+**Código DNA:** a receita num texto curto (`DNA1-...`, umas 80 letras, ou perto de 200 com a ficha), em `nucleo/dna.gd`. Leva tudo, módulos também (o código fica maior), menos as travas e o id, e não depende do catálogo. Na aba: copie pelo botão, ou cole no campo DNA e aperte Enter. Código cortado ou alterado é recusado.
 
 **Histórico e favoritos:** cada sorteio entra no histórico (os 100 últimos, em `user://fabrica_personagens/historico.json`). Favoritar guarda uma cópia do NPC como está naquele momento em `favoritos.json`, na pasta de receitas. Trazer um deles, ou um DNA, abre um NPC ainda não salvo; Ctrl+Z volta.
 
@@ -59,3 +73,56 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 **Fotos:** **Retrato** salva o busto do NPC da tela; **Folha de 20** sorteia 20 NPCs com a base, o perfil, a região e as travas da tela (cada um com seu nome), sem mexer no NPC atual, e grava ao lado um `.txt` com o DNA de cada um. A pasta padrão é `res://fotos_npcs` (muda nos ajustes do projeto) e leva um `.gdignore`, para as fotos não entrarem na exportação do jogo.
 
 **Editada à mão ou por IA:** campo que falta fica no padrão, valor errado vira aviso no painel e o resto carrega. Campo que o plugin não conhece volta igual ao salvar. O arquivo é gravado em `.novo` e só depois trocado, para nunca ficar pela metade.
+
+## Módulos
+
+Por cima da aparência, cada NPC pode ter módulos: listas de campos que você escolhe, importa ou cria. Um módulo é só dado, num `.modulo.json`:
+
+```json
+{
+	"formato": "fabrica_modulo",
+	"formato_versao": 1,
+	"id": "fama",
+	"nome": "Fama",
+	"descricao": "O que o povo acha dele",
+	"versao": 1,
+	"campos": [
+		{ "id": "apelido", "nome": "Apelido", "tipo": "texto", "opcoes": ["O Justo", "Mão Leve"] },
+		{ "id": "pontos", "nome": "Pontos", "tipo": "numero", "minimo": -10, "maximo": 10 }
+	]
+}
+```
+
+- **Tipos:** `texto`, `texto_longo`, `numero` (com `minimo` e `maximo`, se quiser), `sim_nao` e `lista` (de textos). Todo campo aceita `dica`.
+- **Sempre livre:** `opcoes` são sugestões, e qualquer outro texto vale. Além disso, todo módulo aceita `livres` em cada NPC: um nome e um texto inventados na hora.
+- **Onde ficam:** os do projeto em `res://modulos` (muda nos ajustes do projeto) e dois de exemplo em `addons/fabrica_personagens/modulos/`: **Vida** (família, sonho, medo, perda, segredo, fala) e **Equipamento** (cabeça topo, meio e baixo, armadura, botas, capa, duas mãos, dois acessórios). São arquivos comuns, sem nada especial no código. Um do projeto com o mesmo `id` vale no lugar do exemplo.
+- **Equipamento é só dado:** guarda o nome do item e ainda não veste nada na prévia.
+- **Importar:** o arquivo é lido como texto JSON, nunca com `load()`, e nada nele é executado. Limites: 256 KB, 200 campos, 500 opções por campo. Fora do formato, ele é recusado com o motivo. Módulo com `id` repetido só entra se você mandar substituir.
+- **Nada se perde:** módulo que não está instalado, de versão mais nova ou num formato estranho fica na receita como veio. Trocar ou apagar a definição não apaga o que os NPCs têm. A `versao` sobe sozinha quando um módulo muda. Número com mais de 15 algarismos: guarde como texto.
+- **Sorteio:** não mexe nos módulos, e eles não mexem no sorteio.
+
+**No código:** `nucleo/biblioteca_modulos.gd` lista, cria, salva, importa, exporta e apaga; `nucleo/definicao_modulo.gd` é um módulo; `nucleo/valores_modulos.gd` lê e escreve em `receita.modulos` (`definir`, `definir_livre`, `valor`, `conferir`).
+
+## Estado
+
+O que muda durante o jogo não vai na receita. Fica num estado, ligado ao NPC pelo `id`: um `<id>.estado.json` ou um pedaço do save do jogo. Ele guarda módulos no mesmo formato, só com o que mudou:
+
+```json
+{
+	"formato": "fabrica_estado",
+	"versao": 1,
+	"npc": "npc_4f1c09a27be35d80",
+	"modulos": { "equipamento": { "versao": 1, "campos": { "mao_direita": "machado", "botas": "" } } }
+}
+```
+
+O valor do estado vale mais que o da receita, e o vazio diz que o NPC perdeu o que tinha. No plugin: `nucleo/estado_npc.gd` (`do_npc`, `definir`, `salvar`, `carregar`, `modulos_atuais`). Cicatriz, sujeira e desgaste entram aqui na A20.
+
+**No jogo, sem o plugin,** receita, módulos e estado são JSON comum:
+
+```gdscript
+var npc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://npcs/ana.npc.json"))
+var estado: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user://npcs/%s.estado.json" % npc["id"]))
+var na_mao: String = npc["modulos"]["equipamento"]["campos"].get("mao_direita", "")
+na_mao = estado["modulos"].get("equipamento", {}).get("campos", {}).get("mao_direita", na_mao)
+```

@@ -6,7 +6,7 @@ extends RefCounted
 ##     var lote := Lote.new()
 ##     var guardas := lote.gerar({"quantidade": 12, "perfil": "guarda", "semente": 7})
 ##
-## Mesmo pedido + mesmo catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10.
+## Mesmo pedido + mesma versão do catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10.
 ## Cada receita sai com a própria semente: sorteá-la de novo na aba dá o mesmo NPC. O mesmo objeto não
 ## repete NPC entre uma chamada e outra ("12 camponeses e 2 guardas" são duas chamadas).
 ##
@@ -65,7 +65,8 @@ func gerar(pedido: Dictionary) -> Array[ReceitaNpc]:
 
 ## Pedido: {"quantidade", "semente", "sexo" ("f", "m" ou "" = os dois, alternados), "perfil" e
 ## "classe" (vazios = livre), "regiao" (vazio = sem), "modelo" (receita cujas travas valem: as de cor
-## para todos, as de peça só para a mesma base)}. Só "quantidade" é obrigatório.
+## para todos, as de peça só para a mesma base), "catalogo" (versão do catálogo; sem ele, a de hoje)}. Só
+## "quantidade" é obrigatório.
 func iniciar(pedido: Dictionary) -> bool:
 	_trabalho = {}
 	_feitos = 0
@@ -95,13 +96,16 @@ func iniciar(pedido: Dictionary) -> bool:
 		return false
 	_rng.seed = clampi(int(pedido.get("semente", 0)), 0, Sorteador.SEMENTE_MAXIMA)
 	_pedidos = clampi(int(pedido.get("quantidade", 0)), 0, QUANTIDADE_MAXIMA)
-	_trabalho = {"sexos": sexos.values(), "perfil": perfil_npc, "regiao": regiao, "modelo": modelo}
+	var versao := int(pedido.get("catalogo", 0))
+	_trabalho = {"sexos": sexos.values(), "perfil": perfil_npc, "regiao": regiao, "modelo": modelo,
+		"catalogo": versao if versao > 0 else catalogo(sexos.values()[0]).versoes.atual()}
 	return true
 
 
 ## Variações vizinhas: cada uma muda uma ou duas coisas (cabelo, uma peça, cor do cabelo ou da roupa).
-## Pele, olhos, ficha e o que estiver travado não mudam.
-func iniciar_variacoes(receita: ReceitaNpc, quantidade: int, semente: int) -> bool:
+## Pele, olhos, ficha, módulos e o que estiver travado não mudam. São outros NPCs: cada um ganha o próprio id
+## ao ser salvo. As peças vêm do catálogo de hoje, ou da versão pedida.
+func iniciar_variacoes(receita: ReceitaNpc, quantidade: int, semente: int, versao: int = 0) -> bool:
 	_trabalho = {}
 	_feitos = 0
 	_pedidos = 0
@@ -115,14 +119,16 @@ func iniciar_variacoes(receita: ReceitaNpc, quantidade: int, semente: int) -> bo
 		return false
 	var perfil_npc := perfil_de_sorteio(receita.perfil, receita.classe)
 	var regiao := regiao_de(receita.regiao)
-	var opcoes := _opcoes_de_mudanca(receita, catalogo(base), perfil_npc, regiao)
+	var opcoes := _opcoes_de_mudanca(receita, catalogo(base), perfil_npc, regiao, versao)
 	if opcoes.is_empty():
 		erro = "Não há o que variar: está tudo travado, ou não há outra peça nem cor"
 		return false
 	_vistos[assinatura(receita)] = true
 	_rng.seed = clampi(semente, 0, Sorteador.SEMENTE_MAXIMA)
 	_pedidos = clampi(quantidade, 0, QUANTIDADE_MAXIMA)
-	_trabalho = {"original": receita.para_dicionario(), "base": base, "opcoes": opcoes}
+	var original := receita.para_dicionario()
+	original.erase("id")
+	_trabalho = {"original": original, "base": base, "opcoes": opcoes}
 	return true
 
 
@@ -209,9 +215,11 @@ static func passa(receita: Dictionary, filtro: Dictionary) -> bool:
 
 
 ## Grava cada receita num arquivo novo na pasta, sem nunca passar por cima de um que já exista.
+## Cada arquivo é um NPC, com o próprio id: a mesma receita duas vezes na lista vira dois.
 ## Devolve {"caminhos": PackedStringArray, "erro": texto}.
 static func salvar(receitas: Array[ReceitaNpc], pasta: String) -> Dictionary:
 	var caminhos := PackedStringArray()
+	var ids := {}
 	for r: ReceitaNpc in receitas:
 		var nome := str(r.ficha.get("nome", "")).to_snake_case().validate_filename()
 		if nome.is_empty():
@@ -221,7 +229,11 @@ static func salvar(receitas: Array[ReceitaNpc], pasta: String) -> Dictionary:
 		while FileAccess.file_exists(caminho):
 			caminho = pasta.path_join("%s_%d.%s" % [nome, numero, ReceitaNpc.EXTENSAO])
 			numero += 1
+		if ids.has(r.id):
+			r = ReceitaNpc.de_dicionario(r.para_dicionario())
+			r.id = ""
 		var err := r.salvar(caminho)
+		ids[r.id] = true
 		if err != OK:
 			return {"caminhos": caminhos, "erro": "Não consegui salvar %s: %s" % [caminho, error_string(err)]}
 		caminhos.append(caminho)
@@ -269,6 +281,7 @@ func _sortear_um(base: PerfilDeBase) -> ReceitaNpc:
 func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, modelo: ReceitaNpc) -> ReceitaNpc:
 	var r := ReceitaNpc.new()
 	r.usar_base(base)
+	r.catalogo = _trabalho["catalogo"]
 	if perfil_npc != null:
 		r.perfil = perfil_npc.id
 		r.classe = perfil_npc.classe
@@ -295,15 +308,15 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 
 ## Cada opção é {"peca": encaixe, "ids": outras peças} ou {"cor": alvo, "tons": outras cores}.
 func _opcoes_de_mudanca(receita: ReceitaNpc, pecas: CatalogoPecas, perfil_npc: PerfilDeSorteio,
-		regiao: Regiao) -> Array[Dictionary]:
+		regiao: Regiao, versao: int) -> Array[Dictionary]:
 	var opcoes: Array[Dictionary] = []
 	for encaixe: String in pecas.perfil.encaixes:
 		if receita.travado(encaixe) or not receita.pecas.has(encaixe):
 			continue
-		var ids := Sorteador.opcoes_de_peca(pecas, encaixe, perfil_npc)
+		var ids := Sorteador.opcoes_de_peca(pecas, encaixe, perfil_npc, versao)
 		var outras := PackedStringArray()
 		for id: String in ids:
-			if id != receita.pecas[encaixe]:
+			if id != receita.pecas[encaixe] and pecas.peca(id) != null:
 				outras.append(id)
 		if not outras.is_empty():
 			opcoes.append({"peca": encaixe, "ids": outras})

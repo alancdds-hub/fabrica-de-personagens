@@ -4,12 +4,12 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** A12.1
+- **Fazendo agora:** nada (A12.1 entregue)
 - **Próxima:** A12.2
 
 ## Ordem
 
-- [ ] **A12.1** receita base + módulos (Opus alto)
+- [x] **A12.1** receita base + módulos (Opus alto)
 - [ ] **A12.2** tela de módulos (Sonnet alto)
 - [ ] **A13** famílias (Sonnet alto)
 - [ ] **A18.0** roupas que faltam e perfis novos (Opus alto)
@@ -57,3 +57,4 @@ Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosq
 
 | Etapa | Fim | Resumo |
 |---|---|---|
+| A12.1 | 24/12/2026 | Módulos, id fixo, estado e versões do catálogo com peça substituta. 7736 verificações, 0 falhas. Para a A12.2: `nucleo/biblioteca_modulos.gd` e `nucleo/valores_modulos.gd`. Para a A18.0: registrar as peças novas (`registrar_catalogo.gd`) |

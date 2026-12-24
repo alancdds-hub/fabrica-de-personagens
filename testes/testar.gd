@@ -18,6 +18,11 @@ const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_f
 const Ficha := preload("res://addons/fabrica_personagens/nucleo/ficha.gd")
 const Regiao := preload("res://addons/fabrica_personagens/nucleo/regiao.gd")
 const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
+const BibliotecaModulos := preload("res://addons/fabrica_personagens/nucleo/biblioteca_modulos.gd")
+const DefinicaoModulo := preload("res://addons/fabrica_personagens/nucleo/definicao_modulo.gd")
+const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
+const EstadoNpc := preload("res://addons/fabrica_personagens/nucleo/estado_npc.gd")
+const VersoesCatalogo := preload("res://addons/fabrica_personagens/nucleo/versoes_catalogo.gd")
 
 var _falhas := 0
 var _total := 0
@@ -37,6 +42,9 @@ func _initialize() -> void:
 	_testar_fotos(bases)
 	_testar_ficha(bases)
 	_testar_lote(bases)
+	_testar_modulos(bases)
+	_testar_id_e_estado(bases)
+	_testar_versoes_do_catalogo(bases)
 	await _testar_aba_lote(bases)
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
@@ -45,7 +53,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 10 + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 13 + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -713,9 +721,16 @@ func _testar_lote(bases: Array[PerfilDeBase]) -> void:
 	_ok(gravado["erro"].is_empty() and caminhos.size() == 3 and caminhos[0] != caminhos[1]
 		and caminhos[1].ends_with("_2.npc.json") and caminhos[2].get_file().begins_with("campones_"),
 		"nomes de arquivo: %s" % [caminhos])
+	var ids_salvos := {}
 	for i: int in caminhos.size():
 		var lida: ReceitaNpc = ReceitaNpc.carregar(caminhos[i])
-		_ok(lida != null and lida.para_dicionario() == tres[i].para_dicionario(), "a receita salva abre igual")
+		var salva := lida.para_dicionario()
+		var pedida := tres[i].para_dicionario()
+		ids_salvos[salva["id"]] = true
+		salva.erase("id")
+		pedida.erase("id")
+		_ok(salva == pedida, "a receita salva abre igual")
+	_ok(ids_salvos.size() == 3, "cada arquivo é um NPC, com o próprio id")
 	_apagar_pasta(pasta)
 
 	# Filtros.
@@ -724,6 +739,446 @@ func _testar_lote(bases: Array[PerfilDeBase]) -> void:
 		"traje": Lote.traje(um["pecas"]), "texto": um["ficha"]["nome"].to_upper()}), "filtro que serve")
 	for fora: Dictionary in [{"sexo": "m"}, {"cabelo": "cabelo_x"}, {"traje": "outro"}, {"texto": "zzz"}]:
 		_ok(not Lote.passa(um, fora), "filtro que não serve: %s" % fora)
+	_blocos_terminados += 1
+
+
+## Módulos: definição, importar e exportar, valores no NPC e o que não pode se perder.
+func _testar_modulos(bases: Array[PerfilDeBase]) -> void:
+	var pasta := _pasta_de_teste("modulos")
+	var b := BibliotecaModulos.new(pasta)
+	_ok(b.erros.is_empty() and b.modulos().map(func(m: DefinicaoModulo) -> String: return m.id) == ["equipamento", "vida"],
+		"os dois de exemplo: %s" % b.erros)
+	var vida := b.modulo("vida")
+	var ids_de := func(m: DefinicaoModulo) -> Array: return m.campos.map(func(c: Dictionary) -> String: return c["id"])
+	_ok(ids_de.call(vida) == ["familia", "sonho", "medo", "perda", "segredo", "fala"], "campos de vida")
+	_ok(ids_de.call(b.modulo("equipamento")) == ["cabeca_topo", "cabeca_meio", "cabeca_baixo", "armadura", "botas", "capa",
+		"mao_direita", "mao_esquerda", "acessorio_1", "acessorio_2"], "10 espaços de equipamento")
+	# Os exemplos não são caso especial: nenhum script do plugin fala deles.
+	for arquivo: String in DirAccess.get_files_at("res://addons/fabrica_personagens/nucleo"):
+		var codigo := ""
+		if arquivo.get_extension() == "gd":
+			for linha: String in FileAccess.get_file_as_string("res://addons/fabrica_personagens/nucleo/" + arquivo).split("\n"):
+				codigo += "" if linha.strip_edges().begins_with("#") else linha
+		_ok(not codigo.contains("\"vida\"") and not codigo.contains("equipamento") and not codigo.contains("cabeca_topo"),
+			"%s não conhece os módulos de exemplo" % arquivo)
+
+	# Criar do zero, como a tela fará.
+	var fama := b.criar("  Fama & Reputação ")
+	_ok(fama.id == "fama_reputacao" and b.criar("Vida").id == "vida_2" and b.criar("99 ♥").id == "99"
+		and b.criar("♥").id == "modulo" and b.criar("Con").id == "modulo_con", "id a partir do nome: %s" % fama.id)
+	_ok(fama.adicionar_campo("Pontos", "numero") == "pontos" and fama.adicionar_campo("Título", "texto", ["Herói"]) == "titulo"
+		and fama.adicionar_campo("Título") == "titulo_2" and fama.adicionar_campo("Procurado", "sim_nao") == "procurado",
+		"ids dos campos")
+	fama.campos[0].merge({"minimo": -10, "maximo": 10})
+	_ok(b.salvar(fama).is_empty() and fama.versao == 1 and b.modulos().size() == 3 and not b.e_de_exemplo(fama.id), "salvar")
+	_ok(b.salvar(fama).is_empty() and fama.versao == 1, "salvar igual não sobe a versão")
+	fama.adicionar_campo("Boatos", "lista")
+	_ok(b.salvar(fama).is_empty() and fama.versao == 2, "campo novo sobe a versão")
+	fama.campos.clear()
+	_ok(b.modulo(fama.id).campos.size() == 5, "a biblioteca dá cópias")
+	fama = b.modulo(fama.id)
+	_ok(BibliotecaModulos.new(pasta).modulo(fama.id).para_dicionario() == fama.para_dicionario(), "relido do disco igual")
+	fama.nome = ""
+	_ok(not b.salvar(fama).is_empty() and b.modulo(fama.id).nome != "", "módulo sem nome não grava")
+	fama = b.modulo(fama.id)
+
+	# Exportar e importar em outro projeto, com campo que esta versão não conhece.
+	fama.desconhecidos = {"autor": "Bia", "numero": 3}
+	b.salvar(fama)
+	var troca := _pasta_de_teste("troca")
+	_ok(b.exportar(fama.id, troca.path_join("fama.json")).is_empty()
+		and FileAccess.file_exists(troca.path_join("fama.modulo.json")), "exportar")
+	var pasta_b := _pasta_de_teste("modulos_b")
+	var outra := BibliotecaModulos.new(pasta_b)
+	var lido := outra.importar(troca.path_join("fama.modulo.json"))
+	_ok(lido["erro"].is_empty() and outra.modulo(fama.id).para_dicionario() == fama.para_dicionario(), "importar: igual ao original")
+	lido = outra.importar(troca.path_join("fama.modulo.json"))
+	_ok(lido["ja_existe"] and not lido["erro"].is_empty() and outra.importar(troca.path_join("fama.modulo.json"), true)["erro"].is_empty(),
+		"repetido só entra substituindo")
+	var minha_vida: Dictionary = vida.para_dicionario()
+	minha_vida["campos"] = [{"id": "sonho", "nome": "Sonho", "tipo": "texto"}]
+	_ok(outra.importar_texto(JSON.stringify(minha_vida))["ja_existe"], "o de exemplo também pergunta antes")
+	_ok(outra.importar_texto(JSON.stringify(minha_vida), true)["erro"].is_empty() and outra.modulo("vida").campos.size() == 1
+		and not outra.e_de_exemplo("vida"), "o do projeto vale mais que o de exemplo")
+	_ok(outra.apagar("vida").is_empty() and outra.modulo("vida").campos.size() == 6 and not outra.apagar("vida").is_empty(),
+		"apagar devolve o de exemplo, que não se apaga")
+
+	# Arquivo de terceiros: nada estranho entra, e a mensagem diz o que é.
+	var ruins: Array = ["", "[1]", "{ \"formato\"", "[gd_resource type=\"Resource\"]\nscript = 1", {"formato": "outro"}]
+	for mudanca: Dictionary in [{"formato_versao": 2}, {"formato_versao": "1"}, {"id": "../x"}, {"id": "Vida"}, {"id": "con"},
+			{"id": "com1"}, {"id": 3}, {"nome": ""}, {"nome": "a\nb"}, {"nome": "x".repeat(81)}, {"versao": 0}, {"versao": 1.5},
+			{"descricao": []}, {"campos": null}, {"campos": ["x"]}, {"campos": [{"id": "ab", "nome": "A"}]},
+			{"campos": [{"id": "ab", "nome": "A", "tipo": "codigo"}]}, {"campos": [{"id": "ab", "nome": "A", "tipo": {}}]},
+			{"campos": [{"id": "ab", "nome": "A", "tipo": "texto"}, {"id": "ab", "nome": "B", "tipo": "texto"}]},
+			{"campos": [{"id": "ab", "nome": "A", "tipo": "texto", "opcoes": [1]}]},
+			{"campos": [{"id": "ab", "nome": "A", "tipo": "numero", "minimo": 3, "maximo": 1}]},
+			{"extra": [[[[[[[[[1]]]]]]]]]}, {"extra": "x".repeat(DefinicaoModulo.TAMANHO_MAXIMO)}]:
+		var d := fama.para_dicionario()
+		d.merge(mudanca, true)
+		ruins.append(d)
+	var cheio := fama.para_dicionario()
+	for i: int in DefinicaoModulo.CAMPOS_MAXIMO + 1:
+		cheio["campos"].append({"id": "campo_%d" % i, "nome": "C", "tipo": "texto"})
+	ruins.append(cheio)
+	for ruim: Variant in ruins:
+		var texto: String = ruim if ruim is String else JSON.stringify(ruim)
+		var r := outra.importar_texto(texto, true)
+		_ok(r["modulo"] == null and not r["erro"].is_empty() and r["erro"].length() < 200, "recusado: " + texto.left(120))
+	_escrever(troca.path_join("grande.modulo.json"), " ".repeat(DefinicaoModulo.TAMANHO_MAXIMO + 1))
+	_ok("grande demais" in outra.importar(troca.path_join("grande.modulo.json"))["erro"], "arquivo grande nem é lido")
+	_ok(not outra.importar(troca.path_join("nao_existe.modulo.json"))["erro"].is_empty(), "arquivo que não existe")
+	_escrever(pasta_b.path_join("quebrado.modulo.json"), "{ oi")
+	outra.recarregar()
+	_ok(outra.erros.size() == 1 and outra.modulos().size() == 3
+		and FileAccess.get_file_as_string(pasta_b.path_join("quebrado.modulo.json")) == "{ oi", "arquivo quebrado fica onde está")
+
+	# Valores no NPC.
+	var r := ReceitaNpc.new()
+	r.usar_base(bases[0])
+	_ok(not r.para_dicionario().has("modulos") and not r.para_dicionario().has("id"), "sem módulo nem id, nada a mais no arquivo")
+	_ok(ValoresModulos.definir(r.modulos, vida, "sonho", "abrir uma padaria na lua").is_empty(), "texto fora das opções vale")
+	_ok(ValoresModulos.definir(r.modulos, vida, "fala", PackedStringArray(["Oi.", "Tchau."])).is_empty(), "lista")
+	_ok(ValoresModulos.definir(r.modulos, fama, "pontos", 7).is_empty() and ValoresModulos.definir(r.modulos, fama, "procurado", false).is_empty(),
+		"número e sim ou não")
+	for errado: Array in [["pontos", 11], ["pontos", "7"], ["pontos", INF], ["titulo", 3], ["procurado", 1], ["boatos", [1]], ["nada", ""]]:
+		_ok(not ValoresModulos.definir(r.modulos, fama, errado[0], errado[1]).is_empty(), "valor recusado: %s" % [errado])
+	_ok(ValoresModulos.definir_livre(r.modulos, "vida", "Comida preferida", "pão").is_empty()
+		and ValoresModulos.livres(r.modulos, "vida") == {"Comida preferida": "pão"}
+		and not ValoresModulos.definir_livre(r.modulos, "vida", " ", "x").is_empty(), "campo livre")
+	_ok(ValoresModulos.valor(r.modulos, "fama_reputacao", "pontos") == 7 and ValoresModulos.valor(r.modulos, "x", "y", 5) == 5, "ler")
+	_ok(ValoresModulos.conferir(r.modulos, b.modulos()).is_empty(), "sem avisos: %s" % ValoresModulos.conferir(r.modulos, b.modulos()))
+	var antes := r.modulos.duplicate(true)
+	ValoresModulos.definir(r.modulos, vida, "medo", "x")
+	ValoresModulos.definir(r.modulos, vida, "medo", "")
+	ValoresModulos.definir_livre(r.modulos, "fama_reputacao", "a", "b")
+	ValoresModulos.definir_livre(r.modulos, "fama_reputacao", "a", "")
+	_ok(r.modulos == antes, "vazio apaga")
+
+	# Módulo desconhecido, mais novo ou de formato estranho: abre e salva sem perder nem mudar nada.
+	var do_futuro := {"versao": 9, "campos": {"sonho": {"texto": "x", "peso": 0.5}, "n": 3}, "novidade": [1, [2.25, null, true]]}
+	r.modulos["vida"] = do_futuro.duplicate(true)
+	r.modulos["naves"] = {"versao": 1, "campos": {"motor": "V8"}}
+	r.modulos["lista_estranha"] = [1, 2, {"a": 3}]
+	var caminho := pasta.path_join("npc.npc.json")
+	r.salvar(caminho)
+	var texto_salvo := FileAccess.get_file_as_string(caminho)
+	var volta: ReceitaNpc = ReceitaNpc.carregar(caminho)
+	_ok(volta.modulos == r.modulos and volta.avisos.is_empty(), "nada se perdeu: %s" % volta.modulos)
+	volta.salvar(caminho)
+	_ok(FileAccess.get_file_as_string(caminho) == texto_salvo and not texto_salvo.contains("3.0"), "o arquivo volta letra por letra")
+	_ok(ValoresModulos.definir(volta.modulos, vida, "medo", "altura").is_empty() and volta.modulos["vida"]["versao"] == 9
+		and volta.modulos["vida"]["novidade"] == do_futuro["novidade"], "mexer num campo não rebaixa a versão nem apaga o resto")
+	r.modulos["vida"] = [1]
+	_ok(not ValoresModulos.definir(r.modulos, vida, "medo", "x").is_empty() and r.modulos["vida"] == [1], "formato estranho não é trocado")
+	_ok(ValoresModulos.conferir(volta.modulos, b.modulos()).size() == 5, "avisos: %s" % ValoresModulos.conferir(volta.modulos, b.modulos()))
+
+	# DNA leva os módulos e deixa o id; o sorteio não mexe em nenhum dos dois.
+	var codigo := Dna.codificar(volta, bases)
+	var do_dna: ReceitaNpc = Dna.decodificar(codigo, bases)["receita"]
+	_ok(do_dna.modulos == volta.modulos and do_dna.id.is_empty(), "DNA com módulos")
+	var sem_nada: ReceitaNpc = ReceitaNpc.de_dicionario(volta.para_dicionario())
+	sem_nada.id = ""
+	sem_nada.modulos = {}
+	var com_id: ReceitaNpc = ReceitaNpc.de_dicionario(sem_nada.para_dicionario())
+	com_id.id = ReceitaNpc.novo_id()
+	_ok(Dna.codificar(sem_nada, bases) == Dna.codificar(com_id, bases), "o id não muda o DNA")
+	if _catalogo_de(bases[0]) != null:
+		var mudaram := 0
+		for semente: int in 100:
+			var a := Sorteador.sortear(volta, semente, _catalogo_de(bases[0])).para_dicionario()
+			var c := Sorteador.sortear(sem_nada, semente, _catalogo_de(bases[0])).para_dicionario()
+			mudaram += int(a["id"] != volta.id or a["modulos"] != volta.modulos)
+			a.erase("id")
+			a.erase("modulos")
+			mudaram += int(a != c)
+		_ok(mudaram == 0, "sortear não mexe em id nem módulos, e eles não mexem no sorteio: %d" % mudaram)
+	for p: String in [pasta, troca, pasta_b]:
+		_apagar_pasta(p)
+	_blocos_terminados += 1
+
+
+## Id fixo, receita antiga e estado. A receita antiga é o texto exato que o plugin gravava antes da A12.1.
+func _testar_id_e_estado(bases: Array[PerfilDeBase]) -> void:
+	var pasta := _pasta_de_teste("id")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	var antiga := {"versao": 1, "tipo": "personagem", "fonte": "vroid", "estilo": "anime", "base": "vroid_feminino", "sexo": "f",
+		"semente": 7, "perfil": "nobre", "classe": "", "regiao": "litoral", "pecas": {"cabelo": "cabelo_f05", "vestido": "vestido_f04"},
+		"cores": {"cabelo": "#d9b36c"}, "formas": {"peso": 0.25}, "decalques": [], "travas": ["cabelo"],
+		"ficha": {"nome": "Ana", "profissao": "", "frase": ""}, "animacoes": [], "do_futuro": {"a": "b"}}
+	var caminho := pasta.path_join("ana.npc.json")
+	_escrever(caminho, JSON.stringify(antiga, "\t", false) + "\n")
+	var r: ReceitaNpc = ReceitaNpc.carregar(caminho)
+	var d := r.para_dicionario()
+	_ok(r.avisos.is_empty() and r.id.is_empty() and r.catalogo == 1, "receita antiga abre sem aviso")
+	d.erase("catalogo")
+	_ok(JSON.stringify(d, "\t", false) + "\n" == FileAccess.get_file_as_string(caminho), "e com os mesmos campos, na mesma ordem")
+	_ok(r.salvar(caminho) == OK and ReceitaNpc.id_valido(r.id), "ganha o id ao salvar: " + r.id)
+	var id := r.id
+	r.ficha["nome"] = "Bia"
+	r.salvar(caminho)
+	DirAccess.rename_absolute(caminho, pasta.path_join("bia.npc.json"))
+	caminho = pasta.path_join("bia.npc.json")
+	_ok(r.id == id and ReceitaNpc.carregar(caminho).id == id, "editar, salvar e renomear não mudam o id")
+	var ids := {}
+	for i: int in 500:
+		ids[ReceitaNpc.novo_id()] = true
+	_ok(ids.size() == 500, "ids não se repetem")
+	for ruim: Variant in ["../../x_y_z", "com espaco", "Maiuscula", "curto", 12345678, "a".repeat(65)]:
+		var torta: ReceitaNpc = ReceitaNpc.de_dicionario({"base": "x", "id": ruim})
+		_ok(torta.id.is_empty() and torta.avisos.size() == 1 and not torta.para_dicionario().has("id"), "id recusado: %s" % ruim)
+	_ok(ReceitaNpc.de_dicionario({"base": "x", "id": "ferreiro_da_vila"}).id == "ferreiro_da_vila", "id escrito à mão")
+
+	# Estado: muda no jogo, e a receita não.
+	var equipamento := BibliotecaModulos.new(pasta).modulo("equipamento")
+	ValoresModulos.definir(r.modulos, equipamento, "mao_direita", "espada")
+	ValoresModulos.definir(r.modulos, equipamento, "botas", "botas de couro")
+	r.salvar(caminho)
+	var receita_no_disco := FileAccess.get_file_as_string(caminho)
+	var estado: EstadoNpc = EstadoNpc.do_npc(r)
+	var desgaste := DefinicaoModulo.new()
+	desgaste.id = "desgaste"
+	desgaste.nome = "Desgaste"
+	desgaste.adicionar_campo("Sujeira", "numero")
+	desgaste.adicionar_campo("Cicatrizes", "lista")
+	_ok(estado.definir(desgaste, "sujeira", 0.5).is_empty() and estado.definir(desgaste, "cicatrizes", ["rosto"]).is_empty()
+		and estado.definir(equipamento, "mao_direita", "machado").is_empty() and estado.definir(equipamento, "botas", "").is_empty()
+		and not estado.definir(equipamento, "botas", 3).is_empty(), "mudanças no estado")
+	estado.desconhecidos = {"vila": "Porto"}
+	_ok(estado.salvar(pasta) == OK and FileAccess.file_exists(pasta.path_join(id + ".estado.json")), "o estado tem arquivo próprio")
+	var lido: EstadoNpc = EstadoNpc.carregar(pasta, id)
+	_ok(lido != null and lido.para_dicionario() == estado.para_dicionario() and lido.npc == id and lido.avisos.is_empty(), "e volta igual")
+	r.salvar(caminho)
+	_ok(FileAccess.get_file_as_string(caminho) == receita_no_disco, "a receita não mudou")
+	var agora: Dictionary = lido.modulos_atuais(r)
+	_ok(ValoresModulos.valor(agora, "equipamento", "mao_direita") == "machado" and ValoresModulos.valor(agora, "equipamento", "botas") == ""
+		and ValoresModulos.valor(agora, "desgaste", "sujeira") == 0.5, "o estado vale mais que a receita")
+	_ok(ValoresModulos.valor(r.modulos, "equipamento", "mao_direita") == "espada" and not r.modulos.has("desgaste"), "sem tocar nela")
+	_ok(EstadoNpc.new().salvar(pasta) != OK and EstadoNpc.carregar(pasta, "../ana") == null, "sem id não há estado")
+	var novo_demais: EstadoNpc = EstadoNpc.de_dicionario({"formato": "fabrica_estado", "versao": 4, "npc": id, "clima": 2})
+	_ok(novo_demais.avisos.size() == 1 and novo_demais.para_dicionario()["versao"] == 4 and novo_demais.para_dicionario()["clima"] == 2,
+		"estado de versão mais nova não se perde")
+	_ok(EstadoNpc.de_texto("{}")["estado"] == null and EstadoNpc.de_texto("{ oi")["estado"] == null, "não é um estado")
+
+	# O jogo, sem nada do plugin: só FileAccess e JSON (é o exemplo de docs/RECEITA_NPC.md).
+	var npc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+	var mudou: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pasta.path_join(npc["id"] + ".estado.json")))
+	var na_mao: String = npc["modulos"]["equipamento"]["campos"]["mao_direita"]
+	na_mao = mudou["modulos"].get("equipamento", {}).get("campos", {}).get("mao_direita", na_mao)
+	_ok(na_mao == "machado" and npc["ficha"]["nome"] == "Bia", "o jogo lê sem o plugin")
+
+	if bases.any(func(p: PerfilDeBase) -> bool: return _catalogo_de(p) == null):
+		_apagar_pasta(pasta)
+		_blocos_terminados += 1
+		return
+
+	# Na aba. O desfazer do editor chama _aplicar com o que havia antes.
+	var painel := Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	root.add_child(painel)
+	painel.ao_abrir()
+	painel.sortear_com(1)
+	var antes_de_salvar := {"documento": painel._documento, "receita": painel.receita.para_dicionario()}
+	painel.salvar_receita(pasta.path_join("nova.npc.json"))
+	var id_da_nova: String = painel.receita.id
+	painel._aplicar(antes_de_salvar)
+	_ok(not id_da_nova.is_empty() and painel.receita.id == id_da_nova and not painel.tem_mudancas(),
+		"desfazer até antes de salvar não tira o id")
+	painel.abrir_receita(caminho)
+	_ok(painel.receita.id == id and not painel.tem_mudancas(), "abrir na aba")
+	painel.sortear_com(3)
+	painel.vestir("cabelo", "cabelo_f06")
+	_ok(painel.receita.id == id and painel.receita.modulos == r.modulos, "sortear e editar na aba mantêm id e módulos")
+	painel.salvar_receita(caminho)
+	_ok(ReceitaNpc.carregar(caminho).id == id, "salvar por cima")
+	painel.salvar_receita(pasta.path_join("copia.npc.json"))
+	var id_da_copia: String = painel.receita.id
+	_ok(id_da_copia != id and ReceitaNpc.carregar(caminho).id == id and not painel.tem_mudancas(), "salvar com outro nome faz outro NPC")
+	DirAccess.remove_absolute(pasta.path_join("copia.npc.json"))
+	painel.salvar_receita(pasta.path_join("outro_nome.npc.json"))
+	_ok(painel.receita.id == id_da_copia, "sem o arquivo antigo, é só mudança de nome")
+	var na_tela: Dictionary = painel.receita.para_dicionario()
+	na_tela.erase("id")
+	na_tela["ficha"]["nome"] = "Lia"
+	_escrever(pasta.path_join("outro_nome.npc.json"), JSON.stringify(na_tela))
+	painel.verificar_arquivo()
+	_ok(painel.receita.ficha["nome"] == "Lia" and painel.receita.id == id_da_copia and "sem o id" in painel._situacao.text,
+		"arquivo reescrito sem o id: a aba guarda e avisa")
+	painel.salvar_receita(pasta.path_join("outro_nome.npc.json"))
+	_ok(ReceitaNpc.carregar(pasta.path_join("outro_nome.npc.json")).id == id_da_copia, "e devolve ao salvar")
+	painel.alternar_favorito()
+	painel.sortear_com(4)
+	painel._lista_favoritos.item_activated.emit(0)
+	_ok(painel.receita.id.is_empty() and painel.receita.ficha["nome"] == "Lia", "do favorito vem outro NPC, sem id")
+	painel.salvar_receita(caminho)
+	_ok(painel.receita.id == id, "salvo por cima de um NPC que existe, continua sendo ele")
+	var v := Lote.new()
+	v.iniciar_variacoes(painel.receita, 3, 1)
+	var variacao := v.proximo()
+	_ok(variacao.id.is_empty() and variacao.modulos == painel.receita.modulos, "variação é outro NPC")
+
+	painel.nova_receita(bases[0])
+	_ok(painel.receita.id.is_empty() and painel.receita.modulos.is_empty(), "NPC novo")
+	painel.free()
+	_apagar_pasta(pasta)
+	_blocos_terminados += 1
+
+
+## O catálogo cresce e perde peças: semente antiga não muda, e peça que saiu ganha substituta. Usa um
+## catálogo inventado a partir do registro, sem precisar das peças; só a montagem precisa delas.
+func _testar_versoes_do_catalogo(bases: Array[PerfilDeBase]) -> void:
+	var pasta := _pasta_de_teste("versoes")
+	var do_plugin := VersoesCatalogo.new()
+	_ok(do_plugin.erro.is_empty() and do_plugin.atual() >= 1, "registro do plugin: " + do_plugin.erro)
+	var perfis := Configuracao.carregar_perfis_de_sorteio()
+	for base: PerfilDeBase in bases:
+		var instalado := _catalogo_de(base)
+		if instalado != null:
+			var no_registro := do_plugin._da_versao(base.id, 0).keys()
+			var na_pasta := instalado._pecas.keys()
+			no_registro.sort()
+			na_pasta.sort()
+			_ok(no_registro == na_pasta, "%s: peças fora do registro; rode ferramentas/godot/registrar_catalogo.gd" % base.id)
+			_ok(base.encaixes.size() > 0 and instalado.peca(na_pasta[0]).medidas["vertices"] > 0, "medidas lidas do catálogo")
+
+		var s := base.sexo
+		var original := CatalogoPecas.new(base, pasta, do_plugin)
+		var arquivo := pasta.path_join(base.id + ".json")
+		DirAccess.make_dir_recursive_absolute(pasta)
+		DirAccess.copy_absolute(VersoesCatalogo.ARQUIVO, arquivo)
+		var versoes := VersoesCatalogo.new(arquivo)
+		var v1 := versoes.atual()
+		var de_agora := func() -> Dictionary:
+			var tem := {}
+			for id: String in versoes._da_versao(base.id, 0):
+				tem[id] = versoes._pecas[base.id][id].duplicate(true)
+			return tem
+		_ok(versoes.registrar([{"base": base.id, "pecas": de_agora.call(), "fora": base.fora_do_sorteio}]).is_empty()
+			and versoes.atual() == v1, "nada mudou, nada é gravado")
+
+		# Cresce: uma peça nova em cada encaixe, também nas listas dos perfis, e um encaixe novo no meio.
+		var maior := base.duplicate(true) as PerfilDeBase
+		maior.encaixes = PackedStringArray(["cabelo", "chapeu"]) + base.encaixes.slice(1)
+		maior.sempre = base.sempre + PackedStringArray(["chapeu"])
+		maior.trajes.append({"encaixes": ["cima", "chapeu"], "peso": 5.0})
+		var pecas: Dictionary = de_agora.call()
+		var novas := PackedStringArray()
+		for encaixe: String in maior.encaixes:
+			for id: String in ["%s_%s00" % [encaixe, s], "%s_%s99" % [encaixe, s]]:
+				novas.append(id)
+				pecas[id] = {"encaixe": encaixe}
+		var maiores: Array[PerfilDeSorteio] = [null]
+		for perfil_npc: PerfilDeSorteio in perfis:
+			var p := perfil_npc.duplicate(true) as PerfilDeSorteio
+			for encaixe: String in p.pecas:
+				p.pecas[encaixe].append_array(Array(novas))
+			for traje: Dictionary in p.trajes:
+				for encaixe: String in traje["pecas"]:
+					traje["pecas"][encaixe].append_array(Array(novas))
+			maiores.append(p)
+		var resumo := versoes.registrar([{"base": base.id, "pecas": pecas, "fora": base.fora_do_sorteio}])
+		_ok(versoes.atual() == v1 + 1 and novas[0] in resumo, "peça nova vira versão nova: " + resumo.left(80))
+		versoes = VersoesCatalogo.new(arquivo)
+		var crescido := CatalogoPecas.new(maior, pasta, versoes)
+		var mudaram := 0
+		var usou_nova := 0
+		var antes: Array[Dictionary] = []
+		for i: int in maiores.size():
+			for semente: int in 60:
+				var velha := ReceitaNpc.new()
+				velha.usar_base(base)
+				velha.catalogo = v1
+				var a := Sorteador.sortear(velha, semente, original, null if i == 0 else perfis[i - 1]).para_dicionario()
+				antes.append(a)
+				mudaram += int(Sorteador.sortear(velha, semente, crescido, maiores[i]).para_dicionario() != a)
+				velha.catalogo = v1 + 1
+				var hoje: ReceitaNpc = Sorteador.sortear(velha, semente, crescido, maiores[i])
+				usou_nova += int(hoje.pecas.values().any(func(id: String) -> bool: return novas.has(id)))
+		_ok(mudaram == 0, "%s: semente antiga igual com o catálogo maior: %d mudaram em %d" % [base.id, mudaram, antes.size()])
+		_ok(usou_nova > antes.size() / 2, "%s: no catálogo novo as peças novas saem: %d" % [base.id, usou_nova])
+
+		# Perde peças: a semente antiga continua dando o mesmo id, e a nova não dá mais.
+		var comuns := Array(versoes.ids(base.id, "cima", v1)).filter(func(id: String) -> bool: return not base.fora_do_sorteio.has(id))
+		var saiu: String = comuns[0]
+		pecas.erase(saiu)
+		versoes.registrar([{"base": base.id, "pecas": pecas, "fora": base.fora_do_sorteio}])
+		versoes = VersoesCatalogo.new(arquivo)
+		var menor := CatalogoPecas.new(maior, pasta, versoes)
+		mudaram = 0
+		var ainda_sai := 0
+		var numero := 0
+		for i: int in maiores.size():
+			for semente: int in 60:
+				var velha := ReceitaNpc.new()
+				velha.usar_base(base)
+				velha.catalogo = v1
+				mudaram += int(Sorteador.sortear(velha, semente, menor, maiores[i]).para_dicionario() != antes[numero])
+				velha.catalogo = v1 + 2
+				ainda_sai += int(Sorteador.sortear(velha, semente, menor, maiores[i]).pecas.get("cima") == saiu)
+				numero += 1
+		_ok(mudaram == 0 and ainda_sai == 0, "%s: peça removida: %d mudaram, %d ainda saem" % [base.id, mudaram, ainda_sai])
+
+		# A substituta: mesmo encaixe, do sorteio, gravada, e em cadeia se ela também sair.
+		var instaladas: Array[String] = []
+		instaladas.assign(pecas.keys())
+		var troca := versoes.substituta(base.id, saiu, instaladas)
+		_ok(pecas.has(troca) and pecas[troca]["encaixe"] == "cima" and not base.fora_do_sorteio.has(troca),
+			"%s: no lugar de %s entra %s" % [base.id, saiu, troca])
+		pecas["cima_%s98" % s] = versoes._pecas[base.id][saiu].duplicate(true)
+		versoes.registrar([{"base": base.id, "pecas": pecas, "fora": base.fora_do_sorteio}])
+		instaladas.append("cima_%s98" % s)
+		_ok(versoes.substituta(base.id, saiu, instaladas) == troca, "peça nova mais parecida não troca a substituta já escolhida")
+		pecas.erase(troca)
+		instaladas.erase(troca)
+		versoes.registrar([{"base": base.id, "pecas": pecas, "fora": base.fora_do_sorteio}])
+		var segunda := versoes.substituta(base.id, saiu, instaladas)
+		_ok(segunda != troca and segunda == versoes.substituta(base.id, troca, instaladas) and pecas.has(segunda), "em cadeia: " + segunda)
+		_ok(versoes.substituta(base.id, "nunca_existiu", instaladas).is_empty(), "id que nunca existiu não ganha substituta")
+		_escrever(arquivo, "{ oi")
+		var quebrado := VersoesCatalogo.new(arquivo)
+		_ok(not quebrado.erro.is_empty() and quebrado.registrar([{"base": base.id, "pecas": pecas}]).is_empty()
+			and FileAccess.get_file_as_string(arquivo) == "{ oi", "registro ilegível não é gravado por cima")
+
+		# Na montagem, com as peças de verdade: some uma do catálogo.
+		if instalado == null:
+			continue
+		var r := ReceitaNpc.new()
+		r.usar_base(base)
+		r.vestir("cima", saiu, base)
+		r.vestir("baixo", "baixo_%s01" % s, base)
+		instalado._pecas.erase(saiu)
+		instalado._por_encaixe["cima"] = instalado.do_encaixe("cima").filter(func(p: CatalogoPecas.Peca) -> bool: return p.id != saiu)
+		var no_lugar := instalado.para_vestir("cima", saiu)
+		var montador := Montador.new(instalado)
+		while montador.preparar_um(r):
+			pass
+		var npc := montador.montar(r)
+		_ok(npc != null and no_lugar != null and montador._pecas.has(no_lugar.id) and montador.avisos.size() == 1
+			and saiu in montador.avisos[0] and no_lugar.id in montador.avisos[0], "aviso claro: %s" % montador.avisos)
+		_ok(r.pecas["cima"] == saiu, "a receita guarda o id original")
+		var com_a_outra := r.pecas.duplicate()
+		com_a_outra["cima"] = no_lugar.id
+		var direta: ReceitaNpc = ReceitaNpc.de_dicionario(r.para_dicionario())
+		direta.pecas = com_a_outra
+		var npc_b := montador.montar(direta)
+		var malhas := func(n: Node3D) -> Array:
+			return _esqueleto(n).get_children().map(func(no: Node) -> Mesh: return no.mesh if no is MeshInstance3D else null)
+		var das_pecas: Array = malhas.call(npc).filter(func(m: Mesh) -> bool: return malhas.call(npc_b).has(m))
+		_ok(montador.avisos.is_empty() and malhas.call(npc).size() == malhas.call(npc_b).size() and das_pecas.size() >= 2,
+			"veste a substituta como se fosse ela")
+		npc.free()
+		npc_b.free()
+	# O campo na receita e no DNA.
+	var r2 := ReceitaNpc.new()
+	r2.usar_base(bases[0])
+	var codigo_1 := Dna.codificar(r2, bases)
+	r2.catalogo = 3
+	_ok(Dna.decodificar(Dna.codificar(r2, bases), bases)["receita"].catalogo == 3 and Dna.decodificar(codigo_1, bases)["receita"].catalogo == 1,
+		"o DNA leva a versão do catálogo")
+	_ok(ReceitaNpc.de_dicionario({"base": "x", "catalogo": "a"}).avisos.size() == 1, "catálogo que não é número")
+	if _catalogo_de(bases[0]) != null:
+		_ok(Lote.new().gerar({"quantidade": 2, "catalogo": 1})[0].catalogo == 1, "lote com a versão pedida")
+	_apagar_pasta(pasta)
 	_blocos_terminados += 1
 
 

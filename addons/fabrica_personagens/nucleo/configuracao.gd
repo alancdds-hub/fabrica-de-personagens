@@ -10,14 +10,17 @@ const BancoDeFicha := preload("banco_de_ficha.gd")
 const PASTA_PERSONAGENS := "fabrica_personagens/pastas/personagens"
 const PASTA_RECEITAS := "fabrica_personagens/pastas/receitas"
 const PASTA_FOTOS := "fabrica_personagens/pastas/fotos"
+const PASTA_MODULOS := "fabrica_personagens/pastas/modulos"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PASTA_REGIOES := "res://addons/fabrica_personagens/regioes"
+const PASTA_MODULOS_DE_EXEMPLO := "res://addons/fabrica_personagens/modulos"
 const ARQUIVO_BANCO_DE_FICHA := "res://addons/fabrica_personagens/fichas/banco.tres"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
 	PASTA_RECEITAS: "res://receitas",
 	PASTA_FOTOS: "res://fotos_npcs",
+	PASTA_MODULOS: "res://modulos",
 }
 
 
@@ -43,6 +46,10 @@ static func pasta_receitas() -> String:
 
 static func pasta_fotos() -> String:
 	return str(ProjectSettings.get_setting(PASTA_FOTOS, PADROES[PASTA_FOTOS]))
+
+
+static func pasta_modulos() -> String:
+	return str(ProjectSettings.get_setting(PASTA_MODULOS, PADROES[PASTA_MODULOS]))
 
 
 static func carregar_bases() -> Array[PerfilDeBase]:

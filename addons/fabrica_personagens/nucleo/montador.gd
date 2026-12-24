@@ -72,8 +72,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		if not receita.pecas.has(encaixe):
 			continue
 		var id := receita.pecas[encaixe]
-		var info := catalogo.peca(id)
-		if info == null or info.encaixe != encaixe:
+		var info := catalogo.para_vestir(encaixe, id)
+		if info == null:
 			avisos.append("%s: a peça %s não existe nesta base" % [encaixe, id])
 			continue
 		var briga := ""
@@ -85,9 +85,12 @@ func montar(receita: ReceitaNpc) -> Node3D:
 			continue
 		var peca := _ler_peca(info)
 		if peca == null:
-			avisos.append("%s: não consegui abrir %s" % [encaixe, id])
+			avisos.append("%s: não consegui abrir %s" % [encaixe, info.id])
 			continue
 		_vestir(peca, encaixe, esqueleto, personagem, molas)
+		if info.id != id:
+			avisos.append("%s: a peça %s saiu do catálogo; no lugar vai %s (a receita continua guardando %s)" % [
+				encaixe, id, info.id, id])
 		vestidos.append(encaixe)
 		mascaras.append(info.caminho_mascara)
 		salto_mm = maxf(salto_mm, info.salto_mm)
@@ -111,9 +114,9 @@ func montar(receita: ReceitaNpc) -> Node3D:
 func preparar_um(receita: ReceitaNpc) -> bool:
 	if _corpo == null:
 		return _garantir_corpo()
-	for id: String in receita.pecas.values():
-		var info := catalogo.peca(id)
-		if info != null and not _pecas.has(id):
+	for encaixe: String in receita.pecas:
+		var info := catalogo.para_vestir(encaixe, receita.pecas[encaixe])
+		if info != null and not _pecas.has(info.id):
 			return _ler_peca(info) != null
 	return false
 

@@ -3,6 +3,8 @@ extends RefCounted
 ## Lista as peças de uma base, lendo o catalogo.json feito por ferramentas/blender/separar.py.
 
 const PerfilDeBase := preload("perfil_de_base.gd")
+const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
+const VersoesCatalogo := preload("versoes_catalogo.gd")
 
 
 class Peca:
@@ -15,17 +17,22 @@ class Peca:
 	## Quanto a sola levanta o personagem, em milímetros.
 	var salto_mm: float
 	var avisos: PackedStringArray
+	## O que serve para achar uma peça parecida (nucleo/versoes_catalogo.gd).
+	var medidas: Dictionary
 
 
 var perfil: PerfilDeBase
 var pasta: String
 var erro: String = ""
+## Que peças existiam em cada versão do catálogo.
+var versoes: VersoesCatalogo
 var _pecas: Dictionary[String, Peca] = {}
 var _por_encaixe: Dictionary[String, Array] = {}
 
 
-func _init(perfil_: PerfilDeBase, pasta_personagens: String) -> void:
+func _init(perfil_: PerfilDeBase, pasta_personagens: String, versoes_: VersoesCatalogo = null) -> void:
 	perfil = perfil_
+	versoes = versoes_ if versoes_ != null else VersoesCatalogo.do_plugin()
 	pasta = pasta_personagens.path_join(perfil.pasta)
 	recarregar()
 
@@ -58,6 +65,7 @@ func recarregar() -> void:
 		peca.caminho_mascara = pasta.path_join(perfil.formato_mascara.format(campos))
 		peca.salto_mm = float(item.get("salto_mm", 0.0))
 		peca.avisos = PackedStringArray(item.get("avisos", []))
+		peca.medidas = _medidas(item)
 		_pecas[nome] = peca
 		if not _por_encaixe.has(tipo):
 			_por_encaixe[tipo] = []
@@ -76,6 +84,61 @@ func do_encaixe(encaixe: String) -> Array[Peca]:
 	var lista: Array[Peca] = []
 	lista.assign(_por_encaixe.get(encaixe, []))
 	return lista
+
+
+## Os ids do encaixe na versão pedida do catálogo (0 = a de hoje), em ordem, instalados ou não. Base sem
+## registro: os instalados.
+func ids_da_versao(encaixe: String, versao: int) -> PackedStringArray:
+	if versoes.conhece_base(perfil.id):
+		return versoes.ids(perfil.id, encaixe, versao)
+	var ids := PackedStringArray()
+	for p: Peca in do_encaixe(encaixe):
+		ids.append(p.id)
+	ids.sort()
+	return ids
+
+
+## Encaixe que ainda não tinha peça nenhuma naquela versão não existia para o sorteio.
+func tem_encaixe(encaixe: String, versao: int) -> bool:
+	return not versoes.conhece_base(perfil.id) or not versoes.ids(perfil.id, encaixe, versao).is_empty()
+
+
+## A peça que veste este id: ela mesma ou, se saiu do catálogo, a substituta. Null se o id nunca existiu
+## nesta base ou não há o que pôr no lugar.
+func para_vestir(encaixe: String, id: String) -> Peca:
+	var p := peca(id)
+	if p == null:
+		var instaladas: Array[String] = []
+		instaladas.assign(_pecas.keys())
+		p = peca(versoes.substituta(perfil.id, id, instaladas, perfil.fora_do_sorteio))
+	return p if p != null and p.encaixe == encaixe else null
+
+
+## O que o registro de versões guarda desta base.
+func para_registro(perfis: Array[PerfilDeSorteio]) -> Dictionary:
+	var pecas := {}
+	for id: String in _pecas:
+		var dados := {"encaixe": _pecas[id].encaixe}
+		dados.merge(_pecas[id].medidas)
+		dados["perfis"] = []
+		for perfil_npc: PerfilDeSorteio in perfis:
+			if str(perfil_npc.pecas).contains('"%s"' % id) or str(perfil_npc.trajes).contains('"%s"' % id):
+				dados["perfis"].append(" ".join([perfil_npc.id, perfil_npc.classe]).strip_edges())
+		pecas[id] = dados
+	return {"base": perfil.id, "pecas": pecas, "fora": perfil.fora_do_sorteio}
+
+
+static func _medidas(item: Dictionary) -> Dictionary:
+	var vertices := 0
+	var materiais := {}
+	var malhas: Variant = item.get("malhas")
+	if malhas is Dictionary:
+		for malha: Variant in malhas.values():
+			vertices += int(malha.get("vertices", 0))
+			for material: Variant in malha.get("materiais", []):
+				materiais[str(material).trim_suffix(" (Instance)")] = true
+	return {"salto_mm": item.get("salto_mm", 0.0), "molas": int(item.get("molas", 0)),
+		"pele": item.get("pele_coberta_pct", 0.0), "vertices": vertices, "materiais": materiais.keys()}
 
 
 func total() -> int:

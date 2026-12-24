@@ -1,0 +1,1386 @@
+{
+	"formato": "fabrica_catalogo",
+	"formato_versao": 1,
+	"versoes": [
+		{
+			"numero": 1,
+			"data": "2026-12-24",
+			"novas": {
+				"vroid_feminino": [
+					"baixo_f01",
+					"baixo_f02",
+					"baixo_f03",
+					"baixo_f04",
+					"baixo_f05",
+					"baixo_f06",
+					"cabelo_f04",
+					"cabelo_f05",
+					"cabelo_f06",
+					"cabelo_f07",
+					"cabelo_f08",
+					"cabelo_f09",
+					"cabelo_f10",
+					"cabelo_f11",
+					"cabelo_f12",
+					"cabelo_f13",
+					"cabelo_f14",
+					"cabelo_f15",
+					"calcado_f01",
+					"calcado_f02",
+					"calcado_f03",
+					"calcado_f04",
+					"cima_f01",
+					"cima_f02",
+					"cima_f03",
+					"cima_f04",
+					"cima_f05",
+					"cima_f06",
+					"cima_f07",
+					"cima_f08",
+					"conjunto_f01",
+					"conjunto_f02",
+					"conjunto_f03",
+					"conjunto_f04",
+					"conjunto_f05",
+					"conjunto_f06",
+					"vestido_f01",
+					"vestido_f02",
+					"vestido_f03",
+					"vestido_f04",
+					"vestido_f05"
+				],
+				"vroid_masculino": [
+					"baixo_m01",
+					"baixo_m02",
+					"baixo_m03",
+					"baixo_m04",
+					"baixo_m05",
+					"baixo_m06",
+					"cabelo_m02",
+					"cabelo_m03",
+					"cabelo_m04",
+					"cabelo_m05",
+					"cabelo_m06",
+					"cabelo_m07",
+					"cabelo_m08",
+					"cabelo_m09",
+					"cabelo_m10",
+					"cabelo_m11",
+					"calcado_m01",
+					"calcado_m02",
+					"calcado_m03",
+					"calcado_m04",
+					"cima_m01",
+					"cima_m02",
+					"cima_m03",
+					"cima_m04",
+					"cima_m05",
+					"cima_m06",
+					"cima_m07",
+					"cima_m08",
+					"conjunto_m01",
+					"conjunto_m02",
+					"conjunto_m03",
+					"conjunto_m04",
+					"conjunto_m05",
+					"conjunto_m06",
+					"vestido_m01",
+					"vestido_m02",
+					"vestido_m03",
+					"vestido_m04",
+					"vestido_m05"
+				]
+			},
+			"removidas": {}
+		}
+	],
+	"pecas": {
+		"vroid_feminino": {
+			"baixo_f01": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 760,
+				"materiais": [
+					"N00_001_02_Bottoms_01_CLOTH"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro",
+					"heroi mago"
+				]
+			},
+			"baixo_f02": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 990,
+				"materiais": [
+					"N00_001_01_Bottoms_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro"
+				]
+			},
+			"baixo_f03": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1014,
+				"materiais": [
+					"N00_001_01_Bottoms_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao"
+				]
+			},
+			"baixo_f04": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 0.0,
+				"vertices": 789,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_002_03_Tops_01_CLOTH_04"
+				],
+				"perfis": [
+					"artesao",
+					"heroi arqueiro"
+				]
+			},
+			"baixo_f05": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 18,
+				"pele": 0.0,
+				"vertices": 637,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03"
+				],
+				"perfis": [
+					"nobre"
+				]
+			},
+			"baixo_f06": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 579,
+				"materiais": [
+					"N00_003_01_Bottoms_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"cabelo_f04": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 15,
+				"pele": 0.0,
+				"vertices": 14047,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda"
+				]
+			},
+			"cabelo_f05": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 15,
+				"pele": 0.0,
+				"vertices": 25494,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"nobre",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"cabelo_f06": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 12,
+				"pele": 0.0,
+				"vertices": 19390,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi sacerdote"
+				]
+			},
+			"cabelo_f07": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 16,
+				"pele": 0.0,
+				"vertices": 19601,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"guarda"
+				]
+			},
+			"cabelo_f08": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 20,
+				"pele": 0.0,
+				"vertices": 13720,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"artesao",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro"
+				]
+			},
+			"cabelo_f09": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 16,
+				"pele": 0.0,
+				"vertices": 11406,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"artesao",
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabelo_f10": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 13,
+				"pele": 0.0,
+				"vertices": 12220,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabelo_f11": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 9,
+				"pele": 0.0,
+				"vertices": 17820,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"cabelo_f12": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 14,
+				"pele": 0.0,
+				"vertices": 23014,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"heroi guerreiro",
+					"heroi arqueiro"
+				]
+			},
+			"cabelo_f13": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 16,
+				"pele": 0.0,
+				"vertices": 10817,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi mago"
+				]
+			},
+			"cabelo_f14": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 7,
+				"pele": 0.0,
+				"vertices": 12690,
+				"materiais": [
+					"N00_000_Hair_00_HAIR"
+				],
+				"perfis": [
+					"nobre",
+					"heroi arqueiro",
+					"heroi mago"
+				]
+			},
+			"cabelo_f15": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 8,
+				"pele": 0.0,
+				"vertices": 6667,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda",
+					"heroi sacerdote"
+				]
+			},
+			"calcado_f01": {
+				"encaixe": "calcado",
+				"salto_mm": 27.6,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 994,
+				"materiais": [
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"calcado_f02": {
+				"encaixe": "calcado",
+				"salto_mm": 30.2,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 706,
+				"materiais": [
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02"
+				],
+				"perfis": [
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi mago"
+				]
+			},
+			"calcado_f03": {
+				"encaixe": "calcado",
+				"salto_mm": 14.6,
+				"molas": 0,
+				"pele": 9.5,
+				"vertices": 536,
+				"materiais": [
+					"N00_001_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi sacerdote"
+				]
+			},
+			"calcado_f04": {
+				"encaixe": "calcado",
+				"salto_mm": 29.2,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 538,
+				"materiais": [
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"nobre"
+				]
+			},
+			"cima_f01": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 18,
+				"pele": 15.4,
+				"vertices": 1960,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH",
+					"N00_007_01_Tops_01_CLOTH_02"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi arqueiro"
+				]
+			},
+			"cima_f02": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 18,
+				"pele": 20.2,
+				"vertices": 1945,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03"
+				],
+				"perfis": [
+					"nobre"
+				]
+			},
+			"cima_f03": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 21.2,
+				"vertices": 1638,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"artesao",
+					"heroi sacerdote"
+				]
+			},
+			"cima_f04": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 22.5,
+				"vertices": 1938,
+				"materiais": [
+					"N00_007_02_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda",
+					"heroi guerreiro",
+					"heroi sacerdote"
+				]
+			},
+			"cima_f05": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 10,
+				"pele": 12.2,
+				"vertices": 700,
+				"materiais": [
+					"N00_004_01_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro",
+					"heroi arqueiro"
+				]
+			},
+			"cima_f06": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 21.7,
+				"vertices": 3095,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04"
+				],
+				"perfis": [
+					"nobre",
+					"guarda"
+				]
+			},
+			"cima_f07": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 30,
+				"pele": 18.2,
+				"vertices": 3127,
+				"materiais": [
+					"N00_007_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_03"
+				],
+				"perfis": [
+					"nobre",
+					"heroi mago"
+				]
+			},
+			"cima_f08": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 12,
+				"pele": 20.2,
+				"vertices": 2780,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02"
+				],
+				"perfis": [
+					"nobre"
+				]
+			},
+			"conjunto_f01": {
+				"encaixe": "conjunto",
+				"salto_mm": 26.0,
+				"molas": 12,
+				"pele": 88.2,
+				"vertices": 7525,
+				"materiais": [
+					"N00_010_01_Onepiece_00_CLOTH",
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"conjunto_f02": {
+				"encaixe": "conjunto",
+				"salto_mm": 18.8,
+				"molas": 24,
+				"pele": 21.7,
+				"vertices": 4513,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04",
+					"N00_001_02_Bottoms_01_CLOTH",
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"nobre",
+					"guarda"
+				]
+			},
+			"conjunto_f03": {
+				"encaixe": "conjunto",
+				"salto_mm": 28.7,
+				"molas": 24,
+				"pele": 31.9,
+				"vertices": 3850,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04",
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02",
+					"N00_008_01_Shoes_01_CLOTH_03"
+				],
+				"perfis": [
+					"heroi sacerdote"
+				]
+			},
+			"conjunto_f04": {
+				"encaixe": "conjunto",
+				"salto_mm": 30.2,
+				"molas": 24,
+				"pele": 4.5,
+				"vertices": 2352,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_010_01_Onepiece_00_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_002_03_Tops_01_CLOTH_04",
+					"N00_008_01_Shoes_01_CLOTH",
+					"N00_010_01_Onepiece_00_CLOTH_02"
+				],
+				"perfis": [
+					"heroi arqueiro"
+				]
+			},
+			"conjunto_f05": {
+				"encaixe": "conjunto",
+				"salto_mm": 23.4,
+				"molas": 30,
+				"pele": 26.5,
+				"vertices": 3462,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_001_02_Bottoms_01_CLOTH",
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"heroi mago"
+				]
+			},
+			"conjunto_f06": {
+				"encaixe": "conjunto",
+				"salto_mm": 24.7,
+				"molas": 30,
+				"pele": 18.2,
+				"vertices": 5283,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_03",
+					"N00_010_01_Onepiece_00_CLOTH",
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02"
+				],
+				"perfis": [
+					"heroi mago"
+				]
+			},
+			"vestido_f01": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 19.8,
+				"vertices": 1728,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_010_01_Onepiece_00_CLOTH",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_002_03_Tops_01_CLOTH_04"
+				],
+				"perfis": [
+					"campones",
+					"artesao"
+				]
+			},
+			"vestido_f02": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 5.3,
+				"vertices": 657,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"nobre"
+				]
+			},
+			"vestido_f03": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 22.3,
+				"vertices": 3026,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04"
+				],
+				"perfis": [
+					"heroi sacerdote"
+				]
+			},
+			"vestido_f04": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 30,
+				"pele": 17.0,
+				"vertices": 2876,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03"
+				],
+				"perfis": [
+					"nobre",
+					"heroi mago"
+				]
+			},
+			"vestido_f05": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 7.0,
+				"vertices": 668,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"heroi sacerdote"
+				]
+			}
+		},
+		"vroid_masculino": {
+			"baixo_m01": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 760,
+				"materiais": [
+					"N00_001_02_Bottoms_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"baixo_m02": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 990,
+				"materiais": [
+					"N00_001_01_Bottoms_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi mago"
+				]
+			},
+			"baixo_m03": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1014,
+				"materiais": [
+					"N00_001_01_Bottoms_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi arqueiro",
+					"heroi sacerdote"
+				]
+			},
+			"baixo_m04": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 0.0,
+				"vertices": 789,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_002_03_Tops_01_CLOTH_04"
+				],
+				"perfis": []
+			},
+			"baixo_m05": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 18,
+				"pele": 0.0,
+				"vertices": 637,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03"
+				],
+				"perfis": []
+			},
+			"baixo_m06": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 579,
+				"materiais": [
+					"N00_003_01_Bottoms_01_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabelo_m02": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 15,
+				"pele": 0.0,
+				"vertices": 14107,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda",
+					"heroi sacerdote"
+				]
+			},
+			"cabelo_m03": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 20,
+				"pele": 0.0,
+				"vertices": 13660,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro"
+				]
+			},
+			"cabelo_m04": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 16,
+				"pele": 0.0,
+				"vertices": 11406,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi mago"
+				]
+			},
+			"cabelo_m05": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 13,
+				"pele": 0.0,
+				"vertices": 12220,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"guarda",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"cabelo_m06": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 9,
+				"pele": 0.0,
+				"vertices": 17820,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": []
+			},
+			"cabelo_m07": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 15,
+				"pele": 0.0,
+				"vertices": 25494,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": [
+					"nobre",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"cabelo_m08": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 14,
+				"pele": 0.0,
+				"vertices": 23014,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": []
+			},
+			"cabelo_m09": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 16,
+				"pele": 0.0,
+				"vertices": 10817,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": []
+			},
+			"cabelo_m10": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 7,
+				"pele": 0.0,
+				"vertices": 12690,
+				"materiais": [
+					"N00_000_Hair_00_HAIR"
+				],
+				"perfis": []
+			},
+			"cabelo_m11": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 8,
+				"pele": 0.0,
+				"vertices": 6667,
+				"materiais": [
+					"N00_000_Hair_00_HAIR",
+					"N00_000_00_HairBack_00_HAIR"
+				],
+				"perfis": []
+			},
+			"calcado_m01": {
+				"encaixe": "calcado",
+				"salto_mm": 33.4,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 994,
+				"materiais": [
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi mago",
+					"heroi sacerdote"
+				]
+			},
+			"calcado_m02": {
+				"encaixe": "calcado",
+				"salto_mm": 36.6,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 706,
+				"materiais": [
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02"
+				],
+				"perfis": [
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi mago"
+				]
+			},
+			"calcado_m03": {
+				"encaixe": "calcado",
+				"salto_mm": 18.1,
+				"molas": 0,
+				"pele": 9.5,
+				"vertices": 536,
+				"materiais": [
+					"N00_001_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi sacerdote"
+				]
+			},
+			"calcado_m04": {
+				"encaixe": "calcado",
+				"salto_mm": 35.4,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 538,
+				"materiais": [
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": []
+			},
+			"cima_m01": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 18,
+				"pele": 15.4,
+				"vertices": 1960,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH",
+					"N00_007_01_Tops_01_CLOTH_02"
+				],
+				"perfis": []
+			},
+			"cima_m02": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 18,
+				"pele": 20.2,
+				"vertices": 1945,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03"
+				],
+				"perfis": []
+			},
+			"cima_m03": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 21.2,
+				"vertices": 1638,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi sacerdote"
+				]
+			},
+			"cima_m04": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 22.5,
+				"vertices": 1938,
+				"materiais": [
+					"N00_007_02_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi sacerdote"
+				]
+			},
+			"cima_m05": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 10,
+				"pele": 12.2,
+				"vertices": 700,
+				"materiais": [
+					"N00_004_01_Tops_01_CLOTH"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro",
+					"heroi arqueiro"
+				]
+			},
+			"cima_m06": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 21.7,
+				"vertices": 3095,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04"
+				],
+				"perfis": [
+					"nobre",
+					"guarda"
+				]
+			},
+			"cima_m07": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 30,
+				"pele": 18.2,
+				"vertices": 3127,
+				"materiais": [
+					"N00_007_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_03"
+				],
+				"perfis": [
+					"nobre",
+					"heroi mago"
+				]
+			},
+			"cima_m08": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 12,
+				"pele": 20.2,
+				"vertices": 2780,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02"
+				],
+				"perfis": [
+					"nobre"
+				]
+			},
+			"conjunto_m01": {
+				"encaixe": "conjunto",
+				"salto_mm": 31.8,
+				"molas": 12,
+				"pele": 88.2,
+				"vertices": 7525,
+				"materiais": [
+					"N00_010_01_Onepiece_00_CLOTH",
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"conjunto_m02": {
+				"encaixe": "conjunto",
+				"salto_mm": 22.7,
+				"molas": 24,
+				"pele": 21.7,
+				"vertices": 4513,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04",
+					"N00_001_02_Bottoms_01_CLOTH",
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": [
+					"nobre",
+					"guarda"
+				]
+			},
+			"conjunto_m03": {
+				"encaixe": "conjunto",
+				"salto_mm": 34.9,
+				"molas": 24,
+				"pele": 31.9,
+				"vertices": 3850,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04",
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02",
+					"N00_008_01_Shoes_01_CLOTH_03"
+				],
+				"perfis": [
+					"heroi sacerdote"
+				]
+			},
+			"conjunto_m04": {
+				"encaixe": "conjunto",
+				"salto_mm": 36.6,
+				"molas": 24,
+				"pele": 4.5,
+				"vertices": 2352,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_010_01_Onepiece_00_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_002_03_Tops_01_CLOTH_04",
+					"N00_008_01_Shoes_01_CLOTH",
+					"N00_010_01_Onepiece_00_CLOTH_02"
+				],
+				"perfis": []
+			},
+			"conjunto_m05": {
+				"encaixe": "conjunto",
+				"salto_mm": 28.1,
+				"molas": 30,
+				"pele": 26.5,
+				"vertices": 3462,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_001_02_Bottoms_01_CLOTH",
+					"N00_008_01_Shoes_01_CLOTH"
+				],
+				"perfis": []
+			},
+			"conjunto_m06": {
+				"encaixe": "conjunto",
+				"salto_mm": 30.1,
+				"molas": 30,
+				"pele": 18.2,
+				"vertices": 5283,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_02",
+					"N00_007_03_Tops_01_CLOTH_03",
+					"N00_010_01_Onepiece_00_CLOTH",
+					"N00_008_01_Shoes_01_CLOTH_01",
+					"N00_008_01_Shoes_01_CLOTH_02"
+				],
+				"perfis": [
+					"heroi mago"
+				]
+			},
+			"vestido_m01": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 19.8,
+				"vertices": 1728,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_010_01_Onepiece_00_CLOTH",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03",
+					"N00_002_03_Tops_01_CLOTH_04"
+				],
+				"perfis": []
+			},
+			"vestido_m02": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 5.3,
+				"vertices": 657,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH"
+				],
+				"perfis": []
+			},
+			"vestido_m03": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 24,
+				"pele": 22.3,
+				"vertices": 3026,
+				"materiais": [
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_007_01_Tops_01_CLOTH_03",
+					"N00_007_01_Tops_01_CLOTH_04"
+				],
+				"perfis": []
+			},
+			"vestido_m04": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 30,
+				"pele": 17.0,
+				"vertices": 2876,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_01",
+					"N00_007_01_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_02",
+					"N00_002_03_Tops_01_CLOTH_03"
+				],
+				"perfis": []
+			},
+			"vestido_m05": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 6,
+				"pele": 7.0,
+				"vertices": 668,
+				"materiais": [
+					"N00_002_03_Tops_01_CLOTH"
+				],
+				"perfis": []
+			}
+		}
+	}
+}

@@ -4,11 +4,15 @@ extends RefCounted
 ## Um arquivo .npc.json por personagem. Formato explicado em docs/RECEITA_NPC.md.
 
 const PerfilDeBase := preload("perfil_de_base.gd")
+const Dados := preload("dados.gd")
 
 const VERSAO := 1
 const EXTENSAO := "npc.json"
 const TIPOS: Array[String] = ["personagem", "monstro"]
 
+## Quem é este NPC, para sempre: editar, sortear de novo ou renomear o arquivo não muda. Vazio até a
+## receita ser salva pela primeira vez. É por ele que o jogo liga o NPC ao estado (nucleo/estado_npc.gd).
+var id: String = ""
 var tipo: String = "personagem"
 var fonte: String = ""
 var estilo: String = ""
@@ -16,6 +20,8 @@ var estilo: String = ""
 var base: String = ""
 var sexo: String = ""
 var semente: int = 0
+## Versão do catálogo em que a semente vale (nucleo/versoes_catalogo.gd). Receita sem o campo é da 1.
+var catalogo: int = 1
 var perfil: String = ""
 var classe: String = ""
 var regiao: String = ""
@@ -29,6 +35,8 @@ var decalques: Array = []
 var travas: PackedStringArray = []
 var ficha: Dictionary[String, String] = {"nome": "", "profissao": "", "frase": ""}
 var animacoes: PackedStringArray = []
+## id do módulo -> o que o NPC tem nele (nucleo/valores_modulos.gd). Módulo desconhecido fica como veio.
+var modulos: Dictionary = {}
 ## Campos que esta versão não conhece: voltam iguais para o arquivo.
 var desconhecidos: Dictionary = {}
 ## Problemas da última leitura. Vazio = tudo certo.
@@ -75,18 +83,37 @@ func travar(chave: String, ligada: bool) -> void:
 		travas.remove_at(i)
 
 
+## Um id que ninguém tem. Não usa a semente: dois NPCs iguais são dois NPCs.
+static func novo_id() -> String:
+	return "npc_" + Crypto.new().generate_random_bytes(8).hex_encode()
+
+
+## O id vira nome de arquivo no estado, por isso é simples e não pode ser curto como "con".
+static func id_valido(texto: String) -> bool:
+	return Dados.id_simples(texto, 8, 64, "_-")
+
+
+## O id gravado num arquivo de receita, ou "" se não houver.
+static func id_do_arquivo(caminho: String) -> String:
+	var lida: RefCounted = de_texto(FileAccess.get_file_as_string(caminho))["receita"] if FileAccess.file_exists(caminho) else null
+	return lida.id if lida != null else ""
+
+
 func para_dicionario() -> Dictionary:
 	var cores_texto := {}
 	for alvo: String in cores:
 		cores_texto[alvo] = "#" + cores[alvo].to_html(cores[alvo].a < 1.0)
-	var d := {
-		"versao": VERSAO,
+	var d := {"versao": VERSAO}
+	if not id.is_empty():
+		d["id"] = id
+	d.merge({
 		"tipo": tipo,
 		"fonte": fonte,
 		"estilo": estilo,
 		"base": base,
 		"sexo": sexo,
 		"semente": semente,
+		"catalogo": catalogo,
 		"perfil": perfil,
 		"classe": classe,
 		"regiao": regiao,
@@ -97,7 +124,9 @@ func para_dicionario() -> Dictionary:
 		"travas": Array(travas),
 		"ficha": ficha.duplicate(),
 		"animacoes": Array(animacoes),
-	}
+	})
+	if not modulos.is_empty():
+		d["modulos"] = modulos.duplicate(true)
 	d.merge(desconhecidos.duplicate(true))
 	return d
 
@@ -131,6 +160,16 @@ func _ler(d: Dictionary) -> void:
 	else:
 		avisos.append("semente: esperava número")
 
+	var valor_catalogo: Variant = d.get("catalogo", 1)
+	if (valor_catalogo is int or valor_catalogo is float) and valor_catalogo >= 1 and valor_catalogo <= 1000000:
+		catalogo = int(valor_catalogo)
+	else:
+		avisos.append("catalogo: esperava um número a partir de 1")
+	if d.get("id", "") is String and (d.get("id", "") == "" or id_valido(d["id"])):
+		id = d.get("id", "")
+	else:
+		avisos.append("id: esperava de 8 a 64 letras minúsculas sem acento, números, _ ou -; ao salvar, ganha outro")
+
 	var lidas: Dictionary = _pegar(d, "pecas", TYPE_DICTIONARY, {})
 	for encaixe: Variant in lidas:
 		if lidas[encaixe] is String and not lidas[encaixe].is_empty():
@@ -157,10 +196,11 @@ func _ler(d: Dictionary) -> void:
 		travas.append(str(item))
 	for item: Variant in _pegar(d, "animacoes", TYPE_ARRAY, []):
 		animacoes.append(str(item))
+	modulos = Dados.arrumar(_pegar(d, "modulos", TYPE_DICTIONARY, {}))
 
 	var conhecidos := para_dicionario()
 	for campo: Variant in d:
-		if not conhecidos.has(campo):
+		if not conhecidos.has(campo) and campo != "id" and not (campo == "modulos" and d[campo] in [null, {}]):
 			desconhecidos[campo] = d[campo]
 
 
@@ -173,22 +213,17 @@ func _pegar(d: Dictionary, campo: String, tipo_esperado: int, padrao: Variant) -
 	return padrao
 
 
-## Grava num arquivo temporário e só depois troca, para nunca deixar uma receita pela metade.
+## Sem id, a receita ganha um aqui: o do arquivo que está sendo trocado, se ele tiver, ou um novo.
 func salvar(caminho: String) -> Error:
-	var pasta := caminho.get_base_dir()
-	var err := DirAccess.make_dir_recursive_absolute(pasta)
+	var antes := id
+	if id.is_empty():
+		id = id_do_arquivo(caminho)
+	if id.is_empty():
+		id = novo_id()
+	var err := Dados.gravar(caminho, para_dicionario())
 	if err != OK:
-		return err
-	var temporario := caminho + ".novo"
-	var arquivo := FileAccess.open(temporario, FileAccess.WRITE)
-	if arquivo == null:
-		return FileAccess.get_open_error()
-	var gravou := arquivo.store_string(JSON.stringify(para_dicionario(), "\t", false) + "\n")
-	arquivo.close()
-	if not gravou:
-		DirAccess.remove_absolute(temporario)
-		return ERR_FILE_CANT_WRITE
-	return DirAccess.rename_absolute(temporario, caminho)
+		id = antes
+	return err
 
 
 ## Devolve null se o arquivo não existir ou não for uma receita.
@@ -203,9 +238,7 @@ static func carregar(caminho: String) -> RefCounted:
 
 ## {"receita", "erro"}: a receita escrita no texto, ou null e o porquê (JSON cortado, por exemplo).
 static func de_texto(texto: String) -> Dictionary:
-	var json := JSON.new()
-	if json.parse(texto) != OK:
-		return {"receita": null, "erro": "linha %d: %s" % [json.get_error_line() + 1, json.get_error_message()]}
-	if not json.data is Dictionary:
-		return {"receita": null, "erro": "não é uma receita"}
-	return {"receita": de_dicionario(json.data), "erro": ""}
+	var lido := Dados.de_texto(texto)
+	if lido["dados"] == null:
+		return {"receita": null, "erro": lido["erro"]}
+	return {"receita": de_dicionario(lido["dados"]), "erro": ""}

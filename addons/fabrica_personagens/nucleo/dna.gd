@@ -2,7 +2,8 @@
 extends RefCounted
 ## Código DNA: a receita num texto curto, para copiar e colar. Recria o mesmo NPC.
 ##
-## Vai tudo menos as travas, que são do momento da edição e não do personagem. Não depende do
+## Vai tudo menos as travas, que são do momento da edição e não do personagem, e o id: quem cola um
+## código faz outro NPC igual, que ganha o próprio id ao ser salvo. Não depende do
 ## catálogo: as peças vão pelo id, então peça nova não muda o que um código antigo recria.
 ##
 ## Formato: "DNA1-" + base64 (com - e _) de: versão, base, semente, perfil, classe, nome, peças,
@@ -22,6 +23,7 @@ const SEMENTE_MAXIMA := 4294967295
 
 static func codificar(receita: ReceitaNpc, bases: Array[PerfilDeBase]) -> String:
 	var d := receita.para_dicionario()
+	d.erase("id")
 	var padrao := _padrao(receita.base, bases)
 	var bytes := PackedByteArray([VERSAO])
 	var resto := {}
@@ -143,6 +145,7 @@ static func decodificar(codigo: String, bases: Array[PerfilDeBase]) -> Dictionar
 			d[campo].merge(resto[campo], true)
 		else:
 			d[campo] = resto[campo]
+	d.erase("id")
 	var receita: ReceitaNpc = ReceitaNpc.de_dicionario(d)
 	return {"receita": receita, "erro": ""}
 

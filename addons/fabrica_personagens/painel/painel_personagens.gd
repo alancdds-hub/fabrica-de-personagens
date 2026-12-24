@@ -25,6 +25,7 @@ const Regiao := preload("../nucleo/regiao.gd")
 const Ficha := preload("../nucleo/ficha.gd")
 const LotePainel := preload("lote_painel.gd")
 
+const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
 const TEXTO_LIVRE := "Livre (qualquer peça)"
 const TEXTO_SEM_REGIAO := "(sem região)"
@@ -169,8 +170,26 @@ func ao_abrir() -> void:
 	elif _bases.is_empty():
 		_dizer("Nenhuma base em %s" % Configuracao.PASTA_BASES)
 	else:
+		var mudou := _registrar_catalogo()
 		nova_receita(_bases[0])
 		_atualizar_listas()
+		if not mudou.is_empty():
+			_dizer(mudou)
+
+
+## Peças que entraram ou saíram desde a última vez viram uma versão nova do catálogo. Só no editor: teste
+## e linha de comando não gravam no plugin (para eles há ferramentas/godot/registrar_catalogo.gd).
+func _registrar_catalogo() -> String:
+	if not Engine.is_editor_hint():
+		return ""
+	var instaladas: Array[Dictionary] = []
+	for perfil: PerfilDeBase in _bases:
+		var catalogo := _montador(perfil).catalogo
+		if catalogo.erro.is_empty():
+			instaladas.append(catalogo.para_registro(_perfis_de_sorteio))
+	var versoes := _montador(_bases[0]).catalogo.versoes
+	var mudou := versoes.registrar(instaladas)
+	return versoes.erro if mudou.is_empty() else mudou
 
 
 func mostrar_quedas(relatorios: PackedStringArray, pasta: String) -> void:
@@ -186,6 +205,7 @@ func nova_receita(perfil: PerfilDeBase) -> void:
 		nova.perfil = receita.perfil
 		nova.classe = receita.classe
 		nova.regiao = receita.regiao
+	nova.catalogo = _montador(perfil).catalogo.versoes.atual()
 	_abrir_documento("Nova receita", nova, "")
 
 
@@ -205,8 +225,18 @@ func salvar_receita(caminho: String) -> void:
 	# O diálogo pode devolver "ana", "ana.json" ou "ana.npc.json".
 	if not caminho.ends_with("." + ReceitaNpc.EXTENSAO):
 		caminho = caminho.trim_suffix(".json").trim_suffix(".npc") + "." + ReceitaNpc.EXTENSAO
+	# O id é do NPC, não do arquivo. Salvar por cima de um NPC que já existe continua sendo ele; salvar com
+	# outro nome, com o arquivo antigo ainda lá, faz um NPC novo; sem o antigo, é só mudança de nome.
+	var id_antes := receita.id
+	var anterior: String = _documentos[_documento]["caminho"]
+	var do_destino := ReceitaNpc.id_do_arquivo(caminho)
+	if not do_destino.is_empty():
+		receita.id = do_destino
+	elif not anterior.is_empty() and anterior != caminho and ReceitaNpc.id_do_arquivo(anterior) == receita.id:
+		receita.id = ""
 	var err := receita.salvar(caminho)
 	if err != OK:
+		receita.id = id_antes
 		_dizer("Não consegui salvar %s: %s" % [caminho, error_string(err)])
 		return
 	_documentos[_documento]["caminho"] = caminho
@@ -238,6 +268,9 @@ func verificar_arquivo() -> void:
 		_dizer("%s mudou, mas está inválido ou pela metade (%s). Mantive o NPC atual" % [nome, porque])
 		return
 	var havia_mudancas := tem_mudancas()
+	if nova.id.is_empty() and not receita.id.is_empty():
+		nova.id = receita.id
+		nova.avisos.append("O arquivo ficou sem o id do NPC; salve para gravá-lo de volta")
 	var dados: Dictionary = nova.para_dicionario()
 	_marcar_no_disco(caminho, texto, dados)
 	if dados == receita.para_dicionario():
@@ -287,6 +320,8 @@ func _marcar_no_disco(caminho: String, texto: String, dados: Dictionary) -> void
 		if documento["caminho"] == caminho:
 			documento["texto"] = texto
 			documento["salvo"] = dados.duplicate(true)
+			documento["id"] = dados.get("id", "")
+	receita.id = _documentos[_documento]["id"]
 
 
 func _fechar_aviso_do_arquivo() -> void:
@@ -340,17 +375,22 @@ func tirar_cor(alvo: String) -> void:
 	_mudar("Cor original: " + alvo, nova)
 
 
-## Sorteia com uma semente nova.
+## Sorteia com uma semente nova, no catálogo de hoje.
 func sortear() -> void:
-	sortear_com(_sorte.randi())
+	if receita != null:
+		sortear_com(_sorte.randi(), _catalogo.versoes.atual())
 
 
-func sortear_com(semente: int) -> void:
+## Semente digitada vale no catálogo em que a receita foi feita, para uma semente antiga dar o mesmo NPC.
+func sortear_com(semente: int, versao: int = 0) -> void:
 	if receita == null or not _catalogo.erro.is_empty():
 		return
+	var modelo := _copia()
+	if versao > 0:
+		modelo.catalogo = versao
 	var perfil_npc := _perfil_de_sorteio(receita.perfil, receita.classe)
 	var regiao := _regiao(receita.regiao)
-	_mudar("Sortear", Sorteador.sortear(receita, semente, _catalogo, perfil_npc, regiao))
+	_mudar("Sortear", Sorteador.sortear(modelo, semente, _catalogo, perfil_npc, regiao))
 	_historico.adicionar(codigo_dna(), receita.para_dicionario())
 	_atualizar_listas()
 	if not _historico.erro.is_empty():
@@ -359,6 +399,9 @@ func sortear_com(semente: int) -> void:
 		_dizer("Não conheço o perfil \"%s\": sorteei livre" % receita.perfil)
 	if regiao == null and not receita.regiao.is_empty():
 		_dizer("Não conheço a região \"%s\": sorteei sem ela" % receita.regiao)
+	if receita.catalogo > _catalogo.versoes.atual():
+		_dizer("A receita é do catálogo %d e aqui só há até o %d: o sorteio pode sair diferente" % [
+			receita.catalogo, _catalogo.versoes.atual()])
 
 
 ## Só orienta os próximos sorteios; o NPC da tela não muda. Id vazio = livre.
@@ -468,10 +511,11 @@ func tirar_retrato() -> String:
 func tirar_folha(sementes: PackedInt64Array = PackedInt64Array()) -> String:
 	if not _pode_fotografar():
 		return ""
+	var modelo := _copia()
 	if sementes.is_empty():
+		modelo.catalogo = _catalogo.versoes.atual()
 		for i: int in FOTOS_DA_FOLHA:
 			sementes.append(_sorte.randi())
-	var modelo := _copia()
 	# Cada NPC da folha ganha nome e frase dele; a profissão travada continua valendo.
 	for campo: String in ["nome", "frase"]:
 		modelo.ficha[campo] = ""
@@ -606,18 +650,21 @@ func usar_lado(lado: int) -> void:
 
 
 ## NPC vindo do histórico, dos favoritos, do DNA ou da comparação: entra como um documento novo, ainda
-## não salvo. Ctrl+Z volta ao que estava.
+## não salvo, e outro NPC: perde o id. Salvo por cima do arquivo de onde veio, volta a ter o dele. Ctrl+Z
+## volta ao que estava.
 func _trazer_npc(acao: String, nova: ReceitaNpc) -> void:
 	var perfil := _perfil_de(nova.base)
 	if perfil == null:
 		_dizer("Esse NPC usa a base \"%s\", que não está instalada" % nova.base)
 		return
+	nova.id = receita.id
 	if receita.para_dicionario() == nova.para_dicionario():
 		return
+	nova.id = ""
 	var vazia := ReceitaNpc.new()
 	vazia.usar_base(perfil)
 	_documentos.append({"caminho": "", "salvo": vazia.para_dicionario(), "avisos": nova.avisos.duplicate(),
-		"texto": ""})
+		"texto": "", "id": ""})
 	_mudar(acao, nova, _documentos.size() - 1)
 
 
@@ -627,7 +674,7 @@ func _copia() -> ReceitaNpc:
 
 func _abrir_documento(acao: String, nova: ReceitaNpc, caminho: String, texto: String = "") -> void:
 	_documentos.append({"caminho": caminho, "salvo": nova.para_dicionario(), "avisos": nova.avisos.duplicate(),
-		"texto": texto})
+		"texto": texto, "id": nova.id})
 	_mudar(acao, nova, _documentos.size() - 1)
 
 
@@ -650,6 +697,8 @@ func _aplicar(estado: Dictionary) -> void:
 	var nova: ReceitaNpc = ReceitaNpc.de_dicionario(estado["receita"])
 	_documento = estado["documento"]
 	nova.avisos = PackedStringArray(_documentos[_documento]["avisos"])
+	# O id é do documento: desfazer até antes de salvar não tira o id que o NPC ganhou.
+	nova.id = _documentos[_documento]["id"]
 	var perfil := _perfil_de(nova.base)
 	var trocou_base := perfil != _perfil
 	var remontar := trocou_base or previa.personagem() == null or nova.pecas != receita.pecas
@@ -739,7 +788,7 @@ func _miniatura_do_npc(dados: Dictionary) -> Texture2D:
 	if perfil == null or not pecas is Dictionary:
 		return null
 	for encaixe: String in ["conjunto", "vestido", "cima", "cabelo"]:
-		var peca := _montador(perfil).catalogo.peca(str(pecas.get(encaixe, "")))
+		var peca := _montador(perfil).catalogo.para_vestir(encaixe, str(pecas.get(encaixe, "")))
 		if peca != null:
 			return _miniatura(peca, perfil)
 	return null
@@ -821,6 +870,7 @@ func _atualizar_controles() -> void:
 		caixa.tooltip_text = texto
 		_marcar_trava(_linhas_ficha[campo]["trava"], receita.travado(ReceitaNpc.trava_de_ficha(campo)))
 	_campo_semente.text = str(receita.semente)
+	_campo_semente.tooltip_text = "%s\nVale no catálogo %d, o deste NPC" % [DICA_DA_SEMENTE, receita.catalogo]
 	_campo_dna.text = codigo_dna()
 	_marcar_favorito()
 	_atualizar_rotulo_do_arquivo()
@@ -853,6 +903,8 @@ func _marcar(lista: OptionButton, id: String) -> void:
 			return
 	# Peça da receita que não existe no catálogo: o aviso da montagem explica.
 	lista.select(0)
+	if not id.is_empty():
+		lista.text = "%s (não está no catálogo)" % id
 
 
 func _marcar_trava(botao: Button, ligada: bool) -> void:
@@ -937,7 +989,7 @@ func _montar_coluna() -> void:
 	linha_semente.add_child(rotulo)
 	_campo_semente = LineEdit.new()
 	_campo_semente.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_campo_semente.tooltip_text = "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
+	_campo_semente.tooltip_text = DICA_DA_SEMENTE
 	_campo_semente.text_submitted.connect(_semente_digitada)
 	linha_semente.add_child(_campo_semente)
 	var botao_sortear := Button.new()
