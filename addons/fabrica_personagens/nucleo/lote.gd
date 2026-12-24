@@ -20,6 +20,8 @@ const CatalogoPecas := preload("catalogo_pecas.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const Sorteador := preload("sorteador.gd")
 const TravaCrianca := preload("trava_crianca.gd")
+const Familia := preload("familia.gd")
+const BibliotecaModulos := preload("biblioteca_modulos.gd")
 
 const QUANTIDADE_MAXIMA := 1000
 ## Sementes tentadas para achar um NPC que ainda não saiu, antes de dar o lote por esgotado.
@@ -68,7 +70,10 @@ func gerar(pedido: Dictionary) -> Array[ReceitaNpc]:
 ## "classe" (vazios = livre), "regiao" (vazio = sem), "modelo" (receita cujas travas valem: as de cor
 ## para todos, as de peça só para a mesma base), "catalogo" (versão do catálogo; sem ele, a de hoje),
 ## "idade" ("crianca" liga a trava de criança: sem perfil, só peça infantil; sem peça infantil no catálogo o
-## pedido é recusado)}. Só "quantidade" é obrigatório.
+## pedido é recusado), "pais" (duas receitas: em vez de sortear do zero, cada NPC é um filho deles, como em
+## nucleo/familia.gd; só a roupa, o perfil, a região, a ficha e as travas saem do sorteio normal),
+## "definicoes" (os módulos que o projeto tem, para o laço de família; sem eles, os da pasta de módulos)}.
+## Só "quantidade" é obrigatório.
 func iniciar(pedido: Dictionary) -> bool:
 	_trabalho = {}
 	_feitos = 0
@@ -91,6 +96,14 @@ func iniciar(pedido: Dictionary) -> bool:
 	if idade == TravaCrianca.IDADE and not id_perfil.is_empty():
 		erro = "Criança não usa perfil de sorteio"
 		return false
+	var pais: Array = pedido.get("pais", [])
+	if not pais.is_empty():
+		if pais.size() != 2 or not pais.all(func(pai: Variant) -> bool: return pai is ReceitaNpc):
+			erro = "Para ter filhos preciso de dois pais"
+			return false
+		if pais.any(func(pai: ReceitaNpc) -> bool: return pai.e_crianca()):
+			erro = "Criança não pode ser pai nem mãe"
+			return false
 	var sexos := {}  # sexo -> base
 	for base: PerfilDeBase in bases:
 		if not (sexo.is_empty() or base.sexo == sexo):
@@ -107,8 +120,11 @@ func iniciar(pedido: Dictionary) -> bool:
 	_rng.seed = clampi(int(pedido.get("semente", 0)), 0, Sorteador.SEMENTE_MAXIMA)
 	_pedidos = clampi(int(pedido.get("quantidade", 0)), 0, QUANTIDADE_MAXIMA)
 	var versao := int(pedido.get("catalogo", 0))
+	var definicoes: Array = pedido.get("definicoes", [])
+	if not pais.is_empty() and not pedido.has("definicoes"):
+		definicoes = BibliotecaModulos.new().modulos()
 	_trabalho = {"sexos": sexos.values(), "perfil": perfil_npc, "regiao": regiao, "modelo": modelo,
-		"idade": idade, "catalogo": versao if versao > 0 else catalogo(sexos.values()[0]).versoes.atual()}
+		"idade": idade, "pais": pais, "definicoes": definicoes, "catalogo": versao if versao > 0 else catalogo(sexos.values()[0]).versoes.atual()}
 	return true
 
 
@@ -277,7 +293,12 @@ func _sortear_um(base: PerfilDeBase) -> ReceitaNpc:
 	var vazia := _vazia(base, perfil_npc, regiao, _trabalho["modelo"])
 	var ha_nome_livre := _nomes_usados(base.sexo) < _quantos_nomes(base.sexo)
 	for tentativa: int in TENTATIVAS:
-		var npc: ReceitaNpc = Sorteador.sortear(vazia, _rng.randi(), catalogo(base), perfil_npc, regiao)
+		var npc: ReceitaNpc
+		if _trabalho["pais"].is_empty():
+			npc = Sorteador.sortear(vazia, _rng.randi(), catalogo(base), perfil_npc, regiao)
+		else:
+			npc = Familia.gerar(vazia, _trabalho["pais"], _rng.randi(), catalogo(base), bases, perfil_npc, regiao,
+				_trabalho["definicoes"])
 		if _vistos.has(assinatura(npc)):
 			continue
 		# Nome repetido só se evita enquanto for fácil: ele não pode impedir um NPC novo.

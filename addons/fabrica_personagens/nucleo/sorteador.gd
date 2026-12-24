@@ -190,6 +190,11 @@ static func _briga(perfil: PerfilDeBase, encaixe: String, outros: Array) -> bool
 	return false
 
 
+## Ids do encaixe que o sorteio pode usar para adulto (ou, com "infantil", para criança), na versão pedida.
+static func ids_do_sorteio(catalogo: CatalogoPecas, encaixe: String, versao: int, infantil: bool = false) -> PackedStringArray:
+	return _ids(catalogo, encaixe, versao, infantil)
+
+
 ## Ids que o sorteio pode usar, em ordem fixa para a semente não depender da ordem do catálogo.
 static func _ids(catalogo: CatalogoPecas, encaixe: String, versao: int, infantil: bool = false) -> PackedStringArray:
 	var ids := PackedStringArray()

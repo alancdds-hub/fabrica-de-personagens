@@ -13,6 +13,9 @@ const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd
 const Dna := preload("res://addons/fabrica_personagens/nucleo/dna.gd")
 const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
 const TravaCrianca := preload("res://addons/fabrica_personagens/nucleo/trava_crianca.gd")
+const Familia := preload("res://addons/fabrica_personagens/nucleo/familia.gd")
+const Parentesco := preload("res://addons/fabrica_personagens/nucleo/parentesco.gd")
+const BibliotecaModulos := preload("res://addons/fabrica_personagens/nucleo/biblioteca_modulos.gd")
 const Painel := preload("res://addons/fabrica_personagens/painel/painel_personagens.gd")
 
 ## Impressão digital de 1660 NPCs sorteados com o código de antes da A13 (200 sementes x 4 variantes x 2
@@ -21,7 +24,7 @@ const OURO_QUANTOS := 1660
 const OURO_HASH := "07b690fb8696112d95f9c7d5670ab4df"
 
 ## Quantos blocos rodar() termina; testar.gd confere.
-const BLOCOS := 4
+const BLOCOS := 6
 
 var total := 0
 var falhas := 0
@@ -66,6 +69,8 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 	_testar_receita_nova()
 	_testar_trava_de_crianca(bases)
 	await _testar_trava_na_tela(bases)
+	_testar_familia(bases)
+	_testar_familia_de_crianca(bases)
 
 
 ## Sorteio, DNA e lote de antes da A13 dão exatamente o mesmo de antes.
@@ -345,4 +350,310 @@ func _testar_trava_na_tela(bases: Array[PerfilDeBase]) -> void:
 	TravaCrianca.fingir_infantis(base.id, null)
 	painel.free()
 	apagar_pasta(pasta)
+	blocos += 1
+
+
+## Dois pais de bases diferentes, com cores bem distantes para dar para ver de onde veio cada uma.
+func _pais(bases: Array[PerfilDeBase], base_a: int = 0, base_b: int = 1) -> Array[ReceitaNpc]:
+	var pais: Array[ReceitaNpc] = []
+	var cores_a := {"pele": "#f7e3d4", "cabelo": "#221c1b", "olhos": "#4f86c6"}
+	var cores_b := {"pele": "#5f3d2b", "cabelo": "#f0ddab", "olhos": "#8a5a34"}
+	for i: int in 2:
+		var base := bases[[base_a, base_b][i]]
+		var cat := CatalogoPecas.new(base, Configuracao.pasta_personagens())
+		var vazia := ReceitaNpc.new()
+		vazia.usar_base(base)
+		var pai: ReceitaNpc = Sorteador.sortear(vazia, 100 + i, cat)
+		for alvo: String in (cores_a if i == 0 else cores_b):
+			pai.cores[alvo] = Color((cores_a if i == 0 else cores_b)[alvo])
+		pai.cores["sobrancelha"] = pai.cores["cabelo"]
+		pai.id = ["npc_aaaaaaaa", "npc_bbbbbbbb"][i]
+		pai.ficha["nome"] = ["Ana Souza", "Beto"][i]
+		pais.append(pai)
+	return pais
+
+
+func _vazia(base: PerfilDeBase, catalogo: CatalogoPecas) -> ReceitaNpc:
+	var vazia := ReceitaNpc.new()
+	vazia.usar_base(base)
+	vazia.catalogo = catalogo.versoes.atual()
+	return vazia
+
+
+func _dist(a: Color, b: Color) -> float:
+	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+
+
+## Distância da cor ao segmento entre as duas cores dos pais (0 = em cima da linha).
+func _distancia_da_linha(c: Color, a: Color, b: Color) -> float:
+	var va := Vector3(a.r, a.g, a.b)
+	var linha := Vector3(b.r, b.g, b.b) - va
+	var p := Vector3(c.r, c.g, c.b) - va
+	var t := clampf(p.dot(linha) / maxf(linha.length_squared(), 0.00001), 0.0, 1.0)
+	return (p - linha * t).length()
+
+
+func _testar_familia(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return catalogo_de(p) == null):
+		blocos += 1
+		return
+	var catalogos := {}
+	for base: PerfilDeBase in bases:
+		catalogos[base.id] = CatalogoPecas.new(base, Configuracao.pasta_personagens())
+	var definicoes := BibliotecaModulos.new().modulos()
+	var pais := _pais(bases)
+	var antes := [pais[0].para_dicionario(), pais[1].para_dicionario()]
+	var erradas: Array[String] = []
+	var perto := {"pele": [0, 0, 0], "cabelo": [0, 0, 0], "olhos": [0, 0, 0]}  # só um, só o outro, meio-termo
+	var cores_vistas := {}
+	var nomes := {}
+	for semente: int in 300:
+		var base := bases[semente % 2]
+		var cat: CatalogoPecas = catalogos[base.id]
+		var filho: ReceitaNpc = Familia.gerar(_vazia(base, cat), pais, semente, cat, bases, null, null, definicoes)
+		var igual: ReceitaNpc = Familia.gerar(_vazia(base, cat), pais, semente, cat, bases, null, null, definicoes)
+		if filho.para_dicionario() != igual.para_dicionario():
+			erradas.append("a semente %d não repete o filho" % semente)
+		for alvo: String in ["pele", "cabelo", "olhos"]:
+			var cor: Color = filho.cores[alvo]
+			var ca: Color = pais[0].cores[alvo]
+			var cb: Color = pais[1].cores[alvo]
+			if _distancia_da_linha(cor, ca, cb) > 0.15:
+				erradas.append("%s fora do caminho entre os pais na semente %d" % [alvo, semente])
+			var grupo := 0 if _dist(cor, ca) < 0.12 else 1 if _dist(cor, cb) < 0.12 else 2
+			perto[alvo][grupo] += 1
+		cores_vistas[filho.cores["pele"].to_html() + filho.cores["cabelo"].to_html()] = true
+		if filho.cores["sobrancelha"] != filho.cores["cabelo"]:
+			erradas.append("sobrancelha não acompanha o cabelo na semente %d" % semente)
+		if filho.base != base.id or filho.sexo != base.sexo or filho.e_crianca():
+			erradas.append("base ou idade errada na semente %d" % semente)
+		if not filho.pecas.has("cabelo") or catalogos[filho.base].peca(filho.pecas["cabelo"]) == null:
+			erradas.append("penteado que não existe na base do filho na semente %d: %s" % [semente, filho.pecas])
+		# Roupa não se herda: é a do sorteio normal, igual com quaisquer pais.
+		var normal: ReceitaNpc = Sorteador.sortear(_vazia(base, cat), semente, cat)
+		for encaixe: String in base.encaixes:
+			if encaixe != "cabelo" and normal.pecas.get(encaixe, "") != filho.pecas.get(encaixe, ""):
+				erradas.append("roupa diferente do sorteio normal (%s) na semente %d" % [encaixe, semente])
+		if filho.parentesco != {"pais": ["npc_aaaaaaaa", "npc_bbbbbbbb"]}:
+			erradas.append("parentesco: %s" % filho.parentesco)
+		var nome: String = filho.ficha["nome"]
+		nomes[nome] = true
+		if not (nome.ends_with(" Souza") and nome.split(" ").size() == 2):
+			erradas.append("sobrenome de um dos pais: %s" % nome)
+		if filho.ficha["profissao"].is_empty() or filho.ficha["frase"].is_empty():
+			erradas.append("ficha pela metade na semente %d" % semente)
+		if filho.id != "" or not filho.avisos.is_empty():
+			erradas.append("filho nasce sem id e sem avisos")
+	ok(erradas.is_empty(), "300 filhos: %d problemas, ex.: %s" % [erradas.size(), erradas.slice(0, 3)])
+	ok([pais[0].para_dicionario(), pais[1].para_dicionario()] == antes, "os pais não mudam")
+	for alvo: String in perto:
+		var g: Array = perto[alvo]
+		ok(g[0] >= 45 and g[1] >= 45 and g[2] >= 45, "%s: às vezes de um (%d), do outro (%d) e meio-termo (%d)" % [alvo, g[0], g[1], g[2]])
+	ok(cores_vistas.size() > 150, "irmãos parecidos, mas não iguais: %d combinações de pele e cabelo em 300" % cores_vistas.size())
+	ok(nomes.size() > 40, "nomes novos, não os dos pais: %d" % nomes.size())
+
+	# Mesma semente, outros pais, outra roupa dos pais: o filho muda só no que vem dos pais.
+	var outros := _pais(bases)
+	outros[0].pecas["cima"] = "cima_f01"
+	outros[0].ficha["nome"] = "Ana Souza"
+	var f1: ReceitaNpc = Familia.gerar(_vazia(bases[0], catalogos[bases[0].id]), pais, 9, catalogos[bases[0].id], bases)
+	var f2: ReceitaNpc = Familia.gerar(_vazia(bases[0], catalogos[bases[0].id]), outros, 9, catalogos[bases[0].id], bases)
+	ok(f1.para_dicionario() == f2.para_dicionario(), "a roupa dos pais não influi no filho")
+	ok(Familia.gerar(_vazia(bases[0], catalogos[bases[0].id]), pais, 9, catalogos[bases[0].id], bases).para_dicionario()
+		!= Familia.gerar(_vazia(bases[0], catalogos[bases[0].id]), pais, 10, catalogos[bases[0].id], bases).para_dicionario(),
+		"semente diferente, filho diferente")
+	var trocados: Array[ReceitaNpc] = [pais[1], pais[0]]
+	ok(Familia.gerar(_vazia(bases[0], catalogos[bases[0].id]), trocados, 9, catalogos[bases[0].id], bases).parentesco["pais"]
+		== ["npc_bbbbbbbb", "npc_aaaaaaaa"], "a ordem dos pais fica no parentesco")
+
+	# Sexo diferente do dos pais: o penteado vira o mais parecido da base do filho.
+	var cabelos_f := ["cabelo_f05", "cabelo_f08", "cabelo_f15", "cabelo_f11"]
+	var esperados_m := {"cabelo_f05": "cabelo_m07", "cabelo_f08": "cabelo_m03", "cabelo_f15": "cabelo_m05", "cabelo_f11": "cabelo_m02"}
+	for cabelo_f: String in cabelos_f:
+		var maes := _pais(bases, 0, 0)
+		maes[0].pecas["cabelo"] = cabelo_f
+		maes[1].pecas["cabelo"] = cabelo_f
+		var cat_m: CatalogoPecas = catalogos[bases[1].id]
+		var contagem := {}
+		for semente: int in 200:
+			var filho: ReceitaNpc = Familia.gerar(_vazia(bases[1], cat_m), maes, semente, cat_m, bases)
+			contagem[filho.pecas["cabelo"]] = int(contagem.get(filho.pecas["cabelo"], 0)) + 1
+		var parecido: String = esperados_m[cabelo_f]
+		ok(int(contagem.get(parecido, 0)) >= 120, "filho de %s ganha o parecido da base dele (%s): %s" % [cabelo_f, parecido, contagem])
+	# E ao contrário: pai com cabelo_m07 e filha mulher.
+	var homens := _pais(bases, 1, 1)
+	homens[0].pecas["cabelo"] = "cabelo_m07"
+	homens[1].pecas["cabelo"] = "cabelo_m07"
+	var cat_f: CatalogoPecas = catalogos[bases[0].id]
+	var f05 := 0
+	for semente: int in 200:
+		f05 += int(Familia.gerar(_vazia(bases[0], cat_f), homens, semente, cat_f, bases).pecas["cabelo"] == "cabelo_f05")
+	ok(f05 >= 120, "filha de pais com cabelo_m07 ganha o cabelo_f05 (%d de 200)" % f05)
+	# Mesma base: o penteado do pai, ele mesmo.
+	var mesmos := _pais(bases, 0, 0)
+	mesmos[0].pecas["cabelo"] = "cabelo_f05"
+	mesmos[1].pecas["cabelo"] = "cabelo_f12"
+	var iguais := 0
+	for semente: int in 200:
+		iguais += int(Familia.gerar(_vazia(bases[0], cat_f), mesmos, semente, cat_f, bases).pecas["cabelo"] in ["cabelo_f05", "cabelo_f12"])
+	ok(iguais >= 120, "na mesma base o filho herda o penteado de um dos pais (%d de 200)" % iguais)
+
+	# Travas valem sobre a herança.
+	var cat0: CatalogoPecas = catalogos[bases[0].id]
+	var travada := _vazia(bases[0], cat0)
+	travada.cores["pele"] = Color("#123456")
+	travada.travar("cor:pele", true)
+	travada.pecas["cabelo"] = "cabelo_f09"
+	travada.travar("cabelo", true)
+	travada.ficha["nome"] = "Nome Fixo"
+	travada.travar("ficha:nome", true)
+	var fixo := true
+	for semente: int in 40:
+		var filho := Familia.gerar(travada, pais, semente, cat0, bases)
+		fixo = fixo and filho.cores["pele"] == Color("#123456") and filho.pecas["cabelo"] == "cabelo_f09" and filho.ficha["nome"] == "Nome Fixo"
+	ok(fixo, "cor, penteado e nome travados continuam")
+	# Perfil e região valem para a roupa, como em qualquer adulto.
+	var guarda := Lote.new().perfil_de_sorteio("guarda", "")
+	var regiao := Lote.new().regiao_de("litoral")
+	var com_perfil := true
+	for semente: int in 40:
+		var vaz := _vazia(bases[0], cat0)
+		vaz.perfil = "guarda"
+		vaz.regiao = "litoral"
+		var filho := Familia.gerar(vaz, pais, semente, cat0, bases, guarda, regiao)
+		var normal := Sorteador.sortear(vaz, semente, cat0, guarda, regiao)
+		for encaixe: String in bases[0].encaixes:
+			if encaixe != "cabelo" and normal.pecas.get(encaixe, "") != filho.pecas.get(encaixe, ""):
+				com_perfil = false
+		com_perfil = com_perfil and filho.perfil == "guarda" and filho.regiao == "litoral"
+	ok(com_perfil, "a roupa do filho segue o perfil e a região")
+
+	# Ficha: sem sobrenome nos pais, sem sobrenome no filho; com só um deles, o dele.
+	var sem := _pais(bases)
+	sem[0].ficha["nome"] = "Ana"
+	var sem_filho := Familia.gerar(_vazia(bases[0], cat0), sem, 5, cat0, bases)
+	ok(not sem_filho.ficha["nome"].contains(" "), "pais sem sobrenome: filho sem sobrenome (%s)" % sem_filho.ficha["nome"])
+	var dois := _pais(bases)
+	dois[1].ficha["nome"] = "Beto Lima Neto"
+	var sobrenomes := {}
+	for semente: int in 60:
+		sobrenomes[Familia.gerar(_vazia(bases[0], cat0), dois, semente, cat0, bases).ficha["nome"].split(" ", false).slice(1)[0]] = true
+	ok(sobrenomes.has("Souza") and sobrenomes.has("Lima"), "o sobrenome vem às vezes de um e às vezes do outro: %s" % [sobrenomes.keys()])
+
+	# Módulos: o filho usa os dos pais e o campo "familia" recebe o laço, sem caso especial de módulo.
+	var com_vida := _pais(bases)
+	com_vida[0].modulos = {"vida": {"versao": 1, "campos": {"sonho": "Ver o mar"}}, "equipamento": {"versao": 1, "campos": {"botas": "couro"}}}
+	var menino: ReceitaNpc = Familia.gerar(_vazia(bases[1], catalogos[bases[1].id]), com_vida, 3, catalogos[bases[1].id], bases, null, null, definicoes)
+	var menina: ReceitaNpc = Familia.gerar(_vazia(bases[0], cat0), com_vida, 3, cat0, bases, null, null, definicoes)
+	ok(menino.modulos["vida"]["campos"] == {"familia": "Filho de Ana Souza e Beto"}
+		and menina.modulos["vida"]["campos"] == {"familia": "Filha de Ana Souza e Beto"}, "laço no campo família: %s" % [menino.modulos])
+	ok(menino.modulos["equipamento"]["campos"].is_empty(), "outro módulo dos pais vai vazio: %s" % [menino.modulos["equipamento"]])
+	ok(sem_filho.modulos.is_empty(), "sem módulo nos pais, o filho não tem módulo")
+	var sem_definicao := Familia.gerar(_vazia(bases[1], catalogos[bases[1].id]), com_vida, 3, catalogos[bases[1].id], bases)
+	ok(sem_definicao.modulos["vida"]["campos"].is_empty(), "sem a definição do módulo, só o módulo vazio")
+
+	# Formas: sem formas nos pais, nada inventado; com, herdadas e presas entre -1 e 1.
+	ok(menino.formas.is_empty() and sem_filho.formas.is_empty(), "pais sem formas: o filho fica sem formas")
+	var com_formas := _pais(bases)
+	com_formas[0].formas = {"largura_rosto": 0.8, "altura": -0.4, "so_da_mae": 1.0}
+	com_formas[1].formas = {"largura_rosto": -0.6, "altura": -0.2}
+	var vistas := {"mae": 0, "pai": 0, "meio": 0}
+	var formas_ok := true
+	for semente: int in 300:
+		var filho := Familia.gerar(_vazia(bases[0], cat0), com_formas, semente, cat0, bases)
+		var v: float = filho.formas["largura_rosto"]
+		vistas["mae" if absf(v - 0.8) < 0.1 else "pai" if absf(v + 0.6) < 0.1 else "meio"] += 1
+		formas_ok = formas_ok and filho.formas.size() == 3 and filho.formas["so_da_mae"] > 0.9 \
+			and filho.formas.values().all(func(x: float) -> bool: return x >= -1.0 and x <= 1.0) \
+			and filho.formas["altura"] >= -0.5 and filho.formas["altura"] <= -0.1
+	ok(formas_ok and vistas["mae"] > 45 and vistas["pai"] > 45 and vistas["meio"] > 45, "formas herdadas: %s" % vistas)
+
+	# Parentesco na pasta.
+	var pasta := pasta_de_teste("parentesco")
+	var mae := pais[0]
+	var pai := pais[1]
+	ok(mae.salvar(pasta.path_join("ana.npc.json")) == OK and pai.salvar(pasta.path_join("beto.npc.json")) == OK, "salvar os pais")
+	var lote_dos_filhos := Lote.new()
+	var filhos := lote_dos_filhos.gerar({"quantidade": 3, "semente": 1, "pais": [mae, pai], "definicoes": definicoes})
+	ok(filhos.size() == 3, "lote de filhos: %d (%s)" % [filhos.size(), lote_dos_filhos.erro])
+	var gravado := Lote.salvar(filhos, pasta)
+	ok(gravado["erro"] == "" and gravado["caminhos"].size() == 3, "salvar os filhos: %s" % gravado["erro"])
+	var ids := {}
+	for caminho: String in gravado["caminhos"]:
+		var lida: ReceitaNpc = ReceitaNpc.carregar(caminho)
+		ids[lida.id] = true
+		ok(lida.parentesco == {"pais": ["npc_aaaaaaaa", "npc_bbbbbbbb"]} and not lida.id.is_empty(), "o filho salvo guarda os pais e ganha id")
+	ok(ids.size() == 3, "cada filho com o seu id")
+	ok(Parentesco.filhos_na_pasta("npc_aaaaaaaa", pasta).size() == 3 and Parentesco.filhos_na_pasta("npc_bbbbbbbb", pasta).size() == 3
+		and Parentesco.filhos_na_pasta("npc_cccccccc", pasta).is_empty(), "achar os filhos pela pasta")
+	var um_filho: ReceitaNpc = ReceitaNpc.carregar(gravado["caminhos"][0])
+	var os_pais := Parentesco.pais_na_pasta(um_filho, pasta)
+	ok(os_pais.size() == 2 and (os_pais[0]["receita"] as ReceitaNpc).id == "npc_aaaaaaaa", "achar os pais pela pasta")
+	ok(Parentesco.irmaos_na_pasta(um_filho, pasta).size() == 2, "achar os irmãos pela pasta")
+	# O campo "filhos" escrito à mão também vale.
+	var madrinha: ReceitaNpc = ReceitaNpc.de_dicionario(pais[0].para_dicionario())
+	madrinha.id = "npc_dddddddd"
+	madrinha.parentesco = {"filhos": [um_filho.id]}
+	madrinha.salvar(pasta.path_join("madrinha.npc.json"))
+	ok(Parentesco.filhos_na_pasta("npc_dddddddd", pasta).size() == 1, "filhos listados à mão na receita do pai")
+	apagar_pasta(pasta)
+
+	# Lote de filhos: repete, 10 são os primeiros de 12, sem repetidos, pedidos errados recusados.
+	var dados := func(lista: Array[ReceitaNpc]) -> Array:
+		return lista.map(func(r: ReceitaNpc) -> Dictionary: return r.para_dicionario())
+	var pedido := {"quantidade": 30, "semente": 3, "pais": pais, "definicoes": definicoes, "perfil": "campones"}
+	var trinta := Lote.new().gerar(pedido)
+	var dez := pedido.duplicate()
+	dez["quantidade"] = 10
+	ok(trinta.size() == 30 and dados.call(Lote.new().gerar(pedido)) == dados.call(trinta), "a mesma semente repete os filhos")
+	ok(dados.call(Lote.new().gerar(dez)) == dados.call(trinta).slice(0, 10), "10 filhos são os primeiros de 30")
+	var assinaturas := {}
+	for f: ReceitaNpc in trinta:
+		assinaturas[Lote.assinatura(f)] = true
+	ok(assinaturas.size() == 30, "filhos sem repetidos: %d" % assinaturas.size())
+	ok(trinta.all(func(f: ReceitaNpc) -> bool: return f.perfil == "campones" and f.sexo == ["f", "m"][trinta.find(f) % 2]),
+		"o lote de filhos alterna o sexo e segue o perfil")
+	var so_um := Lote.new()
+	ok(so_um.gerar({"quantidade": 2, "pais": [pais[0]]}).is_empty() and not so_um.erro.is_empty(), "um pai só não basta: %s" % so_um.erro)
+	var pequeno := ReceitaNpc.de_dicionario(pais[0].para_dicionario())
+	pequeno.idade = "crianca"
+	var com_crianca := Lote.new()
+	ok(com_crianca.gerar({"quantidade": 2, "pais": [pais[0], pequeno]}).is_empty() and com_crianca.erro.contains("Criança"),
+		"criança não é pai nem mãe: %s" % com_crianca.erro)
+	var em_menino := Lote.new().gerar({"quantidade": 4, "semente": 1, "sexo": "m", "pais": pais})
+	ok(em_menino.size() == 4 and em_menino.all(func(f: ReceitaNpc) -> bool: return f.sexo == "m" and f.base == bases[1].id),
+		"filhos só do sexo pedido")
+	blocos += 1
+
+
+func _testar_familia_de_crianca(bases: Array[PerfilDeBase]) -> void:
+	if bases.any(func(p: PerfilDeBase) -> bool: return catalogo_de(p) == null):
+		blocos += 1
+		return
+	var pasta_real := Configuracao.pasta_personagens()
+	var pais := _pais(bases)
+	var recusa := Lote.new()
+	ok(recusa.gerar({"quantidade": 3, "pais": pais, "idade": "crianca"}).is_empty() and recusa.erro == TravaCrianca.EXPLICACAO,
+		"filho criança sem peça infantil é recusado com a explicação: %s" % recusa.erro)
+	var montado := _catalogos_com_infantis(bases, 3)
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, montado["pasta"])
+	var infantis: Dictionary = montado["ids"][bases[0].id].duplicate()
+	infantis.merge(montado["ids"][bases[1].id])
+	var erradas: Array[String] = []
+	var filhos := Lote.new().gerar({"quantidade": 40, "semente": 2, "pais": pais, "idade": "crianca"})
+	ok(filhos.size() == 40, "40 filhos crianças: %d" % filhos.size())
+	var cabelos := {}
+	for f: ReceitaNpc in filhos:
+		if not f.e_crianca() or not f.perfil.is_empty() or not f.formas.is_empty():
+			erradas.append("criança sem a trava: %s" % f.ficha["nome"])
+		for id: String in f.pecas.values():
+			if not infantis.has(id):
+				erradas.append("peça de adulto %s em %s" % [id, f.ficha["nome"]])
+		cabelos[f.pecas.get("cabelo", "")] = true
+		if not (f.cores.has("pele") and f.cores.has("cabelo") and f.cores.has("olhos") and f.cores.has("sobrancelha")) or f.parentesco.get("pais", []).size() != 2 or f.ficha["profissao"] != "":
+			erradas.append("cores, pais ou ofício de %s" % f.ficha["nome"])
+	ok(erradas.is_empty(), "filhos crianças: %d problemas, ex.: %s" % [erradas.size(), erradas.slice(0, 3)])
+	ok(cabelos.keys().all(func(id: String) -> bool: return id == "" or infantis.has(id)), "penteado de criança só infantil: %s" % [cabelos.keys()])
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
+	apagar_pasta(montado["pasta"])
 	blocos += 1

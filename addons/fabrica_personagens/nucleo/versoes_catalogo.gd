@@ -97,6 +97,36 @@ func substituta(base: String, id: String, instaladas: Array[String], fora: Packe
 	return _mais_parecida(base, id, instaladas, fora)
 
 
+## A peça de outra base (ou da mesma) que mais se parece com "id" no mesmo encaixe, entre as candidatas, ou ""
+## se não houver. Usada pelas famílias: o filho de outro sexo recebe, no lugar do penteado do pai ou da mãe,
+## o que mais se parece com ele na base dele. Compara o tamanho da malha, o balanço (molas) e os materiais;
+## o salto, a pele coberta e os perfis não contam, porque mudam de base para base. Peça fora do sorteio só
+## entra se a de origem também era fora (um camponês não ganha o penteado de festa por parecença).
+func parecida_em_outra_base(base_de: String, id: String, base_para: String, candidatas: Array[String],
+		fora_de: PackedStringArray = [], fora_para: PackedStringArray = []) -> String:
+	if not conhece_peca(base_de, id):
+		return ""
+	var original: Dictionary = _pecas[base_de][id]
+	var opcoes := candidatas.filter(func(outra: String) -> bool:
+		return (conhece_peca(base_para, outra) and _pecas[base_para][outra]["encaixe"] == original["encaixe"]
+			and (outra != id or base_de != base_para)))
+	if not fora_de.has(id):
+		var comuns := opcoes.filter(func(outra: String) -> bool: return not fora_para.has(outra))
+		opcoes = comuns if not comuns.is_empty() else opcoes
+	opcoes.sort()
+	var melhor := ""
+	var menor := INF
+	for outra: String in opcoes:
+		var outra_peca: Dictionary = _pecas[base_para][outra]
+		var d := absf(float(original.get("molas", 0)) - float(outra_peca.get("molas", 0))) / 30.0
+		d += absf(log(maxf(float(original.get("vertices", 0)), 1.0) / maxf(float(outra_peca.get("vertices", 0)), 1.0)))
+		d += 1.0 - _em_comum(original.get("materiais", []), outra_peca.get("materiais", []))
+		if d < menor:
+			menor = d
+			melhor = outra
+	return melhor
+
+
 ## Acrescenta uma versão se alguma peça entrou ou saiu das bases dadas. Cada item: {"base", "pecas": {id:
 ## {"encaixe", medidas}}, "fora": ids fora do sorteio}. Devolve o que mudou, ou "" se nada.
 func registrar(instaladas: Array[Dictionary]) -> String:
