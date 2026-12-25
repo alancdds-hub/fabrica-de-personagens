@@ -13,6 +13,8 @@ De onde vem cada arte que o plugin usa. **Nenhuma peça foi baixada nem gerada p
 | Desenhos das camadas e marcas (tatuagens, bordados, cicatriz, sujeira, remendo, curativo, faixas, guirlanda) | **Feitos por nós**: desenho vetorial escrito por `ferramentas/desenhos/gerar_desenhos.py` (rodar de novo dá o mesmo arquivo), em `addons/fabrica_personagens/desenhos/basicos.desenhos.json`. Os "sinais do clã" são inventados, não são de alfabeto nenhum | Sim |
 | PNG em `res://desenhos` | De quem os põe lá; o plugin não traz nenhum | Só com direito de uso da imagem |
 
+**Base própria (a partir da BP1).** Corpos, rostos, cabelos e roupas serão feitos por nós, do zero, por script, sem abrir arquivo do VRoid. Cada parte ganha uma linha na tabela acima quando existir; sem linha aqui, a parte não entra num NPC de entrega. Regras e teste: [PLANO_BASE_PROPRIA.md](PLANO_BASE_PROPRIA.md#6-como-provar-que-nada-foi-copiado).
+
 **Ressalva das peças nossas.** A malha é desenhada pelo molde e a textura é pintada por conta: nenhum vértice, triângulo, UV ou imagem do VRoid entra nelas. O corpo do VRoid é usado como manequim, e dele vêm três coisas:
 
 1. as **medidas** (contorno do corpo em cada altura), para a roupa servir;

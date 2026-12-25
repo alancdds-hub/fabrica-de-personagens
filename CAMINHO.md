@@ -10,7 +10,7 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 | 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Feito** — A10 a A13 feitas |
 | 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | **Feito** — A18.0, A15, A18, A16 e A19 feitas. Fila: [docs/FILA.md](docs/FILA.md) |
 | 4 | Decalques e encaixe de roupa (A20, A21) | A20 só na parte que não depende do rosto nem do UV do VRoid; o resto dela e a A21 esperam a base própria |
-| — | **Base própria e beta no Bosque** (BP0 a BP2, A22.0, A22, A22.1, A22.4): passa na frente, por decisão do dono em 25/12 | **Agora** — [decisão](#decisão-do-dono-em-2512-base-própria) |
+| — | **Base própria e beta no Bosque** (BP0 a BP2, A22.0, A22, A22.1, A22.4, A22.2): passa na frente, por decisão do dono em 25/12 | **Agora** — plano feito (BP0), próxima BP1.1. [Decisão](#decisão-do-dono-em-2512-base-própria), [plano](docs/PLANO_BASE_PROPRIA.md) e [ordem até o beta](#ordem-até-o-beta) |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
 | 6 | Qualidade gráfica, do máximo ao baixo (A31, A32) | |
 | 7 | Monstros (Bloco B) | |
@@ -191,20 +191,39 @@ Corpo feminino e masculino, rosto, olhos, cabelos, roupas e corpo infantil **nos
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| BP0 | **Plano da base própria:** comparar os caminhos possíveis, dizer o que do sistema pronto continua valendo e a ordem mais curta e segura até o beta no Bosque | nova | Claude Code VS Code | **Opus extra alto** |
-| BP1 | **Primeira entrega: uma mulher e um homem nossos**, com fotos, para o Alan aprovar o visual. A base já nasce com formas de **adulto** com diferença visível: busto, bumbum e pernas (grande, pequeno, grosso, fino), altura, peso, bonito ou feio. O resto dos modelos só depois da aprovação | nova | Claude Code VS Code + **Alan aprova** | **Opus alto** |
-| BP2 | Resto da base: mais rostos, olhos, cabelos e roupas, e o corpo infantil próprio (só roupa infantil comum, sem perfis nem formas de adulto, como já é). Etapas definidas no plano da BP0 | nova | Claude Code VS Code | **Opus alto** |
+| BP0 ☑ | **Plano da base própria:** [docs/PLANO_BASE_PROPRIA.md](docs/PLANO_BASE_PROPRIA.md). Caminho: **tudo nosso, do zero, por script no Blender**, sem baixar nem instalar nada; testado em rascunho (`fotos_npcs/bp0_*.png`). Plano B, só para corpo e mãos: modelo CC0 da Quaternius, já no PC, depois de 3 rodadas sem passar nos critérios de foto | nova | Claude Code VS Code | **Opus extra alto** |
+| BP1.1 | **Rosto, olhos e cabelo** de uma mulher e um homem: malha fixa, sombra limpa conferida no Godot antes de tudo, 20 formas de expressão, traços do bonito ao feio, 3 cabelos. Critérios e fotos na [seção 5 do plano](docs/PLANO_BASE_PROPRIA.md#5-bp1-a-menor-entrega-que-prova-tudo) | BP0 | Claude Code VS Code | **Opus alto** |
+| BP1.2 | **Corpo, mãos, esqueleto, pesos, formas de adulto** (busto, bumbum, quadril, pernas, cintura, peso, músculos, altura) e uma roupa de vila de cada, com as formas pela mesma conta do corpo. Sempre vestidos. Aqui fica o ponto de troca para o plano B | BP1.1 | Claude Code VS Code | **Opus alto** |
+| BP1.3 | **Ligar no plugin:** bases `propria_feminino` e `propria_masculino`, expressões escritas com as nossas formas, sombra pela cor da pele, camadas com uma região por perna, catálogo 10; folha de entrega com a comparação que mostra que não é cópia; gerar tudo de novo sem a pasta do VRoid. **Avisar o Alan e esperar a aprovação do visual** | BP1.2 | Claude Code VS Code + **Alan aprova** | **Opus alto** |
+| BP2.1 | O que o Alan pedir nas fotos; 5 feições e 4 olhos por sexo | **aprovação** | Claude Code VS Code | **Opus alto** |
+| BP2.2 | Cabelos: chegar a 6 por sexo, que aceitem capuz e chapéu | BP2.1 | Claude Code VS Code | **Opus alto** |
+| BP2.3 | Recosturar as nossas 24 peças (51 a 55) no corpo novo, com o mesmo número e menos triângulos | BP2.1 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| BP2.4 | Roupas novas do povo: saia longa, vestido de vila, casaco de comerciante, sapato, faixa e avental feminino | BP2.3 | Claude Code VS Code | **Opus alto** |
+| BP2.5 | Perfis, paletas, trajes conferidos por foto, catálogo 11 e lote de 60 moradores sem dois parecidos. **Fecha o conteúdo do beta** | BP2.4 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| BP2.6 | *Depois do beta.* **Corpo infantil próprio**, um só, neutro, só com roupa infantil comum, sem perfis nem formas de adulto, como já é; as 23 roupas infantis recosturadas; a trava inteira passa antes de ligar a opção | BP2.3 | Claude Code VS Code | **Opus alto** |
+| BP2.7 | *Depois do beta.* Conversor de receita antiga; testes passam a usar a base própria | BP2.5 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| BP2.8 | *Depois do beta.* Mais rostos e cabelos, e as roupas que faltam aos perfis (tabela do andar 3) | BP2.5 | Claude Code VS Code | **Opus alto** |
+
+### Ordem até o beta
+
+1. **BP1.1, BP1.2 e BP1.3.** Avisar o Alan.
+2. Enquanto ele olha: **A22.0, A22, A22.1 e A22.4**. Se ainda faltar a aprovação, adiantar A22.2 e A22.3.
+3. Com a aprovação: **BP2.1 a BP2.5**.
+4. **A22.2**, o guia curto para o jogo.
+5. **Parar e pedir o ok do Alan para a A24.** Com ele: 2 ou 3 NPCs numa vila do Bosque, e depois a cidade.
+
+**Depois do beta**, nesta ordem: BP2.6, A20 parte 2, A21, A22.3, BP2.7, BP2.8, A31, A32 e o resto. **Exceção:** se na A22.4 as 60 cópias ficarem abaixo de 60 FPS na RTX 2060, a A31 sobe para antes da A24.
 
 ## Andar 5 — NPC pronto para jogo ☐
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A22.0 | **Licença, revista em 25/12:** a pergunta sobre o VRoid montar modelos em tempo real caiu, porque nada dele será usado e o jogo não terá montador. Fica: conferir que a base própria não herda nada do VRoid (malha, UV, textura, peso) e que a origem de cada parte está em `docs/ORIGEM_ASSETS.md`, com um teste que barra peça do VRoid num NPC assado de entrega | nova | Claude Code VS Code | **Opus alto** |
-| A22 | Assar NPC: cena que roda sem o plugin + receita. **Trocar só a roupa ou a arma**, mantendo rosto e cabelo. **NPC novo durante o jogo** sai do estoque já montado, sem editor e sem travar: o jogo não monta peças | F3.8 | Claude Code VS Code | **Opus alto** |
+| A22.0 | **Licença, revista em 25/12:** a pergunta sobre o VRoid montar modelos em tempo real caiu, porque nada dele será usado e o jogo não terá montador. Fica: conferir que a base própria não herda nada do VRoid (malha, UV, textura, peso) e que a origem de cada parte está em `docs/ORIGEM_ASSETS.md`, com um teste que barra peça do VRoid num NPC assado de entrega (origem declarada, impressão digital e o "teste do teste": [seção 6 do plano](docs/PLANO_BASE_PROPRIA.md#6-como-provar-que-nada-foi-copiado)) | BP1.3 | Claude Code VS Code | **Opus alto** |
+| A22 | Assar NPC: cena que roda sem o plugin + receita. **Trocar só a roupa ou a arma**, mantendo rosto e cabelo. **NPC novo durante o jogo** sai do estoque já montado, sem editor e sem travar: o jogo não monta peças. O NPC longe da câmera para o balanço e o piscar e anima menos vezes por segundo; funções fixas para o jogo, para a A31 mudar por dentro; créditos do MToon e do importador (MIT) | F3.8 | Claude Code VS Code | **Opus alto** |
 | A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade**. **Pedido por descrição:** o Claude pede cada NPC **adulto** descrevendo a aparência (busto, bumbum e pernas grandes, pequenos, grossos ou finos; altura, peso, bonito ou feio), a roupa e a personalidade. Criança fica fora disso: só o corpo infantil próprio | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.2 | Guia curto de uso para os jogos | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.3 | Conferência automática de cada NPC assado, com foto e aviso de peça atravessando | nova | Claude Code VS Code | **Opus alto** |
-| A22.4 | **Prova:** 1 NPC assado rodando num projeto vazio de teste, fora dos jogos | nova | Claude Code VS Code | **Opus alto** |
+| A22.4 | **Prova:** 1 NPC assado, só com a base própria, rodando e andando num projeto vazio de teste, fora dos jogos; e a medição de 60 cópias na RTX 2060 | nova | Claude Code VS Code | **Opus alto** |
 
 ## Andar 6 — Qualidade gráfica ☐
 O original fica sempre guardado na maior qualidade, e os outros níveis saem dele. Assim o jogo roda em 4K numa placa forte e, com gráficos bem reduzidos, numa GTX 660.

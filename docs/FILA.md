@@ -4,10 +4,10 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada; A20, parte 1, entregue
+- **Fazendo agora:** nada; BP0 (plano da base própria) entregue: [PLANO_BASE_PROPRIA.md](PLANO_BASE_PROPRIA.md)
 - **Rumo novo (25/12):** nada do VRoid será usado; base própria e beta no Bosque passam na frente. Ver "Decisão do dono em 25/12" no CAMINHO
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba já não é em T (A19), e a folha de silhuetas continua com a pose própria de `testes/foto_silhuetas.gd`
-- **Próxima:** BP0
+- **Próxima:** BP1.1 (rosto, olhos e cabelo). A BP1 virou três sessões: BP1.1, BP1.2 e BP1.3
 
 ## Ordem
 
@@ -20,23 +20,33 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [x] **A16** sliders, peso e idades; parte 2, criança
 - [x] **A19** expressões, piscar, olhar, poses, retratos (Sonnet alto)
 - [x] **A20, parte 1** decalques e estado, sem depender do rosto nem do UV do VRoid (Opus alto)
-- [ ] **BP0** plano da base própria e da ordem até o beta (Opus extra alto)
-- [ ] **BP1** uma mulher e um homem nossos, com fotos (Opus alto). **Avisar o dono e esperar a aprovação do visual**; enquanto isso, seguir com as quatro abaixo
-- [ ] **A22.0** licença, revista (Opus alto)
+- [x] **BP0** plano da base própria e da ordem até o beta (Opus extra alto)
+- [ ] **BP1.1** rosto, olhos e cabelo de uma mulher e um homem nossos (Opus alto)
+- [ ] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto)
+- [ ] **BP1.3** ligar no plugin e folha de fotos (Opus alto). **Avisar o dono e esperar a aprovação do visual**; enquanto isso, seguir com as quatro abaixo
+- [ ] **A22.0** teste que barra o VRoid num NPC de entrega (Opus alto)
 - [ ] **A22** assar NPC (Opus alto)
 - [ ] **A22.1** pedido em uma linha e por descrição (Sonnet alto)
-- [ ] **A22.4** prova em projeto vazio, só com a base própria (Opus alto)
-- [ ] **BP2** resto da base própria, **só depois da aprovação das fotos** (Opus alto)
+- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
+- [ ] **BP2.1** feições e olhos, com o que o dono pedir, **só depois da aprovação das fotos** (Opus alto). Sem resposta ainda: adiantar A22.2 e A22.3
+- [ ] **BP2.2** cabelos (Opus alto)
+- [ ] **BP2.3** recosturar as nossas 24 peças (Sonnet alto)
+- [ ] **BP2.4** roupas novas do povo (Opus alto)
+- [ ] **BP2.5** perfis, trajes conferidos e lote de 60 moradores (Sonnet alto)
+- [ ] **A22.2** guia para os jogos (Sonnet alto)
+- **AQUI O BETA ESTÁ PRONTO DO NOSSO LADO: pedir ao dono o ok da A24.** Sem o ok, seguir com as de baixo
+- [ ] **BP2.6** corpo infantil próprio e roupas infantis (Opus alto)
 - [ ] **A20, parte 2** o que depende do rosto novo: rugas, barba, maquiagem, sardas (Opus alto)
 - [ ] **A21** encaixe de roupa, já na base própria (Opus alto)
-- [ ] **A22.2** guia para os jogos (Sonnet alto)
 - [ ] **A22.3** conferência automática (Opus alto)
+- [ ] **BP2.7** conversor de receita antiga (Sonnet alto)
+- [ ] **BP2.8** mais rostos, cabelos e roupas (Opus alto)
 - [ ] **A31** malhas juntas e atlas (Opus alto)
 - [ ] **A32** 4 níveis de qualidade (Opus extra alto)
 - [ ] **B1 a B7** monstros (Sonnet alto e Opus alto, conforme o CAMINHO)
 - [ ] **C1** animações prontas (Sonnet alto)
 - [ ] **A23** ajustes depois da aprovação (Opus médio)
-- **PARAR antes da A24**: ela mexe nos repositórios dos jogos.
+- **PARAR antes da A24** (só com o ok do dono): ela mexe nos repositórios dos jogos.
 
 ## Regras da fila
 
@@ -74,3 +84,4 @@ Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosq
 | A16 parte 2 | 25/12/2026 | **Criança.** `corpo_infantil.vrm` por base (`ferramentas/blender/infantil.py`: cabeça, pescoço, mãos, antebraços e canelas lisos, mais nada) e 23 peças de número 71 em diante (`costura.py --infantis`), catálogo **7**. Sem roupa completa `Montador.montar` devolve null. `nucleo/infancia.gd` vira criança e volta a adulto com as escolhas de cada idade em `guardado`. Trava com teste em: montador, prévia, comparação, retrato, lote, família, sorteio, troca de peça, receita lida, arquivo à mão e DNA (`testes/testar_crianca.gd`, 7 blocos). Sem janela: suíte inteira 29234 verificações, 0 falhas; sorteios dos catálogos 1 a 6 e famílias conferidos por impressão digital, idênticos. Editor real (cópia isolada): 40 conferências com Ctrl+Z e Ctrl+Y reais, 0 falhas. Folhas (fora do git): `fotos_npcs/familia_com_criancas_1_20261225_090608.png`, `familia_com_criancas_2_...` e `a16_crianca_a_idosa_f.png` e `_m.png`. Sobra pequena: de muito perto, o pescoço do menino encosta na gola (A21). **Para a A19:** o corpo infantil tem o mesmo esqueleto humanoide (sem os ossos do busto) e guarda as expressões do rosto, então pose e expressão servem; a pose usa ângulo de osso, nunca posição, porque os braços e as pernas são menores; o enquadramento do retrato tem de seguir a altura da cabeça (1,02 m); criança sem roupa completa não tem modelo (tratar o null). Dúvidas 12 a 14 em `DUVIDAS_DEV.md` |
 | A19 | 25/12/2026 | **Expressões, piscar, olhar, poses e retratos.** `nucleo/expressoes.gd` + `expressoes/basicas.expressoes.json` (8, dado), `nucleo/poses.gd` + `poses/basicas.poses.json` (7, dado), `nucleo/postura.gd` (sorteio pela etiqueta, catálogo **8**, números próprios), `execucao/rosto_vivo.gd` (o único arquivo que o jogo leva: piscar, olhar, expressão, lágrima), `painel/expressao_painel.gd` (aba) e `painel/retratos.gd`. Receita com `pose`, `expressao` e `expressao_forca` (só quando preenchidos; a pose é de cada idade, a expressão não). Sem janela: suíte inteira 33225 verificações, 0 falhas (`testes/testar_expressao.gd`, 7 blocos); sorteios e famílias dos catálogos 1 a 7 idênticos por impressão digital. Editor real (cópia isolada): 55 conferências com Ctrl+Z e Ctrl+Y, 0 falhas. Custo por NPC e quadro: parado 0,6 µs, piscando 8 µs, olhando 5 µs, expressão 14 µs (132 NPCs parados: 0,08 ms). Folhas (fora do git): `fotos_npcs/a19_expressoes.png` (8 expressões em homem, mulher, velho e criança), `a19_poses_pessoas.png`, `a19_poses_itens.png` e `a19_enquadramento.png`. **Para a A22:** `Retratos.gerar(estudio, montador, receita, Retratos.TODAS)` devolve id da expressão -> Image RGBA (precisa de tela e de `await`); `Retratos.salvar(...)` grava os PNGs; o jogo copia só `execucao/rosto_vivo.gd` e `basicas.expressoes.json`. `Poses.aplicar` exige o personagem na árvore. Pose e expressão são estado em jogo, não receita. Dúvidas 15 a 19 em `DUVIDAS_DEV.md`. Pendente: poses de braços cruzados e mão na cintura; textura de lágrima; manchas rosadas do rosto (A21) |
 | A20 parte 1 | 25/12/2026 | **Camadas e marcas.** Tatuagem e bordado na receita (`receita.decalques`); luto, festa, cicatriz, sujeira, desgaste, ferido e caído no estado (`marcas`). Núcleo: `nucleo/camadas.gd`, `desenhos.gd`, `sorteio_de_camadas.gd` (catálogo **9**, números próprios); aba **Camadas**; o jogo leva `execucao/marcas_vivas.gd` e `camadas.gdshaderinc`. Tudo o que é da base está em `bases/*.camadas.json`; 28 desenhos próprios por script (`ferramentas/desenhos/`); PNG da pessoa na pasta `desenhos` do projeto. Sem janela: suíte inteira 36231 verificações, 0 falhas; sorteios dos catálogos 1 a 8 idênticos. Editor real (cópia isolada): 9 conferências com arrasto, Ctrl+Z e Ctrl+Shift+Z, 0 falhas. Custo: pôr num NPC 4 a 5 ms; trocar uma marca 2 a 3 ms no jogo e ~14 ms num fio à parte; nada por quadro; ~5,3 MB de textura por parte com camada (1,3 MB em meia escala). Folhas (fora do git): `fotos_npcs/a20_camadas.png` e `a20_marcas.png`. **Fraco:** desenho na coxa estica (as duas pernas dividem a volta do tronco), bordado fino some de longe, sujeira no sapato manchada, curativo da criança quase não se vê. **Para a BP0/BP1:** repouso em T de frente para +Z, em metros, pés em y=0; ossos com nomes do humanoide do Godot; região própria para cada perna; nomes de material que digam pele ou roupa; um `*.camadas.json` da base; shader com `camadas.gdshaderinc` ou um adaptador. **Para a A22 e a A31:** manter o CUSTOM0 de cada malha e os metadados `camadas_mapa`, `camadas` e `encaixe` (`Camadas.preparar_para_o_jogo`) |
+| BP0 | 25/12/2026 | **Plano da base própria:** [PLANO_BASE_PROPRIA.md](PLANO_BASE_PROPRIA.md). Caminho recomendado: tudo do zero, por script no Blender, sem baixar nada. Testado em rascunho: cabeça anime, sombra limpa, expressões, variações e corpo vestido com formas por número (`fotos_npcs/bp0_cabeca_do_zero.png`, `bp0_cabeca_variacoes.png`, `bp0_corpo_do_zero.png`); esqueleto nosso exportado em VRM abriu no plugin com os mesmos eixos de repouso. **Para a BP1.1:** código do rascunho em `fotos_npcs/bp0_rascunho/` (fora do git; ponto de partida, com defeitos: topo do cabelo achatado, íris vazando no olho fechado, pescoço comprido); conferir a sombra **no Godot** antes de tudo; a malha é montada uma vez, no rosto neutro, e as formas só movem pontos; proporções decididas do zero em `medidas.py`; o gerador nunca abre arquivo do VRoid. Dúvidas 23 a 27 em `DUVIDAS_DEV.md` |
