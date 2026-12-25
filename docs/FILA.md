@@ -5,7 +5,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 ## Onde estamos
 
 - **Fazendo agora:** A18.0, parte 1 (roupas, encaixes e emblema); a parte 2 (perfis, etiquetas e silhueta) vem em outro subagente
-- **A18.0 parte 1, onde parou:** todas as roupas prontas e no catálogo 4, já nos trajes dos perfis. Pontos de encaixe na base e itens simples na prévia (armas, escudos, mochila, livro, lanterna, coroa), lidos do módulo Equipamento. Método das peças: `ferramentas/blender/costura.py`. A seguir: emblema de guilda, README do Blender e fotos finais
+- **A18.0 parte 1, onde parou:** **parte 1 completa**: roupas no catálogo 4 e nos trajes dos perfis, pontos de encaixe, itens simples do módulo Equipamento na prévia e emblema de guilda (receita, painel, DNA). Fotos em `fotos_npcs/a18_0_*.png`. Sobra para depois: modelos bonitos de arma, manoplas, bota de aço, bota baixa do arqueiro, túnica de mago feminina, avental feminino, vestido de festa, uniforme de pano do guarda (tabela do CAMINHO); a prévia da aba é em T, então espada e escudo aparecem de braços abertos até a A19. Para a parte 2: perfil novo com `ordem` maior que 8 (o teste dos perfis conta 8: ajustar), traje com `desde_catalogo: 4`, encaixes `cabeca` e `ombros` no traje para saírem no sorteio, sem `ombros_51` com `cima_51`; o sorteio não dá itens nem emblema; Chama e Maré têm os desenhos `chama` e `onda`
 - **Próxima:** A15
 
 ## Ordem

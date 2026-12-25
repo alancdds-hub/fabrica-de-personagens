@@ -125,6 +125,33 @@ godot --path . --script testes/foto_pele.gd -- C:\tmp\pele fm combinacoes marcar
 godot --path . --script testes/foto_pele.gd -- C:\tmp\pele fm pecas medir   # pixels a mais e a menos que no VRoid
 ```
 
+## 5. Fazer uma peça nova (A18.0)
+
+Roupa feita por nós, só com script (número de 51 a 99; origem em `docs/ORIGEM_ASSETS.md`). A peça é um conjunto
+de **grades** de pontos (tronco, manga, cinto, placa) em volta do corpo, que só serve de manequim: dá as medidas e
+os pesos dos ossos. A textura é pintada por conta, em metros: um galão de 1 cm tem 1 cm em qualquer parte.
+
+1. **Lista:** uma linha em `pecas_proprias.json` por corpo (`vestido_m51`, `vestido_f51`), com `rotulo`, `molde`
+   (`arquivo.funcao`) e `opcoes`. Peça igual com outras cores é só outra linha com outras `opcoes`.
+2. **Molde:** uma função em `bl_moldes_*.py` que recebe `(m, op)` e devolve `(grades, telas, lado)`. Comece por um
+   parecido: `tunica.habito` (peça longa), `camisa.*` (parte de cima com `Camisa`: mangas, colete, cinto, bolsa,
+   gola), `armadura.*` (placas e calça), `cabeca.*` (chapéu; diz também como o cabelo se ajeita). Escreva as medidas
+   em função da altura do corpo (`k = m.altura / 1.738`), para o mesmo molde servir a todos. `Grade.fixo` é para
+   metal, couro e palha, que não mudam com a cor da roupa.
+3. **Costurar:** `python ferramentas\blender\costura.py --so vestido_m51` faz a peça, a máscara da pele, a miniatura
+   e o `catalogo.json`.
+4. **Ver em pose**, com o NPC inteiro, e corrigir até ficar boa ao lado das do VRoid:
+   `godot --path . --script testes/foto_roupa.gd -- C:\tmp\a.png m "cabelo_m05+vestido_m51+calcado_m03:roupa=8fa6cc"`
+5. **Registrar** tudo de uma vez: `godot --headless --path . --script ferramentas/godot/registrar_catalogo.gd`.
+   A peça entra no `versoes.json`; no perfil, ponha-a num traje com `desde_catalogo`, para as sementes antigas não
+   mudarem. Confira com `testes/testar_roupas.gd`.
+
+O que costuma dar errado: pele aparecendo na gola (afaste o pano: `m.afastar`), saia que não abre no passo
+(`pesos_da_saia`), pano que estica na axila (`alisar_pesos`) e remendo que pisca no pano (`faixa_sobre` mais alta).
+
+**Roupa infantil (A16):** o mesmo caminho com o corpo de criança como manequim. O `costura.py` ainda não escreve
+`"infantil": true` no catálogo, e sem isso a trava não deixa a criança vestir a peça.
+
 ## Arquivos
 
 | Arquivo | Roda em | Faz |
@@ -135,6 +162,10 @@ godot --path . --script testes/foto_pele.gd -- C:\tmp\pele fm pecas medir   # pi
 | `bl_mascara.py` | Blender | calcula as máscaras (não usa o add-on VRM) |
 | `bl_separar.py` | Blender | separa uma lista de peças |
 | `bl_formas.py` | Blender | cria e copia formas |
+| `costura.py` + `pecas_proprias.json` | Python normal | faz as peças nossas da lista |
+| `bl_costura.py` | Blender | chama o molde, monta malha, textura e material, exporta |
+| `bl_molde.py`, `bl_pintura.py` | Blender | biblioteca: grades e pesos; tinta |
+| `bl_moldes_*.py` | Blender | os moldes: túnica, camisa, armadura, cabeça |
 | `bl_previa.py` | Blender | renderiza as folhas de prévia |
 | `bl_comum.py` | Blender | funções comuns |
 | `instalar_blender.ps1` | PowerShell | instala Blender + add-on VRM |

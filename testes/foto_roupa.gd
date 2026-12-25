@@ -2,9 +2,10 @@ extends SceneTree
 ## Folha de roupas em NPCs completos: braços soltos de frente, três-quartos e costas, andando de frente e de
 ## lado, e o rosto de perto. Precisa de tela.
 ##   godot --path . --script testes/foto_roupa.gd -- <saida.png> <f|m> <traje> [<traje>...]
+## Com equipamento ou emblema, as vistas mudam para mostrá-los.
 ## Traje: peças separadas por "+", e depois cores e equipamento, se quiser:
 ##   perfil:heroi guerreiro   (seis NPCs sorteados com este perfil, só de três-quartos)
-##   cabelo_m05+vestido_m51+calcado_m03:roupa=8fa6cc:cabelo=d9b36c:mao_direita=espada:emblema=lua
+##   cabelo_m05+vestido_m51+calcado_m03:roupa=8fa6cc:cabelo=d9b36c:mao_direita=espada:emblema=lua:lugar=costas
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -34,6 +35,10 @@ const VISTAS_COM_ITEM: Array[Array] = [
 	[SOLTO, 0.0, 0.5, 4.6], [SOLTO, 40.0, 0.5, 4.6], [SOLTO, 200.0, 0.5, 4.6],
 	[ERGUENDO, 25.0, 0.5, 4.6], [ERGUENDO, 90.0, 0.5, 4.6], [ERGUENDO, -30.0, 0.72, 1.9],
 ]
+const VISTAS_COM_EMBLEMA: Array[Array] = [
+	[SOLTO, 30.0, 0.55, 4.1], [SOLTO, 180.0, 0.55, 4.1], [ANDANDO, 35.0, 0.55, 4.1],
+	[SOLTO, 15.0, 0.78, 1.2], [SOLTO, 75.0, 0.8, 1.2], [ANDANDO, 170.0, 0.75, 1.5],
+]
 const VISTAS: Array[Array] = [
 	[SOLTO, 0.0, 0.55, 4.1], [SOLTO, 38.0, 0.55, 4.1], [SOLTO, 180.0, 0.55, 4.1],
 	[ANDANDO, 25.0, 0.55, 4.1], [ANDANDO, 90.0, 0.55, 4.1], [SOLTO, 18.0, 0.93, 1.45],
@@ -59,7 +64,8 @@ func _initialize() -> void:
 					fotos.append_array(await _fotografar(montador.montar(r), perfil, [VISTAS[1]]))
 			else:
 				var r := _receita(perfil, catalogo, args[i + 2])
-				fotos = await _fotografar(montador.montar(r), perfil, VISTAS if r.modulos.is_empty() else VISTAS_COM_ITEM)
+				fotos = await _fotografar(montador.montar(r), perfil, VISTAS_COM_ITEM if not r.modulos.is_empty() else (
+					VISTAS_COM_EMBLEMA if not r.emblema.is_empty() else VISTAS))
 			for aviso: String in montador.avisos:
 				print("AVISO ", aviso)
 			for j: int in fotos.size():
@@ -82,6 +88,8 @@ func _receita(perfil: PerfilDeBase, catalogo: CatalogoPecas, texto: String) -> R
 		var par := parte.split("=")
 		if perfil.alvos_de_cor.has(par[0]):
 			receita.cores[par[0]] = Color(par[1])
+		elif par[0] in ["emblema", "lugar", "cor_1", "cor_2"]:
+			receita.emblema["desenho" if par[0] == "emblema" else par[0]] = par[1]
 		else:
 			receita.modulos.get_or_add("equipamento", {"versao": 1, "campos": {}})["campos"][par[0]] = par[1]
 	return receita

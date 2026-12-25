@@ -1,6 +1,6 @@
 extends RefCounted
 ## Testes da A18.0: sementes antigas iguais, trajes por época do catálogo, as peças feitas por nós, os itens nos
-## pontos de encaixe.
+## pontos de encaixe e o emblema de guilda.
 ## Chamado pelo testar.gd, ou sozinho por testar_roupas.gd.
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
@@ -13,8 +13,10 @@ const CarregadorModelo := preload("res://addons/fabrica_personagens/nucleo/carre
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const AjusteCabelo := preload("res://addons/fabrica_personagens/nucleo/ajuste_cabelo.gd")
 const Itens := preload("res://addons/fabrica_personagens/nucleo/itens.gd")
+const Emblemas := preload("res://addons/fabrica_personagens/nucleo/emblemas.gd")
+const Dna := preload("res://addons/fabrica_personagens/nucleo/dna.gd")
 
-const BLOCOS := 4
+const BLOCOS := 5
 ## O que o catálogo 1 dava antes da A18.0 (200 sementes, livre + os 8 perfis de então), por base. Se isto
 ## mudar, o NPC salvo só com a semente vira outro: não troque o número, ache o que mudou.
 const RESUMO_DO_CATALOGO_1 := {
@@ -34,6 +36,7 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 	_testar_pecas_proprias(bases)
 	_testar_cabelo_no_chapeu(bases)
 	_testar_itens(bases)
+	_testar_emblemas(bases)
 
 
 func _ok(condicao: bool, texto: String) -> void:
@@ -245,3 +248,75 @@ static func _com_campos(de: ReceitaNpc, campos: Dictionary) -> ReceitaNpc:
 	var r: ReceitaNpc = ReceitaNpc.de_dicionario(de.para_dicionario())
 	r.modulos["equipamento"] = {"versao": 1, "campos": campos}
 	return r
+
+
+## Emblema: dado na receita (que sem ele fica igual a antes), desenho nas cores pedidas e remendo preso à roupa.
+func _testar_emblemas(bases: Array[PerfilDeBase]) -> void:
+	var emblemas := Emblemas.new()
+	_ok(emblemas.erros.is_empty() and emblemas.desenhos.size() >= 7, "emblemas lidos: %d %s" % [emblemas.desenhos.size(), emblemas.erros])
+	for id: String in emblemas.desenhos:
+		var figura := emblemas.imagem({"desenho": id, "cor_1": "#ff0000", "cor_2": "#0000ff"}, 64)
+		_ok(figura != null and figura.get_size() == Vector2i(64, 64) and figura.get_pixel(0, 63).a < 0.1, "%s: vira imagem" % id)
+		var vistas := {}
+		for i: int in 64 * 64 if figura != null else 0:
+			var c := figura.get_pixel(i % 64, i / 64)
+			if c.a > 0.99:
+				vistas[c.to_html(false)] = true
+		_ok(vistas.has("ff0000") and vistas.has("0000ff") and not vistas.has("000000"), "%s: nas duas cores pedidas" % id)
+	_ok(emblemas.achar("Árvore").get("id") == "arvore" and emblemas.achar("dragão").is_empty(), "acha pelo nome")
+	_ok(emblemas.cor({"desenho": "lua"}, "cor_2") == Color.html(emblemas.desenhos["lua"]["cor_2"]), "sem cor na receita, a do desenho")
+
+	for base: PerfilDeBase in bases:
+		_ok(base.lugares_de_emblema.has_all(["peito", "ombro", "costas"]), "%s: lugares do emblema" % base.id)
+		var r := ReceitaNpc.new()
+		r.usar_base(base)
+		_ok(not r.para_dicionario().has("emblema"), "sem emblema, o arquivo não ganha campo")
+		r.emblema = {"desenho": "lua", "lugar": "costas", "cor_1": "#102030"}
+		var volta: ReceitaNpc = ReceitaNpc.de_dicionario(r.para_dicionario())
+		_ok(volta.emblema == r.emblema and volta.avisos.is_empty() and volta.desconhecidos.is_empty(), "%s: ida e volta do emblema" % base.id)
+		var do_dna: ReceitaNpc = Dna.decodificar(Dna.codificar(r, bases), bases)["receita"]
+		_ok(do_dna != null and do_dna.emblema == r.emblema, "%s: o DNA leva o emblema" % base.id)
+		var estragada := r.para_dicionario()
+		estragada["emblema"] = "lua"
+		_ok(ReceitaNpc.de_dicionario(estragada).avisos.size() == 1, "%s: emblema fora do formato avisa" % base.id)
+		var catalogo := CatalogoPecas.new(base, Configuracao.pasta_personagens())
+		if catalogo.erro.is_empty() and CarregadorModelo.falta_importador().is_empty():
+			_testar_emblema_na_roupa(Montador.new(catalogo), base, r)
+	blocos += 1
+
+
+func _testar_emblema_na_roupa(montador: Montador, base: PerfilDeBase, r: ReceitaNpc) -> void:
+	montador.montar(r).free()
+	_ok(montador.avisos.size() == 1 and montador.avisos[0].contains("não há roupa"), "%s: sem roupa, avisa: %s" % [base.id, montador.avisos])
+	r.vestir("vestido", "vestido_%s51" % base.sexo, base)
+	for lugar: String in base.lugares_de_emblema:
+		r.emblema["lugar"] = lugar
+		var npc := montador.montar(r)
+		var no := npc.find_child("Emblema", true, false) as MeshInstance3D
+		_ok(no != null and montador.avisos.is_empty(), "%s: emblema em %s: %s" % [base.id, lugar, montador.avisos])
+		if no == null:
+			npc.free()
+			continue
+		var partes := no.mesh.surface_get_arrays(0)
+		var dados: Dictionary = base.lugares_de_emblema[lugar]
+		var normal := Vector3.ZERO
+		for n: Vector3 in partes[Mesh.ARRAY_NORMAL]:
+			normal += n
+		_ok(normal.normalized().dot(-dados["olhar"]) > 0.6, "%s: %s: virado para fora" % [base.id, lugar])
+		var pesos_certos := true
+		for i: int in range(0, partes[Mesh.ARRAY_WEIGHTS].size(), 4):
+			var soma: float = partes[Mesh.ARRAY_WEIGHTS][i] + partes[Mesh.ARRAY_WEIGHTS][i + 1] + partes[Mesh.ARRAY_WEIGHTS][i + 2] + partes[Mesh.ARRAY_WEIGHTS][i + 3]
+			pesos_certos = pesos_certos and absf(soma - 1.0) < 0.01
+		_ok(pesos_certos and no.skin != null and no.skin.get_bind_count() > 0, "%s: %s: anda com a roupa" % [base.id, lugar])
+		if lugar == base.lugares_de_emblema.keys()[0]:
+			var outra: ReceitaNpc = ReceitaNpc.de_dicionario(r.para_dicionario())
+			outra.emblema["cor_1"] = "#aabbcc"
+			var antes := no.material_override
+			montador.repintar(npc, outra)
+			_ok(not montador.muda(r, outra) and no.material_override != antes, "%s: trocar a cor só repinta" % base.id)
+			outra.emblema["lugar"] = "costas"
+			_ok(montador.muda(r, outra), "%s: trocar o lugar monta de novo" % base.id)
+		npc.free()
+	r.emblema = {"desenho": "dragão"}
+	montador.montar(r).free()
+	_ok(montador.avisos.size() == 1 and montador.avisos[0].contains("dragão"), "%s: desenho desconhecido avisa" % base.id)

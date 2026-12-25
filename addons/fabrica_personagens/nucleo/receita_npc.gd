@@ -44,6 +44,8 @@ var ficha: Dictionary[String, String] = {"nome": "", "profissao": "", "frase": "
 var animacoes: PackedStringArray = []
 ## id do módulo -> o que o NPC tem nele (nucleo/valores_modulos.gd). Módulo desconhecido fica como veio.
 var modulos: Dictionary = {}
+## Emblema na roupa: {"desenho", "lugar", "cor_1", "cor_2"} (nucleo/emblemas.gd). Fora do arquivo enquanto vazio.
+var emblema: Dictionary = {}
 ## Campos que esta versão não conhece: voltam iguais para o arquivo.
 var desconhecidos: Dictionary = {}
 ## Problemas da última leitura. Vazio = tudo certo.
@@ -164,6 +166,8 @@ func para_dicionario() -> Dictionary:
 		d["parentesco"] = parentesco.duplicate(true)
 	if not modulos.is_empty():
 		d["modulos"] = modulos.duplicate(true)
+	if not emblema.is_empty():
+		d["emblema"] = emblema.duplicate(true)
 	d.merge(desconhecidos.duplicate(true))
 	return d
 
@@ -234,13 +238,14 @@ func _ler(d: Dictionary) -> void:
 	for item: Variant in _pegar(d, "animacoes", TYPE_ARRAY, []):
 		animacoes.append(str(item))
 	modulos = Dados.arrumar(_pegar(d, "modulos", TYPE_DICTIONARY, {}))
+	emblema = Dados.arrumar(_pegar(d, "emblema", TYPE_DICTIONARY, {}))
 	_ler_parentesco(_pegar(d, "parentesco", TYPE_DICTIONARY, {}))
 	if e_crianca():
 		avisos.append_array(aplicar_trava_de_crianca(TravaCrianca.infantis_da_base(base)))
 
 	var conhecidos := para_dicionario()
 	for campo: Variant in d:
-		var vazio_conhecido: bool = campo in ["modulos", "parentesco"] and d[campo] in [null, {}]
+		var vazio_conhecido: bool = campo in ["modulos", "parentesco", "emblema"] and d[campo] in [null, {}]
 		if not conhecidos.has(campo) and campo not in ["id", "idade"] and not vazio_conhecido:
 			desconhecidos[campo] = d[campo]
 

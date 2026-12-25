@@ -159,7 +159,7 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | Arqueiro | traje de arqueiro (`cima_54`), capuz (`cabeca_51`), aljava (equipamento) | bota baixa que não atravesse a calça (A21) |
 | Mago | chapéu (`cabeca_52`), túnica longa (`vestido_m52`) | túnica longa feminina |
 | Sacerdote | hábito longo (`vestido_51`), capuz claro (`cabeca_55`) | nada |
-| Todos | pontos de encaixe; armas, escudos, mochila, livro, lanterna e coroa em formas simples | modelos bonitos de arma |
+| Todos | emblema de guilda (7 desenhos, 4 lugares); pontos de encaixe; armas, escudos, mochila, livro, lanterna e coroa em formas simples | modelos bonitos de arma |
 
 ## Andar 4 — Decalques e encaixe de roupa ☐
 

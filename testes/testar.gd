@@ -289,6 +289,18 @@ func _testar_painel(bases: Array[PerfilDeBase]) -> void:
 	painel.usar_lado(0)
 	_ok(npc.call() == guardado, "usar um NPC da outra base")
 
+	# Emblema: escolher, mudar de lugar e de cor, sortear por cima e tirar.
+	painel.mudar_emblema("desenho", "lua")
+	var emblema := func() -> MeshInstance3D: return painel.previa.personagem().find_child("Emblema", true, false)
+	_ok(emblema.call() != null and painel._lista_emblemas.text == "Lua" and not painel._lista_lugares.disabled, "emblema na prévia e na lista")
+	painel.mudar_emblema("cor_1", "#112233")
+	painel.mudar_emblema("lugar", "costas")
+	painel.sortear_com(15)
+	_ok(painel.receita.emblema == {"desenho": "lua", "cor_1": "#112233", "lugar": "costas"}
+		and painel._cores_do_emblema["cor_1"].color == Color("112233"), "sortear não troca o emblema: %s" % painel.receita.emblema)
+	painel.mudar_emblema("desenho", "")
+	_ok(emblema.call() == null and not npc.call().has("emblema") and painel._lista_lugares.disabled, "tirar o emblema")
+
 	# Ficha e região na aba.
 	painel.nova_receita(bases[0])
 	painel.escolher_regiao("litoral")

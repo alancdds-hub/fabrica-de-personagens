@@ -7,6 +7,7 @@ De onde vem cada arte que o plugin usa. **Nenhuma peça foi baixada nem gerada p
 | Corpos `Female Model`, `Male Model` e as peças com número até 50 (`cabelo_f04`, `cima_m01`...) | VRoid Studio, exportadas pelo Alan | Não: seguem a licença do VRoid (etapa A22.0) |
 | Peças com número de 51 em diante (`vestido_m51`...) | **Feitas por nós**, por script: `ferramentas/blender/costura.py`, lista em `pecas_proprias.json`, moldes em `bl_moldes_*.py` | Malha e textura, sim. Mas veja a ressalva abaixo |
 | Itens da prévia (espada, escudo, mochila, coroa...) | **Feitos por nós**: formas simples escritas em `addons/fabrica_personagens/itens/basicos.itens.json` e montadas na hora por `nucleo/itens.gd` | Sim |
+| Emblemas (lua, chama, onda, árvore, torre, estrela, martelo) | **Feitos por nós**: desenho vetorial em `addons/fabrica_personagens/emblemas/basicos.emblemas.json` | Sim |
 
 **Ressalva das peças nossas.** A malha é desenhada pelo molde e a textura é pintada por conta: nenhum vértice, triângulo, UV ou imagem do VRoid entra nelas. O corpo do VRoid é usado como manequim, e dele vêm três coisas:
 

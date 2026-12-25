@@ -86,6 +86,9 @@ extends Resource
 @export var campos_com_item: Dictionary = {}
 ## Ponto -> {osso do dedo: giro em graus}: como a mão se fecha quando segura alguma coisa.
 @export var dedos_ao_segurar: Dictionary = {}
+## Lugares do emblema de guilda, o primeiro é o de sempre: lugar -> {"nome", "centro" (metros, em repouso),
+## "olhar" (de onde se vê para o corpo), "acima", "tamanho" (lado, em metros)}.
+@export var lugares_de_emblema: Dictionary = {}
 
 
 func rotulo(encaixe: String) -> String:

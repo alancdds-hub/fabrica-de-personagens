@@ -13,6 +13,7 @@ const Pintor := preload("pintor.gd")
 const MascaraPele := preload("mascara_pele.gd")
 const AjusteCabelo := preload("ajuste_cabelo.gd")
 const Itens := preload("itens.gd")
+const Emblemas := preload("emblemas.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -32,6 +33,7 @@ var pintor: Pintor
 var mascara: MascaraPele
 var ajuste_cabelo: AjusteCabelo
 var itens: Itens
+var emblemas: Emblemas
 ## Acima de zero, as peças são lidas com as texturas reduzidas a este tamanho (para miniaturas). Vale
 ## para o que ainda não foi lido.
 var lado_maximo_textura := 0
@@ -50,6 +52,7 @@ func _init(catalogo_: CatalogoPecas) -> void:
 	mascara = MascaraPele.new()
 	ajuste_cabelo = AjusteCabelo.new()
 	itens = Itens.new()
+	emblemas = Emblemas.new()
 
 
 func _notification(o_que: int) -> void:
@@ -76,6 +79,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var mascaras: Array[String] = []
 	var cabelos: Array[MeshInstance3D] = []
 	var chapeus: Array[Dictionary] = []
+	var roupas: Array[MeshInstance3D] = []
 
 	for encaixe: String in catalogo.perfil.encaixes:
 		if not pecas.has(encaixe):
@@ -103,6 +107,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas)
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
 			cabelos = malhas
+		else:
+			roupas.append_array(malhas)
 		if AjusteCabelo.serve(info.cabelo):
 			chapeus.append(info.cabelo)
 		if info.id != id:
@@ -124,6 +130,9 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	_por_molas(personagem, molas)
 	pintor.pintar(personagem, receita.cores)
 	itens.encaixar(receita, catalogo.perfil, esqueleto, personagem)
+	var sem_emblema := emblemas.aplicar(receita, catalogo.perfil, roupas, personagem)
+	if not sem_emblema.is_empty():
+		avisos.append(sem_emblema)
 	# Levanta o esqueleto, e não a raiz: quem usa o personagem continua pondo a raiz no chão.
 	esqueleto.position.y += salto_mm / 1000.0
 	personagem.set_meta(&"salto_mm", salto_mm)
@@ -133,7 +142,15 @@ func montar(receita: ReceitaNpc) -> Node3D:
 ## Passar de uma receita à outra pede montar de novo? Se não, basta pintar.
 func muda(antes: ReceitaNpc, depois: ReceitaNpc) -> bool:
 	return antes.base != depois.base or antes.pecas != depois.pecas or antes.idade != depois.idade \
+		or antes.emblema.is_empty() != depois.emblema.is_empty() \
+		or Emblemas.lugar_de(antes.emblema, catalogo.perfil) != Emblemas.lugar_de(depois.emblema, catalogo.perfil) \
 		or itens.mostrados(antes, catalogo.perfil) != itens.mostrados(depois, catalogo.perfil)
+
+
+## Só as cores (e o desenho do emblema), num personagem já montado com esta roupa.
+func repintar(personagem: Node3D, receita: ReceitaNpc) -> void:
+	pintor.pintar(personagem, receita.cores)
+	emblemas.pintar(personagem, receita)
 
 
 ## Lê do disco, no máximo, um modelo que a receita pede e ainda não foi lido. Devolve true se leu: quem

@@ -34,6 +34,7 @@ const TravaCrianca := preload("../nucleo/trava_crianca.gd")
 
 const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
+const TEXTO_SEM_EMBLEMA := "Sem emblema"
 const TEXTO_LIVRE := "Livre (qualquer peça)"
 const TEXTO_SEM_REGIAO := "(sem região)"
 const LADO_MINIATURA := 96
@@ -121,6 +122,11 @@ var _abas_direita: TabContainer
 var _linhas_pecas: Dictionary[String, Dictionary] = {}
 ## alvo -> {trava, seletor, original, amostras}
 var _linhas_cores: Dictionary[String, Dictionary] = {}
+var _caixa_emblema: VBoxContainer
+var _lista_emblemas: OptionButton
+var _lista_lugares: OptionButton
+## "cor_1" (fundo) e "cor_2" (desenho) do emblema.
+var _cores_do_emblema: Dictionary[String, ColorPickerButton] = {}
 var _aviso_queda: Button
 var _aviso_arquivo: VBoxContainer
 var _texto_aviso_arquivo: Label
@@ -415,6 +421,19 @@ func tirar_cor(alvo: String) -> void:
 	var nova := _copia()
 	nova.cores.erase(alvo)
 	_mudar("Cor original: " + alvo, nova)
+
+
+## Muda um campo do emblema ("desenho", "lugar", "cor_1", "cor_2"). Desenho vazio tira o emblema; trocar o
+## desenho volta às cores dele.
+func mudar_emblema(campo: String, valor: String, juntar: bool = false) -> void:
+	var nova := _copia()
+	if campo == "desenho":
+		nova.emblema.erase("cor_1")
+		nova.emblema.erase("cor_2")
+	nova.emblema[campo] = valor
+	if str(nova.emblema.get("desenho", "")).is_empty():
+		nova.emblema = {}
+	_mudar("Mudar o emblema: " + campo, nova, _documento, juntar)
 
 
 ## Sorteia com uma semente nova, no catálogo de hoje.
@@ -862,7 +881,7 @@ func _aplicar(estado: Dictionary) -> void:
 	var perfil := _perfil_de(nova.base)
 	var trocou_base := perfil != _perfil
 	var remontar := trocou_base or previa.personagem() == null or _montador(perfil).muda(receita, nova)
-	var repintar := not remontar and nova.cores != receita.cores
+	var repintar := not remontar and (nova.cores != receita.cores or nova.emblema != receita.emblema)
 	receita = nova
 	if trocou_base:
 		_usar_base(perfil)
@@ -875,7 +894,7 @@ func _aplicar(estado: Dictionary) -> void:
 		if trocou_base:
 			previa.enquadrar()
 	elif repintar:
-		_montadores[perfil.id].pintor.pintar(previa.personagem(), receita.cores)
+		_montadores[perfil.id].repintar(previa.personagem(), receita)
 		previa.atualizar()
 	if comparador.visible:
 		_atualizar_comparacao()
@@ -897,7 +916,7 @@ func _atualizar_comparacao() -> void:
 		var montador := _montador(perfil)
 		var tela: Previa3D = comparador.previas[lado]
 		if not antes.is_empty() and tela.personagem() != null and not montador.muda(ReceitaNpc.de_dicionario(antes), npc):
-			montador.pintor.pintar(tela.personagem(), npc.cores)
+			montador.repintar(tela.personagem(), npc)
 			tela.atualizar()
 		else:
 			tela.mostrar(montador.montar(npc))
@@ -995,6 +1014,7 @@ func _usar_base(perfil: PerfilDeBase) -> void:
 	_catalogo = _montador(perfil).catalogo
 	_montar_linhas_pecas()
 	_montar_linhas_cores()
+	_montar_linhas_do_emblema()
 
 
 func _remontar() -> void:
@@ -1048,6 +1068,7 @@ func _atualizar_controles() -> void:
 	for encaixe: String in _linhas_pecas:
 		_marcar(_linhas_pecas[encaixe]["lista"], receita.pecas.get(encaixe, ""))
 		_marcar_trava(_linhas_pecas[encaixe]["trava"], receita.travado(encaixe))
+	_atualizar_emblema()
 	for alvo: String in _linhas_cores:
 		var linha := _linhas_cores[alvo]
 		var cor: Color = receita.cores.get(alvo, _perfil.cor_da_textura.get(alvo, Color.WHITE))
@@ -1061,6 +1082,20 @@ func _atualizar_controles() -> void:
 			var escolhida: bool = receita.cores.has(alvo) and (
 				receita.cores[alvo].to_html(false) == amostra.get_meta(&"cor").to_html(false))
 			_pintar_amostra(amostra, escolhida)
+
+
+func _atualizar_emblema() -> void:
+	var emblemas := _montador(_perfil).emblemas
+	var tem := not receita.emblema.is_empty()
+	_marcar(_lista_emblemas, str(emblemas.achar(str(receita.emblema.get("desenho", ""))).get("id", "")))
+	_marcar(_lista_lugares, emblemas.lugar_de(receita.emblema, _perfil))
+	_lista_lugares.disabled = not tem
+	for qual: String in _cores_do_emblema:
+		var seletor := _cores_do_emblema[qual]
+		var cor := emblemas.cor(receita.emblema, qual)
+		seletor.disabled = not tem
+		if seletor.color.to_html(false) != cor.to_html(false):
+			seletor.color = cor
 
 
 func _marcar_base() -> void:
@@ -1241,6 +1276,9 @@ func _montar_coluna() -> void:
 	conteudo.add_child(HSeparator.new())
 	_caixa_cores = VBoxContainer.new()
 	conteudo.add_child(_caixa_cores)
+	conteudo.add_child(HSeparator.new())
+	_caixa_emblema = VBoxContainer.new()
+	conteudo.add_child(_caixa_emblema)
 
 	coluna.add_child(HSeparator.new())
 	var linha_dna := HBoxContainer.new()
@@ -1394,6 +1432,55 @@ func _montar_linhas_pecas() -> void:
 		linha.add_child(lista)
 		_botao_pequeno(linha, ">", "Próxima peça", passar_peca.bind(encaixe, 1))
 		_linhas_pecas[encaixe] = {"lista": lista, "trava": trava}
+
+
+func _montar_linhas_do_emblema() -> void:
+	_limpar(_caixa_emblema)
+	_cores_do_emblema.clear()
+	var linha := HBoxContainer.new()
+	_caixa_emblema.add_child(linha)
+	var rotulo := Label.new()
+	rotulo.text = "Emblema"
+	rotulo.custom_minimum_size.x = 96
+	linha.add_child(rotulo)
+	_lista_emblemas = OptionButton.new()
+	_lista_emblemas.tooltip_text = "Desenho de guilda, ordem ou templo aplicado na roupa"
+	_lista_emblemas.add_item(TEXTO_SEM_EMBLEMA)
+	_lista_emblemas.set_item_metadata(0, "")
+	var emblemas := _montador(_perfil).emblemas
+	for id: String in emblemas.desenhos:
+		var figura := emblemas.imagem({"desenho": id}, 48)
+		if figura != null:
+			_lista_emblemas.add_icon_item(ImageTexture.create_from_image(figura), str(emblemas.desenhos[id].get("nome", id)))
+		else:
+			_lista_emblemas.add_item(str(emblemas.desenhos[id].get("nome", id)))
+		_lista_emblemas.set_item_metadata(-1, id)
+	_lista_emblemas.item_selected.connect(func(i: int) -> void:
+		mudar_emblema("desenho", _lista_emblemas.get_item_metadata(i)))
+	_lista_lugares = OptionButton.new()
+	_lista_lugares.tooltip_text = "Onde o emblema fica"
+	for lugar: String in _perfil.lugares_de_emblema:
+		_lista_lugares.add_item(str(_perfil.lugares_de_emblema[lugar].get("nome", lugar)))
+		_lista_lugares.set_item_metadata(-1, lugar)
+	_lista_lugares.item_selected.connect(func(i: int) -> void:
+		mudar_emblema("lugar", _lista_lugares.get_item_metadata(i)))
+	for lista: OptionButton in [_lista_emblemas, _lista_lugares]:
+		lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lista.fit_to_longest_item = false
+		lista.clip_text = true
+		lista.add_theme_constant_override(&"icon_max_width", 24)
+		linha.add_child(lista)
+	var cores := HBoxContainer.new()
+	_caixa_emblema.add_child(cores)
+	for qual: String in ["cor_1", "cor_2"]:
+		var seletor := ColorPickerButton.new()
+		seletor.edit_alpha = false
+		seletor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		seletor.custom_minimum_size.y = 24
+		seletor.tooltip_text = "Cor do fundo do emblema" if qual == "cor_1" else "Cor do desenho do emblema"
+		seletor.color_changed.connect(func(cor: Color) -> void: mudar_emblema(qual, "#" + cor.to_html(false), true))
+		cores.add_child(seletor)
+		_cores_do_emblema[qual] = seletor
 
 
 func _montar_linhas_cores() -> void:

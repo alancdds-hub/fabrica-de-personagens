@@ -163,3 +163,33 @@ pontos_de_encaixe = {
 "posicao": Vector3(0, 0.17, 0.005)
 }
 }
+lugares_de_emblema = {
+"peito": {
+"acima": Vector3(0, 1, 0),
+"centro": Vector3(0.078, 1.325, 0),
+"nome": "Peito",
+"olhar": Vector3(0, 0, -1),
+"tamanho": 0.075
+},
+"centro": {
+"acima": Vector3(0, 1, 0),
+"centro": Vector3(0, 1.265, 0),
+"nome": "Meio do peito",
+"olhar": Vector3(0, 0, -1),
+"tamanho": 0.12
+},
+"ombro": {
+"acima": Vector3(-1, 0, 0),
+"centro": Vector3(0.225, 1.4, -0.03),
+"nome": "Ombro",
+"olhar": Vector3(0, -1, 0),
+"tamanho": 0.075
+},
+"costas": {
+"acima": Vector3(0, 1, 0),
+"centro": Vector3(0, 1.22, 0),
+"nome": "Costas ou capa",
+"olhar": Vector3(0, 0, 1),
+"tamanho": 0.17
+}
+}
