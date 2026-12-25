@@ -42,6 +42,8 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "volta a cor original" | apague o alvo de `cores` |
 | "roupa azul" | `cores.roupa`: tinge **todas** as roupas e o calçado juntos e só escurece ou puxa o tom. Roupa escura não clareia; nesse caso, troque a peça |
 | "troca a bota", "outro cabelo", "cabelo comprido" | `pecas.calcado`, `pecas.cabelo`: outro id do mesmo encaixe |
+| "mais gordo", "magrinha", "forte", "barrigudo", "ombros largos" | `formas`: `corpo_peso`, `corpo_musculo`, `corpo_barriga`, `corpo_ombros`... Um passo = 0,3 a 0,5. Os ids e limites de cada base estão em `formas`, no `.tres` dela. Tirar: apague o id. Criança não usa |
+| "nariz maior", "rosto mais fino", "queixo comprido" | `formas`: `rosto_nariz`, `rosto_fino`, `rosto_queixo`, `rosto_mandibula`, `rosto_macas`, `rosto_olhos` (os dois últimos são sutis) |
 | "tira o sapato", "careca" | apague o encaixe de `pecas` |
 | "põe um vestido" | `pecas.vestido`, e apague `cima`, `baixo` e `conjunto` |
 | "põe calça e camisa" | `pecas.cima` e `pecas.baixo`, e apague `vestido` e `conjunto` |
@@ -74,7 +76,7 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 | Pedido | Situação |
 |---|---|
 | criança, ou filho criança | trava pronta, mas não há corpo nem roupa infantil no catálogo (A16): o filho sai adulto |
-| mais alto, gordo, forte, velho; nariz ou rosto diferente | `formas` é guardado, mas a prévia ainda não mostra (A15 e A16) |
+| mais alto, mais velho | não há forma de altura nem de idade (A16) |
 | cicatriz, tatuagem, barba, maquiagem, sujeira | `decalques`, etapa A20 |
 | sorriso, pose | A19 |
 | animação, gesto | `animacoes`, Bloco C |

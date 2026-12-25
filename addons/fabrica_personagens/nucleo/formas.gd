@@ -135,8 +135,9 @@ func _deformar(malha: Mesh, peca: Dictionary, valores: Dictionary[String, float]
 				caminho.get_file().get_basename()])
 			return malha
 		var movimentos: Dictionary = peca[chave]
-		var posicoes: PackedVector3Array = partes[Mesh.ARRAY_VERTEX]
-		var normais: PackedVector3Array = partes[Mesh.ARRAY_NORMAL]
+		# Cópias: sem o duplicate, mexer nelas mudaria também as de `partes`, que servem de "antes" no rosto.
+		var posicoes := (partes[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+		var normais := (partes[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
 		var mexidos := {}
 		for nome: String in valores:
 			var movimento: Movimento = movimentos.get(nome)

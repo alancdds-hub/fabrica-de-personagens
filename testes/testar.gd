@@ -28,6 +28,7 @@ const ModulosDoNpc := preload("res://addons/fabrica_personagens/painel/modulos_d
 const TestesFamilia := preload("res://testes/testes_familia.gd")
 const TestesRoupas := preload("res://testes/testes_roupas.gd")
 const TestesPerfis := preload("res://testes/testes_perfis.gd")
+const TestesFormas := preload("res://testes/testes_formas.gd")
 
 var _falhas := 0
 var _total := 0
@@ -72,6 +73,12 @@ func _initialize() -> void:
 	_total += perfis.total
 	_falhas += perfis.falhas
 	_blocos_terminados += perfis.blocos
+	# Formas de corpo e rosto (A15 e A18).
+	var formas := TestesFormas.new()
+	formas.rodar(bases)
+	_total += formas.total
+	_falhas += formas.falhas
+	_blocos_terminados += formas.blocos
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -79,7 +86,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 

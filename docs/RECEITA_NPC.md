@@ -18,7 +18,7 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 	"regiao": "",
 	"pecas": { "cabelo": "cabelo_f05", "vestido": "vestido_f01", "calcado": "calcado_f01" },
 	"cores": { "cabelo": "#a03010" },
-	"formas": { "peso": 0.25 },
+	"formas": { "corpo_peso": 0.25, "rosto_fino": 0.4 },
 	"decalques": [],
 	"travas": [],
 	"ficha": { "nome": "Ana", "profissao": "padeira", "frase": "Volte amanhã, ainda falta o acabamento." },
@@ -47,7 +47,8 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `emblema` | `{"desenho": "lua", "lugar": "peito", "cor_1": "#2c3a6b", "cor_2": "#e8d27a"}` (veja **Emblema**). Só aparece quando preenchido; só `desenho` é obrigatório | sim |
 | `etiquetas` | lista de personalidade e fama: `["vaidosa", "Rainha do Queijo"]` (veja **Etiquetas**). Só aparece quando preenchida | só ao sortear |
 | `sorteados` | o que o sorteio pôs nos módulos e no emblema, para ele poder trocar depois sem tocar no que foi escrito à mão. O plugin cuida; não escreva à mão | não: é só dado |
-| `formas` (−1 a 1), `decalques`, `animacoes` | guardados; etapas futuras | não |
+| `formas` (−1 a 1; 0 = o corpo de sempre) | peso, músculos, nariz... Os ids, nomes e limites de cada base estão em `formas`, no `bases/*.tres`. A roupa, o cabelo e os itens acompanham. Valor além do limite é preso na hora de montar; id que a base não tem fica guardado e não faz nada; criança não usa | sim |
+| `decalques`, `animacoes` | guardados; etapas futuras | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
 
@@ -161,7 +162,7 @@ Cruzar duas receitas: o filho herda a aparência dos pais (`nucleo/familia.gd`, 
 
 - **O que se herda:** pele, olhos, cabelo e sobrancelha. Cada traço sorteia o seu: às vezes a cor de um dos pais, às vezes a do outro, às vezes um meio-termo (um ponto na linha de uma cor à outra), com uma variação pequena de brilho e de força da cor. Por isso irmãos saem parecidos, mas não iguais. A sobrancelha vai pelo mesmo caminho do cabelo.
 - **Penteado:** em 7 de cada 10 filhos vem de um dos pais. Se o penteado não existe na base do filho (filho de outro sexo, com catálogo diferente), entra o mais parecido da base dele: compara tamanho da malha, balanço (molas) e materiais, e só usa peça que o sorteio daquela base usa. `cabelo_f05` da mãe vira `cabelo_m07` no filho, por exemplo.
-- **Formas de rosto e corpo (`formas`):** se os pais as têm, o filho herda cada uma de um, do outro ou do meio, presa entre -1 e 1. Forma que só um dos pais tem vem dele. Pais sem formas, filho sem formas: nada é inventado. (As formas chegam na A16.)
+- **Formas de rosto e corpo (`formas`):** se os pais as têm, o filho herda cada uma de um, do outro ou do meio, presa entre -1 e 1. Forma que só um dos pais tem vem dele. Pais sem formas, filho sem formas: nada é inventado. (O que a outra base não tem, como `corpo_busto` no filho, fica guardado sem efeito.)
 - **O que não se herda:** a roupa sai do sorteio normal, com perfil, região e travas, como em qualquer adulto. A ficha é nova (nome, profissão e frase); o sobrenome vem de um dos pais, quando algum tem (o que vem depois da primeira palavra do nome).
 - **Travas:** valem sobre a herança (cor, penteado e nome travados na receita-modelo ficam como estão).
 - **Mesma semente + mesmos pais, na mesma ordem + mesmas opções = o mesmo filho.** Trocar a ordem dos pais, ou a semente, dá outro. O filho pode ser de qualquer sexo; no lote, os sexos se alternam.

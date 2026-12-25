@@ -66,7 +66,7 @@ python ferramentas\blender\formas.py criar --sexo f --refazer corpo_cintura
 Cria `pecas/corpo_formas.blend` (para esculpir), `pecas/corpo_formas.vrm` (corpo careca com
 as formas) e `pecas/previas_formas.png` (cada forma em 0 e em +1).
 
-Formas (todas de -1 a 1; o negativo faz o contrário):
+Formas (o negativo faz o contrário; os limites de cada uma estão em `formas_dados.py` e no `.tres` da base):
 
 | Corpo | | Rosto | |
 |---|---|---|---|
@@ -86,17 +86,36 @@ O Alan refina esculpindo no `.blend` (roteiro: [docs/F2_ROTEIRO_FORMAS.md](../..
 Rodar `criar` de novo **não apaga** o que foi esculpido: só cria as formas que faltam
 (a não ser com `--refazer`).
 
+No plugin aparecem 9 de corpo e 6 de rosto por base (`formas` no `.tres`, com nome e limites): `corpo_peito`
+quase não se vê no feminino e `corpo_busto` não serve ao masculino. Formas de criança não existem aqui (A16).
+
 ## 3. Copiar as formas para as peças (F2.4)
 
 ```powershell
-python ferramentas\blender\formas.py copiar                      # regrava todas as peças
-python ferramentas\blender\formas.py copiar --teste --saida C:\tmp\formas   # testar sem mexer
+python ferramentas\blender\formas.py copiar                      # as que faltam ou ficaram velhas
+python ferramentas\blender\formas.py copiar --refazer todas      # todas de novo (~50 s por corpo)
+python ferramentas\blender\formas.py copiar --so cima_f51
 ```
 
-Cada ponto da peça pega o movimento do ponto mais perto da pele (corpo: força cheia até 4 cm,
-some aos 15 cm; rosto → cabelo: até 0,5 cm, some a 3 cm). A peça ganha as mesmas formas com os
-mesmos nomes, e o `.json` dela ganha a lista `formas`. Rode depois de esculpir e sempre que
-separar peças novas (`separar.py --refazer` apaga as formas das peças refeitas).
+**Nenhum `.vrm` muda.** Para cada peça sai `pecas/_formas/<nome>.json`: quanto cada ponto anda em cada forma. O
+plugin (`nucleo/formas.gd`) soma isso só quando a receita pede; com tudo em zero a malha é a de sempre. Apagar a
+pasta `_formas` desfaz tudo. O `separar.py` e o `costura.py` já copiam as formas das peças que fazem.
+
+- **Como copia:** cada ponto segue a pele mais perto (corpo: força cheia até 8 cm, some aos 22 cm; rosto → cabelo e
+  chapéu: 0,5 a 3 cm), alisado entre vizinhos e entre camadas (forro e pano), sem gastar a folga até a pele.
+- **Peça rígida:** `"rigida": true` em `pecas_proprias.json` (placa, elmo, chapéu). O metal cresce com o corpo sem
+  marcar as curvas dele, e botão e fivela andam inteiros.
+- **Relatório:** `pecas/_formas/relatorio.txt`. "Entra na pele" conta os pontos que passam da pele no pior caso, nos
+  extremos e em cinco misturas (`COMBINACOES`, em `formas_dados.py`); acima de 1% sai AVISO. Confira por foto.
+- **Forma nova:** entra em `formas_dados.py` (limites) e no `formas` do `.tres` da base; depois `copiar`.
+
+Conferir (precisa de tela):
+
+```powershell
+godot --path . --script testes/foto_formas.gd -- C:\tmp\a.png f corpo      # mínimo, zero e máximo de cada forma
+godot --path . --script testes/foto_formas.gd -- C:\tmp\a.png m roupas "cabelo_m05+cima_m51+baixo_m51"
+godot --path . --script testes/foto_formas.gd -- - f custo                 # tempo e memória
+```
 
 ## 4. Máscaras da pele sob a roupa (A17)
 
@@ -161,7 +180,9 @@ O que costuma dar errado: pele aparecendo na gola (afaste o pano: `m.afastar`), 
 | `mascaras.py` | Python normal | executor das máscaras de pele |
 | `bl_mascara.py` | Blender | calcula as máscaras (não usa o add-on VRM) |
 | `bl_separar.py` | Blender | separa uma lista de peças |
-| `bl_formas.py` | Blender | cria e copia formas |
+| `bl_formas.py` | Blender | cria as formas no corpo careca |
+| `bl_formas_pecas.py` | Blender | copia as formas para as peças (não usa o add-on VRM) |
+| `formas_dados.py` | os dois | limites e misturas de conferência |
 | `costura.py` + `pecas_proprias.json` | Python normal | faz as peças nossas da lista |
 | `bl_costura.py` | Blender | chama o molde, monta malha, textura e material, exporta |
 | `bl_molde.py`, `bl_pintura.py` | Blender | biblioteca: grades e pesos; tinta |

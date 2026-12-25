@@ -6,6 +6,8 @@ extends SceneTree
 ##     uma linha por traje (peças separadas por "+"), nos casos de CASOS, parado e andando
 ##   godot --path . --script testes/foto_formas.gd -- <pasta> <f|m> iguais <antes|depois> [<quantos>]
 ##     NPCs sorteados sem forma nenhuma, um arquivo por NPC; com "depois", compara pixel a pixel com os de "antes"
+##   godot --path . --script testes/foto_formas.gd -- - <f|m> custo
+##     tempo e memória de montar os mesmos NPCs em zero e com formas
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -40,6 +42,8 @@ func _initialize() -> void:
 					await _folha_de_roupas(montador, args[0], args.slice(3))
 				"iguais":
 					await _iguais(montador, args[0], args[3] == "depois", int(args[4]) if args.size() > 4 else 24)
+				"custo":
+					_custo(montador)
 				_:
 					await _folha_de_formas(montador, args[0], args[2])
 	quit()
@@ -109,6 +113,35 @@ func _iguais(montador: Montador, pasta: String, comparar: bool, quantos: int) ->
 		diferentes += int(mudou > 0)
 		print("%s: %d de %d números diferentes" % [arquivo.get_file(), mudou, a.size()])
 	print("IGUAIS: %d de %d fotos" % [quantos - diferentes, quantos] if comparar else "SALVAS: %d" % quantos)
+
+
+## Montar já com as peças lidas, que é o que o slider faz: em zero, com um valor novo e com um valor repetido.
+func _custo(montador: Montador) -> void:
+	var perfis: Array[PerfilDeSorteio] = Configuracao.carregar_perfis_de_sorteio()
+	var receitas: Array[ReceitaNpc] = []
+	for n: int in 8:
+		var r := ReceitaNpc.new()
+		r.usar_base(montador.catalogo.perfil)
+		r.catalogo = montador.catalogo.versoes.atual()
+		receitas.append(Sorteador.sortear(r, 4000 + n * 7919, montador.catalogo, perfis[n % perfis.size()]))
+	_medir(montador, receitas, "lendo as peças, em zero", 0.0)
+	_medir(montador, receitas, "em zero", 0.0)
+	_medir(montador, receitas, "lendo as formas", 0.7)
+	_medir(montador, receitas, "valor novo", 0.8)
+	_medir(montador, receitas, "valor repetido", 0.8)
+
+
+func _medir(montador: Montador, receitas: Array[ReceitaNpc], nome: String, valor: float) -> void:
+	var tela := Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED)
+	var memoria := OS.get_static_memory_usage()
+	var inicio := Time.get_ticks_usec()
+	for r: ReceitaNpc in receitas:
+		for forma: String in ["corpo_peso", "corpo_quadril", "rosto_fino"]:
+			r.formas[forma] = valor
+		montador.montar(r).free()
+	print("CUSTO %-26s %7.1f ms por NPC | memória %+6.1f MB | malhas na placa %+6.1f MB" % [nome,
+		(Time.get_ticks_usec() - inicio) / 1000.0 / receitas.size(), (OS.get_static_memory_usage() - memoria) / 1048576.0,
+		(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) - tela) / 1048576.0])
 
 
 func _receita(perfil: PerfilDeBase, catalogo: CatalogoPecas, texto: String) -> ReceitaNpc:

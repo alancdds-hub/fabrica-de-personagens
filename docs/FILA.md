@@ -4,9 +4,9 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** A15 + A18 (juntas). **Onde parou:** formas feitas e copiadas nas 104 peças (`pecas/_formas/`), o plugin já as usa (`nucleo/formas.gd`), zero idêntico em 52 de 52 fotos, trajes conferidos por foto. Falta: prévias novas do `criar`, testes das formas, medir o custo, folhas em `fotos_npcs/` e docs
+- **Fazendo agora:** nada; a A15 (script) e a A18 terminaram
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba é em T, então item de mão aparece de braços abertos até a A19 (a folha de silhuetas usa uma pose própria, em `testes/foto_silhuetas.gd`)
-- **Próxima:** A15
+- **Próxima:** A16
 
 ## Ordem
 
@@ -14,8 +14,8 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [x] **A12.2** tela de módulos (Sonnet alto)
 - [x] **A13** famílias (Sonnet alto)
 - [x] **A18.0** roupas que faltam e perfis novos (Opus alto)
-- [ ] **A15** formas de corpo e rosto (a escultura do Alan é opcional; seguir com as do script)
-- [ ] **A18** copiar formas para as roupas
+- [x] **A15** formas de corpo e rosto (a escultura do Alan é opcional; seguir com as do script)
+- [x] **A18** copiar formas para as roupas
 - [ ] **A16** sliders, peso e idades (Sonnet alto)
 - [ ] **A19** expressões, piscar, olhar, retratos (Sonnet alto)
 - [ ] **A20** decalques e camadas (Opus alto)
@@ -64,3 +64,4 @@ Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosq
 | A12.2 | 24/12/2026 | Aba Módulos do NPC e aba Criar módulos, com desfazer; núcleo completado (tirar, mover, renomear e copiar campo; versão não baixa ao importar). Testes sem janela: 7862 verificações, 0 falhas. Num editor com janela (cópia isolada, plugin de teste): Ctrl+Z real do editor, registro automático de peças e as duas telas, 0 falhas. Para a A13: módulos vão na receita e no DNA, então o filho pode herdá-los pelo mesmo caminho |
 | A13 | 24/12/2026 | Núcleo das famílias (filho herda pele, cabelo, olhos, sobrancelha, penteado e formas; roupa e ficha novas), parentesco por id, campo `familia` do módulo Vida, aba Família e trava de criança em todos os caminhos (opção Criança desligada até haver peça `infantil`). Sem janela: 7994 verificações, 0 falhas; 1660 NPCs antigos idênticos. Editor com janela (cópia isolada): 21 conferências, 0 falhas. Folha de pais e filhos: `fotos_npcs/familia_1_20261224_224326.png` e `familia_2_...` (fora do git). Para a A18.0 e a A16: peça infantil se marca com `"infantil": true` no `catalogo.json`; receita de criança usa `idade: "crianca"` (`nucleo/trava_crianca.gd`). Fila em espera a pedido do dono |
 | A18.0 | 25/12/2026 | Parte 1: 24 peças por script, pontos de encaixe, itens e emblema. Parte 2: 16 perfis novos, itens e emblema no sorteio com trava por campo, etiquetas, perfis do projeto em `res://perfis`. Sem janela: 11781 verificações, 0 falhas; catálogos 1 a 4 idênticos. Editor real (cópia isolada): 24 conferências, 0 falhas. Folhas: `fotos_npcs/a18_0_combate_f.png`, `a18_0_combate_m.png`, `a18_0_perfis_f.png`, `a18_0_perfis_m.png` (fora do git). Para a A19: `receita.etiquetas` (`nucleo/etiquetas.gd`) já guarda personalidade e fama para a postura. Para a A16: item de criança se marca com `"infantil": true` |
+| A15 e A18 | 25/12/2026 | Formas de corpo e rosto por script, copiadas para as 104 peças sem mexer nos `.vrm` (`pecas/_formas/`, fora do git). Sem janela: 14352 verificações, 0 falhas; em zero, 52 de 52 fotos idênticas ao código anterior. O teste novo achou e corrigiu um defeito: ao piscar, o rosto com formas voltava ao original. Folhas: `fotos_npcs/a18_formas_*.png` e `a18_trajes_*.png` (fora do git). Para a A16: a lista do slider é `perfil.formas` (nome, grupo, mínimo, máximo, textos das pontas); gravar em `receita.formas[id]` e montar de novo (`montador.muda` já percebe). Cada valor novo custa ~45 ms: remontar ao soltar, ou no máximo umas 10 vezes por segundo. Criança não recebe forma (`Formas.valores_de`); jovem e velho podem misturar as que existem. Altura não é forma |

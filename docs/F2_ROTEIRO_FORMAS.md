@@ -50,10 +50,11 @@ Corpo masculino (robusto e bonito):
 - `corpo_bracos`: bíceps e antebraço fortes; mãos iguais.
 - `corpo_peito`: peitoral.
 - `corpo_barriga`: barriga para a frente (para NPCs mais velhos / gordos).
-- `corpo_musculo`: hoje é a mistura das quatro de cima; pode esculpir uma própria.
+- `corpo_musculo`: braços, ombros, peito e coxas fortes, sem barriga.
 
 Os dois:
-- `corpo_peso`: corpo todo mais cheio (−1 = mais magro). Cabeça, mãos e pés não mudam.
+- `corpo_peso`: corpo todo mais cheio. Cabeça, mãos e pés não mudam. No plugin vai só até −0,6 (magro, sem ficar
+  doente); `corpo_musculo` também, e `corpo_barriga` até −0,3.
 
 Rosto (malha `Face`):
 - `rosto_queixo`: queixo mais comprido e pontudo.
@@ -68,14 +69,16 @@ Rosto (malha `Face`):
 
 Adicione com o **+** na lista de Shape Keys, dê um nome começando com `corpo_` ou `rosto_`
 (só letras minúsculas, sem acento: `corpo_pernas_longas`), esculpa e salve.
-As formas com esses prefixos são copiadas para as roupas sozinhas.
+Para ela aparecer no plugin é preciso pôr os limites em `ferramentas\blender\formas_dados.py` e o nome em `formas`, no
+`.tres` da base: peça ao Claude.
 
 ## Depois de esculpir
 
 1. Feche o Blender.
 2. Rode `python ferramentas\blender\formas.py criar` (sem `--refazer`): ele mantém o que você
    esculpiu, gera o `corpo_formas.vrm` e a folha de prévias de novo.
-3. Rode `python ferramentas\blender\formas.py copiar` para as roupas e cabelos ganharem as formas.
+3. Rode `python ferramentas\blender\formas.py copiar` para as roupas e cabelos ganharem as formas
+   (~50 s por corpo; ele percebe sozinho que o corpo mudou, não precisa de `--refazer`).
 4. Olhe `previas_formas.png` e me avise.
 
 Cuidado: `formas.py criar --refazer NOME` **apaga** o que foi esculpido nessa forma e volta à do script.

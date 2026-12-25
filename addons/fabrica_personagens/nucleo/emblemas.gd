@@ -6,7 +6,7 @@ extends RefCounted
 ## na base (PerfilDeBase.lugares_de_emblema).
 ##
 ## O emblema é um remendo de malha encostado na roupa, com os ossos e pesos dela: dobra e anda junto, e a peça
-## guardada não muda. Não acompanha formas de corpo (blend shapes) da roupa.
+## guardada não muda. É feito depois das formas de corpo, então acompanha a roupa que cresceu.
 
 const Configuracao := preload("configuracao.gd")
 const PerfilDeBase := preload("perfil_de_base.gd")
