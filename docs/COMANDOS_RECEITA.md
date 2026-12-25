@@ -24,6 +24,7 @@ Dicionário para o Claude Code mudar um `.npc.json` a partir de um pedido em por
 | Paletas de cor | `paletas` e `paletas_extras` em `addons/fabrica_personagens/nucleo/perfil_de_base.gd`; o `.tres` da base pode trocar |
 | Peças e cores de cada tipo de NPC | `addons/fabrica_personagens/perfis/*.tres` (cores em números de 0 a 1: converta para `#rrggbb`) |
 | Cores de cada região | `addons/fabrica_personagens/regioes/*.tres` |
+| Pais e filhos | `parentesco` na receita; os filhos de um NPC são as receitas da pasta cujo `parentesco.pais` tem o id dele |
 | Módulos e seus campos | `modulos/*.modulo.json` (do projeto) e `addons/fabrica_personagens/modulos/*.modulo.json` (exemplos: `vida` e `equipamento`) |
 | Peça que saiu e a substituta | `removidas` em `addons/fabrica_personagens/catalogos/versoes.json` |
 | Nomes, profissões e frases | `addons/fabrica_personagens/fichas/banco.tres` e os `.tres` dos perfis. São sugestões: texto novo, original e em português, também vale |
@@ -53,10 +54,13 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "cria um módulo de fama" | arquivo novo `modulos/fama.modulo.json`, no formato de [RECEITA_NPC.md](RECEITA_NPC.md#módulos). Mudou um que já existe: suba a `versao` |
 | "ele perdeu a espada", "está ferido" (durante o jogo) | é **estado**, não receita: fica no `.estado.json` ou no save do jogo |
 | "não mexe mais no cabelo" | `travas`: `"cabelo"` trava a peça e `"cor:cabelo"`, a cor |
+| "faz um filho da Ana com o Beto", "o filho dos dois" | arquivo novo, **sem a linha `"id"`**, com `base`, `sexo` e as peças de uma base só. Aparência: pele, olhos e cabelo (e `cores.sobrancelha` igual ao cabelo) de uma das receitas, da outra ou um meio-termo (média das cores `#rrggbb`, mexida só um pouco); o penteado de um dos pais, ou o mais parecido da base do filho se for de outro sexo (confira na figura); roupa **não** herda: tire do `.tres` do perfil, como num adulto; `ficha` nova com o sobrenome de um dos pais; e `parentesco`: `{"pais": ["<id da Ana>", "<id do Beto>"]}` com os ids que estão nas receitas deles (se um não tiver `id`, peça para salvar na aba antes). Não mude a receita dos pais. Para vários irmãos, a aba **Família** faz na hora |
 | "faz uma versão homem" | arquivo novo, sem a linha `"id"`: `base`, `sexo` e **todas** as peças trocadas pelas da outra base, conferidas na figura |
 | "faz 5 variações" | veja abaixo |
 
 **Variações:** crie `<nome>_v1.npc.json` a `<nome>_v5.npc.json`, sem mexer no original nem sobrescrever arquivo que já exista, e **sem a linha `"id"`**. Em cada uma, mude 2 ou 3 coisas (cabelo, uma peça, cor da roupa ou do cabelo) e mantenha `base`, `perfil`, pele e travas, salvo pedido. Peças e cores saem do `.tres` do perfil, se houver, e nunca do `fora_do_sorteio`. A aba só acompanha o arquivo aberto: o Alan abre cada variação para ver. Mudar só a `semente` **não** cria variação. Se o Alan só quer ver opções, o botão **Variações do NPC da tela** (aba Lote) faz na hora. Para muitos NPCs de uma vez ("20 guardas"), é a aba **Lote**: perfil, região, sexo, quantidade, marcar os bons e **Salvar marcados**.
+
+**Criança:** `"idade": "crianca"` só vale com peças que o `catalogo.json` marca como `"infantil": true`, sem `perfil`, `classe` nem `formas`. Hoje não há peça infantil: diga que não dá e ofereça um adulto. Nunca vista criança com peça de adulto, nem como quebra-galho, e não ponha criança como pai ou mãe.
 
 ## O que ainda não dá
 
@@ -64,6 +68,7 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 
 | Pedido | Situação |
 |---|---|
+| criança, ou filho criança | trava pronta, mas não há corpo nem roupa infantil no catálogo (A16): o filho sai adulto |
 | mais alto, gordo, forte, velho; nariz ou rosto diferente | `formas` é guardado, mas a prévia ainda não mostra (A15 e A16) |
 | cicatriz, tatuagem, barba, maquiagem, sujeira | `decalques`, etapa A20 |
 | sorriso, pose | A19 |

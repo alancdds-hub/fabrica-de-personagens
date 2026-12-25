@@ -4,14 +4,14 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada (A12.2 entregue)
-- **Próxima:** A13
+- **Fazendo agora:** nada, em espera a pedido do dono até ele avisar (24/12)
+- **Próxima:** A18.0
 
 ## Ordem
 
 - [x] **A12.1** receita base + módulos (Opus alto)
 - [x] **A12.2** tela de módulos (Sonnet alto)
-- [ ] **A13** famílias (Sonnet alto)
+- [x] **A13** famílias (Sonnet alto)
 - [ ] **A18.0** roupas que faltam e perfis novos (Opus alto)
 - [ ] **A15** formas de corpo e rosto (a escultura do Alan é opcional; seguir com as do script)
 - [ ] **A18** copiar formas para as roupas
@@ -59,3 +59,4 @@ Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosq
 |---|---|---|
 | A12.1 | 24/12/2026 | Módulos, id fixo, estado e versões do catálogo com peça substituta. 7736 verificações, 0 falhas. Para a A12.2: `nucleo/biblioteca_modulos.gd` e `nucleo/valores_modulos.gd`. Para a A18.0: registrar as peças novas (`registrar_catalogo.gd`) |
 | A12.2 | 24/12/2026 | Aba Módulos do NPC e aba Criar módulos, com desfazer; núcleo completado (tirar, mover, renomear e copiar campo; versão não baixa ao importar). Testes sem janela: 7862 verificações, 0 falhas. Num editor com janela (cópia isolada, plugin de teste): Ctrl+Z real do editor, registro automático de peças e as duas telas, 0 falhas. Para a A13: módulos vão na receita e no DNA, então o filho pode herdá-los pelo mesmo caminho |
+| A13 | 24/12/2026 | Núcleo das famílias (filho herda pele, cabelo, olhos, sobrancelha, penteado e formas; roupa e ficha novas), parentesco por id, campo `familia` do módulo Vida, aba Família e trava de criança em todos os caminhos (opção Criança desligada até haver peça `infantil`). Sem janela: 7994 verificações, 0 falhas; 1660 NPCs antigos idênticos. Editor com janela (cópia isolada): 21 conferências, 0 falhas. Folha de pais e filhos: `fotos_npcs/familia_1_20261224_224326.png` e `familia_2_...` (fora do git). Para a A18.0 e a A16: peça infantil se marca com `"infantil": true` no `catalogo.json`; receita de criança usa `idade: "crianca"` (`nucleo/trava_crianca.gd`). Fila em espera a pedido do dono |

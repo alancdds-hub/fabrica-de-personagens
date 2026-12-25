@@ -64,7 +64,7 @@ Arquivo de texto legível (`.tres` ou JSON), um por NPC:
 
 ## 6. Interface (abas)
 1. **Personagens** — peças, cores, formas, semente, travas.
-2. **Lote** — gerar muitos, filtrar, variações vizinhas.
+2. **Lote** — gerar muitos, filtrar, variações vizinhas. **Família** — cruzar dois NPCs e gerar filhos que herdam a aparência.
 3. **Fotos** — folha de contato, retratos.
 4. **Conversa** — instruções do modo conversa e histórico de pedidos.
 5. **Monstros** — (bloco B).

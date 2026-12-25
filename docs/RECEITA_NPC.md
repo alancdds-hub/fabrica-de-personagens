@@ -41,6 +41,8 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`), `cor:` + alvo (`"cor:cabelo"`) ou `ficha:` + campo (`"ficha:nome"`, `"ficha:profissao"`, `"ficha:frase"`) | só ao sortear |
 | `perfil`, `classe` | perfil de sorteio: `campones`, `artesao`, `nobre`, `guarda` ou `heroi` com classe `guerreiro`, `arqueiro`, `mago` ou `sacerdote`; vazio = livre | só ao sortear |
 | `regiao` | `floresta`, `litoral` ou `montanha`; vazio = sem região. Muda as cores do sorteio | só ao sortear |
+| `idade` | vazio ou `adulto` = adulto; `crianca` liga a trava de criança (veja **Criança**). Só aparece no arquivo quando preenchido | sim: só peça infantil |
+| `parentesco` | `{"pais": [ids], "filhos": [ids]}`, pelo `id` dos NPCs (veja **Famílias**). Só aparece quando preenchido | não: é só dado |
 | `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | não: é só dado |
 | `formas` (−1 a 1), `decalques`, `animacoes` | guardados; etapas futuras | não |
 
@@ -60,7 +62,7 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 
 **Regiões:** um `.tres` por região em `addons/fabrica_personagens/regioes/` (`nucleo/regiao.gd`), só com `id`, `nome`, `ordem` e `paletas`. A paleta da região vale mais que a do perfil, e a do perfil mais que a da base; o alvo que a região não define segue o perfil. Peças e ficha não mudam, e a trava vence. Região nova = um arquivo novo na pasta.
 
-**Lote e variações** (`nucleo/lote.gd`, aba **Lote**): gera muitos NPCs sem repetir no mesmo lote (mesmas peças e mesmas cores de pele, cabelo e roupa contam como repetido) e, enquanto houver, sem repetir nome. Mesma semente de lote + mesmas opções + mesma versão do catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10. Cada NPC guarda a própria semente, que o recria na aba. Com "Manter o travado", as cores travadas valem para todos e as peças, para o mesmo sexo; nome e frase travados não se copiam. **Variações** mudam uma ou duas coisas do NPC da tela (cabelo, uma peça, cor do cabelo ou da roupa), nunca pele, olhos, ficha nem o que está travado. **Salvar marcados** grava `<nome>.npc.json` na pasta de receitas, com `_2`, `_3` se já houver. O núcleo não depende da aba: `Lote.new().gerar({"quantidade": 12, "perfil": "guarda", "semente": 7})`.
+**Lote e variações** (`nucleo/lote.gd`, aba **Lote**; filhos de dois pais: veja **Famílias**): gera muitos NPCs sem repetir no mesmo lote (mesmas peças e mesmas cores de pele, cabelo e roupa contam como repetido) e, enquanto houver, sem repetir nome. Mesma semente de lote + mesmas opções + mesma versão do catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10. Cada NPC guarda a própria semente, que o recria na aba. Com "Manter o travado", as cores travadas valem para todos e as peças, para o mesmo sexo; nome e frase travados não se copiam. **Variações** mudam uma ou duas coisas do NPC da tela (cabelo, uma peça, cor do cabelo ou da roupa), nunca pele, olhos, ficha nem o que está travado. **Salvar marcados** grava `<nome>.npc.json` na pasta de receitas, com `_2`, `_3` se já houver. O núcleo não depende da aba: `Lote.new().gerar({"quantidade": 12, "perfil": "guarda", "semente": 7})`.
 
 **Código DNA:** a receita num texto curto (`DNA1-...`, umas 80 letras, ou perto de 200 com a ficha), em `nucleo/dna.gd`. Leva tudo, módulos também (o código fica maior), menos as travas e o id, e não depende do catálogo. Na aba: copie pelo botão, ou cole no campo DNA e aperte Enter. Código cortado ou alterado é recusado.
 
@@ -73,6 +75,31 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 **Fotos:** **Retrato** salva o busto do NPC da tela; **Folha de 20** sorteia 20 NPCs com a base, o perfil, a região e as travas da tela (cada um com seu nome), sem mexer no NPC atual, e grava ao lado um `.txt` com o DNA de cada um. A pasta padrão é `res://fotos_npcs` (muda nos ajustes do projeto) e leva um `.gdignore`, para as fotos não entrarem na exportação do jogo.
 
 **Editada à mão ou por IA:** campo que falta fica no padrão, valor errado vira aviso no painel e o resto carrega. Campo que o plugin não conhece volta igual ao salvar. O arquivo é gravado em `.novo` e só depois trocado, para nunca ficar pela metade.
+
+## Famílias
+
+Cruzar duas receitas: o filho herda a aparência dos pais (`nucleo/familia.gd`, aba **Família**).
+
+- **O que se herda:** pele, olhos, cabelo e sobrancelha. Cada traço sorteia o seu: às vezes a cor de um dos pais, às vezes a do outro, às vezes um meio-termo (um ponto na linha de uma cor à outra), com uma variação pequena de brilho e de força da cor. Por isso irmãos saem parecidos, mas não iguais. A sobrancelha vai pelo mesmo caminho do cabelo.
+- **Penteado:** em 7 de cada 10 filhos vem de um dos pais. Se o penteado não existe na base do filho (filho de outro sexo, com catálogo diferente), entra o mais parecido da base dele: compara tamanho da malha, balanço (molas) e materiais, e só usa peça que o sorteio daquela base usa. `cabelo_f05` da mãe vira `cabelo_m07` no filho, por exemplo.
+- **Formas de rosto e corpo (`formas`):** se os pais as têm, o filho herda cada uma de um, do outro ou do meio, presa entre -1 e 1. Forma que só um dos pais tem vem dele. Pais sem formas, filho sem formas: nada é inventado. (As formas chegam na A16.)
+- **O que não se herda:** a roupa sai do sorteio normal, com perfil, região e travas, como em qualquer adulto. A ficha é nova (nome, profissão e frase); o sobrenome vem de um dos pais, quando algum tem (o que vem depois da primeira palavra do nome).
+- **Travas:** valem sobre a herança (cor, penteado e nome travados na receita-modelo ficam como estão).
+- **Mesma semente + mesmos pais, na mesma ordem + mesmas opções = o mesmo filho.** Trocar a ordem dos pais, ou a semente, dá outro. O filho pode ser de qualquer sexo; no lote, os sexos se alternam.
+- **Parentesco, pelo id fixo:** a receita do filho guarda `"parentesco": {"pais": ["npc_...", "npc_..."]}`. Só pai ou mãe que já tem id entra (salve o NPC antes; a aba avisa). Os filhos de um NPC se acham varrendo a pasta de receitas (`nucleo/parentesco.gd`: `filhos_na_pasta`, `pais_na_pasta`, `irmaos_na_pasta`); uma receita escrita à mão também pode listar `"filhos": [ids]`. O arquivo dos pais nunca é mudado.
+- **Módulos:** o filho usa os módulos que os pais usam, vazios. Qualquer módulo que tenha um campo `familia` de texto recebe ali "Filho de Ana e Beto" (ou "Filha"), sem caso especial: o **Vida** de exemplo tem esse campo.
+- **Lote de filhos:** `Lote.new().gerar({"quantidade": 8, "semente": 3, "pais": [mae, pai]})`, com as mesmas opções do lote (sexo, perfil, região, travas do modelo). Sem repetidos no mesmo lote.
+- **Na aba Família:** escolha os dois pais (**NPC da tela**, um **favorito** ou **Arquivo...**), ajuste quantidade, sexo, perfil, região e semente, aperte **Gerar filhos**, clique nas miniaturas para marcar e use **Salvar marcados**; duplo clique abre o filho na aba NPC.
+
+## Criança
+
+Regra do dono: criança usa só roupa infantil comum e discreta, e fica fora dos perfis e das formas de adulto. A trava está no núcleo (`nucleo/trava_crianca.gd`) e vale em todos os caminhos:
+
+- A receita é de criança quando `"idade": "crianca"`. O catálogo marca as peças infantis com `"infantil": true` no `catalogo.json` (o `separar.py` ainda não faz isso: chega com o corpo e as roupas infantis, na A16).
+- Criança **só aceita peça marcada como infantil**, não aceita perfil nem classe, nem `formas` de adulto. Peça de adulto nunca vira quebra-galho: sem peça infantil, a criança fica sem roupa. Adulto também não usa peça infantil no sorteio.
+- Vale ao **sortear**, no **lote** (`"idade": "crianca"` no pedido; recusa perfil), nas **variações**, no **DNA colado**, no **arquivo editado à mão** e no **modo conversa** (o que for de adulto sai ao ler, com aviso), no **histórico e nos favoritos**, ao **montar** o modelo e na **edição na tela** (vestir à mão e escolher perfil são recusados).
+- **Hoje o catálogo não tem peça infantil**, então a opção **Criança** (aba NPC e aba Família) aparece desligada, com a explicação. Os filhos gerados são adultos até a A16.
+- Criança não é pai nem mãe, e a profissão do sorteio fica vazia.
 
 ## Módulos
 
