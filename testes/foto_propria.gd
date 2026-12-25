@@ -7,7 +7,8 @@ extends SceneTree
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 const Carregador := preload("res://addons/fabrica_personagens/nucleo/carregador_modelo.gd")
 const RostoVivo := preload("res://addons/fabrica_personagens/execucao/rosto_vivo.gd")
-const PASTA := "res://personagens/propria/"
+## A pasta das peças prontas; "antes_depois" compara com a cópia guardada em propria_antes (fora do git).
+static var PASTA := "res://personagens/propria/"
 const PASTAS := {"f": "feminino/", "m": "masculino/"}
 const CABELOS := {"f": "cabelo_f101", "m": "cabelo_m101"}
 ## Giro e altura da luz, em graus. A primeira é a do estúdio.
@@ -65,6 +66,15 @@ func _pintar(malha: MeshInstance3D, i: int, cores: Dictionary) -> void:
 				m.next_pass = original.next_pass.duplicate()
 				m.next_pass.set_shader_parameter(&"_OutlineColor", Color(cor.r * 0.42, cor.g * 0.30, cor.b * 0.30))
 			malha.set_surface_override_material(i, m)
+			return
+	# Sem cor pedida: o importador entrega a cor do VRM em escala linear, e o MToon espera a da tela. O pintor.gd já escreve certa.
+	var certa := original.duplicate() as ShaderMaterial
+	for nome: StringName in [&"_Color", &"_ShadeColor"]:
+		certa.set_shader_parameter(nome, (original.get_shader_parameter(nome) as Color).linear_to_srgb())
+	if original.next_pass != null:
+		certa.next_pass = original.next_pass.duplicate()
+		certa.next_pass.set_shader_parameter(&"_OutlineColor", (original.next_pass.get_shader_parameter(&"_OutlineColor") as Color).linear_to_srgb())
+	malha.set_surface_override_material(i, certa)
 
 
 ## A mesma conta de medidas.py: a sombra nasce da cor da pele. Vai para o pintor.gd na BP1.3.
@@ -160,9 +170,9 @@ func _foto(pessoa: Node3D, tamanho: Vector2i, giro: float, alto := 0.0, campo :=
 	_legenda.size = Vector2(tamanho.x, 28.0)
 	_estudio._chao.visible = false
 	_estudio.mostrar(pessoa)
-	var face := pessoa.find_child("Face", true, false) as MeshInstance3D
-	var caixa := face.get_aabb()
-	_estudio._alvo = Vector3(0.0, caixa.end.y - 0.227 + alvo_y, 0.012)
+	var esqueleto := pessoa.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var queixo := esqueleto.get_bone_global_rest(esqueleto.find_bone("Head")).origin.y - 0.016
+	_estudio._alvo = Vector3(0.0, queixo + alvo_y, 0.012)
 	_estudio._distancia = campo * 0.5 / tan(deg_to_rad(10.0))
 	_estudio._giro = deg_to_rad(giro)
 	_estudio._inclinacao = -deg_to_rad(alto)
@@ -303,4 +313,29 @@ func _olhar(sexos: Array) -> Image:
 			_expressao(p, {"olho_piscar_e": q, "olho_piscar_d": q})
 			for g: float in [0.0, 40.0]:
 				fotos.append(await _foto(p, Vector2i(400, 220), g, 0.0, 0.16, "piscar %d%%" % (q * 100) if g == 0.0 else "", 0.09))
+	return _juntar(fotos, 6)
+
+
+## Antes e depois, lado a lado: frente, três quartos e perfil, na mesma luz e na mesma escala. Antes = commit cdb40ef.
+func _antes_depois(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for sexo: String in sexos:
+		for c: String in {"f": ["cabelo_f101", "cabelo_f102"], "m": ["cabelo_m101"]}[sexo]:
+			for vez: String in ["propria_antes", "propria"]:
+				PASTA = "res://personagens/%s/" % vez
+				var p := _pessoa(sexo, {}, {}, true, c)
+				for g: float in [0.0, 38.0, 90.0]:
+					fotos.append(await _foto(p, Vector2i(560, 620), g, 0.0, 0.50, ("ANTES" if vez == "propria_antes" else "DEPOIS") if g == 0.0 else "", 0.02))
+	return _juntar(fotos, 3)
+
+
+## Folha para aprovar: os três cabelos grandes, em seis vistas.
+func _folha(_sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for c: Array in [["f", "cabelo_f101", "Chanel com franja de lado"], ["f", "cabelo_f102", "Comprido solto"], ["m", "cabelo_m101", "Curto de lado"]]:
+		var p := _pessoa(c[0], {}, {}, true, c[1])
+		for g: float in [0.0, 38.0, 90.0, 145.0, 180.0, -38.0]:
+			fotos.append(await _foto(p, Vector2i(520, 600), g, 0.0, 0.54 if c[1] == "cabelo_f102" else 0.46, c[2] if g == 0.0 else "", -0.005 if c[1] == "cabelo_f102" else 0.03))
 	return _juntar(fotos, 6)

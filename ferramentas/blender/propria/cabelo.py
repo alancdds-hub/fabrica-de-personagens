@@ -132,6 +132,13 @@ def mecha(f: Forma, m: dict, sorte):
     t = normalizar(np.gradient(b, axis=0))
     fora = f.normal(b)
     lado = normalizar(np.cross(t, fora))
+    # a mecha não é reta: um S leve no comprimento e a ponta que vira para um lado
+    desvio = m.get("vira", 0.0) * s**2.6 + m.get("ginga", 0.0) * np.sin(2 * PI * (s * m.get("ondas", 1.0) + m.get("fase2", 0.0))) * suave(.25, .8, s)
+    if np.abs(desvio).max() > 1e-6:
+        b = f.assentar(b + lado * desvio[:, None], 0.0, cola)
+        t = normalizar(np.gradient(b, axis=0))
+        fora = f.normal(b)
+        lado = normalizar(np.cross(t, fora))
     fino = m.get("fino", .52)
     w = m["largo"] * (m.get("raiz_larga", .45) + (1 - m.get("raiz_larga", .45)) * suave(0, .38, s)) * np.clip(1 - np.clip((s - fino) / (1.0 - fino), 0, 1) ** 1.7, .015, 1)
     alto = np.minimum(w * m.get("cheio", .36), .75)
@@ -235,6 +242,8 @@ def ossos(p, r, nome):
             extras.append((n, pai, tuple(pts[k]), tuple(pts[k + 1])))
             nomes.append(n)
             pai = n
+        fim = pts[-1] + (pts[-1] - pts[-2]) * .4
+        extras.append((f"Cabelo_{i + 1}_ponta", pai, tuple(pts[-1]), tuple(fim)))     # só marca o fim da corrente: sem peso
         guias.append((c["para"], c["alturas"], nomes))
 
     def peso(q):
@@ -287,7 +296,7 @@ def molas(ext, dados, p):
         m = sb.springs.add()
         m.vrm_name = f"Cabelo_{i + 1}"
         m.collider_groups.add().collider_group_name = grupo.name
-        for n in nomes:
+        for n in [*nomes, f"Cabelo_{i + 1}_ponta"]:
             j = m.joints.add()
             j.node.bone_name = n
             j.hit_radius, j.stiffness, j.gravity_power, j.drag_force = .018, 1.1, .10, .45
@@ -305,7 +314,7 @@ def textura(largura: int = 1024, altura: int = 1024) -> np.ndarray:
     v = ((np.arange(altura) + .5) / altura)[:, None]
     tom = .800 + por_casa(-.025, .025) + .014 * fino + .022 * medio
     tom = tom - .10 * suave(.93, 1.0, v) - .075 * suave(.42, .10, v)
-    tom = tom - .15 * suave(.66, 1.0, np.abs(c)) - .05 * suave(.45, .95, medio)
+    tom = tom - .10 * suave(.55, 1.0, np.abs(c)) - .05 * suave(.45, .95, medio) - .045 * suave(.55, .9, fino)
     meio = .752 + por_casa(-.012, .012) - .030 * c**2 + .006 * medio + .004 * fino
     alt = por_casa(.020, .032) * (1 - .55 * c**2)
     brilho = suave(1.12, .80, np.abs(v - meio) / alt) * suave(.98, .82, np.abs(c)) * suave(-.95, -.55, medio)

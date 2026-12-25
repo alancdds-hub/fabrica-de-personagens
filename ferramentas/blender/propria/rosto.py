@@ -123,12 +123,12 @@ class Rosto:
     def relevo(self, p, e, x, z):
         """Quanto a frente do rosto avança (cm)."""
         ax, r, n, b, o = np.abs(x), p["relevo"], p["nariz"], p["boca"], p["olho"]
-        s = -r["orbita"] * np.exp(-(((ax - o["x"]) / 2.3) ** 2) - ((z - o["z"] - .1) / 1.55) ** 2)
-        s += r["supercilio"] * np.exp(-(((ax - 2.6) / 2.6) ** 2) - ((z - o["z"] - 2.1) / .9) ** 2)
-        s += r["maca"] * np.exp(-(((ax - 4.4) / 1.7) ** 2) - ((z - 6.5) / 1.6) ** 2)
-        s -= r["covinha"] * np.exp(-(((ax - 4.9) / 1.3) ** 2) - ((z - 4.3) / 1.5) ** 2)
-        s += e["macas"] * .22 * np.exp(-(((ax - 3.5) / 1.4) ** 2) - ((z - 5.9) / 1.1) ** 2)
-        nz, topo = n["z"], o["z"] + 2.4
+        s = -r["orbita"] * np.exp(-(((ax - o["x"]) / (o["l"] * 1.08)) ** 2) - ((z - o["z"] - .1) / (.55 + (o["cima"] + o["baixo"]) * .40)) ** 2)
+        s += r["supercilio"] * np.exp(-(((ax - 2.6) / 2.6) ** 2) - ((z - o["z"] - o["cima"] - .9) / .9) ** 2)
+        s += r["maca"] * np.exp(-(((ax - 4.4) / 1.7) ** 2) - ((z - o["z"] * .70) / 1.6) ** 2)
+        s -= r["covinha"] * np.exp(-(((ax - 4.9) / 1.3) ** 2) - ((z - b["z"] - .55) / 1.5) ** 2)
+        s += e["macas"] * .22 * np.exp(-(((ax - 3.5) / 1.4) ** 2) - ((z - o["z"] * .645) / 1.1) ** 2)
+        nz, topo = n["z"], o["z"] + 2.6
         meio = n["torto"] * np.sin(PI * np.clip((topo - z) / (topo - nz + 1.2), 0, 1)) + n["torto"] * .45 * suave(nz + 1.5, nz, z)
         perfil = curva(z, [(0, 0), (nz - 1.05, 0), (nz - .62, .30), (nz - .18, .92), (nz + .08 + n["arrebita"], 1.0), (nz + .75, .80),
                            (nz + 2.0, .47 + .10 * n["ponte"]), (o["z"] + .3, .20 + .16 * n["ponte"]), (topo, 0), (26, 0)])
@@ -192,11 +192,11 @@ class Rosto:
             tipo.append(k)
 
         nz, oz = self.ref["nariz"]["z"], self.ref["olho"]["z"]
-        for t in np.concatenate([[0, 1.0, 2.0, 3.0, 4.0, 4.7], np.arange(5.3, 14.01, .36), [14.5, 15, 15.6, 16.2, 17, 18, 19, 20]]):
+        for t in np.concatenate([[0, 1.0, 2.0, 3.0, 3.8, 4.4], np.arange(4.94, 14.01, .36), [14.5, 15, 15.6, 16.2, 17, 18, 19, 20]]):
             aa = np.linspace(0, PI, 200)
             arco = casca(tab, aa, t)
             c = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(arco, axis=0), axis=1))])
-            if 5.2 <= t <= 14.1:       # apertado na frente, folgado atrás
+            if 4.9 <= t <= 14.1:       # apertado na frente, folgado atrás
                 corte = c[-1] * .46
                 meta = np.concatenate([np.linspace(0, corte, max(4, int(round(corte / .72))) + 1),
                                        np.linspace(corte, c[-1], max(3, int(round((c[-1] - corte) / 1.9))) + 1)[1:]])
@@ -253,8 +253,8 @@ class Rosto:
         tri = pos[self.faces]
         nf = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
         nv = normal_da_casca(tab, *self.at.T)[self.faces].mean(1)
-        if (nf * nv).sum() < 0:
-            self.faces = self.faces[:, ::-1]
+        vira = (nf * nv).sum(1) < 0                 # cada triângulo olha para fora, também os fininhos
+        self.faces[vira] = self.faces[vira][:, ::-1]
         achar_i = lambda k: np.array([next(j for j, q_ in enumerate(tipo2) if q_ == (k, i)) for i in range(N_OLHO if k == 0 else 2 * N_BOCA - 1)])
         self.olho_i = {1: achar_i(0)}
         self.boca_i = {1: achar_i(1)}
@@ -267,7 +267,7 @@ class Rosto:
     def _preparar_arrasto(self, pos):
         """Matriz que leva o movimento do contorno para a pele em volta (membrana presa, que se acalma com a distância)."""
         a, t = self.at.T
-        livre = (np.abs(a) < 1.45) & (t > 5.6) & (t < 13.9)
+        livre = (np.abs(a) < 1.45) & (t > 4.8) & (t < 13.9)
         self.presos = np.unique(np.concatenate([self.olho_i[1], self.olho_i[-1], self.boca_i[1], self.boca_i[-1]]))
         livre[self.presos] = False
         self.livres = np.nonzero(livre)[0]
@@ -398,9 +398,9 @@ class Rosto:
             centro, nor = self.centro_da_iris(p, lado)
             centro = centro - nor * .55 * fecha
             r = o["iris"]
-            partes.append(self._disco(p, "iris" + s, lado, centro, nor, 0, 0, r * .95, r * 1.06, (.45, 1.0), 0.0, None, IRIS, 28))
-            partes.append(self._disco(p, "brilho1" + s, lado, centro, nor, .36 * r, .40 * r, r * .23, r * .29, (1.0,), .07, "brilho", DETALHE, 12, -.5))
-            partes.append(self._disco(p, "brilho2" + s, lado, centro, nor, -.38 * r, -.44 * r, r * .12, r * .14, (1.0,), .07, "brilho", DETALHE, 10))
+            partes.append(self._disco(p, "iris" + s, lado, centro, nor, 0, 0, r, r * o["iris_alto"], (.45, 1.0), 0.0, None, IRIS, 28))
+            partes.append(self._disco(p, "brilho1" + s, lado, centro, nor, -.34 * r, .46 * r * o["iris_alto"], r * .24, r * .31, (1.0,), .07, "brilho", DETALHE, 12, -.5))
+            partes.append(self._disco(p, "brilho2" + s, lado, centro, nor, .40 * r, -.42 * r * o["iris_alto"], r * .12, r * .14, (1.0,), .07, "brilho", DETALHE, 10))
             # cílio de cima, com rabo para fora
             tt = np.linspace(0, 1, m + 1)
             rabo = cont[m] + np.array([[.45, .42], [.8, .8], [1.0, 1.0]]) * c["rabo"] * [1, 1 - .75 * fecha]
@@ -433,7 +433,7 @@ class Rosto:
         ang = np.arange(g) * 2 * PI / g
         vs = []
         for k, fundo in ((1.0, .16), (.82, .75), (.4, 1.7)):
-            a, t = achar(self.ref["aneis"], k * 2.35 * np.cos(ang), b["z"] - .95 + k * 1.95 * np.sin(ang))
+            a, t = achar(self.ref["aneis"], k * 2.25 * np.cos(ang), b["z"] - .80 + k * 1.70 * np.sin(ang))
             vs.append(casca(p["aneis"], a, t) + normal_da_casca(p["aneis"], a, t) * -fundo)
         vs = np.concatenate(vs + [vs[-1].mean(0, keepdims=True)])
         f = []

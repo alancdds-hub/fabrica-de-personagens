@@ -149,8 +149,8 @@ def esqueleto(p, r, extras=()):
     q = p["altura_do_queixo"]
     lugares = {   # osso: (pai, cabeça, ponta) no espaço da cabeça (cm)
         "Hips": (None, (0, -2.6, -q * .37), (0, -2.6, -q * .31)), "Spine": ("Hips", (0, -2.6, -q * .31), (0, -2.6, -q * .23)),
-        "Chest": ("Spine", (0, -2.6, -q * .23), (0, -2.8, -q * .15)), "UpperChest": ("Chest", (0, -2.8, -q * .15), (0, -3.0, -7.6)),
-        "Neck": ("UpperChest", (0, -3.0, -7.6), (0, -2.4, 1.6)), "Head": ("Neck", (0, -2.4, 1.6), (0, -2.4, 12)),
+        "Chest": ("Spine", (0, -2.6, -q * .23), (0, -2.8, -q * .15)), "UpperChest": ("Chest", (0, -2.8, -q * .15), (0, -3.0, -5.4)),
+        "Neck": ("UpperChest", (0, -3.0, -5.4), (0, -2.4, 1.6)), "Head": ("Neck", (0, -2.4, 1.6), (0, -2.4, 12)),
     }
     for g, s in (("Left", 1), ("Right", -1)):
         o, n = r.centro_da_iris(rosto.com_tracos(p, None), s)
@@ -223,15 +223,16 @@ def busto(p, cores):
         partes.append(dict(nome="busto", v=v, f=fs, uv=np.full((len(v), 2), .5), mat=mat, n=rosto.normalizar(nv.reshape(-1, 3))))
 
     from superficie import curva
-    k = 1.0 if f else 1.20
+    k = .90 if f else 1.16
     z = np.concatenate([np.linspace(-7.6, -12, 9), np.linspace(-13, -27, 8)])
     rx = curva(-z, [(7.6, 4.6), (8.4, 6.0), (9.6, 9.6), (11, 13.4), (13, 16.0), (16, 16.8), (27, 14.8)]) * k
     ry = curva(-z, [(7.6, 4.6), (9, 5.4), (12, 6.8), (17, 8.9), (27, 9.4)]) * (1 if f else 1.12)
-    tubo([(a, -3.2 + .06 * (-a - 7.6), b, d) for a, b, d in zip(z, rx, ry)], 0)
-    g = 1.0 if f else 1.28
+    sobe = 2.3 if f else 2.6                          # pescoço de adulto, sem ser comprido
+    tubo([(a + sobe, -3.2 + .06 * (-a - 7.6), b, d) for a, b, d in zip(z, rx, ry)], 0)
+    g = 1.04 if f else 1.24
     zz = np.linspace(-5.6, -9.2, 6)
-    tubo([(a, -3.35 - .02 * i, (3.9 + .24 * i ** 1.35) * g, (4.45 + .22 * i ** 1.3) * (g * .96)) for i, a in enumerate(zz)], 1)
-    tubo([(-5.6, -3.35, 3.9 * g, 4.45 * g * .96), (-5.5, -3.35, 3.7 * g, 4.25 * g * .96), (-7.0, -3.3, 3.6 * g, 4.1 * g * .96)], 1)
+    tubo([(a + sobe, -3.35 - .02 * i, (3.9 + .24 * i ** 1.35) * g, (4.45 + .22 * i ** 1.3) * (g * .96)) for i, a in enumerate(zz)], 1)
+    tubo([(-5.6 + sobe, -3.35, 3.9 * g, 4.45 * g * .96), (-5.5 + sobe, -3.35, 3.7 * g, 4.25 * g * .96), (-7.0 + sobe, -3.3, 3.6 * g, 4.1 * g * .96)], 1)
     im = bpy.data.images.get("branca") or imagem("branca", pintura.branca())
     mats = []
     for nome, h in zip(("Provisorio_Blusa", "Provisorio_Gola"), cores):

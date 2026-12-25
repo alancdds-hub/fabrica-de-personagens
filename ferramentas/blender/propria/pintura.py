@@ -26,8 +26,8 @@ def pele(pessoa: dict, lado: int = 1024) -> np.ndarray:
     cor = np.ones((lado, lado, 3))
     b, n = p["boca"], p["nariz"]
     # bochecha
-    lado_a = float(achar(p["aneis"], np.array(3.95), np.array(6.4))[0])
-    q = np.exp(-(((np.abs(a) - lado_a) / .20) ** 2) - ((z - 6.4) / .80) ** 2) * frente
+    lado_a = float(achar(p["aneis"], np.array(p["olho"]["x"] + .45), np.array(p["olho"]["z"] * .68))[0])
+    q = np.exp(-(((np.abs(a) - lado_a) / .20) ** 2) - ((z - p["olho"]["z"] * .68) / .85) ** 2) * frente
     cor = _mistura(cor, (1.0, .80, .76), q * (.55 if f else .10))
     # ponta do nariz e a sombrinha embaixo dele
     q = np.exp(-((x / .55) ** 2) - ((z - n["z"]) / .42) ** 2) * frente
