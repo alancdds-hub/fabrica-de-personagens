@@ -13,6 +13,8 @@ Medidas tiradas **a olho**, com régua sobre imagens de divulgação de animes c
 
 ## Comparação
 
+**Estas tabelas são da versão 1** (etiqueta `rosto-v1`). A versão 2, com o VRoid de molde, está no [fim do arquivo](#versão-2-o-vroid-de-molde).
+
 Os nossos números foram calculados de `medidas.py` por conta. Nossa largura F é a da malha inteira, com a têmpora; numa foto de frente o rosto parece um pouco mais estreito. A linha dos olhos, nas referências, conta o volume do cabelo; nas nossas, não: com ele, fica uns 0,03 mais baixa.
 
 ### Mulher
@@ -53,3 +55,29 @@ Os nossos números foram calculados de `medidas.py` por conta. Nossa largura F �
 - **Cabelo:** volume acima do crânio, mechas de larguras misturadas que afinam e viram para o lado, linha da testa irregular; o comprido termina em curva e não em linha reta
 
 **Onde ficamos de propósito fora da média:** a boca um pouco mais alta que nas referências e o olho feminino menor que o de Sword Art Online, para a pessoa parecer adulta e o rosto ser nosso.
+
+## Versão 2: o VRoid de molde
+
+Em 25/12 o dono pediu o VRoid como molde. `ferramentas/blender/propria/medir_molde.py` abre os modelos **só para ler** e escreve só números: perfil, nuca, largura por altura e fundo do olho. Desses números saíram curvas de guia, passadas à mão para `medidas.py` e mudadas de propósito. Malha, UV, texturas e pesos continuam nossos. Lidos: os dois modelos de fábrica (`Female Model` e `Male Model`), um cabelo de cada, e mais quatro cabelos só vistos.
+
+Em cm, com o queixo em z = 0 e y = 0 no meio da cabeça. Cada cabeça tem o próprio tamanho (topo sem cabelo: VRoid 24,0 e 25,4; nossa 20,9 e 21,9), então o que vale é a **diferença entre as linhas**, não o número solto.
+
+| Perfil (y, para a frente) | VRoid, mulher | Versão 1 | **Versão 2** | VRoid, homem | Versão 1 | **Versão 2** |
+|---|---|---|---|---|---|---|
+| Testa, no ponto mais à frente | 10,5 | 9,2 | **8,9** | 10,5 | 9,4 | **9,1** |
+| Raiz do nariz, entre os olhos | 9,7 | 8,8 | **8,2** | 10,1 | 9,1 | **8,5** |
+| Quanto a raiz entra, da testa | 0,8 | 0,4 | **0,7** | 0,5 | 0,3 | **0,6** |
+| Ponta do nariz | 11,7 | 9,8 | **9,9** | 11,8 | 10,2 | **10,3** |
+| Quanto o nariz sai, da raiz | 2,0 | 1,0 | **1,7** | 1,8 | 1,1 | **1,8** |
+| Lábios | 10,8 | 8,6 | **9,1** | 9,6 | 8,7 | **9,0** |
+| Queixo | 9,3 | 8,2 | **8,1** | 8,6 | 8,7 | **8,6** |
+| Quanto o queixo recua, dos lábios | 1,5 | 0,3 | **1,0** | 1,0 | 0,0 | **0,4** |
+| Pescoço, frente (z = -2) | 3,5 | 2,3 | **2,8** | 3,7 | 3,0 | **3,4** |
+| Pescoço, nuca (z = -2) | -3,4 | -4,9 | **-3,6** | -4,5 | -6,2 | **-4,8** |
+| Fundo do pescoço, de lado | 6,9 | 7,2 | **6,4** | 8,2 | 9,2 | **8,2** |
+
+**O que veio do molde:** a raiz do nariz marcada, o nariz que sai mais, a boca à frente do queixo, o maxilar que sobe inclinado até a orelha, o pescoço mais para a frente e a íris voltada um pouco para o lado da pele (antes ela sumia de perfil). O cabelo ganhou o volume do molde: 2 a 3 cm acima do couro no topo, nos lados e atrás.
+
+**O que é nosso, de propósito:** crânio mais baixo e estreito, testa menos saltada, lábios menos à frente, rosto que afina mais, nariz do homem reto e com a ponta mais baixa, canto da boca que sobe no neutro, olhos do homem menores e com a sobrancelha inclinada.
+
+**Prova:** no teste da A22.0, 23% dos pontos do rosto da mulher e 17% dos do homem ficam sobre o rosto do VRoid (a versão 1, feita sem molde, dava 17% e 14%). O limite para passar sem dúvida é 40%.
