@@ -40,6 +40,13 @@ def fazer(blender: Path, pasta: Path, letra: str, so: set[str] | None = None, re
         if refazer or not em_dia(saida, [origem, base]):
             trabalhos.append({"base": str(base), "entrada": str(origem), "saida": str(saida),
                               "nome": nome, "tipo": tipo})
+    # Peças feitas por nós (costura.py): o corpo é a própria base, e a roupa é a peça pronta.
+    for dados in separar.listar_proprias(pecas):
+        nome, tipo = dados["nome"], dados["tipo"]
+        entrada, saida = pecas / tipo / f"{nome}.vrm", pecas / "_mascaras" / f"{nome}.json"
+        if (not so or nome in so) and (refazer or not em_dia(saida, [entrada, base])):
+            trabalhos.append({"base": str(base), "entrada": str(entrada), "saida": str(saida), "nome": nome,
+                              "tipo": tipo, "propria": True, "folga": dados.get("folga_mascara")})
     print(f"  máscaras: {len(trabalhos)} a fazer")
     if not trabalhos:
         return 0

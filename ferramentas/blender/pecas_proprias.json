@@ -1,0 +1,5 @@
+{
+ "pecas": [
+  { "nome": "vestido_m51", "rotulo": "Hábito de sacerdote", "molde": "tunica.habito", "opcoes": {}, "folga_mascara": 0.30 }
+ ]
+}

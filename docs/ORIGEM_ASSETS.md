@@ -1,0 +1,16 @@
+# Origem dos assets
+
+De onde vem cada arte que o plugin usa. **Nenhuma peça foi baixada nem gerada por serviço externo.** A arte pronta fica em `personagens/` (fora do git); no git vão só os scripts que a fazem.
+
+| O que | Origem | Pode ir na versão vendável? |
+|---|---|---|
+| Corpos `Female Model`, `Male Model` e as peças com número até 50 (`cabelo_f04`, `cima_m01`...) | VRoid Studio, exportadas pelo Alan | Não: seguem a licença do VRoid (etapa A22.0) |
+| Peças com número de 51 em diante (`vestido_m51`...) | **Feitas por nós**, por script: `ferramentas/blender/costura.py`, lista em `pecas_proprias.json`, moldes em `bl_moldes_*.py` | Malha e textura, sim. Mas veja a ressalva abaixo |
+
+**Ressalva das peças nossas.** A malha é desenhada pelo molde e a textura é pintada por conta: nenhum vértice, triângulo, UV ou imagem do VRoid entra nelas. O corpo do VRoid é usado como manequim, e dele vêm três coisas:
+
+1. as **medidas** (contorno do corpo em cada altura), para a roupa servir;
+2. os **pesos dos ossos**, copiados do ponto de pele mais perto;
+3. o **esqueleto** do `.vrm` (nomes, posições e a ficha VRM), para vestir no mesmo personagem.
+
+Para a versão vendável: gerar de novo com um corpo de outra origem (o `costura.py` só precisa trocar o corpo). O `.vrm` pronto de hoje, feito sobre o corpo do VRoid, não deve ser vendido.

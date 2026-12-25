@@ -100,7 +100,7 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 		infantil: bool = false) -> Array[Dictionary]:
 	var prontos: Array[Dictionary] = []
 	if perfil_npc != null:
-		for traje: Dictionary in perfil_npc.trajes:
+		for traje: Dictionary in _trajes_da_epoca(catalogo, perfil_npc, versao):
 			var ids := {}
 			var completo := true
 			for encaixe: String in traje.get("encaixes", []):
@@ -119,6 +119,15 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 			ids[encaixe] = _ids(catalogo, encaixe, versao, infantil)
 		prontos.append({"encaixes": traje.get("encaixes", []), "peso": traje.get("peso", 1.0), "ids": ids})
 	return prontos
+
+
+## Os trajes do perfil que valem na versão pedida do catálogo (0 = a de hoje). "ate_catalogo" aposenta um traje
+## quando chega roupa melhor, e "desde_catalogo" faz o contrário: assim o perfil muda sem mexer nas sementes
+## antigas.
+static func _trajes_da_epoca(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao: int) -> Array[Dictionary]:
+	var epoca := versao if versao > 0 else catalogo.versoes.atual()
+	return perfil_npc.trajes.filter(func(t: Dictionary) -> bool:
+		return epoca >= int(t.get("desde_catalogo", 0)) and epoca <= int(t.get("ate_catalogo", epoca)))
 
 
 ## O traje sorteado. O primeiro número escolhe entre todos; só se o escolhido brigar com uma trava é que
@@ -213,7 +222,7 @@ static func opcoes_de_peca(catalogo: CatalogoPecas, encaixe: String, perfil_npc:
 	var permitidas := []
 	if perfil_npc != null:
 		permitidas.append_array(perfil_npc.pecas.get(encaixe, []))
-		for traje: Dictionary in perfil_npc.trajes:
+		for traje: Dictionary in _trajes_da_epoca(catalogo, perfil_npc, versao):
 			permitidas.append_array(traje.get("pecas", {}).get(encaixe, []))
 	return _ids_do_perfil(catalogo, encaixe, {encaixe: permitidas}, versao, infantil)
 

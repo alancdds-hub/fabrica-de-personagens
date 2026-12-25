@@ -4,6 +4,7 @@ Uso (o mascaras.py e o separar.py chamam isto sozinhos):
   blender -b --python bl_mascara.py -- --trabalhos lista.json
   lista.json: [{"base": corpo_careca.vrm, "entrada": roupas/x.vrm, "saida": pecas/_mascaras/x.json,
                 "nome": "x", "tipo": "calcado"}, ...]
+  Peça feita por nós: "entrada" é a peça pronta e vai mais "propria": true ("folga" muda FOLGA_MAX).
 
 Só lê os .vrm (direto do arquivo, sem o add-on) e escreve o .json da máscara.
 
@@ -257,8 +258,11 @@ def fazer(trabalho: dict, bases: dict) -> dict:
         bases[caminho_base] = pele_de(Glb(caminho_base))
     base = bases[caminho_base]
     glb = Glb(Path(trabalho["entrada"]))
-    peca = pele_de(glb)
-    tem, pos, normal = achar_na_peca(base, peca)
+    if trabalho.get("propria"):
+        # Peça feita por nós: não traz corpo nenhum e não deforma o da base.
+        tem, pos, normal = np.ones(len(base["pos"]), dtype=bool), base["pos"].copy(), base["normal"].copy()
+    else:
+        tem, pos, normal = achar_na_peca(base, pele_de(glb))
     if tem.sum() < 0.05 * len(tem):
         raise RuntimeError("a pele deste arquivo não bate com a da base")
 
@@ -268,6 +272,8 @@ def fazer(trabalho: dict, bases: dict) -> dict:
     pos = base["pos"] + acompanhar_vizinhos(base, tem, delta)
     roupa = Roupa(glb, -salto)
 
+    # Saia comprida e fechada pode pedir folga maior: a perna longe do pano também não se vê.
+    folga = trabalho.get("folga") or FOLGA_MAX
     dirs = direcoes()
     vetores = [Vector(d) for d in dirs]
     olhar = base["normal"] @ dirs.T >= math.cos(ANGULO_MAX)
@@ -279,7 +285,7 @@ def fazer(trabalho: dict, bases: dict) -> dict:
             continue
         origem = Vector(pos[v] - normal[v] * RECUO)
         valor = 0
-        perto = roupa.bvh.find_nearest(origem, FOLGA_MAX + RECUO)[0] is not None
+        perto = roupa.bvh.find_nearest(origem, folga + RECUO)[0] is not None
         for d in range(DIRECOES):
             if not olhar[v, d] or (perto and roupa.tapa(origem, vetores[d], ALCANCE)):
                 valor |= 1 << d

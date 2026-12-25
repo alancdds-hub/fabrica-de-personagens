@@ -17,7 +17,7 @@ rotulos = {
 "calcado": "Calçado",
 "cima": "Parte de cima",
 "conjunto": "Conjunto completo",
-"vestido": "Vestido"
+"vestido": "Túnica ou vestido"
 }
 conflitos = {
 "conjunto": ["vestido", "cima", "baixo", "calcado"],

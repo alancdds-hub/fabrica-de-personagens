@@ -35,7 +35,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent.parent
-TIPOS = ("cabelo", "cima", "baixo", "vestido", "calcado", "conjunto")
+TIPOS = ("cabelo", "cima", "baixo", "vestido", "calcado", "conjunto", "cabeca", "ombros", "sobre")
 PADRAO = re.compile(r"^(cabelo|cima|baixo|vestido|calcado|conjunto)_([fm])(\d{2})\.vrm$")
 SEXOS = {"f": "female", "m": "male"}
 BASES = {"f": ["Female Model.vrm", "corpo.vrm"], "m": ["Male Model.vrm", "corpo.vrm"]}
@@ -95,6 +95,27 @@ def listar_pecas(pasta_sexo: Path, letra: str) -> list[tuple[str, str, Path]]:
             if m and m.group(2) == letra:
                 pecas.append((arq.stem, m.group(1), arq))
     return pecas
+
+
+def listar_proprias(pecas_dir: Path) -> list[dict]:
+    """As peças feitas por nós (costura.py) que já estão prontas: os dados do .json de cada uma."""
+    achadas = []
+    for tipo in TIPOS:
+        for j in sorted((pecas_dir / tipo).glob("*.json")):
+            dados = json.loads(j.read_text(encoding="utf-8"))
+            if dados.get("origem") == "propria" and j.with_suffix(".vrm").exists():
+                achadas.append(dados)
+    return achadas
+
+
+def folha_de_previas(blender: Path, saida: Path, so: list[str] | None = None) -> None:
+    """Miniaturas em _previas/ e a folha com todas. Com `so`, só as miniaturas destas peças."""
+    feitas = [j.with_suffix(".vrm") for tipo in TIPOS for j in sorted((saida / tipo).glob("*.json"))
+              if j.with_suffix(".vrm").exists() and (so is None or j.stem in so)]
+    folha = saida / ("previas_pecas.png" if so is None else "previas_proprias.png")
+    print(f"  folha de prévias ({len(feitas)} peças)")
+    rodar_blender(blender, ["--corpo", str(saida / "corpo_careca.vrm"), "--folha", str(folha), "--pecas",
+                            *map(str, feitas)], 30 * len(feitas) + 120, "bl_previa.py")
 
 
 def relatorio(pecas_dir: Path, letra: str) -> tuple[int, int, int]:
@@ -194,13 +215,7 @@ def main() -> int:
         if mascaras.fazer(blender, pasta, letra, so):
             total_falhas += 1
         if not a.sem_previa and (pendentes or not (saida / "previas_pecas.png").exists()):
-            feitas = [saida / tipo / f"{nome}.vrm" for nome, tipo, _ in listar_pecas(pasta, letra)
-                      if (saida / tipo / f"{nome}.json").exists()]
-            feitas.sort(key=lambda v: (TIPOS.index(v.parent.name), v.stem))
-            print(f"  folha de prévias ({len(feitas)} peças)")
-            rodar_blender(blender, ["--corpo", str(saida / "corpo_careca.vrm"),
-                                    "--folha", str(saida / "previas_pecas.png"), "--pecas",
-                                    *map(str, feitas)], 30 * len(feitas) + 120, "bl_previa.py")
+            folha_de_previas(blender, saida)
         n, avisos, erros = relatorio(saida, letra)
         total_falhas += erros
         print(f"  {n} arquivos no catálogo, {avisos} com aviso, {erros} com erro")

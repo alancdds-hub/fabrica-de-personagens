@@ -92,6 +92,16 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 2,
+			"data": "2026-12-25",
+			"novas": {
+				"vroid_masculino": [
+					"vestido_m51"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -1380,6 +1390,19 @@
 					"N00_002_03_Tops_01_CLOTH"
 				],
 				"perfis": []
+			},
+			"vestido_m51": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 6051,
+				"materiais": [
+					"Fabrica_vestido_m51_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote"
+				]
 			}
 		}
 	}

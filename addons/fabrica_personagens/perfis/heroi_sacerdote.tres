@@ -11,8 +11,23 @@ ordem = 8
 trajes = Array[Dictionary]([{
 "encaixes": ["conjunto"],
 "peso": 2.0,
+"ate_catalogo": 1,
 "pecas": {
 "conjunto": ["conjunto_f03", "conjunto_m03"]
+}
+}, {
+"encaixes": ["conjunto"],
+"peso": 2.0,
+"desde_catalogo": 2,
+"pecas": {
+"conjunto": ["conjunto_f03"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 3.0,
+"desde_catalogo": 2,
+"pecas": {
+"vestido": ["vestido_m51"]
 }
 }, {
 "encaixes": ["vestido"],

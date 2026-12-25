@@ -79,7 +79,8 @@ func _testar_ouro(bases: Array[PerfilDeBase]) -> void:
 	if bases.any(func(p: PerfilDeBase) -> bool: return catalogo_de(p) == null):
 		blocos += 1
 		return
-	var perfis := Configuracao.carregar_perfis_de_sorteio()
+	# Os 8 perfis e o catálogo de quando a impressão digital foi tirada; perfil novo entra depois na ordem.
+	var perfis := Configuracao.carregar_perfis_de_sorteio().slice(0, 8)
 	var regioes := Configuracao.carregar_regioes()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_MD5)
@@ -90,7 +91,7 @@ func _testar_ouro(bases: Array[PerfilDeBase]) -> void:
 			for variante: int in 4:
 				var r := ReceitaNpc.new()
 				r.usar_base(base)
-				r.catalogo = 1 if variante == 3 else cat.versoes.atual()
+				r.catalogo = 1
 				var perfil: PerfilDeSorteio = null if variante == 0 else perfis[(semente + variante) % perfis.size()]
 				var regiao: Regiao = null if variante < 2 else regioes[semente % regioes.size()]
 				if semente % 7 == 0:
@@ -99,7 +100,7 @@ func _testar_ouro(bases: Array[PerfilDeBase]) -> void:
 				var s := Sorteador.sortear(r, semente * 977 + variante, cat, perfil, regiao)
 				ctx.update((JSON.stringify(s.para_dicionario(), "", true) + Dna.codificar(s, bases)).to_utf8_buffer())
 				n += 1
-	for item: ReceitaNpc in Lote.new().gerar({"quantidade": 60, "semente": 5, "perfil": "guarda"}):
+	for item: ReceitaNpc in Lote.new().gerar({"quantidade": 60, "semente": 5, "perfil": "guarda", "catalogo": 1}):
 		ctx.update(JSON.stringify(item.para_dicionario(), "", true).to_utf8_buffer())
 		n += 1
 	var hash := ctx.finish().hex_encode()
