@@ -14,6 +14,7 @@ const PerfilDeBase := preload("perfil_de_base.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const DefinicaoModulo := preload("definicao_modulo.gd")
 const Dados := preload("dados.gd")
+const Procedencia := preload("procedencia.gd")
 
 const EXTENSAO := ".emblemas.json"
 const NOME_DO_NO := "Emblema"
@@ -111,6 +112,8 @@ func aplicar(receita: ReceitaNpc, base: PerfilDeBase, roupas: Array[MeshInstance
 	no.name = NOME_DO_NO
 	no.mesh = _remendo(da_frente.mesh, base, lugar, onde)
 	no.skin = da_frente.skin
+	# O emblema é um remendo da malha da roupa: vale a origem dela também.
+	no.set_meta(Procedencia.META, Procedencia.de(da_frente) + Procedencia.etiqueta("emblema", "propria_desenho"))
 	da_frente.get_parent().add_child(no)
 	no.owner = personagem
 	no.skeleton = no.get_path_to(da_frente.get_parent())

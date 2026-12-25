@@ -1,0 +1,31 @@
+{
+	"formato": "fabrica_origens",
+	"formato_versao": 1,
+	"origens": {
+		"vroid": {
+			"nome": "VRoid Studio",
+			"entrega": false,
+			"motivo": "é do VRoid Studio"
+		},
+		"vroid_derivada": {
+			"nome": "Feita sobre o corpo do VRoid",
+			"entrega": false,
+			"motivo": "foi feita sobre o corpo do VRoid, e dele vêm medidas, pesos ou esqueleto; precisa ser refeita no corpo próprio"
+		},
+		"propria_base": {
+			"nome": "Base própria: rosto, olhos, cabelo e esqueleto",
+			"entrega": true,
+			"feito_por": "ferramentas/blender/propria/"
+		},
+		"propria_costura": {
+			"nome": "Roupa costurada no corpo próprio",
+			"entrega": true,
+			"feito_por": "ferramentas/blender/costura.py"
+		},
+		"propria_desenho": {
+			"nome": "Itens, emblemas, desenhos e lágrima do plugin",
+			"entrega": true,
+			"feito_por": "addons/fabrica_personagens/"
+		}
+	}
+}

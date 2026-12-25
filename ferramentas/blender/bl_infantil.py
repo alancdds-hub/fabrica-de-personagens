@@ -298,6 +298,7 @@ def fazer(corpo: Path, sexo: str, saida: Path) -> dict:
     P = np.array([v.co for v in rosto.data.vertices])
     dados = {
         "versao": VERSAO, "nome": "corpo_infantil", "tipo": "corpo", "sexo": sexo, "origem": "ajustada", "infantil": True,
+        "procedencia": "vroid_derivada",
         "base": corpo.name, "malhas": c.resumo_cena(), "faces_de_pele": faces, "salto_mm": 0.0, "avisos": [],
         "cabeca": round(aj.s_cabeca, 5), "grossura": {k: round(float(v), 4) for k, v in aj.grossura.items()},
         "queixo": round(float(P[:, 2].min()), 4),

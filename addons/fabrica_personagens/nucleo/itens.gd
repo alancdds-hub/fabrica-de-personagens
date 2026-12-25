@@ -17,6 +17,7 @@ const Dados := preload("dados.gd")
 
 const EXTENSAO := ".itens.json"
 const LADO_DIREITO := "_direita"
+const Procedencia := preload("procedencia.gd")
 const SHADER := preload("res://addons/Godot-MToon-Shader/mtoon.gdshader")
 const SHADER_CONTORNO := preload("res://addons/Godot-MToon-Shader/mtoon_outline.gdshader")
 
@@ -108,6 +109,7 @@ func encaixar(receita: ReceitaNpc, base: PerfilDeBase, esqueleto: Skeleton3D, pe
 		var malha := MeshInstance3D.new()
 		malha.name = "Item_%s" % item["id"]
 		malha.mesh = malha_de(item)
+		malha.set_meta(Procedencia.META, Procedencia.etiqueta("item %s" % item["id"], "propria_desenho"))
 		var lugar := no_osso(base, esqueleto, ponto)
 		if mover.is_valid():
 			var repouso := esqueleto.get_bone_global_rest(esqueleto.find_bone(preso.bone_name))

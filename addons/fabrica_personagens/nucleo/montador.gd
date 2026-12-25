@@ -21,6 +21,7 @@ const Emblemas := preload("emblemas.gd")
 const Formas := preload("formas.gd")
 const Idades := preload("idades.gd")
 const Camadas := preload("camadas.gd")
+const Procedencia := preload("procedencia.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -138,6 +139,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		for malha: MeshInstance3D in malhas:
 			malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
 			malha.set_meta(Camadas.META_ENCAIXE, encaixe)
+			malha.set_meta(Procedencia.META, Procedencia.etiqueta(info.id, info.procedencia))
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
 			cabelos = malhas
 		else:
@@ -302,6 +304,7 @@ func _garantir_corpo(crianca: bool = false) -> bool:
 	if esqueleto == null:
 		cena.free()
 		return false
+	Procedencia.marcar(cena, caminho.get_file().get_basename(), catalogo.procedencia_do_corpo(crianca))
 	if not catalogo.perfil.dados_das_camadas().is_empty():
 		for no: Node in esqueleto.get_children():
 			if no is MeshInstance3D:

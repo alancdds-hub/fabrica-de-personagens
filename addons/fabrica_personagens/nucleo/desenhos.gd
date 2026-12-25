@@ -5,7 +5,7 @@ extends RefCounted
 ## Do plugin: desenhos/*.desenhos.json, feitos por ferramentas/desenhos/gerar_desenhos.py, e marcas/*.marcas.json.
 ## Do projeto: um PNG com transparência em res://desenhos já é um desenho, sem código e sem arquivo a mais ("rosa_azul.png"
 ## vira o desenho "rosa_azul"). Quem quiser diz mais num "rosa_azul.json" ao lado: nome, tipo ("tatuagem" ou "bordado"),
-## tamanho_cm, lugares, tingir. Marcas novas vão em res://marcas. Formato em docs/RECEITA_NPC.md.
+## tamanho_cm, lugares, tingir, origem (de quem é o desenho; sem ela o NPC não sai para entrega). Marcas novas vão em res://marcas. Formato em docs/RECEITA_NPC.md.
 ##
 ## Do projeto só se abre PNG, lido como PNG (nada de load() em arquivo do usuário), com limite de tamanho; e nenhum desenho
 ## do projeto serve a criança.
@@ -118,7 +118,7 @@ func _ler_png(caminho: String) -> void:
 	var lugares: Array = []
 	for lugar: Variant in extra.get("lugares", []) if extra.get("lugares", []) is Array else []:
 		lugares.append(str(lugar))
-	dados["desenhos"][id] = {"id": id, "nome": str(extra.get("nome", id.capitalize())), "tipo": tipo, "do_projeto": true,
+	dados["desenhos"][id] = {"id": id, "nome": str(extra.get("nome", id.capitalize())), "tipo": tipo, "do_projeto": true, "origem": str(extra.get("origem", "")),
 		"sobre": "roupa" if tipo == "bordado" else "pele", "tela": tela, "png": lido["base64"], "tingir": extra.get("tingir", false) == true,
 		"lugares": lugares if not lugares.is_empty() else (["peito"] if tipo == "bordado" else ["braco_e", "braco_d", "costas"])}
 

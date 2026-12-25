@@ -27,6 +27,8 @@ class Peca:
 	var corpo: String = ""
 	## Chapéu, capuz e elmo: o espaço que sobra para o cabelo por dentro (nucleo/ajuste_cabelo.gd).
 	var cabelo: Dictionary = {}
+	## De onde a peça veio (nucleo/procedencia.gd). Vazio = o catálogo não diz, e aí não serve para entrega.
+	var procedencia: String = ""
 	## Nome para mostrar. Vazio = o id.
 	var rotulo: String = ""
 
@@ -40,6 +42,8 @@ var _pecas: Dictionary[String, Peca] = {}
 var _por_encaixe: Dictionary[String, Array] = {}
 ## O que criança pode vestir: as infantis e os cabelos que servem aos dois.
 var _infantis := {}
+## De onde veio cada corpo: nome do arquivo, sem a extensão -> origem.
+var _procedencia_dos_corpos: Dictionary[String, String] = {}
 
 
 func _init(perfil_: PerfilDeBase, pasta_personagens: String, versoes_: VersoesCatalogo = null) -> void:
@@ -67,6 +71,8 @@ func recarregar() -> void:
 			continue
 		var tipo := str(item.get("tipo", ""))
 		var nome := str(item.get("nome", ""))
+		if tipo == "corpo":
+			_procedencia_dos_corpos[nome] = str(item.get("procedencia", ""))
 		if nome.is_empty() or not perfil.encaixes.has(tipo):
 			continue  # O próprio corpo também aparece na lista.
 		var campos := {"tipo": tipo, "nome": nome}
@@ -84,6 +90,7 @@ func recarregar() -> void:
 			peca.cabelo = item["cabelo"]
 		peca.rotulo = str(item.get("rotulo", ""))
 		peca.corpo = str(item.get("base", ""))
+		peca.procedencia = str(item.get("procedencia", ""))
 		peca.infantil = item.get("infantil", false) == true
 		if peca.infantil or (tipo == perfil.encaixe_do_cabelo and perfil.cabelos_infantis.has(nome)):
 			_infantis[nome] = true
@@ -122,6 +129,11 @@ func caminho_corpo_infantil() -> String:
 
 func caminho_corpo() -> String:
 	return pasta.path_join(perfil.arquivo_corpo)
+
+
+## De onde veio o corpo, ou "" se o catálogo não diz.
+func procedencia_do_corpo(crianca: bool = false) -> String:
+	return _procedencia_dos_corpos.get((perfil.arquivo_corpo_infantil if crianca else perfil.arquivo_corpo).get_basename(), "")
 
 
 func caminho_formas_do_corpo() -> String:

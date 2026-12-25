@@ -251,6 +251,8 @@ Todas do Godot, com a luz padrão do estúdio, vestidos, em `fotos_npcs/`:
 | Nomes | qualquer `N00_`, `J_Bip_`, `J_Sec_`, `Fcl_` |
 | Superfície do rosto | mais de 60% dos pontos a menos de 0,5 mm do rosto do VRoid: pega malha refeita por cima |
 
+**Feito na A22.0:** os limites que valem, o que a conferência pega e o que não pega estão em [ORIGEM_ASSETS.md](ORIGEM_ASSETS.md#a-conferência). A malha é comparada pela ligação dos triângulos (10%) e pela forma (2%), que não dependem de escala nem de lugar; peso copiado da pele com mudança barra acima de 15%.
+
 Os limites são ponto de partida, a acertar com o **teste do teste**, que tem de barrar: peça do VRoid pura, em outra escala, com pontos tremidos 2 mm, com outra textura, e refeita por cima. E tem de deixar passar as nossas. Distância do corpo é só aviso, porque dois corpos humanos sempre se parecem.
 
 **Terceira prova:** a base é gerada de novo numa cópia sem a pasta do VRoid, com o mesmo resultado.

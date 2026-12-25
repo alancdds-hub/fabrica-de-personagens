@@ -9,6 +9,8 @@ extends Resource
 @export var fonte: String = "vroid"
 @export var estilo: String = "anime"
 @export var sexo: String = "f"
+## Um NPC desta base pode ir num jogo? Só a base própria pode; a do VRoid serve de boneco de teste.
+@export var entrega: bool = false
 
 @export_group("Arquivos")
 ## Pasta das peças, relativa à pasta de personagens (ajuste do projeto).

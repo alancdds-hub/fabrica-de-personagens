@@ -407,6 +407,7 @@ func _criar_lagrima() -> Node3D:
 		var frente := _frente_do_rosto(olho)
 		var gota := MeshInstance3D.new()
 		gota.mesh = _malha_da_lagrima()
+		gota.set_meta(&"origem", [{"peca": "lágrima", "origem": "propria_desenho"}])
 		gota.position = cabeca_repouso.affine_inverse() * Vector3(olho.x * 1.04, olho.y - 0.038, frente + 0.004)
 		prender.add_child(gota)
 	return prender

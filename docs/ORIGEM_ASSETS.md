@@ -2,18 +2,40 @@
 
 De onde vem cada arte que o plugin usa. **Nenhuma peça foi baixada nem gerada por serviço externo.** A arte pronta fica em `personagens/` (fora do git); no git vão só os scripts que a fazem.
 
-| O que | Origem | Pode ir na versão vendável? |
-|---|---|---|
-| Corpos `Female Model`, `Male Model` e as peças com número até 50 (`cabelo_f04`, `cima_m01`...) | VRoid Studio, exportadas pelo Alan | Não: seguem a licença do VRoid (etapa A22.0) |
-| Peças com número de 51 em diante (`vestido_m51`...) | **Feitas por nós**, por script: `ferramentas/blender/costura.py`, lista em `pecas_proprias.json`, moldes em `bl_moldes_*.py` | Malha e textura, sim. Mas veja a ressalva abaixo |
-| Roupas infantis (números de 71 em diante: `cima_f71`, `vestido_f71`, `calcado_m72`...) | **Feitas por nós**, por script: `costura.py --infantis`, moldes em `bl_moldes_infantil.py`, costuradas num manequim liso feito por conta (`ManequimInfantil`, em `bl_infantil.py`), e não no corpo do VRoid | Malha e textura, sim; o esqueleto do `.vrm`, com a ressalva abaixo |
-| Corpo de criança (`corpo_infantil.vrm`) | **Derivado do VRoid** por script (`ferramentas/blender/infantil.py`): do corpo careca ficam só cabeça, pescoço, mãos, antebraços e canelas, encolhidos e alisados; tronco, ombros, coxas e pés não existem | Não: segue a licença do VRoid |
-| **Base própria: rosto e olhos**, mulher e homem (`personagens/propria/*/cabeca.vrm` e `cabeca_formas.vrm`; BP1.1) | **Feitos por nós**, do zero, por script: `ferramentas/blender/propria/`. Malha, UV, formas, texturas e esqueleto calculados de `medidas.py`; nenhum arquivo do VRoid é aberto. As [proporções](PROPORCOES_ROSTO.md) vêm da média de vários animes, só em números | Sim, sem ressalva |
-| **Base própria: cabelos** `cabelo_f101`, `cabelo_f102` e `cabelo_m101` (BP1.1) | **Feitos por nós**, por script: `penteados.py` e `cabelo.py`, malha, textura e ossos | Sim, sem ressalva |
-| Itens da prévia (espada, escudo, foice, galhada, círculo rúnico...) | **Feitos por nós**: formas simples escritas em `addons/fabrica_personagens/itens/*.itens.json` e montadas na hora por `nucleo/itens.gd` | Sim |
-| Emblemas (lua, chama, onda, árvore, torre, estrela, martelo) | **Feitos por nós**: desenho vetorial em `addons/fabrica_personagens/emblemas/basicos.emblemas.json` | Sim |
-| Desenhos das camadas e marcas (tatuagens, bordados, cicatriz, sujeira, remendo, curativo, faixas, guirlanda) | **Feitos por nós**: desenho vetorial escrito por `ferramentas/desenhos/gerar_desenhos.py` (rodar de novo dá o mesmo arquivo), em `addons/fabrica_personagens/desenhos/basicos.desenhos.json`. Os "sinais do clã" são inventados, não são de alfabeto nenhum | Sim |
-| PNG em `res://desenhos` | De quem os põe lá; o plugin não traz nenhum | Só com direito de uso da imagem |
+| O que | Origem | Pode ir na versão vendável? | `procedencia` |
+|---|---|---|---|
+| Corpos `Female Model`, `Male Model` e as peças com número até 50 (`cabelo_f04`, `cima_m01`...) | VRoid Studio, exportadas pelo Alan | Não: seguem a licença do VRoid (etapa A22.0) | `vroid` |
+| Peças com número de 51 em diante (`vestido_m51`...) | **Feitas por nós**, por script: `ferramentas/blender/costura.py`, lista em `pecas_proprias.json`, moldes em `bl_moldes_*.py` | Malha e textura, sim. Mas veja a ressalva abaixo | `vroid_derivada` (no corpo próprio: `propria_costura`) |
+| Roupas infantis (números de 71 em diante: `cima_f71`, `vestido_f71`, `calcado_m72`...) | **Feitas por nós**, por script: `costura.py --infantis`, moldes em `bl_moldes_infantil.py`, costuradas num manequim liso feito por conta (`ManequimInfantil`, em `bl_infantil.py`), e não no corpo do VRoid | Malha e textura, sim; o esqueleto do `.vrm`, com a ressalva abaixo | `vroid_derivada` |
+| Corpo de criança (`corpo_infantil.vrm`) | **Derivado do VRoid** por script (`ferramentas/blender/infantil.py`): do corpo careca ficam só cabeça, pescoço, mãos, antebraços e canelas, encolhidos e alisados; tronco, ombros, coxas e pés não existem | Não: segue a licença do VRoid | `vroid_derivada` |
+| **Base própria: rosto e olhos**, mulher e homem (`personagens/propria/*/cabeca.vrm` e `cabeca_formas.vrm`; BP1.1) | **Feitos por nós**, do zero, por script: `ferramentas/blender/propria/`. Malha, UV, formas, texturas e esqueleto calculados de `medidas.py`; nenhum arquivo do VRoid é aberto. As [proporções](PROPORCOES_ROSTO.md) vêm da média de vários animes, só em números | Sim, sem ressalva | `propria_base` |
+| **Base própria: cabelos** `cabelo_f101`, `cabelo_f102` e `cabelo_m101` (BP1.1) | **Feitos por nós**, por script: `penteados.py` e `cabelo.py`, malha, textura e ossos | Sim, sem ressalva | `propria_base` |
+| Itens da prévia (espada, escudo, foice, galhada, círculo rúnico...) | **Feitos por nós**: formas simples escritas em `addons/fabrica_personagens/itens/*.itens.json` e montadas na hora por `nucleo/itens.gd` | Sim | `propria_desenho` |
+| Emblemas (lua, chama, onda, árvore, torre, estrela, martelo) | **Feitos por nós**: desenho vetorial em `addons/fabrica_personagens/emblemas/basicos.emblemas.json` | Sim | `propria_desenho` |
+| Desenhos das camadas e marcas (tatuagens, bordados, cicatriz, sujeira, remendo, curativo, faixas, guirlanda) | **Feitos por nós**: desenho vetorial escrito por `ferramentas/desenhos/gerar_desenhos.py` (rodar de novo dá o mesmo arquivo), em `addons/fabrica_personagens/desenhos/basicos.desenhos.json`. Os "sinais do clã" são inventados, não são de alfabeto nenhum | Sim | `propria_desenho` |
+| PNG em `res://desenhos` | De quem os põe lá; o plugin não traz nenhum | Só com direito de uso da imagem | "origem" no `.json` ao lado do PNG |
+
+## A conferência
+
+Nenhum NPC sai para entrega sem passar por ela (`nucleo/conferencia_de_origem.gd`, A22.0). São duas barreiras, e uma não dispensa a outra:
+
+1. **Origem declarada.** Cada peça diz a sua no campo `procedencia` do catálogo (última coluna acima; a lista que vale é `addons/fabrica_personagens/origens/origens.json`). Sem origem, com origem desconhecida ou que não serve para entrega, não passa. O montador escreve a origem em cada malha, e ela fica gravada na cena.
+2. **Comparação com os originais.** `origens/vroid.impressoes` guarda só números de 32 bits, em ordem de tamanho e de 1 em cada 8 pedacinhos, tirados dos 183 modelos do VRoid: dá para reconhecer uma cópia, não para refazer malha nem textura. Onde a pasta `personagens/` existe, compara também a superfície do rosto e os pesos com o modelo aberto; sem ela, avisa que faltou. Leva de 1 a 2 s por NPC.
+
+| Pega | Não pega |
+|---|---|
+| Malha igual, em outra escala, girada, deslocada, tremida 2 mm, com a ordem dos pontos trocada ou recortada; com UV nova ou textura nova | Mecha de cabelo ou pedaço de até uns 400 triângulos com pontos **e** UV mudados ao mesmo tempo (a peça inteira é barrada, porque a ligação dos triângulos não muda); pedaço sem mudança com menos de uns 60 triângulos escapa às vezes |
+| Textura igual, menor, em cinza, de outra cor (tinta por cima), espelhada ou em JPG | Recorte de mais de 1%, giro ou repintura da textura; textura lisa não conta |
+| Esqueleto do VRoid, em qualquer escala; pesos iguais, ou copiados da pele do VRoid para outra malha | Pesos copiados e depois muito alisados |
+| Rosto refeito por cima do rosto do VRoid (só com a pasta `personagens/`; sem ela, avisa) | Corpo ou cabelo refeito por cima, e semelhança de estilo: isso é olho humano e a origem declarada |
+
+**Rosto nosso com o VRoid de molde.** A conta é que parte dos pontos fica a menos de 0,5 mm do rosto original, já igualados lugar e tamanho. **Acima de 60% não passa** (na prática, a menos de uns 0,4 mm em média); **de 40% a 60% fica em dúvida**: passa, com aviso para olhar; **abaixo de 40% passa** (mais de uns 0,7 mm em média). A versão 1 do rosto dá 17% na mulher e 14% no homem; encostada no original, 100%; no molde, mas mudada até 3 mm, 22% a 27%.
+
+- Conferir um arquivo: `godot --headless --path . --script testes/testar_origem.gd -- arquivo.scn` (sem arquivo, roda os testes e mostra as medidas).
+- Gravar: `Entrega.gravar(personagem, receita, "res://npcs/ana.scn")` (`nucleo/entrega.gd`) recusa o que não passa e não grava nada. `Entrega.gravar_teste(...)` grava `ana.teste.scn`, que diz por dentro que é boneco de teste e nunca passa.
+- Arquivo novo do VRoid na pasta: rodar `ferramentas/godot/impressoes_vroid.gd`. Peça sem o campo: `python ferramentas/blender/procedencia.py`.
+
+## Observações
 
 **Base própria (a partir da BP1).** Rosto e três cabelos já existem (BP1.1); corpos, outros cabelos e roupas serão feitos por nós, do zero, por script, sem abrir arquivo do VRoid. Cada parte ganha uma linha na tabela acima quando existir; sem linha aqui, a parte não entra num NPC de entrega. Regras e teste: [PLANO_BASE_PROPRIA.md](PLANO_BASE_PROPRIA.md#6-como-provar-que-nada-foi-copiado).
 
