@@ -501,11 +501,6 @@ func _testar_painel(bases: Array[PerfilDeBase]) -> void:
 		and not (cadeado.call("mao_direita") as Button).button_pressed, "Ctrl+Z destrava")
 
 	# Criança: campo desligado.
-	var infantis := {}
-	for id: String in painel._catalogo._pecas:
-		infantis[id] = true
-	TravaCrianca.fingir_infantis(painel._perfil.id, infantis)
-	painel._catalogo.fingir_infantis(infantis.keys())
 	painel.escrever_etiquetas("temida")
 	painel.marcar_crianca(true)
 	_ok(painel.receita.e_crianca() and painel.receita.etiquetas.is_empty() and not campo.editable and painel._menu_etiquetas.disabled
@@ -513,7 +508,6 @@ func _testar_painel(bases: Array[PerfilDeBase]) -> void:
 	painel.escrever_etiquetas("temida")
 	painel.preencher_modulo("equipamento", "mao_direita", "Espada")
 	_ok(painel.receita.etiquetas.is_empty() and _na_mao(painel.receita).is_empty(), "nem à mão")
-	TravaCrianca.fingir_infantis(painel._perfil.id)
 	painel.free()
 	for nome: String in DirAccess.get_files_at(pasta):
 		DirAccess.remove_absolute(pasta.path_join(nome))

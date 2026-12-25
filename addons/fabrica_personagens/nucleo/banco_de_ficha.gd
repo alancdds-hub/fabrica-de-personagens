@@ -11,3 +11,6 @@ extends Resource
 @export var profissoes_m: PackedStringArray = []
 ## Sem marca de gênero ("cansado", "obrigada"): a mesma lista serve para todos.
 @export var frases: PackedStringArray = []
+## O que a criança faz no dia, no lugar da profissão. Serve para menino e menina.
+@export var afazeres_de_crianca: PackedStringArray = []
+@export var frases_de_crianca: PackedStringArray = []

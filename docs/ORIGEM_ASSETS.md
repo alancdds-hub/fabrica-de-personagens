@@ -6,6 +6,8 @@ De onde vem cada arte que o plugin usa. **Nenhuma peça foi baixada nem gerada p
 |---|---|---|
 | Corpos `Female Model`, `Male Model` e as peças com número até 50 (`cabelo_f04`, `cima_m01`...) | VRoid Studio, exportadas pelo Alan | Não: seguem a licença do VRoid (etapa A22.0) |
 | Peças com número de 51 em diante (`vestido_m51`...) | **Feitas por nós**, por script: `ferramentas/blender/costura.py`, lista em `pecas_proprias.json`, moldes em `bl_moldes_*.py` | Malha e textura, sim. Mas veja a ressalva abaixo |
+| Roupas infantis (números de 71 em diante: `cima_f71`, `vestido_f71`, `calcado_m72`...) | **Feitas por nós**, por script: `costura.py --infantis`, moldes em `bl_moldes_infantil.py`, costuradas num manequim liso feito por conta (`ManequimInfantil`, em `bl_infantil.py`), e não no corpo do VRoid | Malha e textura, sim; o esqueleto do `.vrm`, com a ressalva abaixo |
+| Corpo de criança (`corpo_infantil.vrm`) | **Derivado do VRoid** por script (`ferramentas/blender/infantil.py`): do corpo careca ficam só cabeça, pescoço, mãos, antebraços e canelas, encolhidos e alisados; tronco, ombros, coxas e pés não existem | Não: segue a licença do VRoid |
 | Itens da prévia (espada, escudo, foice, galhada, círculo rúnico...) | **Feitos por nós**: formas simples escritas em `addons/fabrica_personagens/itens/*.itens.json` e montadas na hora por `nucleo/itens.gd` | Sim |
 | Emblemas (lua, chama, onda, árvore, torre, estrela, martelo) | **Feitos por nós**: desenho vetorial em `addons/fabrica_personagens/emblemas/basicos.emblemas.json` | Sim |
 

@@ -52,7 +52,9 @@ def copiar(blender: Path, pecas: Path, so: set[str] | None = None, refazer: bool
         return 1
     duras = rigidas()
     todas = [("corpo", "corpo", base)]
-    todas += [(v.stem, t, v) for t in separar.TIPOS for v in sorted((pecas / t).glob("*.vrm"))]
+    # Criança não tem formas: as peças infantis ficam de fora.
+    infantis = {d["nome"] for d in separar.listar_proprias(pecas) if d.get("infantil")}
+    todas += [(v.stem, t, v) for t in separar.TIPOS for v in sorted((pecas / t).glob("*.vrm")) if v.stem not in infantis]
     trabalhos = []
     for nome, tipo, vrm in todas:
         saida = pecas / PASTA / f"{nome}.json"

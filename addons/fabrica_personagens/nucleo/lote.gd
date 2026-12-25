@@ -332,6 +332,9 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 	if modelo == null:
 		return r
 	for chave: String in modelo.travas:
+		# Do modelo adulto, a criança só recebe o que é da pessoa; roupa, formas, itens e ofício não.
+		if r.e_crianca() and not modelo.e_crianca() and not (chave.begins_with("cor:") and chave != "cor:roupa") and chave != "cabelo":
+			continue
 		if chave.begins_with("cor:"):
 			var alvo := chave.trim_prefix("cor:")
 			if modelo.cores.has(alvo):
@@ -359,6 +362,8 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 			r.travar(chave, true)
 		elif not chave.begins_with("ficha:") and modelo.base == base.id:
 			# Nome e frase travados ficam de fora: num lote, cada um tem os seus.
+			if r.e_crianca() and not catalogo(base).serve(modelo.pecas.get(chave, ""), true):
+				continue
 			if modelo.pecas.has(chave):
 				r.pecas[chave] = modelo.pecas[chave]
 			r.travar(chave, true)
@@ -372,7 +377,8 @@ func _opcoes_de_mudanca(receita: ReceitaNpc, pecas: CatalogoPecas, perfil_npc: P
 	for encaixe: String in pecas.perfil.encaixes:
 		if receita.travado(encaixe) or not receita.pecas.has(encaixe):
 			continue
-		var ids := Sorteador.opcoes_de_peca(pecas, encaixe, perfil_npc, versao, receita.e_crianca())
+		var ids := Sorteador.opcoes_de_peca(pecas, encaixe, perfil_npc,
+			maxi(versao, Sorteador.INFANTIL_DESDE_CATALOGO) if receita.e_crianca() and versao > 0 else versao, receita.e_crianca())
 		var outras := PackedStringArray()
 		for id: String in ids:
 			if id != receita.pecas[encaixe] and pecas.peca(id) != null:
@@ -383,7 +389,7 @@ func _opcoes_de_mudanca(receita: ReceitaNpc, pecas: CatalogoPecas, perfil_npc: P
 		if not pecas.perfil.alvos_de_cor.has(alvo) or receita.travado(ReceitaNpc.trava_de_cor(alvo)):
 			continue
 		var tons := PackedColorArray()
-		for tom: Color in Sorteador.paleta_de(alvo, pecas.perfil, perfil_npc, regiao):
+		for tom: Color in Sorteador.paleta_de(alvo, pecas.perfil, perfil_npc, regiao, receita.e_crianca()):
 			if not receita.cores.has(alvo) or receita.cores[alvo].to_html(false) != tom.to_html(false):
 				tons.append(tom)
 		if not tons.is_empty():

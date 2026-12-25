@@ -45,7 +45,7 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "mais gordo", "magrinha" | `formas.peso_geral` (−0,6 a 1,0; um passo = 0,3). Move várias formas juntas sem mexer nas outras; para barriga só, `corpo_barriga` |
 | "forte", "barrigudo", "ombros largos" | `formas`: `corpo_musculo`, `corpo_barriga`, `corpo_ombros`... Um passo = 0,3 a 0,5. Os ids e limites de cada base estão em `formas`, no `.tres` dela. Tirar: apague o id. Criança não usa |
 | "mais alto", "mais baixo" | `altura` (1 = como veio; 0,9 a 1,1; um passo = 0,05). Escala o personagem inteiro |
-| "mais velho", "uns 70 anos", "mais novo", "volta ao normal" | `idade`: `"velho"`, `"jovem"`; tirar o campo (ou `"adulto"`) volta ao NPC como foi feito, sem perder nada. O cabelo e a sobrancelha viram grisalho ou branco sozinhos ao montar: a `cores.cabelo` da receita não muda, então voltar ao normal traz a cor de volta. Para "mais velho ainda": some `formas` de rosto e corpo à mão. Criança é outra coisa: não é idade a mudar assim |
+| "mais velho", "uns 70 anos", "mais novo", "volta ao normal" | `idade`: `"velho"`, `"jovem"`; tirar o campo (ou `"adulto"`) volta ao NPC como foi feito, sem perder nada. O cabelo e a sobrancelha viram grisalho ou branco sozinhos ao montar: a `cores.cabelo` da receita não muda, então voltar ao normal traz a cor de volta. Para "mais velho ainda": some `formas` de rosto e corpo à mão. "Quando era criança": veja **Criança**, abaixo |
 | "nariz maior", "rosto mais fino", "queixo comprido" | `formas`: `rosto_nariz`, `rosto_fino`, `rosto_queixo`, `rosto_mandibula`, `rosto_macas`, `rosto_olhos` (os dois últimos são sutis) |
 | "tira o sapato", "careca" | apague o encaixe de `pecas` |
 | "põe um vestido" | `pecas.vestido`, e apague `cima`, `baixo` e `conjunto` |
@@ -65,12 +65,13 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "ele perdeu a espada", "está ferido" (durante o jogo) | é **estado**, não receita: fica no `.estado.json` ou no save do jogo |
 | "não mexe mais no cabelo" | `travas`: `"cabelo"` trava a peça e `"cor:cabelo"`, a cor; `"item:equipamento/mao_direita"`, um item; `"emblema"`, o emblema |
 | "faz um filho da Ana com o Beto", "o filho dos dois" | arquivo novo, **sem a linha `"id"`**, com `base`, `sexo` e as peças de uma base só. Aparência: pele, olhos e cabelo (e `cores.sobrancelha` igual ao cabelo) de uma das receitas, da outra ou um meio-termo (média das cores `#rrggbb`, mexida só um pouco); o penteado de um dos pais, ou o mais parecido da base do filho se for de outro sexo (confira na figura); roupa **não** herda: tire do `.tres` do perfil, como num adulto; `ficha` nova com o sobrenome de um dos pais; e `parentesco`: `{"pais": ["<id da Ana>", "<id do Beto>"]}` com os ids que estão nas receitas deles (se um não tiver `id`, peça para salvar na aba antes). Não mude a receita dos pais. Para vários irmãos, a aba **Família** faz na hora |
+| "faz ela criança", "um filho pequeno deles" | veja **Criança**, abaixo. Filhos crianças: aba **Família**, caixa **Criança** |
 | "faz uma versão homem" | arquivo novo, sem a linha `"id"`: `base`, `sexo` e **todas** as peças trocadas pelas da outra base, conferidas na figura |
 | "faz 5 variações" | veja abaixo |
 
 **Variações:** crie `<nome>_v1.npc.json` a `<nome>_v5.npc.json`, sem mexer no original nem sobrescrever arquivo que já exista, e **sem a linha `"id"`**. Em cada uma, mude 2 ou 3 coisas (cabelo, uma peça, cor da roupa ou do cabelo) e mantenha `base`, `perfil`, pele e travas, salvo pedido. Peças e cores saem do `.tres` do perfil, se houver, e nunca do `fora_do_sorteio`. A aba só acompanha o arquivo aberto: o Alan abre cada variação para ver. Mudar só a `semente` **não** cria variação. Se o Alan só quer ver opções, o botão **Variações do NPC da tela** (aba Lote) faz na hora. Para muitos NPCs de uma vez ("20 guardas"), é a aba **Lote**: perfil, região, sexo, quantidade, marcar os bons e **Salvar marcados**.
 
-**Criança:** `"idade": "crianca"` só vale com peças que o `catalogo.json` marca como `"infantil": true`, sem `perfil`, `classe`, `etiquetas` nem `formas`, e sem arma ou outro item que não seja `"infantil": true`. Hoje não há peça infantil: diga que não dá e ofereça um adulto. Nunca vista criança com peça de adulto, nem como quebra-galho, e não ponha criança como pai ou mãe.
+**Criança:** melhor pedir ao Alan para ligar a caixa **Criança** na aba (ela guarda as escolhas de adulto e as traz de volta). No arquivo: `"idade": "crianca"` **e a roupa infantil completa** em `pecas`: `cima` + `baixo` + `calcado`, ou `vestido` + `calcado`, só com peças que o `catalogo.json` marca como `"infantil": true` (números 71 em diante). Faltando uma, ou com peça de adulto no meio, **nada aparece na prévia**. Cabelo: um dos `cabelos_infantis` do `.tres` da base. Sem `perfil`, `classe`, `etiquetas`, `formas`, `altura` nem `emblema`, e sem arma ou outro item que não seja `"infantil": true`. Em `ficha.profissao` vai um **afazer** ("ajuda na horta"), nunca um ofício de adulto. Ao passar um adulto para criança à mão, deixe os campos de adulto no arquivo: ao abrir, o plugin os guarda em `guardado`. Não escreva em `guardado`. Não ponha criança como pai ou mãe.
 
 ## O que ainda não dá
 
@@ -78,7 +79,7 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 
 | Pedido | Situação |
 |---|---|
-| criança, ou filho criança | trava pronta, mas não há corpo nem roupa infantil no catálogo (A16, parte 2): o filho sai adulto |
+| criança em roupa de combate, com perfil, arma ou emblema; roupa de adulto em criança | não existe, por regra do dono: só a roupa infantil comum |
 | rugas, cabelo ralo, dentes | só pelas formas e pela cor: a idade velha não desenha ruga (textura, A20) |
 | cicatriz, tatuagem, barba, maquiagem, sujeira | `decalques`, etapa A20 |
 | sorriso, pose | A19 |

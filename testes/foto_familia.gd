@@ -1,7 +1,8 @@
 extends SceneTree
 ## Folha de família: os dois pais na primeira linha e os filhos nas outras, para ver se parecem da mesma
 ## família. Precisa de tela. Grava um PNG por família e um .txt com o DNA de cada um.
-##   godot --path . --script testes/foto_familia.gd -- <pasta de saída> [filhos por família]
+##   godot --path . --script testes/foto_familia.gd -- <pasta de saída> [filhos por família] [criancas]
+## Com "criancas", os filhos saem crianças (sempre com a roupa infantil completa; sem ela não sai foto).
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -35,6 +36,7 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var saida := args[0] if args.size() > 0 else "fotos_npcs"
 	var filhos_por_familia := int(args[1]) if args.size() > 1 else 10
+	var criancas := args.size() > 2 and args[2] == "criancas"
 	DirAccess.make_dir_recursive_absolute(saida)
 	await process_frame
 	_estudio = EstudioFotos.new()
@@ -46,7 +48,8 @@ func _initialize() -> void:
 		var mae := _pai(bases[0], familia["mae"])
 		var pai := _pai(bases[1], familia["pai"])
 		var lote := Lote.new()
-		var filhos := lote.gerar({"quantidade": filhos_por_familia, "semente": familia["semente"], "pais": [mae, pai]})
+		var filhos := lote.gerar({"quantidade": filhos_por_familia, "semente": familia["semente"], "pais": [mae, pai],
+			"idade": "crianca" if criancas else ""})
 		if filhos.is_empty():
 			print("ERRO ", lote.erro)
 			continue
@@ -62,7 +65,7 @@ func _initialize() -> void:
 			var filho := filhos[j]
 			fotos.append(await _foto(filho, "%s %d · %s" % ["Filha" if filho.sexo == "f" else "Filho", j + 1, filho.ficha["nome"]]))
 			linhas.append("%02d  %s" % [j + 1, Dna.codificar(filho, bases)])
-		var caminho := ProjectSettings.globalize_path(saida).path_join("familia_%d_%s.png" % [i + 1, agora])
+		var caminho := ProjectSettings.globalize_path(saida).path_join("familia%s_%d_%s.png" % ["_com_criancas" if criancas else "", i + 1, agora])
 		EstudioFotos.juntar(fotos).save_png(caminho)
 		var arquivo := FileAccess.open(caminho.get_basename() + ".txt", FileAccess.WRITE)
 		arquivo.store_string("\n".join(linhas) + "\n")
@@ -95,4 +98,6 @@ func _foto(r: ReceitaNpc, legenda: String) -> Image:
 	var personagem := montador.montar(r)
 	for aviso: String in montador.avisos:
 		print("AVISO ", aviso)
+	if personagem == null:
+		return Image.create_empty(EstudioFotos.CELULA.x, EstudioFotos.CELULA.y, false, Image.FORMAT_RGB8)
 	return await _estudio.foto_corpo(personagem, montador.catalogo.perfil, legenda)

@@ -69,6 +69,11 @@ func conhece_peca(base: String, id: String) -> bool:
 	return _pecas.get(base, {}).has(id)
 
 
+## A peça é infantil no registro? Vale mesmo que ela não esteja instalada.
+func e_infantil(base: String, id: String) -> bool:
+	return conhece_peca(base, id) and _pecas[base][id].get("infantil", false) == true
+
+
 ## Os ids do encaixe naquela versão, em ordem. Versão 0, ou mais nova que este registro, vale a de hoje.
 func ids(base: String, encaixe: String, versao: int) -> PackedStringArray:
 	var saida := PackedStringArray()
@@ -189,7 +194,9 @@ func _mais_parecida(base: String, id: String, instaladas: Array[String], fora: P
 		return ""
 	var original: Dictionary = _pecas[base][id]
 	var candidatas := instaladas.filter(func(outra: String) -> bool:
-		return outra != id and conhece_peca(base, outra) and _pecas[base][outra]["encaixe"] == original["encaixe"])
+		return (outra != id and conhece_peca(base, outra) and _pecas[base][outra]["encaixe"] == original["encaixe"]
+			# Peça de adulto nunca substitui a infantil, nem o contrário.
+			and _pecas[base][outra].get("infantil", false) == original.get("infantil", false)))
 	if not fora.has(id):
 		var comuns := candidatas.filter(func(outra: String) -> bool: return not fora.has(outra))
 		candidatas = comuns if not comuns.is_empty() else candidatas

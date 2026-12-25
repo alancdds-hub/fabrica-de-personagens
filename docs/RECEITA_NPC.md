@@ -43,12 +43,13 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`), `cor:` + alvo (`"cor:cabelo"`) `ficha:` + campo (`"ficha:nome"`, `"ficha:profissao"`, `"ficha:frase"`), `item:` + módulo e campo (`"item:equipamento/mao_direita"`), `"emblema"`, `forma:` + id (`"forma:corpo_musculo"`, `"forma:peso_geral"`), `"altura"` ou `"idade"` | só ao sortear |
 | `perfil`, `classe` | perfil de sorteio (veja a lista em **Perfis de sorteio**); `classe` só quando o perfil tem mais de uma (`heroi`, `chama`, `mare`); vazio = livre | só ao sortear |
 | `regiao` | `floresta`, `litoral` ou `montanha`; vazio = sem região. Muda as cores do sorteio | só ao sortear |
-| `idade` | vazio ou `adulto` = o NPC como foi feito; `jovem` e `velho` mudam o mesmo NPC (veja **Corpo, peso, altura e idade**); `crianca` liga a trava de criança (veja **Criança**). Só aparece no arquivo quando preenchido | sim |
+| `idade` | vazio ou `adulto` = o NPC como foi feito; `jovem` e `velho` mudam o mesmo NPC (veja **Corpo, peso, altura e idade**); `crianca` é a pessoa em criança, com a trava ligada (veja **Criança**). Só aparece no arquivo quando preenchido | sim |
 | `altura` | 0,5 a 1,5; 1 = a altura do modelo. Escala o personagem inteiro, com os pés no chão. Só aparece no arquivo quando não é 1. Criança ignora | sim |
 | `parentesco` | `{"pais": [ids], "filhos": [ids]}`, pelo `id` dos NPCs (veja **Famílias**). Só aparece quando preenchido | não: é só dado |
 | `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | só os itens conhecidos (veja **Itens na prévia**) |
 | `emblema` | `{"desenho": "lua", "lugar": "peito", "cor_1": "#2c3a6b", "cor_2": "#e8d27a"}` (veja **Emblema**). Só aparece quando preenchido; só `desenho` é obrigatório | sim |
 | `etiquetas` | lista de personalidade e fama: `["vaidosa", "Rainha do Queijo"]` (veja **Etiquetas**). Só aparece quando preenchida | só ao sortear |
+| `guardado` | a mesma pessoa na outra idade: `{"adulto": {...}}` numa criança, `{"crianca": {...}}` num adulto que já foi criança (veja **Criança**). O plugin cuida; não escreva à mão | não: é só dado |
 | `sorteados` | o que o sorteio pôs nos módulos e no emblema, para ele poder trocar depois sem tocar no que foi escrito à mão. O plugin cuida; não escreva à mão | não: é só dado |
 | `formas` (−1 a 1; 0 = o corpo de sempre) | músculos, barriga, nariz... e `peso_geral` (o controle de peso, que move várias formas juntas; veja **Corpo, peso, altura e idade**). Os ids, nomes e limites de cada base estão em `formas` e `conjuntos`, no `bases/*.tres`. A roupa, o cabelo, o emblema e os itens acompanham. Valor além do limite é preso na hora de montar; id que a base não tem fica guardado e não faz nada; criança não usa | sim |
 | `decalques`, `animacoes` | guardados; etapas futuras | não |
@@ -211,13 +212,22 @@ Aba **Corpo** (`painel/corpo_painel.gd`), ao lado de Aparência. Todo número va
 
 ## Criança
 
-Regra do dono: criança usa só roupa infantil comum e discreta, e fica fora dos perfis e das formas de adulto. A trava está no núcleo (`nucleo/trava_crianca.gd`) e vale em todos os caminhos:
+Regra do dono: criança usa só roupa infantil comum e discreta, e fica fora dos perfis e das formas de adulto. Serve para personagem de vila, de uns 8 a 10 anos. A receita é de criança quando `"idade": "crianca"`.
 
-- A receita é de criança quando `"idade": "crianca"`. O catálogo marca as peças infantis com `"infantil": true` no `catalogo.json` (o `separar.py` ainda não faz isso: chega com o corpo e as roupas infantis, na A16).
-- Criança **só aceita peça marcada como infantil**, não aceita perfil, classe nem etiqueta de personalidade e fama, nem `formas` de adulto, nem item sorteado; arma ou outro item que não seja `"infantil": true` sai mesmo escrito à mão. Peça de adulto nunca vira quebra-galho: sem peça infantil, a criança fica sem roupa. Adulto também não usa peça infantil no sorteio.
-- Vale ao **sortear**, no **lote** (`"idade": "crianca"` no pedido; recusa perfil), nas **variações**, no **DNA colado**, no **arquivo editado à mão** e no **modo conversa** (o que for de adulto sai ao ler, com aviso), no **histórico e nos favoritos**, ao **montar** o modelo e na **edição na tela** (vestir à mão e escolher perfil são recusados).
-- **Hoje o catálogo não tem peça infantil**, então a opção **Criança** (aba NPC e aba Família) aparece desligada, com a explicação. Os filhos gerados são adultos até a A16.
-- Criança não é pai nem mãe, e a profissão do sorteio fica vazia.
+**A roupa é parte da criança.** O corpo infantil (`corpo_infantil.vrm`) só tem cabeça, pescoço, mãos, antebraços e canelas: debaixo da roupa não existe corpo. Sem a roupa infantil completa (**cima, baixo e calçado**, ou **vestido e calçado**) o montador não monta nada (`Montador.montar` devolve null) e a tela diz o que falta. Vale para prévia, fotos, miniaturas, lote, comparação, arquivo editado à mão e troca de peça.
+
+**A mesma pessoa em qualquer idade** (`nucleo/infancia.gd`). Ligar **Criança** guarda, sem apagar, as escolhas de adulto em `guardado.adulto` (peças, perfil, formas, altura, idade, itens do equipamento, emblema, etiquetas, cor da roupa, ofício, frase e as travas disso); desligar traz tudo de volta igual, e a roupa de criança fica em `guardado.crianca` para a próxima vez. Nome, pele, olhos, cabelo, parentesco e os outros módulos são da pessoa e valem nas duas idades. O penteado é o mesmo, se serve em criança; senão, o mais parecido. Quem nasceu criança (sorteio, lote, família) ganha roupa e ofício do sorteio ao virar adulta. Vai no arquivo e no DNA.
+
+**A trava** está no núcleo (`nucleo/trava_crianca.gd`), em todos os caminhos:
+
+- Criança **só veste peça marcada `"infantil": true`** no `catalogo.json`, ou um dos penteados simples de `cabelos_infantis`, no `.tres` da base. Peça de adulto nunca entra, nem como quebra-galho. Adulto também não veste peça infantil.
+- Não aceita perfil, classe, etiqueta de personalidade e fama, `formas`, `altura`, emblema, profissão de adulto, nem item que não seja `"infantil": true`, mesmo escrito à mão. O que sai de um arquivo editado vai para `guardado.adulto`.
+- Vale ao **sortear**, no **lote** (`"idade": "crianca"` no pedido; recusa perfil), nas **variações**, na **família**, no **DNA**, no **arquivo editado à mão** e no **modo conversa**, no **histórico e nos favoritos**, ao **montar**, nas **fotos** e na **edição na tela**. Tirar à mão uma peça que faz falta põe outra na hora.
+- Criança não é pai nem mãe.
+
+**Sorteio:** roupa completa, cores alegres (`paletas_infantis`, no `.tres` da base; sem grisalho) e ficha própria: em `profissao` vai um **afazer** ("cuida das galinhas"), de `afazeres_de_crianca` no `fichas/banco.tres`, com `frases_de_crianca`. Usa as peças do catálogo 7 em diante. O sorteio de adultos nunca dá criança por conta própria: é preciso pedir (caixa **Criança** na aba NPC e na Família, **Crianças** na aba Lote).
+
+**Sem roupa infantil no catálogo** (pasta de personagens antiga), a opção aparece desligada, com a explicação: `python ferramentas/blender/costura.py --infantis` faz o corpo e as roupas.
 
 ## Módulos
 

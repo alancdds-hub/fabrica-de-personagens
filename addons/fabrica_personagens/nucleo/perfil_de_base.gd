@@ -23,6 +23,18 @@ extends Resource
 ## Quanto cada ponto da peça anda em cada forma (ferramentas/blender/formas.py).
 @export var formato_formas: String = "_formas/{nome}.json"
 
+@export_group("Criança")
+## Corpo de criança (ferramentas/blender/infantil.py): só cabeça, pescoço, mãos, antebraços e canelas. O resto é a roupa.
+@export var arquivo_corpo_infantil: String = "corpo_infantil.vrm"
+## O que é uma roupa infantil completa: uma destas combinações, inteira. Sem ela o montador não monta a criança.
+@export var trajes_infantis: Array[PackedStringArray] = [
+	PackedStringArray(["cima", "baixo", "calcado"]), PackedStringArray(["vestido", "calcado"])]
+## Cabelos do catálogo de adulto que também servem em criança (simples e curtos). As outras peças têm de ser marcadas
+## "infantil" no catálogo.
+@export var cabelos_infantis: PackedStringArray = []
+## alvo -> cores do sorteio de criança. Alvo fora daqui usa a paleta de sempre (a da região ou a da base).
+@export var paletas_infantis: Dictionary = {}
+
 @export_group("Encaixes")
 ## Ordem em que aparecem no painel. O nome do encaixe é o "tipo" do catálogo.
 @export var encaixes: PackedStringArray = []
@@ -35,6 +47,8 @@ extends Resource
 
 ## Parte da prévia (400x400) que vira miniatura no painel: encaixe -> Rect2i. Sem entrada, a prévia toda.
 @export var recortes_miniatura: Dictionary = {}
+## O mesmo nas miniaturas de criança: as peças infantis ficam em outra altura, e do cabelo só aparece a cabeça.
+@export var recortes_miniatura_infantil: Dictionary = {}
 
 @export_group("Sorteio")
 ## Tipos de traje que o sorteio escolhe: {"encaixes": ["cima", "baixo"], "peso": 2.0}.
@@ -107,6 +121,26 @@ extends Resource
 ## Lugares do emblema de guilda, o primeiro é o de sempre: lugar -> {"nome", "centro" (metros, em repouso),
 ## "olhar" (de onde se vê para o corpo), "acima", "tamanho" (lado, em metros)}.
 @export var lugares_de_emblema: Dictionary = {}
+
+
+## Os encaixes que faltam para a roupa infantil ficar completa, pela combinação que já tem mais peças vestidas (no empate,
+## a primeira). Vazio = completa.
+func falta_na_roupa_infantil(vestidos: Array) -> PackedStringArray:
+	var saida := PackedStringArray(["cima", "baixo", "calcado"])
+	var mais := -1
+	for traje: PackedStringArray in trajes_infantis:
+		var falta := PackedStringArray()
+		for encaixe: String in traje:
+			if not vestidos.has(encaixe):
+				falta.append(encaixe)
+		if traje.is_empty():
+			continue
+		if falta.is_empty():
+			return falta
+		if traje.size() - falta.size() > mais:
+			mais = traje.size() - falta.size()
+			saida = falta
+	return saida
 
 
 func rotulo(encaixe: String) -> String:

@@ -31,6 +31,7 @@ const BibliotecaModulos := preload("../nucleo/biblioteca_modulos.gd")
 const DefinicaoModulo := preload("../nucleo/definicao_modulo.gd")
 const ValoresModulos := preload("../nucleo/valores_modulos.gd")
 const TravaCrianca := preload("../nucleo/trava_crianca.gd")
+const Infancia := preload("../nucleo/infancia.gd")
 const Etiquetas := preload("../nucleo/etiquetas.gd")
 const Idades := preload("../nucleo/idades.gd")
 const CorpoPainel := preload("corpo_painel.gd")
@@ -408,14 +409,25 @@ func tem_mudancas() -> bool:
 
 
 func vestir(encaixe: String, id: String) -> void:
-	if receita.e_crianca() and not id.is_empty() and not _catalogo.infantis().has(id):
-		# A trava de criança: nem à mão se veste peça de adulto numa criança.
-		_dizer("Criança só veste peça infantil: %s fica de fora" % id)
+	var crianca := receita.e_crianca()
+	if not id.is_empty() and not _catalogo.serve(id, crianca):
+		# A trava de criança: nem à mão se veste peça de adulto numa criança, nem peça infantil num adulto.
+		_dizer(("Criança só veste peça infantil: %s fica de fora" if crianca
+			else "%s é peça infantil, e adulto não a veste") % id)
 		_atualizar_controles()
 		return
 	var nova := _copia()
 	nova.vestir(encaixe, id, _perfil)
-	_mudar("Trocar " + _perfil.rotulo(encaixe).to_lower(), nova)
+	# Criança nunca fica sem roupa: tirou uma peça que faz falta, entra outra na hora.
+	var inteira := Infancia.completar(nova, _catalogo)
+	var entrou := PackedStringArray()
+	for outro: String in inteira.pecas:
+		if inteira.pecas[outro] != nova.pecas.get(outro, ""):
+			entrou.append("%s (%s)" % [_perfil.rotulo(outro).to_lower(), inteira.pecas[outro]])
+	_mudar("Trocar " + _perfil.rotulo(encaixe).to_lower(), inteira)
+	_atualizar_controles()
+	if not entrou.is_empty():
+		_dizer("Criança não fica sem roupa: pus %s" % ", ".join(entrou))
 
 
 ## Passa para a peça seguinte (passo 1) ou anterior (-1) do encaixe, incluindo "nenhuma".
@@ -447,6 +459,10 @@ func tirar_cor(alvo: String) -> void:
 ## Muda um campo do emblema ("desenho", "lugar", "cor_1", "cor_2"). Desenho vazio tira o emblema; trocar o
 ## desenho volta às cores dele.
 func mudar_emblema(campo: String, valor: String, juntar: bool = false) -> void:
+	if receita.e_crianca():
+		_dizer("Criança não usa emblema")
+		_atualizar_controles()
+		return
 	var nova := _copia()
 	if campo == "desenho":
 		nova.emblema.erase("cor_1")
@@ -598,20 +614,20 @@ func escolher_perfil(id: String, classe: String = "") -> void:
 	_mudar("Mudar o perfil", nova)
 
 
-## Liga ou desliga a trava de criança no NPC da tela. Ligar tira o que criança não pode ter (peças de
-## adulto, perfil, formas) e, sem peça infantil no catálogo, não liga: a tela explica por quê.
+## A mesma pessoa em criança, ou de volta em adulta (nucleo/infancia.gd), num passo só do Ctrl+Z. As escolhas da outra
+## idade ficam guardadas na receita e voltam iguais. Sem roupa infantil completa no catálogo, não liga: a tela
+## explica por quê.
 func marcar_crianca(ligada: bool) -> void:
-	if receita == null:
+	if receita == null or ligada == receita.e_crianca():
 		return
 	if ligada and not _catalogo.tem_infantis():
 		_dizer(TravaCrianca.EXPLICACAO)
 		_atualizar_controles()
 		return
-	var nova := _copia()
-	nova.idade = TravaCrianca.IDADE if ligada else ""
-	_mudar("Criança" if ligada else "Adulto", nova)
-	if ligada:
-		_dizer("\n".join(PackedStringArray(["Criança: só veste peça infantil."]) + receita.avisos))
+	_mudar("Criança" if ligada else "Adulto", Infancia.virar_crianca(receita, _catalogo) if ligada
+		else Infancia.virar_adulto(receita, _catalogo, _regiao(receita.regiao)))
+	_dizer("A mesma pessoa, criança. As escolhas de adulto ficam guardadas e voltam ao desligar" if ligada
+		else "A mesma pessoa, adulta. A roupa de criança fica guardada")
 
 
 ## Como o perfil: só orienta os próximos sorteios. Id vazio = sem região.
@@ -666,7 +682,7 @@ func preencher_ficha() -> void:
 	var nova := _copia()
 	var sorteada := nova.ficha.duplicate()
 	Ficha.sortear(sorteada, PackedStringArray(), nova.semente, _perfil.sexo,
-		_perfil_de_sorteio(nova.perfil, nova.classe), Configuracao.carregar_banco_de_ficha())
+		_perfil_de_sorteio(nova.perfil, nova.classe), Configuracao.carregar_banco_de_ficha(), nova.e_crianca())
 	for campo: String in Ficha.CAMPOS:
 		if nova.ficha.get(campo, "").is_empty():
 			nova.ficha[campo] = sorteada.get(campo, "")
@@ -819,7 +835,7 @@ func tirar_retrato() -> String:
 	var perfil := _perfil
 	var personagem := _montador(perfil).montar(npc)
 	if personagem == null:
-		_dizer("Não consegui montar o NPC para a foto")
+		_dizer("Não consegui montar o NPC para a foto. %s" % "\n".join(_montador(perfil).avisos))
 		return ""
 	_ocupar_estudio(true)
 	_dizer("Tirando o retrato...")
@@ -866,7 +882,7 @@ func tirar_folha(sementes: PackedInt64Array = PackedInt64Array()) -> String:
 		if foto == null:
 			estudio.limpar()
 			_ocupar_estudio(false)
-			_dizer("Não consegui fotografar o NPC %d; a folha não foi salva" % (i + 1))
+			_dizer("Não consegui fotografar o NPC %d; a folha não foi salva. %s" % [i + 1, "\n".join(montador.avisos)])
 			return ""
 		fotos.append(foto)
 		linhas.append("%02d  semente %d  %s, %s  %s" % [i + 1, npc.semente, npc.ficha["nome"], npc.ficha["profissao"],
@@ -1032,18 +1048,23 @@ func _aplicar(estado: Dictionary) -> void:
 	nova.id = _documentos[_documento]["id"]
 	var perfil := _perfil_de(nova.base)
 	var trocou_base := perfil != _perfil
+	var trocou_de_idade := receita != null and receita.e_crianca() != nova.e_crianca()
 	var remontar := trocou_base or previa.personagem() == null or _montador(perfil).muda(receita, nova)
 	var repintar := not remontar and (nova.cores != receita.cores or nova.emblema != receita.emblema)
 	var antes_da_altura := receita.altura if receita != null else 1.0
 	receita = nova
 	if trocou_base:
 		_usar_base(perfil)
+	elif trocou_de_idade:
+		# As listas mostram só o que serve a esta idade.
+		_montar_linhas_pecas()
+		_montar_linhas_cores()
 	# O aviso é do documento em que apareceu.
 	if not _do_arquivo.is_empty() and _do_arquivo["documento"] != _documento:
 		_fechar_aviso_do_arquivo()
 	_atualizar_controles()
 	if remontar:
-		if trocou_base:
+		if trocou_base or trocou_de_idade:
 			_remontar()
 			previa.enquadrar()
 		else:
@@ -1125,9 +1146,10 @@ func _miniatura_do_npc(dados: Dictionary) -> Texture2D:
 	if perfil == null or not pecas is Dictionary:
 		return null
 	for encaixe: String in ["conjunto", "vestido", "cima", "cabelo"]:
-		var peca := _montador(perfil).catalogo.para_vestir(encaixe, str(pecas.get(encaixe, "")))
+		var peca := _montador(perfil).catalogo.para_vestir(encaixe, str(pecas.get(encaixe, "")),
+			str(dados.get("idade", "")) == TravaCrianca.IDADE)
 		if peca != null:
-			return _miniatura(peca, perfil)
+			return _miniatura(peca, dados.get("idade", "") == TravaCrianca.IDADE, perfil)
 	return null
 
 
@@ -1211,6 +1233,8 @@ func _atualizar_controles() -> void:
 		if caixa.text != texto:
 			caixa.text = texto
 		caixa.tooltip_text = texto
+		if campo == "profissao":
+			caixa.placeholder_text = "Afazer" if receita.e_crianca() else "Profissão"
 		_marcar_trava(_linhas_ficha[campo]["trava"], receita.travado(ReceitaNpc.trava_de_ficha(campo)))
 	_atualizar_etiquetas()
 	corpo.atualizar(receita)
@@ -1296,6 +1320,8 @@ func _atualizar_emblema() -> void:
 	_marcar(_lista_emblemas, str(emblemas.achar(str(receita.emblema.get("desenho", ""))).get("id", "")))
 	_marcar(_lista_lugares, emblemas.lugar_de(receita.emblema, _perfil))
 	_lista_lugares.disabled = not tem
+	_lista_emblemas.disabled = receita.e_crianca()
+	_trava_emblema.disabled = receita.e_crianca()
 	for qual: String in _cores_do_emblema:
 		var seletor := _cores_do_emblema[qual]
 		var cor := emblemas.cor(receita.emblema, qual)
@@ -1394,7 +1420,7 @@ func _montar_coluna() -> void:
 
 	_caixa_crianca = CheckBox.new()
 	_caixa_crianca.text = "Criança"
-	_caixa_crianca.tooltip_text = "Criança só veste peça infantil, não tem perfil nem formas de adulto"
+	_caixa_crianca.tooltip_text = "A mesma pessoa em criança: roupa infantil completa, sem perfil, formas, itens nem emblema de adulto. O que ela tem de adulta fica guardado e volta ao desligar"
 	_caixa_crianca.toggled.connect(func(ligada: bool) -> void:
 		if receita != null and ligada != receita.e_crianca():
 			marcar_crianca(ligada))
@@ -1667,7 +1693,9 @@ func _montar_linhas_pecas() -> void:
 		lista.add_item(TEXTO_NENHUMA)
 		lista.set_item_metadata(0, "")
 		for peca: CatalogoPecas.Peca in _catalogo.do_encaixe(encaixe):
-			var miniatura := _miniatura(peca)
+			if not _catalogo.serve(peca.id, _lista_de_crianca()):
+				continue
+			var miniatura := _miniatura(peca, _lista_de_crianca())
 			if miniatura != null:
 				lista.add_icon_item(miniatura, peca.id)
 			else:
@@ -1677,6 +1705,10 @@ func _montar_linhas_pecas() -> void:
 		linha.add_child(lista)
 		_botao_pequeno(linha, ">", "Próxima peça", passar_peca.bind(encaixe, 1))
 		_linhas_pecas[encaixe] = {"lista": lista, "trava": trava}
+
+
+func _lista_de_crianca() -> bool:
+	return receita != null and receita.e_crianca()
 
 
 func _montar_linhas_do_emblema() -> void:
@@ -1753,6 +1785,8 @@ func _montar_linhas_cores() -> void:
 		_caixa_cores.add_child(caixa)
 		var cores: PackedColorArray = _perfil.paletas.get(alvo, PackedColorArray()) + _perfil.paletas_extras.get(
 			alvo, PackedColorArray())
+		if _lista_de_crianca() and _perfil.paletas_infantis.has(alvo):
+			cores = _perfil.paletas_infantis[alvo]
 		var amostras: Array[Button] = []
 		for cor: Color in cores:
 			var amostra := Button.new()
@@ -1776,23 +1810,26 @@ func _pintar_amostra(amostra: Button, escolhida: bool) -> void:
 		amostra.add_theme_stylebox_override(nome, estilo)
 
 
-## Miniatura da peça: o pedaço da prévia onde o encaixe aparece. Nulo se a prévia não abrir.
-func _miniatura(peca: CatalogoPecas.Peca, perfil: PerfilDeBase = _perfil) -> Texture2D:
-	if _miniaturas.has(peca.caminho_previa):
-		return _miniaturas[peca.caminho_previa]
+## Miniatura da peça: o pedaço da prévia onde o encaixe aparece. Nulo se a prévia não abrir. Para criança, o cabelo
+## mostra só a cabeça do manequim.
+func _miniatura(peca: CatalogoPecas.Peca, crianca: bool, perfil: PerfilDeBase = _perfil) -> Texture2D:
+	var chave := peca.caminho_previa + ("|crianca" if crianca else "")
+	if _miniaturas.has(chave):
+		return _miniaturas[chave]
 	if not FileAccess.file_exists(peca.caminho_previa):
 		return null
 	var imagem := Image.load_from_file(ProjectSettings.globalize_path(peca.caminho_previa))
 	if imagem == null:
 		return null
-	if perfil.recortes_miniatura.has(peca.encaixe):
-		var recorte: Rect2i = perfil.recortes_miniatura[peca.encaixe]
+	var recortes := perfil.recortes_miniatura_infantil if crianca else perfil.recortes_miniatura
+	if recortes.has(peca.encaixe):
+		var recorte: Rect2i = recortes[peca.encaixe]
 		imagem = imagem.get_region(recorte.intersection(Rect2i(Vector2i.ZERO, imagem.get_size())))
 	var escala := float(LADO_MINIATURA) / maxi(imagem.get_width(), imagem.get_height())
 	imagem.resize(maxi(1, roundi(imagem.get_width() * escala)), maxi(1, roundi(imagem.get_height() * escala)),
 		Image.INTERPOLATE_LANCZOS)
 	var textura := ImageTexture.create_from_image(imagem)
-	_miniaturas[peca.caminho_previa] = textura
+	_miniaturas[chave] = textura
 	return textura
 
 

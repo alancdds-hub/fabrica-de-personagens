@@ -14,14 +14,14 @@ const DESVIO := 1 << 32
 ## Muda a ficha recebida, menos os campos em "travados". Todo campo tira um número, travado ou não:
 ## travar o nome e sortear a mesma semente não muda a profissão nem a frase.
 static func sortear(ficha: Dictionary, travados: PackedStringArray, semente: int, sexo: String,
-		perfil_npc: PerfilDeSorteio, banco: BancoDeFicha) -> void:
+		perfil_npc: PerfilDeSorteio, banco: BancoDeFicha, crianca: bool = false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semente + DESVIO
 	for campo: String in CAMPOS:
 		var numero := rng.randi()
 		if travados.has(campo):
 			continue
-		var lista := opcoes(campo, sexo, perfil_npc, banco)
+		var lista := opcoes(campo, sexo, perfil_npc, banco, crianca)
 		if not lista.is_empty():
 			ficha[campo] = lista[numero % lista.size()]
 			if campo == "nome" and perfil_npc != null and not perfil_npc.sobrenomes.is_empty():
@@ -29,9 +29,12 @@ static func sortear(ficha: Dictionary, travados: PackedStringArray, semente: int
 				ficha[campo] = ("%s %s" % [ficha[campo], sobrenome]).strip_edges()
 
 
-## O que pode sair num campo. Perfil sem lista própria usa a do banco.
-static func opcoes(campo: String, sexo: String, perfil_npc: PerfilDeSorteio, banco: BancoDeFicha) -> PackedStringArray:
+## O que pode sair num campo. Perfil sem lista própria usa a do banco. Criança tem afazeres, e não profissão.
+static func opcoes(campo: String, sexo: String, perfil_npc: PerfilDeSorteio, banco: BancoDeFicha,
+		crianca: bool = false) -> PackedStringArray:
 	var masculino := sexo == "m"
+	if crianca and campo != "nome":
+		return banco.afazeres_de_crianca if campo == "profissao" else banco.frases_de_crianca
 	match campo:
 		"nome":
 			return banco.nomes_m if masculino else banco.nomes_f

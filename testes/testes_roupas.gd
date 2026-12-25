@@ -91,6 +91,11 @@ func _testar_pecas_proprias(bases: Array[PerfilDeBase]) -> void:
 				continue
 			var r := ReceitaNpc.new()
 			r.usar_base(base)
+			# Peça infantil só aparece na criança, e com a roupa completa.
+			if peca.infantil:
+				r.idade = "crianca"
+				for encaixe: String in ["cima", "baixo", "calcado"]:
+					r.vestir(encaixe, "%s_%s71" % [encaixe, base.sexo], base)
 			r.vestir(peca.encaixe, id, base)
 			r.cores["roupa"] = Color("8fa6cc")
 			var npc := montador.montar(r)
@@ -238,6 +243,8 @@ func _testar_itens_presos(montador: Montador, base: PerfilDeBase) -> void:
 	# Criança: nem arma, nem peça que o catálogo não marca como infantil; o livro pode.
 	var crianca := _com_campos(sem, {"mao_direita": "Espada", "mao_esquerda": "Livro", "cabeca_topo": "Elmo"})
 	crianca.idade = "crianca"
+	crianca.pecas = {"cabelo": base.cabelos_infantis[0], "cima": "cima_%s71" % base.sexo, "baixo": "baixo_%s71" % base.sexo,
+		"calcado": "calcado_%s71" % base.sexo}
 	npc = montador.montar(crianca)
 	_ok(npc.find_child("Encaixe_mao_direita", true, false) == null and npc.find_child("Encaixe_mao_esquerda", true, false) != null
 		and npc.find_child("cabeca_*", true, false) == null, "%s: criança só com o livro" % base.id)

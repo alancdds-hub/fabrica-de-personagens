@@ -30,13 +30,16 @@ const SEMENTE_MAXIMA := 4294967295
 ## A partir desta versão do catálogo o sorteio também varia formas de corpo e rosto, peso, altura e idade. Receita
 ## de versão anterior sorteia como antes: semente antiga dá o mesmo NPC.
 const CORPO_DESDE_CATALOGO := 6
+## A roupa infantil entrou nesta versão do catálogo: criança sorteia dela em diante, mesmo que a receita (de quem já foi
+## adulto) seja de uma versão anterior.
+const INFANTIL_DESDE_CATALOGO := 7
 
 
 ## Devolve uma receita nova; a recebida não muda. O perfil de sorteio e a região só dizem o que pode
 ## sair: quem grava "perfil", "classe" e "regiao" na receita é quem chama.
-## Receita de criança (idade "crianca"): sem perfil de sorteio, sem formas, e só peças que o catálogo
-## marca como infantis (nucleo/trava_crianca.gd). Sem peça infantil, ela fica sem roupa; nunca veste a de
-## adulto.
+## Receita de criança (idade "crianca"): sem perfil de sorteio, sem formas, com cores alegres, ficha de criança e só peças
+## que o catálogo marca como infantis (nucleo/trava_crianca.gd), sempre com a roupa completa. Sem peça infantil, ela fica
+## sem roupa (e o montador não a mostra); nunca veste a de adulto.
 ## Com o catálogo na versão 6 ou mais, e não sendo criança, sorteia também as formas, a altura e a idade (`com_corpo`
 ## desligado deixa isso para quem chama: as famílias herdam dos pais). Cada forma tem o seu número, então travar uma
 ## não muda as outras nem as peças.
@@ -50,6 +53,10 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 	if infantil:
 		perfil_npc = null
 		nova.aplicar_trava_de_crianca(catalogo.infantis())
+		# Encaixe travado sem peça quer dizer "fica sem": em criança isso só vale para o que não faz parte da roupa.
+		for encaixe: String in perfil.falta_na_roupa_infantil([]) + PackedStringArray(["vestido", "conjunto"]):
+			if not nova.pecas.has(encaixe):
+				nova.travar(encaixe, false)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = nova.semente
 	var pesos := Pesos.new(nova.etiquetas)
@@ -63,11 +70,8 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 		if nova.travado(ReceitaNpc.trava_de_ficha(campo)):
 			fichas_travadas.append(campo)
 	Ficha.sortear(nova.ficha, fichas_travadas, nova.semente, perfil.sexo, perfil_npc,
-		Configuracao.carregar_banco_de_ficha())
+		Configuracao.carregar_banco_de_ficha(), infantil)
 	if infantil:
-		# Criança não tem ofício: a profissão sai, a não ser que esteja travada (escrita à mão).
-		if not fichas_travadas.has("profissao"):
-			nova.ficha["profissao"] = ""
 		nova.aplicar_trava_de_crianca(catalogo.infantis())
 	return nova
 
@@ -114,9 +118,11 @@ class Pesos:
 		return pesos.size() - 1
 
 
-## A paleta de onde o alvo é sorteado: a da região, senão a do perfil, senão a da base.
+## A paleta de onde o alvo é sorteado: a da região, senão a do perfil, senão a da base. A de criança vale antes de todas.
 static func paleta_de(alvo: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSorteio,
-		regiao: Regiao) -> PackedColorArray:
+		regiao: Regiao, infantil: bool = false) -> PackedColorArray:
+	if infantil and perfil.paletas_infantis.get(alvo) is PackedColorArray:
+		return perfil.paletas_infantis[alvo]
 	var paleta: PackedColorArray = perfil.paletas.get(alvo, PackedColorArray())
 	if perfil_npc != null:
 		paleta = perfil_npc.paleta(alvo, paleta)
@@ -128,7 +134,8 @@ static func paleta_de(alvo: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSo
 static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: CatalogoPecas,
 		perfil_npc: PerfilDeSorteio, infantil: bool, pesos: Pesos) -> void:
 	var perfil := catalogo.perfil
-	var trajes := _trajes(catalogo, perfil_npc, r.catalogo, infantil)
+	var versao := maxi(r.catalogo, INFANTIL_DESDE_CATALOGO) if infantil else r.catalogo
+	var trajes := _trajes(catalogo, perfil_npc, versao, infantil)
 	for t: Dictionary in trajes:
 		t["peso"] = pesos.do_traje(t)
 	var traje := _escolher_traje(r, [rng.randf(), rng.randf()], trajes, catalogo)
@@ -137,7 +144,7 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 		if not r.travado(encaixe):
 			r.pecas.erase(encaixe)
 	for encaixe: String in perfil.encaixes:
-		if not catalogo.tem_encaixe(encaixe, r.catalogo):
+		if not catalogo.tem_encaixe(encaixe, versao):
 			continue
 		var numero := rng.randi()
 		if r.travado(encaixe) or not (encaixes_do_traje.has(encaixe) or perfil.sempre.has(encaixe)):
@@ -148,7 +155,7 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 		if encaixes_do_traje.has(encaixe):
 			ids = traje["ids"][encaixe]
 		else:
-			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {}, r.catalogo, infantil)
+			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {}, versao, infantil)
 		if not ids.is_empty():
 			r.pecas[encaixe] = pesos.escolher(ids, numero)
 
@@ -177,7 +184,9 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 		var ids := {}
 		for encaixe: String in traje.get("encaixes", []):
 			ids[encaixe] = _ids(catalogo, encaixe, versao, infantil)
-		prontos.append({"encaixes": traje.get("encaixes", []), "peso": traje.get("peso", 1.0), "ids": ids})
+		# Criança não sai pela metade: só traje com peça infantil em todos os encaixes.
+		if not infantil or ids.values().all(func(lista: PackedStringArray) -> bool: return not lista.is_empty()):
+			prontos.append({"encaixes": traje.get("encaixes", []), "peso": traje.get("peso", 1.0), "ids": ids})
 	return prontos
 
 
@@ -242,7 +251,7 @@ static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: Pe
 		var numero := rng.randi()
 		if r.travado(ReceitaNpc.trava_de_cor(alvo)):
 			continue
-		var paleta := paleta_de(alvo, perfil, perfil_npc, regiao)
+		var paleta := paleta_de(alvo, perfil, perfil_npc, regiao, r.e_crianca())
 		if paleta.is_empty():
 			r.cores.erase(alvo)
 		else:
@@ -355,10 +364,9 @@ static func ids_do_sorteio(catalogo: CatalogoPecas, encaixe: String, versao: int
 ## Ids que o sorteio pode usar, em ordem fixa para a semente não depender da ordem do catálogo.
 static func _ids(catalogo: CatalogoPecas, encaixe: String, versao: int, infantil: bool = false) -> PackedStringArray:
 	var ids := PackedStringArray()
-	var infantis := catalogo.infantis()
 	for id: String in catalogo.ids_da_versao(encaixe, versao):
 		# Peça infantil é só de criança, e criança só usa peça infantil.
-		if not catalogo.perfil.fora_do_sorteio.has(id) and infantis.has(id) == infantil:
+		if not catalogo.perfil.fora_do_sorteio.has(id) and catalogo.serve(id, infantil):
 			ids.append(id)
 	return ids
 

@@ -2,6 +2,10 @@
 extends RefCounted
 ## Veste as peças de uma receita no corpo, todas no mesmo esqueleto.
 ##
+## Criança (nucleo/trava_crianca.gd) tem corpo próprio, só com a pele que a roupa infantil mostra, e só é montada com a
+## roupa infantil completa: faltando uma peça, montar() devolve null e diz o que falta. O cabelo é o mesmo dos adultos,
+## encolhido junto com a cabeça.
+##
 ## Monta sempre do zero: Skeleton3D não sabe apagar um osso só, e assim tirar uma peça nunca deixa
 ## resto. As peças lidas ficam guardadas, então trocar de roupa não relê o disco.
 
@@ -45,7 +49,12 @@ var usar_mascaras := true
 ## Problemas da última montagem (peça que sumiu, conflito etc.).
 var avisos: PackedStringArray = []
 var _corpo: Node3D
+var _corpo_infantil: Node3D
+## Quanto a cabeça da criança é menor que a do adulto da base (corpo_infantil.json).
+var _escala_da_cabeca := 1.0
 var _ossos_do_corpo: Dictionary[String, bool] = {}
+## Ossos que só o corpo adulto tem (corpo_infantil.json). O cabelo os cita sem usar.
+var _ossos_so_do_adulto: Array = []
 var _pecas: Dictionary[String, PecaLida] = {}
 
 
@@ -60,17 +69,31 @@ func _init(catalogo_: CatalogoPecas) -> void:
 
 
 func _notification(o_que: int) -> void:
-	if o_que == NOTIFICATION_PREDELETE and is_instance_valid(_corpo):
-		_corpo.free()
+	if o_que == NOTIFICATION_PREDELETE:
+		for corpo: Variant in [_corpo, _corpo_infantil]:
+			if is_instance_valid(corpo):
+				corpo.free()
 
 
-## Devolve o personagem pronto (fora da árvore) ou null se nem o corpo abriu.
+## Devolve o personagem pronto (fora da árvore) ou null se nem o corpo abriu, ou se é criança sem a roupa infantil
+## completa.
 func montar(receita: ReceitaNpc) -> Node3D:
 	avisos.clear()
-	if not _garantir_corpo():
-		avisos.append("Não consegui abrir o corpo: %s" % catalogo.caminho_corpo())
+	var crianca := receita.e_crianca()
+	if crianca:
+		# Última guarda da regra do dono: venha a receita de onde vier, o que é de adulto sai antes de montar.
+		receita = ReceitaNpc.de_dicionario(receita.para_dicionario())
+		avisos.append_array(receita.avisos)
+		avisos.append_array(receita.aplicar_trava_de_crianca(catalogo.infantis()))
+		var falta := falta_na_crianca(receita)
+		if not falta.is_empty():
+			avisos.append(_sem_roupa(falta))
+			return null
+	if not _garantir_corpo(crianca):
+		avisos.append("Não consegui abrir o corpo: %s" % (catalogo.caminho_corpo_infantil() if crianca else catalogo.caminho_corpo()))
 		return null
-	var personagem := _corpo.duplicate() as Node3D
+	var corpo := _corpo_infantil if crianca else _corpo
+	var personagem := corpo.duplicate() as Node3D
 	personagem.name = "Personagem"
 	# duplicate() perde o dono dos nós, e com ele os nomes únicos (%GeneralSkeleton).
 	for no: Node in personagem.find_children("*", "", true, false):
@@ -90,13 +113,13 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		if not pecas.has(encaixe):
 			continue
 		var id := pecas[encaixe]
-		var info := catalogo.para_vestir(encaixe, id)
+		var info := catalogo.para_vestir(encaixe, id, crianca)
 		if info == null:
 			avisos.append("%s: a peça %s não existe nesta base" % [encaixe, id])
 			continue
-		if receita.e_crianca() and not info.infantil:
-			# Última guarda da regra do dono: criança nunca veste peça de adulto, venha a receita de onde vier.
-			avisos.append("%s: %s não é peça infantil e criança só veste peça infantil; ficou de fora" % [encaixe, info.id])
+		if not _serve(info, crianca):
+			avisos.append(("%s: %s não é peça infantil e criança só veste peça infantil; ficou de fora" if crianca else
+				"%s: %s é peça infantil, e adulto não a veste; ficou de fora") % [encaixe, info.id])
 			continue
 		var briga := ""
 		for outro: String in vestidos:
@@ -109,7 +132,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		if peca == null:
 			avisos.append("%s: não consegui abrir %s" % [encaixe, info.id])
 			continue
-		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas)
+		var cabelo_de_adulto := crianca and not info.infantil
+		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas, _escala_da_cabeca if cabelo_de_adulto else 1.0)
 		for malha: MeshInstance3D in malhas:
 			malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
@@ -124,6 +148,14 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		vestidos.append(encaixe)
 		mascaras.append(info.caminho_mascara)
 		salto_mm = maxf(salto_mm, info.salto_mm)
+
+	if crianca:
+		# Peça que não abriu ou brigou com outra também conta como faltando.
+		var falta := catalogo.perfil.falta_na_roupa_infantil(vestidos)
+		if not falta.is_empty():
+			avisos.append(_sem_roupa(falta))
+			personagem.free()
+			return null
 
 	for encaixe: String in receita.pecas:
 		if not catalogo.perfil.encaixes.has(encaixe):
@@ -146,6 +178,30 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	personagem.set_meta(&"salto_mm", salto_mm)
 	ajustar_altura(personagem, receita)
 	return personagem
+
+
+## O que falta para a criança poder aparecer: os encaixes sem roupa infantil. Vazio para adulto.
+func falta_na_crianca(receita: ReceitaNpc) -> PackedStringArray:
+	if not receita.e_crianca():
+		return PackedStringArray()
+	var vestidos: Array[String] = []
+	for encaixe: String in receita.pecas:
+		var info := catalogo.para_vestir(encaixe, receita.pecas[encaixe], true)
+		if info != null and _serve(info, true):
+			vestidos.append(encaixe)
+	return catalogo.perfil.falta_na_roupa_infantil(vestidos)
+
+
+func _sem_roupa(falta: PackedStringArray) -> String:
+	return "Criança só aparece com a roupa infantil completa; falta: %s" % ", ".join(
+		Array(falta).map(func(e: String) -> String: return catalogo.perfil.rotulo(e).to_lower()))
+
+
+## Criança só veste peça infantil, feita sobre o corpo infantil, ou um cabelo que serve aos dois. Adulto não veste infantil.
+func _serve(info: CatalogoPecas.Peca, crianca: bool) -> bool:
+	if not catalogo.serve(info.id, crianca):
+		return false
+	return not crianca or info.encaixe == catalogo.perfil.encaixe_do_cabelo or info.corpo == catalogo.perfil.arquivo_corpo_infantil
 
 
 ## As cores com que o NPC aparece: as da receita, e na idade velha o cabelo grisalho e a roupa mais sóbria (a receita
@@ -182,12 +238,15 @@ func repintar(personagem: Node3D, receita: ReceitaNpc) -> void:
 ## Lê do disco, no máximo, um modelo que a receita pede e ainda não foi lido. Devolve true se leu: quem
 ## não pode travar a tela chama até dar false, esperando um quadro entre as chamadas, e depois monta.
 func preparar_um(receita: ReceitaNpc) -> bool:
-	if _corpo == null:
-		return _garantir_corpo()
-	var pecas := itens.pecas_de(receita, catalogo.perfil)
+	var crianca := receita.e_crianca()
+	if crianca and not falta_na_crianca(receita).is_empty():
+		return false
+	if (_corpo_infantil if crianca else _corpo) == null:
+		return _garantir_corpo(crianca)
+	var pecas := receita.pecas if crianca else itens.pecas_de(receita, catalogo.perfil)
 	for encaixe: String in pecas:
-		var info := catalogo.para_vestir(encaixe, pecas[encaixe])
-		if info != null and not _pecas.has(info.id):
+		var info := catalogo.para_vestir(encaixe, pecas[encaixe], crianca)
+		if info != null and _serve(info, crianca) and not _pecas.has(info.id):
 			return _ler_peca(info) != null
 	return false
 
@@ -222,17 +281,32 @@ func _pele_do_corpo(esqueleto: Skeleton3D) -> MeshInstance3D:
 	return null
 
 
-func _garantir_corpo() -> bool:
-	if _corpo != null:
+func _garantir_corpo(crianca: bool = false) -> bool:
+	if (_corpo_infantil if crianca else _corpo) != null:
 		return true
-	var cena := CarregadorModelo.carregar(catalogo.caminho_corpo(), true, lado_maximo_textura)
+	var caminho := catalogo.caminho_corpo_infantil() if crianca else catalogo.caminho_corpo()
+	var dados: Variant = null
+	if crianca:
+		var ficha := caminho.get_basename() + ".json"
+		dados = JSON.parse_string(FileAccess.get_file_as_string(ficha)) if FileAccess.file_exists(ficha) else null
+		if not dados is Dictionary:
+			return false
+	var cena := CarregadorModelo.carregar(caminho, true, lado_maximo_textura)
 	if cena == null:
 		return false
 	var esqueleto := _esqueleto_de(cena)
 	if esqueleto == null:
 		cena.free()
 		return false
-	_corpo = cena
+	if crianca:
+		_corpo_infantil = cena
+		_escala_da_cabeca = float(dados.get("cabeca", 1.0))
+		# O corpo infantil não tem os ossos do busto; o cabelo os traz no arquivo, e eles não são dele.
+		_ossos_so_do_adulto = dados.get("ossos_do_adulto", [])
+		for osso: Variant in _ossos_so_do_adulto:
+			_ossos_do_corpo[str(osso)] = true
+	else:
+		_corpo = cena
 	for i: int in esqueleto.get_bone_count():
 		_ossos_do_corpo[esqueleto.get_bone_name(i)] = true
 	return true
@@ -270,8 +344,9 @@ func _ler_peca(info: CatalogoPecas.Peca) -> PecaLida:
 	return peca
 
 
+## `escala` diferente de 1 é o cabelo de adulto na cabeça menor da criança: encolhe em volta do osso, sem mexer na malha.
 func _vestir(peca: PecaLida, encaixe: String, esqueleto: Skeleton3D, personagem: Node3D,
-		molas: Array[Resource]) -> Array[MeshInstance3D]:
+		molas: Array[Resource], escala: float = 1.0) -> Array[MeshInstance3D]:
 	# O VRoid repete os nomes dos ossos de saia e casaco entre as peças. O encaixe na frente do nome
 	# impede que uma peça mexa no osso da outra.
 	var nomes: Dictionary[String, String] = {}
@@ -282,7 +357,9 @@ func _vestir(peca: PecaLida, encaixe: String, esqueleto: Skeleton3D, personagem:
 		var pai: String = osso["pai"]
 		if not pai.is_empty():
 			esqueleto.set_bone_parent(i, esqueleto.find_bone(nomes.get(pai, pai)))
-		esqueleto.set_bone_rest(i, osso["repouso"])
+		var repouso: Transform3D = osso["repouso"]
+		repouso.origin *= escala
+		esqueleto.set_bone_rest(i, repouso)
 		esqueleto.reset_bone_pose(i)
 
 	var malhas: Array[MeshInstance3D] = []
@@ -290,11 +367,15 @@ func _vestir(peca: PecaLida, encaixe: String, esqueleto: Skeleton3D, personagem:
 		var malha := MeshInstance3D.new()
 		malha.name = dados["nome"]
 		malha.mesh = dados["malha"]
-		malha.skin = _renomear_pele(dados["pele"], nomes)
+		malha.skin = _renomear_pele(dados["pele"], nomes, escala)
 		esqueleto.add_child(malha, true)
 		malha.owner = personagem
 		malha.skeleton = malha.get_path_to(esqueleto)
 		malhas.append(malha)
+		var cabeca := _na_pele(malha.skin, catalogo.perfil.osso_cabeca)
+		if escala != 1.0 and cabeca >= 0:
+			malha.set_meta(&"caixa", esqueleto.get_bone_global_rest(esqueleto.find_bone(catalogo.perfil.osso_cabeca))
+				* malha.skin.get_bind_pose(cabeca) * malha.mesh.get_aabb())
 
 	for mola: Resource in peca.molas:
 		var copia := mola.duplicate()
@@ -315,14 +396,18 @@ static func _na_pele(pele: Skin, osso: String) -> int:
 	return -1
 
 
-func _renomear_pele(pele: Skin, nomes: Dictionary[String, String]) -> Skin:
-	if pele == null or nomes.is_empty():
+func _renomear_pele(pele: Skin, nomes: Dictionary[String, String], escala: float = 1.0) -> Skin:
+	if pele == null or (nomes.is_empty() and escala == 1.0):
 		return pele
 	var copia := pele.duplicate() as Skin
 	for i: int in copia.get_bind_count():
 		var nome := str(copia.get_bind_name(i))
 		if nomes.has(nome):
 			copia.set_bind_name(i, nomes[nome])
+		elif escala != 1.0 and nome in _ossos_so_do_adulto:
+			copia.set_bind_name(i, catalogo.perfil.osso_cabeca)
+		if escala != 1.0:
+			copia.set_bind_pose(i, Transform3D(Basis.from_scale(Vector3.ONE * escala), Vector3.ZERO) * copia.get_bind_pose(i))
 	return copia
 
 

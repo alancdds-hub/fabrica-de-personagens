@@ -5,6 +5,7 @@ extends SceneTree
 ## Com equipamento ou emblema, as vistas mudam para mostrá-los.
 ## Traje: peças separadas por "+", e depois cores e equipamento, se quiser:
 ##   perfil:heroi guerreiro   (seis NPCs sorteados com este perfil, só de três-quartos)
+##   cabelo_f06+cima_f71+baixo_f71+calcado_f71:idade=crianca   (criança: sem a roupa infantil completa não sai foto)
 ##   cabelo_m05+vestido_m51+calcado_m03:roupa=8fa6cc:cabelo=d9b36c:mao_direita=espada:emblema=lua:lugar=costas
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
@@ -64,7 +65,11 @@ func _initialize() -> void:
 					fotos.append_array(await _fotografar(montador.montar(r), perfil, [VISTAS[1]]))
 			else:
 				var r := _receita(perfil, catalogo, args[i + 2])
-				fotos = await _fotografar(montador.montar(r), perfil, VISTAS_COM_ITEM if not r.modulos.is_empty() else (
+				var npc := montador.montar(r)
+				if npc == null:
+					print("SEM FOTO: ", montador.avisos)
+					continue
+				fotos = await _fotografar(npc, perfil, VISTAS_COM_ITEM if not r.modulos.is_empty() else (
 					VISTAS_COM_EMBLEMA if not r.emblema.is_empty() else VISTAS))
 			for aviso: String in montador.avisos:
 				print("AVISO ", aviso)
@@ -88,6 +93,8 @@ func _receita(perfil: PerfilDeBase, catalogo: CatalogoPecas, texto: String) -> R
 		var par := parte.split("=")
 		if perfil.alvos_de_cor.has(par[0]):
 			receita.cores[par[0]] = Color(par[1])
+		elif par[0] == "idade":
+			receita.idade = par[1]
 		elif par[0] in ["emblema", "lugar", "cor_1", "cor_2"]:
 			receita.emblema["desenho" if par[0] == "emblema" else par[0]] = par[1]
 		else:

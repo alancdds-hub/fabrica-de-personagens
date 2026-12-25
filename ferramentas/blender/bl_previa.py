@@ -36,12 +36,14 @@ def configurar_cena() -> None:
     cena.world.color = (0.85, 0.85, 0.85)
 
 
-def enquadrar(objs: list[bpy.types.Object], angulo: float = 0.0, so_altura: bool = False) -> float:
+def enquadrar(objs: list[bpy.types.Object], angulo: float = 0.0, so_altura: bool = False,
+              do_chao: bool = False) -> float:
     """Câmera ortográfica olhando para os objetos. angulo = giro em graus (0 = de frente,
-    35 = três-quartos). so_altura: enquadra pela altura (ignora braços abertos)."""
+    35 = três-quartos). so_altura: enquadra pela altura (ignora braços abertos). do_chao: conta
+    desde o chão, mesmo que os objetos não cheguem nele (o corpo infantil não tem pés)."""
     cena = bpy.context.scene
     pts = [o.matrix_world @ Vector(v) for o in objs for v in o.bound_box]
-    zmin = min(p.z for p in pts)
+    zmin = min([p.z for p in pts] + ([0.0] if do_chao else []))
     zmax = max(p.z for p in pts)
     altura = zmax - zmin
     largura = 0.0 if so_altura else max(p.x for p in pts) - min(p.x for p in pts)
@@ -76,13 +78,13 @@ def rotulo(altura: float, zmin: float) -> bpy.types.Object:
     return txt
 
 
-def preparar_cena(corpo: Path) -> tuple[bpy.types.Object, float]:
+def preparar_cena(corpo: Path, do_chao: bool = False) -> tuple[bpy.types.Object, float]:
     c.cena_vazia()
     c.importar_vrm(corpo)
     configurar_cena()
     objs = c.malhas()
-    altura = enquadrar(objs)
-    zmin = min((o.matrix_world @ Vector(v)).z for o in objs for v in o.bound_box)
+    altura = enquadrar(objs, do_chao=do_chao)
+    zmin = min([(o.matrix_world @ Vector(v)).z for o in objs for v in o.bound_box] + ([0.0] if do_chao else []))
     return rotulo(altura, zmin), altura
 
 
@@ -121,16 +123,21 @@ def main() -> int:
     p.add_argument("--corpo", required=True)
     p.add_argument("--folha", required=True)
     p.add_argument("--pecas", nargs="*", default=[])
+    p.add_argument("--so-roupa", action="store_true", help="o corpo só acerta a câmera e sai da cena (peças infantis)")
     a = p.parse_args(c.argumentos())
     folha_arq = Path(a.folha)
     pasta = folha_arq.parent / "_previas"
     pasta.mkdir(parents=True, exist_ok=True)
 
-    txt, _ = preparar_cena(Path(a.corpo))
+    txt, _ = preparar_cena(Path(a.corpo), a.so_roupa)
     imagens = []
-    txt.data.body = "corpo_careca"
-    render(pasta / "corpo_careca.png")
-    imagens.append(pasta / "corpo_careca.png")
+    if a.so_roupa:
+        for o in c.malhas() + [x for x in bpy.data.objects if x.type == "ARMATURE"]:
+            bpy.data.objects.remove(o, do_unlink=True)
+    else:
+        txt.data.body = "corpo_careca"
+        render(pasta / "corpo_careca.png")
+        imagens.append(pasta / "corpo_careca.png")
     for peca in map(Path, a.pecas):
         antes = set(bpy.data.objects)
         try:

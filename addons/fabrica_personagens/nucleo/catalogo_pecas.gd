@@ -20,9 +20,11 @@ class Peca:
 	var avisos: PackedStringArray
 	## O que serve para achar uma peça parecida (nucleo/versoes_catalogo.gd).
 	var medidas: Dictionary
-	## O catálogo marca a peça como infantil ("infantil": true no catalogo.json). Só peça marcada veste
-	## criança (nucleo/trava_crianca.gd).
+	## O catálogo marca a peça como infantil ("infantil": true no catalogo.json): só veste criança
+	## (nucleo/trava_crianca.gd).
 	var infantil: bool = false
+	## Em que corpo a peça foi feita, quando o catálogo diz.
+	var corpo: String = ""
 	## Chapéu, capuz e elmo: o espaço que sobra para o cabelo por dentro (nucleo/ajuste_cabelo.gd).
 	var cabelo: Dictionary = {}
 	## Nome para mostrar. Vazio = o id.
@@ -36,6 +38,7 @@ var erro: String = ""
 var versoes: VersoesCatalogo
 var _pecas: Dictionary[String, Peca] = {}
 var _por_encaixe: Dictionary[String, Array] = {}
+## O que criança pode vestir: as infantis e os cabelos que servem aos dois.
 var _infantis := {}
 
 
@@ -80,8 +83,9 @@ func recarregar() -> void:
 		if item.get("cabelo") is Dictionary:
 			peca.cabelo = item["cabelo"]
 		peca.rotulo = str(item.get("rotulo", ""))
+		peca.corpo = str(item.get("base", ""))
 		peca.infantil = item.get("infantil", false) == true
-		if peca.infantil:
+		if peca.infantil or (tipo == perfil.encaixe_do_cabelo and perfil.cabelos_infantis.has(nome)):
 			_infantis[nome] = true
 		_pecas[nome] = peca
 		if not _por_encaixe.has(tipo):
@@ -89,23 +93,31 @@ func recarregar() -> void:
 		_por_encaixe[tipo].append(peca)
 
 
-## As peças que o catálogo marca como infantis: id -> true. Sem nenhuma, criança não tem o que vestir.
+## As peças que criança pode vestir (id -> true): as que o catálogo marca como infantis e os cabelos que a base diz que
+## servem aos dois. Fora destas, criança não veste nada.
 ## Não mude o que volta: é o mesmo dicionário nas próximas chamadas.
 func infantis() -> Dictionary:
 	return _infantis
 
 
-## Só para teste: marca estas peças como infantis sem mexer no arquivo.
-func fingir_infantis(ids: Array) -> void:
-	_infantis = {}
-	for id: Variant in ids:
-		if _pecas.has(id):
-			_pecas[id].infantil = true
-			_infantis[id] = true
-
-
+## Dá para vestir uma criança por inteiro? Se não, a opção Criança fica desligada.
 func tem_infantis() -> bool:
-	return not _infantis.is_empty()
+	var encaixes := []
+	for id: String in _infantis:
+		if _pecas.has(id) and not encaixes.has(_pecas[id].encaixe):
+			encaixes.append(_pecas[id].encaixe)
+	return FileAccess.file_exists(caminho_corpo_infantil()) and perfil.falta_na_roupa_infantil(encaixes).is_empty()
+
+
+## A peça serve para esta idade? Peça infantil é só de criança, e criança só usa peça infantil (ou um cabelo dos dois).
+func serve(id: String, crianca: bool) -> bool:
+	if crianca:
+		return _infantis.has(id)
+	return not (_pecas[id].infantil if _pecas.has(id) else versoes.e_infantil(perfil.id, id))
+
+
+func caminho_corpo_infantil() -> String:
+	return pasta.path_join(perfil.arquivo_corpo_infantil)
 
 
 func caminho_corpo() -> String:
@@ -144,12 +156,12 @@ func tem_encaixe(encaixe: String, versao: int) -> bool:
 
 
 ## A peça que veste este id: ela mesma ou, se saiu do catálogo, a substituta. Null se o id nunca existiu
-## nesta base ou não há o que pôr no lugar.
-func para_vestir(encaixe: String, id: String) -> Peca:
+## nesta base ou não há o que pôr no lugar. A substituta serve a quem vai vestir: adulto ou criança.
+func para_vestir(encaixe: String, id: String, crianca: bool = false) -> Peca:
 	var p := peca(id)
 	if p == null:
 		var instaladas: Array[String] = []
-		instaladas.assign(_pecas.keys())
+		instaladas.assign(_pecas.keys().filter(func(outra: String) -> bool: return serve(outra, crianca)))
 		p = peca(versoes.substituta(perfil.id, id, instaladas, perfil.fora_do_sorteio))
 	return p if p != null and p.encaixe == encaixe else null
 
@@ -160,6 +172,8 @@ func para_registro(perfis: Array[PerfilDeSorteio]) -> Dictionary:
 	for id: String in _pecas:
 		var dados := {"encaixe": _pecas[id].encaixe}
 		dados.merge(_pecas[id].medidas)
+		if _pecas[id].infantil:
+			dados["infantil"] = true
 		dados["perfis"] = []
 		for perfil_npc: PerfilDeSorteio in perfis:
 			if str(perfil_npc.pecas).contains('"%s"' % id) or str(perfil_npc.trajes).contains('"%s"' % id):

@@ -84,8 +84,12 @@ func _testar_arquivos(bases: Array[PerfilDeBase]) -> void:
 		var lugares := {catalogo.caminho_formas_do_corpo(): catalogo.caminho_corpo()}
 		for encaixe: String in base.encaixes:
 			for peca: CatalogoPecas.Peca in catalogo.do_encaixe(encaixe):
-				lugares[peca.caminho_formas] = peca.caminho
-		_ok(lugares.size() == 53, "%s: 52 peças e o corpo: %d" % [base.id, lugares.size()])
+				# As formas são de adulto: peça infantil não tem.
+				if peca.infantil:
+					_ok(not FileAccess.file_exists(peca.caminho_formas), "%s: peça infantil sem formas" % peca.id)
+				else:
+					lugares[peca.caminho_formas] = peca.caminho
+		_ok(lugares.size() == 53, "%s: 52 peças de adulto e o corpo: %d" % [base.id, lugares.size()])
 		for caminho: String in lugares:
 			var nome := caminho.get_file()
 			_ok(FileAccess.file_exists(caminho), "%s: tem formas" % nome)

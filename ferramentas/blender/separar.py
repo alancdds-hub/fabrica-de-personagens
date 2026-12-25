@@ -113,9 +113,16 @@ def folha_de_previas(blender: Path, saida: Path, so: list[str] | None = None) ->
     feitas = [j.with_suffix(".vrm") for tipo in TIPOS for j in sorted((saida / tipo).glob("*.json"))
               if j.with_suffix(".vrm").exists() and (so is None or j.stem in so)]
     folha = saida / ("previas_pecas.png" if so is None else "previas_proprias.png")
+    infantis = {d["nome"] for d in listar_proprias(saida) if d.get("infantil")}
     print(f"  folha de prévias ({len(feitas)} peças)")
-    rodar_blender(blender, ["--corpo", str(saida / "corpo_careca.vrm"), "--folha", str(folha), "--pecas",
-                            *map(str, feitas)], 30 * len(feitas) + 120, "bl_previa.py")
+    de_adulto = [v for v in feitas if v.stem not in infantis]
+    if de_adulto:
+        rodar_blender(blender, ["--corpo", str(saida / "corpo_careca.vrm"), "--folha", str(folha), "--pecas",
+                                *map(str, de_adulto)], 30 * len(de_adulto) + 120, "bl_previa.py")
+    de_crianca = [v for v in feitas if v.stem in infantis]
+    if de_crianca:  # só a roupa, sem corpo nenhum
+        rodar_blender(blender, ["--corpo", str(saida / "corpo_infantil.vrm"), "--so-roupa", "--folha", str(saida / "previas_infantis.png"),
+                                "--pecas", *map(str, de_crianca)], 30 * len(de_crianca) + 120, "bl_previa.py")
 
 
 def relatorio(pecas_dir: Path, letra: str) -> tuple[int, int, int]:

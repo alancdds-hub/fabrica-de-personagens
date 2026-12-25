@@ -8,7 +8,10 @@ Uso (na raiz do repositório):
   python ferramentas/blender/costura.py                          # as que faltam
   python ferramentas/blender/costura.py --so vestido_m51         # só esta (refaz)
   python ferramentas/blender/costura.py --refazer
+  python ferramentas/blender/costura.py --infantis               # só as de criança ("infantil": true na lista)
   python ferramentas/blender/costura.py --so vestido_m51 --textura C:/tmp   # salva também a textura
+Peça de criança é costurada no corpo de criança (infantil.py) e sai com "infantil": true, que é o que a trava do
+plugin exige; não ganha formas de adulto, e a miniatura mostra só a roupa.
 Depois: ferramentas/godot/registrar_catalogo.gd, senão a peça nova não sai no sorteio.
 """
 from __future__ import annotations
@@ -20,6 +23,7 @@ import sys
 from pathlib import Path
 
 import formas
+import infantil
 import mascaras
 import separar
 
@@ -45,6 +49,8 @@ def em_dia(p: dict, pasta: Path) -> bool:
     if not (vrm.exists() and dados.exists()):
         return False
     feito = json.loads(dados.read_text(encoding="utf-8"))
+    if p.get("infantil"):
+        fontes += [separar.AQUI / "bl_infantil.py"]
     return (feito.get("molde") == p["molde"] and feito.get("opcoes") == p.get("opcoes", {})
             and all(dados.stat().st_mtime >= f.stat().st_mtime for f in fontes))
 
@@ -53,6 +59,7 @@ def main() -> int:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--so", help="nomes separados por vírgula")
     a.add_argument("--refazer", action="store_true")
+    a.add_argument("--infantis", action="store_true", help="só as peças de criança")
     a.add_argument("--sem-previa", action="store_true")
     a.add_argument("--textura", help="pasta onde salvar também as texturas em .png, para conferir")
     a.add_argument("--personagens", default=str(separar.RAIZ / "personagens"))
@@ -69,7 +76,7 @@ def main() -> int:
         saida = pasta / "pecas"
         trabalhos = []
         for p in lista:
-            if p["sexo"] != letra or (so and p["nome"] not in so):
+            if p["sexo"] != letra or (so and p["nome"] not in so) or (a.infantis and not p.get("infantil")):
                 continue
             destino = saida / p["tipo"]
             dados = destino / f"{p['nome']}.json"
@@ -81,15 +88,21 @@ def main() -> int:
             continue
         print(f"== {separar.SEXOS[letra]}: {', '.join(t['nome'] for t in trabalhos)}")
         arq = saida / "_costura.tmp.json"
-        arq.write_text(json.dumps(trabalhos, ensure_ascii=False), encoding="utf-8")
-        corpo = saida / "corpo_careca.vrm"
-        falhas += separar.rodar_blender(blender, ["--corpo", str(corpo), "--sexo", letra, "--trabalhos", str(arq)],
-                                        240 * len(trabalhos) + 60, "bl_costura.py")
-        arq.unlink(missing_ok=True)
+        de_crianca = [t for t in trabalhos if t.get("infantil")]
+        if de_crianca and infantil.fazer(blender, saida, letra):
+            sys.exit("não consegui fazer o corpo de criança")
+        for grupo, corpo in (([t for t in trabalhos if not t.get("infantil")], "corpo_careca.vrm"), (de_crianca, infantil.ARQUIVO)):
+            if not grupo:
+                continue
+            arq.write_text(json.dumps(grupo, ensure_ascii=False), encoding="utf-8")
+            falhas += separar.rodar_blender(blender, ["--corpo", str(saida / corpo), "--sexo", letra, "--trabalhos", str(arq)],
+                                            240 * len(grupo) + 60, "bl_costura.py")
+            arq.unlink(missing_ok=True)
         nomes = {t["nome"] for t in trabalhos}
         falhas += mascaras.fazer(blender, pasta, letra, nomes, refazer=True)
-        if (saida / "corpo_formas.vrm").exists():
-            falhas += formas.copiar(blender, saida, nomes) != 0
+        de_adulto = nomes - {t["nome"] for t in de_crianca}
+        if de_adulto and (saida / "corpo_formas.vrm").exists():
+            falhas += formas.copiar(blender, saida, de_adulto) != 0
         if not a.sem_previa:
             separar.folha_de_previas(blender, saida, sorted(nomes))
         separar.relatorio(saida, letra)

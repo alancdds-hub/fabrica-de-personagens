@@ -23,6 +23,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bl_comum as c  # noqa: E402
+import bl_infantil  # noqa: E402
 import bl_molde  # noqa: E402
 import bl_pintura  # noqa: E402
 import bl_separar  # noqa: E402
@@ -31,7 +32,8 @@ VERSAO = 1
 
 
 def costurar(t: dict, corpo: Path, sexo: str) -> dict:
-    m = bl_molde.Manequim(corpo, sexo)
+    # Roupa de criança é costurada no boneco liso infantil, nunca no corpo de adulto.
+    m = (bl_infantil.ManequimInfantil if t.get("infantil") else bl_molde.Manequim)(corpo, sexo)
     arquivo, funcao = t["molde"].split(".")
     molde = getattr(importlib.import_module(f"bl_moldes_{arquivo}"), funcao)
     grades, telas, lado = molde(m, t.get("opcoes", {}))
@@ -54,6 +56,8 @@ def costurar(t: dict, corpo: Path, sexo: str) -> dict:
         "notas": ["peça feita por nós (ver docs/ORIGEM_ASSETS.md)"],
     }
     resultado.update(m.dados)
+    if t.get("infantil"):
+        resultado["infantil"] = True
     if t.get("folga_mascara"):
         resultado["folga_mascara"] = t["folga_mascara"]
     c.exportar_vrm(Path(t["saida"]) / f"{t['nome']}.vrm", m.arm)

@@ -30,6 +30,7 @@ const TestesRoupas := preload("res://testes/testes_roupas.gd")
 const TestesPerfis := preload("res://testes/testes_perfis.gd")
 const TestesFormas := preload("res://testes/testes_formas.gd")
 const TestesCorpo := preload("res://testes/testes_corpo.gd")
+const TestesCrianca := preload("res://testes/testes_crianca.gd")
 
 var _falhas := 0
 var _total := 0
@@ -86,6 +87,12 @@ func _initialize() -> void:
 	_total += corpo.total
 	_falhas += corpo.falhas
 	_blocos_terminados += corpo.blocos
+	# A versão criança (A16, parte 2).
+	var crianca := TestesCrianca.new(root)
+	await crianca.rodar(bases)
+	_total += crianca.total
+	_falhas += crianca.falhas
+	_blocos_terminados += crianca.blocos
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -93,7 +100,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + TestesCrianca.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -1892,12 +1899,17 @@ func _testar_base(perfil: PerfilDeBase) -> void:
 			_ok(FileAccess.file_exists(peca.caminho), "arquivo de %s" % peca.id)
 			_ok(FileAccess.file_exists(peca.caminho_previa), "prévia de %s" % peca.id)
 			r.pecas.clear()
+			r.idade = "crianca" if peca.infantil else ""
+			if peca.infantil:  # criança só aparece com a roupa completa
+				for outro: String in ["cima", "baixo", "calcado"]:
+					r.vestir(outro, "%s_%s71" % [outro, perfil.sexo], perfil)
 			r.vestir(encaixe, peca.id, perfil)
 			_conferir(montador, r, peca.id, peca.salto_mm)
 			conferidas += 1
 	_ok(conferidas == catalogo.total(), "todas as peças conferidas")
 
 	# Peças com ossos de mesmo nome, juntas.
+	r.idade = ""
 	r.pecas.clear()
 	for encaixe: String in ["cabelo", "cima", "baixo", "calcado"]:
 		r.vestir(encaixe, catalogo.do_encaixe(encaixe)[3].id, perfil)
@@ -2246,6 +2258,8 @@ func _testar_pele(perfil: PerfilDeBase) -> void:
 			if encaixe == "cabelo":
 				continue
 			_ok(FileAccess.file_exists(peca.caminho_mascara), "máscara de %s (rode mascaras.py)" % peca.id)
+			if peca.infantil:  # é do corpo infantil: conferida em testes_crianca.gd
+				continue
 			r.pecas.clear()
 			r.vestir(encaixe, peca.id, perfil)
 			var malha := _malha_da_pele(montador, r)

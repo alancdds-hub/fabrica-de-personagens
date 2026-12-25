@@ -161,6 +161,40 @@
 			"novas": {},
 			"removidas": {},
 			"nota": "Sem peça nova: a partir daqui o sorteio também varia formas de corpo e rosto, peso, altura e idade (jovem, adulto, velho)."
+		},
+		{
+			"numero": 7,
+			"data": "2026-12-25",
+			"novas": {
+				"vroid_feminino": [
+					"baixo_f71",
+					"baixo_f72",
+					"baixo_f73",
+					"baixo_f74",
+					"calcado_f71",
+					"calcado_f72",
+					"cima_f71",
+					"cima_f72",
+					"cima_f73",
+					"cima_f74",
+					"vestido_f71",
+					"vestido_f72",
+					"vestido_f73"
+				],
+				"vroid_masculino": [
+					"baixo_m71",
+					"baixo_m72",
+					"baixo_m73",
+					"baixo_m74",
+					"calcado_m71",
+					"calcado_m72",
+					"cima_m71",
+					"cima_m72",
+					"cima_m73",
+					"cima_m74"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -177,7 +211,16 @@
 				"perfis": [
 					"guarda",
 					"heroi guerreiro",
-					"heroi mago"
+					"heroi mago",
+					"heroi monge",
+					"heroi invocador",
+					"ladrao",
+					"agiota",
+					"capanga",
+					"alquimista",
+					"taverneiro",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"baixo_f02": {
@@ -194,7 +237,21 @@
 					"artesao",
 					"guarda",
 					"heroi guerreiro",
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi mago",
+					"heroi necromante",
+					"heroi assassino",
+					"heroi invocador",
+					"ladrao",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"baixo_f03": {
@@ -209,7 +266,17 @@
 				"perfis": [
 					"campones",
 					"artesao",
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi druida",
+					"heroi monge",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"baixo_f04": {
@@ -258,7 +325,14 @@
 					"artesao",
 					"nobre",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi druida",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cabelo_f04": {
@@ -274,7 +348,14 @@
 				"perfis": [
 					"campones",
 					"artesao",
-					"guarda"
+					"guarda",
+					"heroi monge",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cabelo_f05": {
@@ -292,7 +373,13 @@
 					"heroi guerreiro",
 					"heroi arqueiro",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"heroi invocador",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"cabelo_f06": {
@@ -309,7 +396,16 @@
 					"campones",
 					"artesao",
 					"nobre",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"cabelo_f07": {
@@ -324,7 +420,9 @@
 				],
 				"perfis": [
 					"campones",
-					"guarda"
+					"guarda",
+					"heroi assassino",
+					"ladrao"
 				]
 			},
 			"cabelo_f08": {
@@ -341,7 +439,16 @@
 					"artesao",
 					"guarda",
 					"heroi guerreiro",
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi druida",
+					"heroi assassino",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cabelo_f09": {
@@ -357,7 +464,10 @@
 				"perfis": [
 					"artesao",
 					"guarda",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi assassino",
+					"ladrao",
+					"capanga"
 				]
 			},
 			"cabelo_f10": {
@@ -374,7 +484,15 @@
 					"campones",
 					"artesao",
 					"guarda",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi assassino",
+					"heroi monge",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cabelo_f11": {
@@ -392,7 +510,16 @@
 					"artesao",
 					"nobre",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"cabelo_f12": {
@@ -408,7 +535,12 @@
 				"perfis": [
 					"campones",
 					"heroi guerreiro",
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi druida",
+					"heroi assassino",
+					"heroi invocador",
+					"ladrao",
+					"ferreiro"
 				]
 			},
 			"cabelo_f13": {
@@ -425,7 +557,18 @@
 					"campones",
 					"artesao",
 					"nobre",
-					"heroi mago"
+					"heroi mago",
+					"heroi monge",
+					"heroi invocador",
+					"agiota",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"cabelo_f14": {
@@ -440,7 +583,13 @@
 				"perfis": [
 					"nobre",
 					"heroi arqueiro",
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi druida",
+					"heroi invocador",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"cabelo_f15": {
@@ -457,7 +606,12 @@
 					"campones",
 					"artesao",
 					"guarda",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi monge",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"calcado_f01": {
@@ -476,7 +630,19 @@
 					"heroi guerreiro",
 					"heroi arqueiro",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"heroi assassino",
+					"heroi monge",
+					"heroi invocador",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"chama lider"
 				]
 			},
 			"calcado_f02": {
@@ -493,7 +659,17 @@
 					"nobre",
 					"guarda",
 					"heroi guerreiro",
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi assassino",
+					"heroi invocador",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"calcado_f03": {
@@ -509,7 +685,17 @@
 					"campones",
 					"artesao",
 					"nobre",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"ladrao",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"calcado_f04": {
@@ -522,7 +708,8 @@
 					"N00_008_01_Shoes_01_CLOTH"
 				],
 				"perfis": [
-					"nobre"
+					"nobre",
+					"joalheiro"
 				]
 			},
 			"cima_f01": {
@@ -568,7 +755,8 @@
 				],
 				"perfis": [
 					"artesao",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"mare fiel"
 				]
 			},
 			"cima_f04": {
@@ -585,7 +773,13 @@
 					"artesao",
 					"guarda",
 					"heroi guerreiro",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi assassino",
+					"ladrao",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cima_f05": {
@@ -601,7 +795,11 @@
 					"campones",
 					"artesao",
 					"heroi guerreiro",
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi assassino",
+					"heroi monge",
+					"ladrao",
+					"capanga"
 				]
 			},
 			"cima_f06": {
@@ -618,7 +816,11 @@
 				],
 				"perfis": [
 					"nobre",
-					"guarda"
+					"guarda",
+					"agiota",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"cima_f07": {
@@ -636,7 +838,10 @@
 				],
 				"perfis": [
 					"nobre",
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi invocador",
+					"chama lider"
 				]
 			},
 			"cima_f08": {
@@ -650,7 +855,11 @@
 					"N00_007_01_Tops_01_CLOTH_02"
 				],
 				"perfis": [
-					"nobre"
+					"nobre",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"mare lider"
 				]
 			},
 			"conjunto_f01": {
@@ -667,7 +876,8 @@
 				],
 				"perfis": [
 					"guarda",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi assassino"
 				]
 			},
 			"conjunto_f02": {
@@ -686,7 +896,9 @@
 				],
 				"perfis": [
 					"nobre",
-					"guarda"
+					"guarda",
+					"agiota",
+					"joalheiro"
 				]
 			},
 			"conjunto_f03": {
@@ -743,7 +955,8 @@
 					"N00_008_01_Shoes_01_CLOTH"
 				],
 				"perfis": [
-					"heroi mago"
+					"heroi mago",
+					"heroi invocador"
 				]
 			},
 			"conjunto_f06": {
@@ -763,7 +976,8 @@
 					"N00_008_01_Shoes_01_CLOTH_02"
 				],
 				"perfis": [
-					"heroi mago"
+					"heroi mago",
+					"heroi invocador"
 				]
 			},
 			"vestido_f01": {
@@ -781,7 +995,8 @@
 				],
 				"perfis": [
 					"campones",
-					"artesao"
+					"artesao",
+					"taverneiro"
 				]
 			},
 			"vestido_f02": {
@@ -794,7 +1009,8 @@
 					"N00_002_03_Tops_01_CLOTH"
 				],
 				"perfis": [
-					"nobre"
+					"nobre",
+					"joalheiro"
 				]
 			},
 			"vestido_f03": {
@@ -810,7 +1026,10 @@
 					"N00_007_01_Tops_01_CLOTH_04"
 				],
 				"perfis": [
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi invocador",
+					"alquimista",
+					"mare lider"
 				]
 			},
 			"vestido_f04": {
@@ -828,7 +1047,8 @@
 				],
 				"perfis": [
 					"nobre",
-					"heroi mago"
+					"heroi mago",
+					"heroi invocador"
 				]
 			},
 			"vestido_f05": {
@@ -842,7 +1062,10 @@
 				],
 				"perfis": [
 					"campones",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi druida",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cabeca_f51": {
@@ -855,7 +1078,10 @@
 					"Fabrica_cabeca_f51_CLOTH"
 				],
 				"perfis": [
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi necromante",
+					"heroi assassino",
+					"ladrao"
 				]
 			},
 			"cabeca_f52": {
@@ -896,7 +1122,8 @@
 					"Fabrica_cabeca_f54_FIXO"
 				],
 				"perfis": [
-					"campones"
+					"campones",
+					"heroi monge"
 				]
 			},
 			"baixo_f51": {
@@ -924,7 +1151,9 @@
 					"Fabrica_cabeca_f55_CLOTH"
 				],
 				"perfis": [
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cima_f51": {
@@ -955,7 +1184,16 @@
 				"perfis": [
 					"campones",
 					"artesao",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cima_f54": {
@@ -969,7 +1207,9 @@
 					"Fabrica_cima_f54_FIXO"
 				],
 				"perfis": [
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi assassino",
+					"ladrao"
 				]
 			},
 			"ombros_f51": {
@@ -983,7 +1223,11 @@
 				],
 				"perfis": [
 					"guarda",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi necromante",
+					"capanga",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"vestido_f51": {
@@ -996,8 +1240,170 @@
 					"Fabrica_vestido_f51_CLOTH"
 				],
 				"perfis": [
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
 				]
+			},
+			"baixo_f71": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_f71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_f72": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_f72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_f73": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_f73_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_f74": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_f74_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_f71": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2976,
+				"materiais": [
+					"Fabrica_calcado_f71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_f72": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3552,
+				"materiais": [
+					"Fabrica_calcado_f72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f71": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3472,
+				"materiais": [
+					"Fabrica_cima_f71_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f72": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3472,
+				"materiais": [
+					"Fabrica_cima_f72_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f73": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3880,
+				"materiais": [
+					"Fabrica_cima_f73_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f74": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3824,
+				"materiais": [
+					"Fabrica_cima_f74_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"vestido_f71": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 4192,
+				"materiais": [
+					"Fabrica_vestido_f71_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"vestido_f72": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 4192,
+				"materiais": [
+					"Fabrica_vestido_f72_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"vestido_f73": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 4600,
+				"materiais": [
+					"Fabrica_vestido_f73_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
 			}
 		},
 		"vroid_masculino": {
@@ -1016,7 +1422,17 @@
 					"guarda",
 					"heroi guerreiro",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"heroi invocador",
+					"ladrao",
+					"agiota",
+					"capanga",
+					"alquimista",
+					"taverneiro",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"baixo_m02": {
@@ -1035,7 +1451,20 @@
 					"guarda",
 					"heroi guerreiro",
 					"heroi arqueiro",
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi assassino",
+					"heroi invocador",
+					"ladrao",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"baixo_m03": {
@@ -1052,7 +1481,17 @@
 					"artesao",
 					"nobre",
 					"heroi arqueiro",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"baixo_m04": {
@@ -1107,7 +1546,17 @@
 					"campones",
 					"artesao",
 					"guarda",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi assassino",
+					"heroi monge",
+					"ladrao",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cabelo_m03": {
@@ -1125,7 +1574,17 @@
 					"artesao",
 					"guarda",
 					"heroi guerreiro",
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi druida",
+					"heroi assassino",
+					"heroi invocador",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cabelo_m04": {
@@ -1144,7 +1603,21 @@
 					"guarda",
 					"heroi guerreiro",
 					"heroi arqueiro",
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi druida",
+					"heroi assassino",
+					"heroi invocador",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"cabelo_m05": {
@@ -1163,7 +1636,17 @@
 					"nobre",
 					"guarda",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi monge",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"cabelo_m06": {
@@ -1193,7 +1676,15 @@
 					"heroi guerreiro",
 					"heroi arqueiro",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"heroi invocador",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"cabelo_m08": {
@@ -1259,7 +1750,19 @@
 					"heroi guerreiro",
 					"heroi arqueiro",
 					"heroi mago",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"heroi assassino",
+					"heroi monge",
+					"heroi invocador",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"chama lider"
 				]
 			},
 			"calcado_m02": {
@@ -1276,7 +1779,17 @@
 					"nobre",
 					"guarda",
 					"heroi guerreiro",
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi assassino",
+					"heroi invocador",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"calcado_m03": {
@@ -1292,7 +1805,17 @@
 					"campones",
 					"artesao",
 					"nobre",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"ladrao",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"calcado_m04": {
@@ -1344,7 +1867,8 @@
 				"perfis": [
 					"campones",
 					"artesao",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"mare fiel"
 				]
 			},
 			"cima_m04": {
@@ -1362,7 +1886,13 @@
 					"guarda",
 					"heroi guerreiro",
 					"heroi arqueiro",
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi assassino",
+					"ladrao",
+					"alquimista",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cima_m05": {
@@ -1378,7 +1908,11 @@
 					"campones",
 					"artesao",
 					"heroi guerreiro",
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi assassino",
+					"heroi monge",
+					"ladrao",
+					"capanga"
 				]
 			},
 			"cima_m06": {
@@ -1395,7 +1929,11 @@
 				],
 				"perfis": [
 					"nobre",
-					"guarda"
+					"guarda",
+					"agiota",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"cima_m07": {
@@ -1413,7 +1951,10 @@
 				],
 				"perfis": [
 					"nobre",
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi invocador",
+					"chama lider"
 				]
 			},
 			"cima_m08": {
@@ -1427,7 +1968,11 @@
 					"N00_007_01_Tops_01_CLOTH_02"
 				],
 				"perfis": [
-					"nobre"
+					"nobre",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"mare lider"
 				]
 			},
 			"conjunto_m01": {
@@ -1444,7 +1989,8 @@
 				],
 				"perfis": [
 					"guarda",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi assassino"
 				]
 			},
 			"conjunto_m02": {
@@ -1463,7 +2009,9 @@
 				],
 				"perfis": [
 					"nobre",
-					"guarda"
+					"guarda",
+					"agiota",
+					"joalheiro"
 				]
 			},
 			"conjunto_m03": {
@@ -1482,7 +2030,8 @@
 					"N00_008_01_Shoes_01_CLOTH_03"
 				],
 				"perfis": [
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"alquimista"
 				]
 			},
 			"conjunto_m04": {
@@ -1536,7 +2085,8 @@
 					"N00_008_01_Shoes_01_CLOTH_02"
 				],
 				"perfis": [
-					"heroi mago"
+					"heroi mago",
+					"heroi invocador"
 				]
 			},
 			"vestido_m01": {
@@ -1615,7 +2165,13 @@
 					"Fabrica_vestido_m51_CLOTH"
 				],
 				"perfis": [
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
 				]
 			},
 			"cabeca_m51": {
@@ -1628,7 +2184,10 @@
 					"Fabrica_cabeca_m51_CLOTH"
 				],
 				"perfis": [
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi necromante",
+					"heroi assassino",
+					"ladrao"
 				]
 			},
 			"cabeca_m52": {
@@ -1669,7 +2228,8 @@
 					"Fabrica_cabeca_m54_FIXO"
 				],
 				"perfis": [
-					"campones"
+					"campones",
+					"heroi monge"
 				]
 			},
 			"baixo_m51": {
@@ -1697,7 +2257,9 @@
 					"Fabrica_cabeca_m55_CLOTH"
 				],
 				"perfis": [
-					"heroi sacerdote"
+					"heroi sacerdote",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cima_m51": {
@@ -1728,7 +2290,16 @@
 				"perfis": [
 					"campones",
 					"artesao",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
 				]
 			},
 			"cima_m53": {
@@ -1742,7 +2313,10 @@
 					"Fabrica_cima_m53_FIXO"
 				],
 				"perfis": [
-					"artesao"
+					"artesao",
+					"ferreiro",
+					"alquimista",
+					"taverneiro"
 				]
 			},
 			"cima_m54": {
@@ -1756,7 +2330,9 @@
 					"Fabrica_cima_m54_FIXO"
 				],
 				"perfis": [
-					"heroi arqueiro"
+					"heroi arqueiro",
+					"heroi assassino",
+					"ladrao"
 				]
 			},
 			"ombros_m51": {
@@ -1770,7 +2346,11 @@
 				],
 				"perfis": [
 					"guarda",
-					"heroi guerreiro"
+					"heroi guerreiro",
+					"heroi necromante",
+					"capanga",
+					"chama lider",
+					"mare lider"
 				]
 			},
 			"vestido_m52": {
@@ -1783,8 +2363,130 @@
 					"Fabrica_vestido_m52_CLOTH"
 				],
 				"perfis": [
-					"heroi mago"
+					"heroi mago",
+					"heroi necromante",
+					"heroi invocador"
 				]
+			},
+			"baixo_m71": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_m71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_m72": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_m72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_m73": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_m73_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_m74": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2219,
+				"materiais": [
+					"Fabrica_baixo_m74_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_m71": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2976,
+				"materiais": [
+					"Fabrica_calcado_m71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_m72": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3552,
+				"materiais": [
+					"Fabrica_calcado_m72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m71": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3472,
+				"materiais": [
+					"Fabrica_cima_m71_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m72": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3472,
+				"materiais": [
+					"Fabrica_cima_m72_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m73": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3880,
+				"materiais": [
+					"Fabrica_cima_m73_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m74": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3824,
+				"materiais": [
+					"Fabrica_cima_m74_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
 			}
 		}
 	}

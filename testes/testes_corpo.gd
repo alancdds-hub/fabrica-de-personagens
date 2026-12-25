@@ -810,7 +810,7 @@ func _testar_aba(bases: Array[PerfilDeBase]) -> void:
 	painel.sortear_com(40)
 	_ok(painel.receita.idade == "jovem", "sortear mantém a idade travada")
 
-	# Criança continua trancada: nada de formas, altura nem idade de adulto (a criança é a parte 2 da A16).
+	# Criança: nada de formas, altura nem idade de adulto.
 	painel.receita.formas.clear()
 	painel.receita.altura = 1.0
 	painel.receita.idade = "crianca"

@@ -15,6 +15,9 @@ extends RefCounted
 ## nova, com o sobrenome de um dos pais quando algum tem. O parentesco fica na receita do filho, pelo id
 ## dos pais (nucleo/parentesco.gd). Se o NPC usa um módulo com o campo "familia", o laço entra nele.
 ##
+## Filho criança (receita vazia com idade "crianca"): herda pele, olhos, cabelo e penteado (o mais parecido entre os que
+## servem em criança), e veste só roupa infantil, sem perfil nem forma de adulto.
+##
 ## Mesma semente + mesmos pais (na mesma ordem) + mesmas opções = sempre o mesmo filho. Cada traço tira
 ## os mesmos números do gerador mesmo quando está travado, para travar um não mudar os outros.
 
@@ -143,6 +146,11 @@ static func _herdar_cor(filho: ReceitaNpc, alvo: String, de: String, a: ReceitaN
 	else:
 		var ponto := lerpf(MEIO_TERMO_DE, MEIO_TERMO_ATE, sorteio[1])
 		cor = (cor_a as Color).lerp(cor_b, ponto)
+	# Criança não herda o grisalho: fica com a cor que o sorteio infantil deu.
+	if filho.e_crianca() and de == "cabelo" and cor.s < 0.12 and cor.v > 0.45:
+		if alvo == "sobrancelha" and filho.cores.has("cabelo"):
+			filho.cores[alvo] = filho.cores["cabelo"]
+		return
 	filho.cores[alvo] = _variar(cor, sorteio[2], sorteio[3])
 
 
@@ -182,12 +190,12 @@ static func _herdar_penteado(filho: ReceitaNpc, a: ReceitaNpc, b: ReceitaNpc, so
 static func _penteado_para(filho: ReceitaNpc, pai: ReceitaNpc, id: String, catalogo: CatalogoPecas,
 		bases: Array[PerfilDeBase]) -> String:
 	var infantil := filho.e_crianca()
-	if pai.base == filho.base and catalogo.peca(id) != null and catalogo.infantis().has(id) == infantil:
+	if pai.base == filho.base and catalogo.peca(id) != null and catalogo.serve(id, infantil):
 		return id
 	# Peça que saiu do catálogo: vale a substituta de sempre.
 	if pai.base == filho.base and catalogo.peca(id) == null:
-		var substituta := catalogo.para_vestir("cabelo", id)
-		if substituta != null and catalogo.infantis().has(substituta.id) == infantil:
+		var substituta := catalogo.para_vestir("cabelo", id, infantil)
+		if substituta != null and catalogo.serve(substituta.id, infantil):
 			return substituta.id
 	var fora_de := PackedStringArray()
 	for base: PerfilDeBase in bases:
@@ -196,7 +204,7 @@ static func _penteado_para(filho: ReceitaNpc, pai: ReceitaNpc, id: String, catal
 	var candidatas: Array[String] = []
 	var fora_para := catalogo.perfil.fora_do_sorteio
 	for outra: String in catalogo.ids_da_versao("cabelo", filho.catalogo):
-		if catalogo.peca(outra) != null and catalogo.infantis().has(outra) == infantil:
+		if catalogo.peca(outra) != null and catalogo.serve(outra, infantil):
 			candidatas.append(outra)
 	return catalogo.versoes.parecida_em_outra_base(pai.base, id, catalogo.perfil.id, candidatas, fora_de, fora_para)
 

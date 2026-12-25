@@ -100,7 +100,8 @@ func enquadrar() -> void:
 		return
 	var topo := 0.0
 	for no: Node in _personagem.find_children("*", "MeshInstance3D", true, false):
-		topo = maxf(topo, no.get_aabb().end.y)
+		# Cabelo de adulto na cabeça da criança: a malha é a de adulto, e a caixa certa vem do montador.
+		topo = maxf(topo, (no.get_meta(&"caixa", no.get_aabb()) as AABB).end.y)
 	# A altura da receita escala o personagem inteiro.
 	topo *= _personagem.scale.y
 	_alvo = Vector3(0.0, topo * 0.5, 0.0)

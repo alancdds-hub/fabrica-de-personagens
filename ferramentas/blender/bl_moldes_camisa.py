@@ -21,7 +21,8 @@ class Camisa:
 
     def __init__(self, m: Manequim, z_barra: float, *, folga=0.014, abre=(0.030, 0.030), x_fim: float | None = None,
                  perfil=None, cava=None, gola_raio=(0.066, 0.064), gola_z=None, onda=0.010, onda_manga=0.05,
-                 semente=11, bico=None, alt_tronco=1000, desce=None, nl_manga=12, meia_cava=5):
+                 semente=11, bico=None, alt_tronco=1000, desce=None, nl_manga=12, meia_cava=5,
+                 z_axila: float | None = None):
         self.m, self.k = m, m.altura / 1.738
         k = self.k
         self.nc = nc = 80
@@ -42,7 +43,7 @@ class Camisa:
         fem = m.sexo == "f"
         self.gola_raio = tuple(v * k * (0.90 if fem else 1.0) for v in gola_raio)
         tr = Tronco(m, z_barra, lambda z, a: (folga + sobra * suave(m.z_cintura, z_q, z)) * k, nc=nc, passo=0.045 * k, folga_ombro=min(folga, 0.012) * k,
-                    forma=saia, meia_cava=meia_cava, gola_raio=self.gola_raio, gola_z=gola_z,
+                    z_axila=z_axila, forma=saia, meia_cava=meia_cava, gola_raio=self.gola_raio, gola_z=gola_z,
                     cava={"ry": 0.070 * k, "rz": 0.076 * k, "x": 0.012, "inclina": -0.018, "dz": -0.010 * k,
                           **(cava or {})})
         self.tr = tr

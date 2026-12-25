@@ -20,6 +20,7 @@ const CatalogoPecas := preload("../nucleo/catalogo_pecas.gd")
 const Sorteador := preload("../nucleo/sorteador.gd")
 const Lote := preload("../nucleo/lote.gd")
 const Etiquetas := preload("../nucleo/etiquetas.gd")
+const TravaCrianca := preload("../nucleo/trava_crianca.gd")
 const EstudioFotos := preload("estudio_fotos.gd")
 
 const QUANTIDADE_PADRAO := 20
@@ -58,6 +59,7 @@ var _perfil: OptionButton
 var _regiao: OptionButton
 var _etiquetas: LineEdit
 var _semente: LineEdit
+var _crianca: CheckBox
 var _manter_travas: CheckBox
 var _botao_gerar: Button
 var _botao_variar: Button
@@ -103,6 +105,10 @@ func configurar(obter_receita: Callable, bases: Array[PerfilDeBase], perfis: Arr
 	_regiao.add_item("(sem região)")
 	for regiao: Regiao in regioes:
 		_regiao.add_item(regiao.nome)
+	var ha_infantis := bases.any(func(base: PerfilDeBase) -> bool: return _montador(base).catalogo.tem_infantis())
+	_crianca.disabled = not ha_infantis
+	_crianca.tooltip_text = "Um lote só de crianças, com roupa infantil completa, sem perfil nem etiquetas" if ha_infantis \
+		else TravaCrianca.EXPLICACAO
 
 
 func gerando() -> bool:
@@ -121,7 +127,8 @@ func gerar() -> void:
 		var semente: Variant = _ler_semente()
 		if semente == null:
 			return
-		var perfil_npc: PerfilDeSorteio = null if _perfil.selected <= 0 else _perfis[_perfil.selected - 1]
+		var criancas := _crianca.button_pressed and not _crianca.disabled
+		var perfil_npc: PerfilDeSorteio = null if _perfil.selected <= 0 or criancas else _perfis[_perfil.selected - 1]
 		var pedido := {
 			"quantidade": int(_quantidade.value),
 			"semente": semente,
@@ -129,8 +136,10 @@ func gerar() -> void:
 			"perfil": "" if perfil_npc == null else perfil_npc.id,
 			"classe": "" if perfil_npc == null else perfil_npc.classe,
 			"regiao": "" if _regiao.selected <= 0 else _regioes[_regiao.selected - 1].id,
-			"etiquetas": Array(Etiquetas.separar(_etiquetas.text)),
+			"etiquetas": [] if criancas else Array(Etiquetas.separar(_etiquetas.text)),
 		}
+		if criancas:
+			pedido["idade"] = TravaCrianca.IDADE
 		if _manter_travas.button_pressed:
 			pedido["modelo"] = _obter_receita.call()
 		var lote := Lote.new()
@@ -440,6 +449,12 @@ func _montar_tela() -> void:
 	_semente.tooltip_text = "Vazia: um lote novo. Com um número: repete o mesmo lote"
 	_semente.custom_minimum_size.x = 120
 	controles.add_child(_semente)
+	_crianca = CheckBox.new()
+	_crianca.text = "Crianças"
+	_crianca.toggled.connect(func(ligada: bool) -> void:
+		_perfil.disabled = ligada
+		_etiquetas.editable = not ligada)
+	controles.add_child(_crianca)
 	_manter_travas = CheckBox.new()
 	_manter_travas.text = "Manter o travado"
 	_manter_travas.button_pressed = true

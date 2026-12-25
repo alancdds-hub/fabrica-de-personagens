@@ -16,7 +16,10 @@ const TRAVA_DA_ALTURA := "altura"
 const VERSAO := 1
 const EXTENSAO := "npc.json"
 ## Só vão para o arquivo quando preenchidos, para receita antiga continuar igual.
-const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "etiquetas", "sorteados"]
+const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "etiquetas", "sorteados", "guardado"]
+## Travas do que é da pessoa em qualquer idade; as outras (peças, formas, itens...) ficam com a idade delas.
+const TRAVAS_DA_PESSOA: Array[String] = ["cor:pele", "cor:cabelo", "cor:olhos", "cor:sobrancelha", "ficha:nome"]
+const FICHA_DA_IDADE: Array[String] = ["profissao", "frase"]
 const ETIQUETA_MAXIMA := 60
 const ETIQUETAS_MAXIMO := 20
 const TIPOS: Array[String] = ["personagem", "monstro"]
@@ -69,6 +72,10 @@ var etiquetas: PackedStringArray = []
 ## O que o sorteio pôs em módulos e no emblema: "modulo/campo" -> texto, "emblema" -> o emblema. Só isto ele troca ou
 ## tira no sorteio seguinte; o que foi escrito à mão fica. Fora do arquivo enquanto vazio.
 var sorteados: Dictionary = {}
+## A mesma pessoa na outra idade: {"adulto": {...}} numa criança, com as escolhas de adulto (roupa, perfil, formas, itens,
+## emblema...), e {"crianca": {...}} num adulto que já foi criança. Só dado: nada daqui é montado, sorteado nem mostrado.
+## Quem guarda e traz de volta é nucleo/infancia.gd. Fora do arquivo enquanto vazio.
+var guardado: Dictionary = {}
 ## Campos que esta versão não conhece: voltam iguais para o arquivo.
 var desconhecidos: Dictionary = {}
 ## Problemas da última leitura. Vazio = tudo certo.
@@ -81,13 +88,22 @@ func e_crianca() -> bool:
 
 
 ## Aplica a trava de criança: tira da receita o que criança não pode ter: peça de adulto, perfil, etiquetas, formas,
-## o que o perfil sorteou e arma escrita à mão. "infantis" são os ids de peça
-## que o catálogo marca como infantis (id -> true). Devolve o que tirou, em avisos para mostrar; vazio se
-## nada saiu ou se a receita não é de criança.
+## emblema, profissão de adulto, o que o perfil sorteou e arma escrita à mão. "infantis" são os ids de peça
+## que criança pode vestir (id -> true). Devolve o que tirou, em avisos para mostrar; vazio se
+## nada saiu ou se a receita não é de criança. O que sai fica em guardado["adulto"], se ainda não houver nada lá.
 func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
 	var avisos_da_trava := PackedStringArray()
 	if not e_crianca():
 		return avisos_da_trava
+	var antes := _da_idade()
+	var levava := not sorteados.is_empty() or altura != 1.0
+	if not emblema.is_empty():
+		if emblema != sorteados.get(TRAVA_DO_EMBLEMA):
+			avisos_da_trava.append("Criança: tirei o emblema de guilda")
+		emblema = {}
+	if TravaCrianca.e_profissao_de_adulto(str(ficha.get("profissao", ""))):
+		avisos_da_trava.append("Criança: tirei a profissão \"%s\", que é de adulto" % ficha["profissao"])
+		ficha["profissao"] = ""
 	for encaixe: String in pecas.keys():
 		if not infantis.has(pecas[encaixe]):
 			avisos_da_trava.append("Criança: tirei %s (%s), que não é peça infantil" % [pecas[encaixe], encaixe])
@@ -109,7 +125,72 @@ func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
 	for campo: String in TravaCrianca.itens_de_adulto(modulos):
 		avisos_da_trava.append("Criança: tirei %s, que é item de adulto" % ValoresModulos.valor(modulos, campo.get_slice("/", 0), campo.get_slice("/", 1)))
 		ValoresModulos.tirar_valor(modulos, campo.get_slice("/", 0), campo.get_slice("/", 1))
+	if (levava or not avisos_da_trava.is_empty()) and not guardado.has("adulto"):
+		antes.erase("idade")
+		guardado["adulto"] = antes
 	return avisos_da_trava
+
+
+## Guarda em guardado[lado] ("adulto" ou "crianca") tudo o que é desta idade, e não da pessoa.
+func guardar_lado(lado: String) -> void:
+	guardado[lado] = _da_idade()
+
+
+## Põe na receita o que estava em guardado[lado], conferido como um arquivo lido, e o tira de lá. Sem nada guardado, a
+## receita fica em branco no que é da idade. Devolve se havia o que trazer. Não mexe no que é da pessoa: base, nome,
+## pele, olhos, cabelo (a cor), parentesco e os outros módulos.
+func trazer_lado(lado: String) -> bool:
+	var havia: bool = guardado.get(lado) is Dictionary
+	var d: Dictionary = (guardado[lado] as Dictionary).duplicate(true) if havia else {}
+	guardado.erase(lado)
+	d["base"] = base
+	if lado == TravaCrianca.IDADE:
+		d["idade"] = lado
+	elif d.get("idade") == TravaCrianca.IDADE:
+		d.erase("idade")
+	var lida: RefCounted = de_dicionario(d)
+	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados"]:
+		set(campo, lida.get(campo))
+	if lida.cores.has("roupa"):
+		cores["roupa"] = lida.cores["roupa"]
+	else:
+		cores.erase("roupa")
+	for campo: String in FICHA_DA_IDADE:
+		ficha[campo] = lida.ficha.get(campo, "")
+	var da_pessoa := Array(travas).filter(func(t: String) -> bool: return TRAVAS_DA_PESSOA.has(t))
+	travas = PackedStringArray(Array(lida.travas).filter(func(t: String) -> bool: return not TRAVAS_DA_PESSOA.has(t) or da_pessoa.has(t)))
+	for trava: String in da_pessoa:
+		travar(trava, true)
+	for modulo: String in TravaCrianca.modulos_de_item():
+		modulos.erase(modulo)
+		if lida.modulos.has(modulo):
+			modulos[modulo] = lida.modulos[modulo]
+	return havia
+
+
+## O que muda com a idade da pessoa, no formato do arquivo e sem o que está vazio.
+func _da_idade() -> Dictionary:
+	var d := para_dicionario()
+	var saida := {}
+	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "travas"]:
+		if d.has(campo) and not (d[campo] is String and d[campo].is_empty()) and not (
+				(d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty()):
+			saida[campo] = d[campo]
+	if d["cores"].has("roupa"):
+		saida["cores"] = {"roupa": d["cores"]["roupa"]}
+	var da_ficha := {}
+	for campo: String in FICHA_DA_IDADE:
+		if not str(ficha.get(campo, "")).is_empty():
+			da_ficha[campo] = ficha[campo]
+	if not da_ficha.is_empty():
+		saida["ficha"] = da_ficha
+	var itens := {}
+	for modulo: String in TravaCrianca.modulos_de_item():
+		if modulos.has(modulo):
+			itens[modulo] = modulos[modulo].duplicate(true) if modulos[modulo] is Dictionary else modulos[modulo]
+	if not itens.is_empty():
+		saida["modulos"] = itens
+	return saida
 
 
 ## O que está agora num campo que o sorteio pode preencher: "modulo/campo" ou "emblema". Null se vazio.
@@ -257,6 +338,8 @@ func para_dicionario() -> Dictionary:
 		d["etiquetas"] = Array(etiquetas)
 	if not sorteados.is_empty():
 		d["sorteados"] = sorteados.duplicate(true)
+	if not guardado.is_empty():
+		d["guardado"] = guardado.duplicate(true)
 	d.merge(desconhecidos.duplicate(true))
 	return d
 
@@ -340,6 +423,7 @@ func _ler(d: Dictionary) -> void:
 			avisos.append("etiquetas: esperava textos")
 	sorteados = Dados.arrumar(_pegar(d, "sorteados", TYPE_DICTIONARY, {}))
 	_ler_parentesco(_pegar(d, "parentesco", TYPE_DICTIONARY, {}))
+	guardado = Dados.arrumar(_pegar(d, "guardado", TYPE_DICTIONARY, {}))
 	if e_crianca():
 		avisos.append_array(aplicar_trava_de_crianca(TravaCrianca.infantis_da_base(base)))
 

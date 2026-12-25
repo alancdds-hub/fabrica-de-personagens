@@ -1,8 +1,8 @@
 extends SceneTree
-## Folha de idades: a mesma pessoa jovem, adulta e velha (corpo inteiro e rosto de perto), uma pessoa por linha.
+## Folha de idades: a mesma pessoa criança (vestida com a roupa infantil), jovem, adulta e velha (corpo inteiro e rosto de perto), uma pessoa por linha.
 ## Precisa de tela.
 ##   godot --path . --script testes/foto_idades.gd -- <saida.png> <f|m> [<perfil>[,<perfil>...]] [<semente inicial>]
-## Cada linha é um sorteio do perfil (sem idade e sem travas além da idade), repetido nas três idades. Sem perfil,
+## Cada linha é um sorteio do perfil (sem idade e sem travas além da idade), repetido nas quatro idades. Sem perfil,
 ## usa campones, nobre e guerreiro.
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
@@ -12,10 +12,11 @@ const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo
 const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc.gd")
 const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
+const Infancia := preload("res://addons/fabrica_personagens/nucleo/infancia.gd")
 const FotoRoupa := preload("res://testes/foto_roupa.gd")
 
 const TAMANHO := Vector2i(300, 540)
-const IDADES: Array[String] = ["jovem", "", "velho"]
+const IDADES: Array[String] = ["crianca", "jovem", "", "velho"]
 const VISTAS: Array[Array] = [[FotoRoupa.SOLTO, 30.0, 0.52, 3.6], [FotoRoupa.SOLTO, 14.0, 0.925, 0.62]]
 
 var _janela: SubViewport
@@ -48,8 +49,16 @@ func _initialize() -> void:
 			var fotos: Array[Image] = []
 			for idade: String in IDADES:
 				var copia := ReceitaNpc.de_dicionario(r.para_dicionario())
-				copia.idade = idade
-				fotos.append_array(await _fotografar(montador.montar(copia), base, VISTAS))
+				if idade == "crianca":
+					copia.idade = ""
+					copia = Infancia.virar_crianca(copia, montador.catalogo)
+				else:
+					copia.idade = idade
+				var npc := montador.montar(copia)
+				if npc == null:
+					print("SEM FOTO: ", montador.avisos)
+					continue
+				fotos.append_array(await _fotografar(npc, base, VISTAS))
 			print("LINHA ", nome, " semente ", r.semente, " formas ", r.formas, " altura ", r.altura, " cabelo ", r.cores.get("cabelo"))
 			linhas.append(fotos)
 		_salvar(linhas, args[0])
@@ -101,7 +110,7 @@ func _fotografar(modelo: Node3D, perfil: PerfilDeBase, vistas: Array[Array]) -> 
 		molas.free()
 	_janela.add_child(modelo)
 	var esqueleto := modelo.find_child(perfil.nome_esqueleto, true, false) as Skeleton3D
-	# Mesma câmera para as três idades: a diferença de altura aparece na foto.
+	# Mesma câmera para as quatro idades: a diferença de altura aparece na foto.
 	var altura := esqueleto.get_bone_global_rest(esqueleto.find_bone(perfil.osso_cabeca)).origin.y + 0.2
 	altura = 1.55 + 0.2 if perfil.sexo == "f" else 1.62 + 0.2
 	await process_frame

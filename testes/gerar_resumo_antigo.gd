@@ -10,8 +10,8 @@ const Resumo := preload("res://testes/resumo_antigo.gd")
 func _initialize() -> void:
 	await process_frame
 	var bases := Configuracao.carregar_bases()
-	for versao: int in [1, 3, 4, 5]:
+	for versao: int in [1, 3, 4, 5, 6]:
 		print("SORTEIOS %d %s" % [versao, Resumo.sorteios(bases, versao)])
-	for versao: int in [1, 5]:
+	for versao: int in [1, 5, 6]:
 		print("FAMILIAS %d %s" % [versao, Resumo.familias(bases, versao)])
 	quit()

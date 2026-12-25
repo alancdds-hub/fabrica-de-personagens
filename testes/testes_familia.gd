@@ -133,8 +133,9 @@ func _testar_receita_nova() -> void:
 	blocos += 1
 
 
-## Copia o catálogo das bases para uma pasta de teste marcando como infantis a quantidade pedida de peças
-## de cada encaixe (as primeiras que o sorteio usa). Devolve {"pasta", "ids": base -> {id: true}}.
+## Copia o catálogo das bases para uma pasta de teste, sem as peças infantis de verdade, marcando como infantis a
+## quantidade pedida de peças de cada encaixe (as primeiras que o sorteio usa). Com zero, é o catálogo de quem ainda não
+## fez a roupa infantil. Devolve {"pasta", "ids": base -> {id: true}}, já com os cabelos que servem aos dois.
 func _catalogos_com_infantis(bases: Array[PerfilDeBase], por_encaixe: int) -> Dictionary:
 	var pasta := pasta_de_teste("infantis")
 	var ids := {}
@@ -143,7 +144,10 @@ func _catalogos_com_infantis(bases: Array[PerfilDeBase], por_encaixe: int) -> Di
 		var dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(origem))
 		var conta := {}
 		ids[base.id] = {}
+		dados["pecas"] = dados["pecas"].filter(func(item: Dictionary) -> bool: return item.get("infantil", false) != true)
 		for item: Dictionary in dados["pecas"]:
+			if base.cabelos_infantis.has(str(item["nome"])):
+				ids[base.id][item["nome"]] = true
 			var tipo := str(item.get("tipo", ""))
 			if not base.encaixes.has(tipo) or base.fora_do_sorteio.has(str(item["nome"])):
 				continue
@@ -153,6 +157,9 @@ func _catalogos_com_infantis(bases: Array[PerfilDeBase], por_encaixe: int) -> Di
 				ids[base.id][item["nome"]] = true
 		var destino := pasta.path_join(base.pasta)
 		DirAccess.make_dir_recursive_absolute(destino)
+		if por_encaixe > 0:
+			# Só para constar que há corpo infantil; nestes testes nada é montado.
+			FileAccess.open(destino.path_join(base.arquivo_corpo_infantil), FileAccess.WRITE).store_string("x")
 		var arquivo := FileAccess.open(destino.path_join(base.arquivo_catalogo), FileAccess.WRITE)
 		arquivo.store_string(JSON.stringify(dados))
 		arquivo.close()
@@ -164,14 +171,15 @@ func _testar_trava_de_crianca(bases: Array[PerfilDeBase]) -> void:
 		blocos += 1
 		return
 	var pasta_real := Configuracao.pasta_personagens()
+	var pelado := _catalogos_com_infantis(bases, 0)
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pelado["pasta"])
 	for base: PerfilDeBase in bases:
-		ok(not CatalogoPecas.new(base, pasta_real).tem_infantis() and TravaCrianca.infantis_da_base(base.id).is_empty(),
-			"o catálogo de hoje não tem peça infantil (%s)" % base.id)
+		ok(not CatalogoPecas.new(base, pelado["pasta"]).tem_infantis(), "catálogo sem roupa infantil (%s)" % base.id)
 
 	# Sem peça infantil: criança fica sem roupa, nunca com a de adulto.
 	var guarda := Lote.new().perfil_de_sorteio("guarda", "")
 	for base: PerfilDeBase in bases:
-		var cat := CatalogoPecas.new(base, pasta_real)
+		var cat := CatalogoPecas.new(base, pelado["pasta"])
 		var crianca := ReceitaNpc.new()
 		crianca.usar_base(base)
 		crianca.idade = TravaCrianca.IDADE
@@ -182,8 +190,15 @@ func _testar_trava_de_crianca(bases: Array[PerfilDeBase]) -> void:
 		var nua := 0
 		for semente: int in 60:
 			var s: ReceitaNpc = Sorteador.sortear(crianca, semente, cat, guarda)
-			nua += int(s.pecas.is_empty() and s.perfil.is_empty() and s.formas.is_empty() and s.e_crianca())
-		ok(nua == 60, "sem peça infantil, a criança fica sem roupa, sem perfil e sem formas (%s: %d de 60)" % [base.id, nua])
+			nua += int(s.pecas.values().all(func(id: String) -> bool: return base.cabelos_infantis.has(id)) and s.perfil.is_empty() and s.formas.is_empty() and s.e_crianca())
+		ok(nua == 60, "sem peça infantil, a criança fica sem roupa (e não aparece), sem perfil e sem formas (%s: %d de 60)" % [base.id, nua])
+
+	# Sem peça infantil, o lote recusa criança com a explicação.
+	var recusa := Lote.new()
+	ok(recusa.gerar({"quantidade": 3, "idade": "crianca"}).is_empty() and recusa.erro == TravaCrianca.EXPLICACAO,
+		"lote de crianças sem peça infantil é recusado: %s" % recusa.erro)
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
+	apagar_pasta(pelado["pasta"])
 
 	var montado := _catalogos_com_infantis(bases, 2)
 	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, montado["pasta"])
@@ -208,14 +223,14 @@ func _testar_trava_de_crianca(bases: Array[PerfilDeBase]) -> void:
 					erradas.append("peça de adulto %s na semente %d" % [id, semente])
 			if not s.perfil.is_empty() or not s.classe.is_empty() or not s.formas.is_empty() or not s.e_crianca():
 				erradas.append("perfil, classe ou formas na semente %d" % semente)
-			if not s.ficha["profissao"].is_empty() or s.ficha["nome"].is_empty():
+			if s.ficha["profissao"].is_empty() or TravaCrianca.e_profissao_de_adulto(s.ficha["profissao"]) or s.ficha["nome"].is_empty():
 				erradas.append("ficha da criança na semente %d: %s" % [semente, s.ficha])
 			vistas[str(s.pecas) + str(s.cores)] = true
 			# O que não é de criança não pode ficar escondido na receita de adulto.
 			var adulta := ReceitaNpc.new()
 			adulta.usar_base(base)
 			for id: String in Sorteador.sortear(adulta, semente, cat, guarda).pecas.values():
-				if infantis.has(id):
+				if cat.peca(id) != null and cat.peca(id).infantil:
 					erradas.append("adulto com peça infantil %s na semente %d" % [id, semente])
 		ok(vistas.size() > 20, "o sorteio de criança varia (%s: %d)" % [base.id, vistas.size()])
 		# Peça de adulto travada à mão não fica.
@@ -243,7 +258,7 @@ func _testar_trava_de_crianca(bases: Array[PerfilDeBase]) -> void:
 		manual.perfil = "guarda"
 		manual.pecas = {"cabelo": adulto_id}
 		var decodificada: ReceitaNpc = Dna.decodificar(Dna.codificar(manual, bases), bases)["receita"]
-		ok(decodificada != null and decodificada.pecas.is_empty() and decodificada.perfil.is_empty() and decodificada.e_crianca(),
+		ok(decodificada != null and decodificada.pecas.is_empty() and decodificada.guardado["adulto"]["pecas"]["cabelo"] == adulto_id and decodificada.perfil.is_empty() and decodificada.e_crianca(),
 			"DNA de criança com peça de adulto: a trava tira ao abrir")
 		var salva := pasta_de_teste("crianca").path_join("c.npc.json")
 		var com_id := ReceitaNpc.de_texto(texto)["receita"] as ReceitaNpc
@@ -278,12 +293,7 @@ func _testar_trava_de_crianca(bases: Array[PerfilDeBase]) -> void:
 	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
 	apagar_pasta(montado["pasta"])
 
-	# Sem peça infantil, o lote recusa criança com a explicação.
-	var recusa := Lote.new()
-	ok(recusa.gerar({"quantidade": 3, "idade": "crianca"}).is_empty() and recusa.erro == TravaCrianca.EXPLICACAO,
-		"lote de crianças sem peça infantil é recusado: %s" % recusa.erro)
-
-	# Última guarda: montar criança com peça de adulto deixa a peça de fora.
+	# Última guarda: criança com peça de adulto não é montada (os outros caminhos estão em testes_crianca.gd).
 	var perfil := bases[0]
 	var montador := Montador.new(catalogo_de(perfil))
 	var cat := CatalogoPecas.new(perfil, pasta_real)
@@ -292,7 +302,7 @@ func _testar_trava_de_crianca(bases: Array[PerfilDeBase]) -> void:
 	manual.idade = TravaCrianca.IDADE
 	manual.pecas = {"cabelo": cat.do_encaixe("cabelo")[0].id, "calcado": cat.do_encaixe("calcado")[0].id}
 	var npc := montador.montar(manual)
-	ok(npc != null and montador.avisos.size() == 2 and Array(montador.avisos).all(func(a: String) -> bool: return a.contains("não é peça infantil")),
+	ok(npc == null and montador.avisos[-1].contains("roupa infantil completa"),
 		"o montador não veste criança com peça de adulto: %s" % [montador.avisos])
 	if npc != null:
 		npc.free()
@@ -305,6 +315,9 @@ func _testar_trava_na_tela(bases: Array[PerfilDeBase]) -> void:
 		blocos += 1
 		return
 	var pasta := pasta_de_teste("tela_crianca")
+	var pasta_real := Configuracao.pasta_personagens()
+	var pelado := _catalogos_com_infantis(bases, 0)
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pelado["pasta"])
 	var painel := Painel.new()
 	painel.arquivo_historico = pasta.path_join("historico.json")
 	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
@@ -315,18 +328,21 @@ func _testar_trava_na_tela(bases: Array[PerfilDeBase]) -> void:
 		"sem peça infantil, a opção Criança aparece desligada com a explicação")
 	painel.marcar_crianca(true)
 	ok(not painel.receita.e_crianca(), "sem peça infantil, a tela não liga criança")
+	ok(painel.lote._crianca.disabled and painel.lote._crianca.tooltip_text == TravaCrianca.EXPLICACAO, "nem a aba Lote")
+	painel.free()
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
+	apagar_pasta(pelado["pasta"])
 
-	# Com peças infantis de mentira: as duas primeiras de cada encaixe da base.
+	# Com as peças infantis do catálogo.
+	painel = Painel.new()
+	painel.arquivo_historico = pasta.path_join("historico.json")
+	painel.arquivo_favoritos = pasta.path_join("favoritos.json")
+	raiz.add_child(painel)
+	painel.ao_abrir()
 	var base := bases[0]
 	var cat: CatalogoPecas = painel._montador(base).catalogo
-	var infantis := {}
-	for encaixe: String in base.encaixes:
-		for peca: CatalogoPecas.Peca in cat.do_encaixe(encaixe).slice(0, 2):
-			infantis[peca.id] = true
-	cat.fingir_infantis(infantis.keys())
-	TravaCrianca.fingir_infantis(base.id, infantis)
+	var infantis := cat.infantis()
 	painel.nova_receita(base)
-	var npc := func() -> Dictionary: return painel.receita.para_dicionario()
 	ok(not painel._caixa_crianca.disabled and not painel._aviso_crianca.visible, "com peça infantil, a opção Criança liga")
 	painel.escolher_perfil("guarda")
 	painel.sortear_com(21)
@@ -349,7 +365,6 @@ func _testar_trava_na_tela(bases: Array[PerfilDeBase]) -> void:
 	ok(not painel.receita.e_crianca() and not painel._caixa_crianca.button_pressed, "voltar a adulto")
 	painel.carregar_dna(dna)
 	ok(painel.receita.e_crianca(), "DNA traz a criança de volta")
-	TravaCrianca.fingir_infantis(base.id, null)
 	painel.free()
 	apagar_pasta(pasta)
 	blocos += 1
@@ -634,9 +649,13 @@ func _testar_familia_de_crianca(bases: Array[PerfilDeBase]) -> void:
 		return
 	var pasta_real := Configuracao.pasta_personagens()
 	var pais := _pais(bases)
+	var pelado := _catalogos_com_infantis(bases, 0)
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pelado["pasta"])
 	var recusa := Lote.new()
 	ok(recusa.gerar({"quantidade": 3, "pais": pais, "idade": "crianca"}).is_empty() and recusa.erro == TravaCrianca.EXPLICACAO,
 		"filho criança sem peça infantil é recusado com a explicação: %s" % recusa.erro)
+	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
+	apagar_pasta(pelado["pasta"])
 	var montado := _catalogos_com_infantis(bases, 3)
 	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, montado["pasta"])
 	var infantis: Dictionary = montado["ids"][bases[0].id].duplicate()
@@ -652,7 +671,7 @@ func _testar_familia_de_crianca(bases: Array[PerfilDeBase]) -> void:
 			if not infantis.has(id):
 				erradas.append("peça de adulto %s em %s" % [id, f.ficha["nome"]])
 		cabelos[f.pecas.get("cabelo", "")] = true
-		if not (f.cores.has("pele") and f.cores.has("cabelo") and f.cores.has("olhos") and f.cores.has("sobrancelha")) or f.parentesco.get("pais", []).size() != 2 or f.ficha["profissao"] != "":
+		if not (f.cores.has("pele") and f.cores.has("cabelo") and f.cores.has("olhos") and f.cores.has("sobrancelha")) or f.parentesco.get("pais", []).size() != 2 or f.ficha["profissao"] == "" or TravaCrianca.e_profissao_de_adulto(f.ficha["profissao"]):
 			erradas.append("cores, pais ou ofício de %s" % f.ficha["nome"])
 	ok(erradas.is_empty(), "filhos crianças: %d problemas, ex.: %s" % [erradas.size(), erradas.slice(0, 3)])
 	ok(cabelos.keys().all(func(id: String) -> bool: return id == "" or infantis.has(id)), "penteado de criança só infantil: %s" % [cabelos.keys()])
@@ -677,8 +696,7 @@ func _testar_aba_familia(bases: Array[PerfilDeBase]) -> void:
 	ok(aba.get_parent() == painel._abas_direita and aba.name == "Família", "a aba Família está ao lado das outras")
 	ok(not aba.lista._controles.visible and aba.lista._lista != null, "dentro dela, a lista do lote sem os controles de geração")
 	ok(aba.gerar() == "Escolha os dois pais primeiro", "sem pais não gera: %s" % aba._situacao.text)
-	ok(aba._crianca.disabled and aba._aviso_crianca.visible and aba._aviso_crianca.text == TravaCrianca.EXPLICACAO,
-		"sem peça infantil, a opção criança aparece desligada com a explicação")
+	ok(not aba._crianca.disabled and not aba._aviso_crianca.visible, "com a roupa infantil do catálogo, a opção criança está ligada")
 
 	# Pai da tela (salvo), mãe de arquivo, e um favorito.
 	painel.sortear_com(40)

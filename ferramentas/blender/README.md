@@ -87,7 +87,7 @@ Rodar `criar` de novo **não apaga** o que foi esculpido: só cria as formas que
 (a não ser com `--refazer`).
 
 No plugin aparecem 9 de corpo e 6 de rosto por base (`formas` no `.tres`, com nome e limites): `corpo_peito`
-quase não se vê no feminino e `corpo_busto` não serve ao masculino. Formas de criança não existem aqui (A16).
+quase não se vê no feminino e `corpo_busto` não serve ao masculino. Criança não usa formas (item 6).
 
 ## 3. Copiar as formas para as peças (F2.4)
 
@@ -168,8 +168,23 @@ os pesos dos ossos. A textura é pintada por conta, em metros: um galão de 1 cm
 O que costuma dar errado: pele aparecendo na gola (afaste o pano: `m.afastar`), saia que não abre no passo
 (`pesos_da_saia`), pano que estica na axila (`alisar_pesos`) e remendo que pisca no pano (`faixa_sobre` mais alta).
 
-**Roupa infantil (A16):** o mesmo caminho com o corpo de criança como manequim. O `costura.py` ainda não escreve
-`"infantil": true` no catálogo, e sem isso a trava não deixa a criança vestir a peça.
+## 6. Corpo e roupa de criança (A16)
+
+```powershell
+python ferramentas\blender\costura.py --infantis            # corpo infantil + as roupas que faltam ou ficaram velhas
+python ferramentas\blender\costura.py --infantis --refazer  # tudo de novo (~14 min os dois corpos)
+python ferramentas\blender\infantil.py --refazer --sexo f   # só o corpo
+```
+
+- **Corpo** (`pecas/corpo_infantil.vrm` e `.json`): sai do `corpo_careca.vrm`, no mesmo esqueleto, com as medidas de
+  `MEDIDAS` (1,25 m, iguais para menino e menina). Só fica a pele que a roupa mostra; tronco, ombros, coxas e pés
+  **não existem**, e canela, antebraço e pescoço são tubos lisos. O `cabeca` do `.json` diz quanto encolher o cabelo.
+- **Roupas:** linhas com `"infantil": true` no `pecas_proprias.json` (números de 71 em diante), moldes em
+  `bl_moldes_infantil.py`, costuradas no `ManequimInfantil` (tubos lisos, só na memória). O catálogo sai com
+  `"infantil": true`, sem o qual a trava não deixa vestir. A prévia mostra só a roupa.
+- **Regra do dono:** roupa comum de vila, folgada e discreta. Nenhuma foto sai sem a roupa completa: o montador devolve
+  null. Ver em pose: `foto_roupa.gd -- C:\tmp\a.png f "cabelo_f06+cima_f71+baixo_f71+calcado_f71:idade=crianca"`.
+- Depois de acrescentar peça, `registrar_catalogo.gd`, como no item 5.
 
 ## Arquivos
 
@@ -182,6 +197,9 @@ O que costuma dar errado: pele aparecendo na gola (afaste o pano: `m.afastar`), 
 | `bl_separar.py` | Blender | separa uma lista de peças |
 | `bl_formas.py` | Blender | cria as formas no corpo careca |
 | `bl_formas_pecas.py` | Blender | copia as formas para as peças (não usa o add-on VRM) |
+| `infantil.py` | Python normal | executor do corpo de criança (o `costura.py --infantis` chama) |
+| `bl_infantil.py` | Blender | corpo de criança e o manequim liso das roupas infantis |
+| `bl_moldes_infantil.py` | Blender | moldes das roupas infantis |
 | `formas_dados.py` | os dois | limites e misturas de conferência |
 | `costura.py` + `pecas_proprias.json` | Python normal | faz as peças nossas da lista |
 | `bl_costura.py` | Blender | chama o molde, monta malha, textura e material, exporta |
