@@ -32,6 +32,8 @@ const DefinicaoModulo := preload("../nucleo/definicao_modulo.gd")
 const ValoresModulos := preload("../nucleo/valores_modulos.gd")
 const TravaCrianca := preload("../nucleo/trava_crianca.gd")
 const Etiquetas := preload("../nucleo/etiquetas.gd")
+const Idades := preload("../nucleo/idades.gd")
+const CorpoPainel := preload("corpo_painel.gd")
 
 const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
@@ -44,6 +46,9 @@ const LIMITE_DO_HISTORICO := 100
 const FOTOS_DA_FOLHA := 20
 ## De quanto em quanto tempo o arquivo da receita aberta é olhado, em segundos.
 const INTERVALO_DO_VIGIA := 0.5
+## Enquanto um slider de forma é arrastado, o NPC é montado de novo no máximo a cada tanto (cada valor novo custa uns
+## 45 ms de malha): o resto só espera a próxima montagem, que sempre usa o último valor.
+const ESPERA_ENTRE_MONTAGENS_MS := 80
 
 ## EditorUndoRedoManager. Nulo fora do editor: as mudanças valem, só não há como desfazer.
 var undo: Object:
@@ -59,6 +64,7 @@ var lote: LotePainel
 var familia: FamiliaPainel
 ## Os módulos do NPC da tela (aba Módulos, à esquerda) e a tela que cria e importa módulos (à direita).
 var modulos_npc: ModulosDoNpc
+var corpo: CorpoPainel
 var modulos_tela: ModulosPainel
 ## Os módulos que o projeto tem. Criada ao abrir a aba, na pasta de módulos dos ajustes do projeto.
 var biblioteca: BibliotecaModulos
@@ -100,6 +106,10 @@ var _na_comparacao: Array[Dictionary] = [{}, {}]
 ## Versão do arquivo esperando decisão, por haver mudança não salva: {documento, receita, avisos}.
 var _do_arquivo: Dictionary = {}
 var _fotografando := false
+var _arrastando_forma := false
+var _ultima_montagem_ms := 0
+var _montagem_pendente := false
+var _espera_da_montagem: Timer
 
 var _lista_bases: OptionButton
 var _lista_perfis: OptionButton
@@ -162,6 +172,10 @@ func _init() -> void:
 		if is_visible_in_tree():
 			verificar_arquivo())
 	add_child(vigia, false, Node.INTERNAL_MODE_BACK)
+	_espera_da_montagem = Timer.new()
+	_espera_da_montagem.one_shot = true
+	_espera_da_montagem.timeout.connect(_montar_o_que_esperava)
+	add_child(_espera_da_montagem, false, Node.INTERNAL_MODE_BACK)
 	_dialogo_abrir = _criar_dialogo(FileDialog.FILE_MODE_OPEN_FILE, "Abrir receita", abrir_receita)
 	_dialogo_salvar = _criar_dialogo(FileDialog.FILE_MODE_SAVE_FILE, "Salvar receita", salvar_receita)
 	_dialogo_descartar = ConfirmationDialog.new()
@@ -441,6 +455,106 @@ func mudar_emblema(campo: String, valor: String, juntar: bool = false) -> void:
 	if str(nova.emblema.get("desenho", "")).is_empty():
 		nova.emblema = {}
 	_mudar("Mudar o emblema: " + campo, nova, _documento, juntar)
+
+
+## Muda uma forma ou um controle de conjunto (o peso). Valor zero tira a forma da receita. Arrastar um slider junta
+## tudo num passo só do Ctrl+Z (`juntar`).
+func mudar_forma(id: String, valor: float, juntar: bool = false) -> void:
+	if receita == null:
+		return
+	var e_conjunto := _perfil.conjuntos.has(id)
+	if not e_conjunto and not _perfil.formas.has(id):
+		_dizer("Esta base não tem a forma \"%s\"" % id)
+		return
+	if receita.e_crianca():
+		_dizer("Criança não usa formas de adulto")
+		_atualizar_controles()
+		return
+	var dados: Dictionary = _perfil.conjuntos[id] if e_conjunto else _perfil.formas[id]
+	var limites := _perfil.limites_do_conjunto(id) if e_conjunto else _perfil.limites_da_forma(id)
+	valor = snappedf(clampf(valor, limites.x, limites.y), 0.01)
+	var nova := _copia()
+	if absf(valor) < 0.005:
+		nova.formas.erase(id)
+	else:
+		nova.formas[id] = valor
+	_mudar("Mudar a forma: " + str(dados.get("nome", id)), nova, _documento, juntar)
+
+
+## Muda a altura (a escala do personagem inteiro; 1 = como veio do modelo).
+func mudar_altura(valor: float, juntar: bool = false) -> void:
+	if receita == null:
+		return
+	if receita.e_crianca():
+		_dizer("Criança não usa a altura de adulto")
+		_atualizar_controles()
+		return
+	var limites := _perfil.limites_da_altura()
+	var nova := _copia()
+	nova.altura = snappedf(clampf(valor, limites.x, limites.y), 0.01)
+	_mudar("Mudar a altura", nova, _documento, juntar)
+
+
+## Jovem, adulto ou velho: a mesma pessoa em outra idade (nucleo/idades.gd). "adulto" volta ao NPC como foi feito.
+func mudar_idade(id: String) -> void:
+	if receita == null:
+		return
+	if receita.e_crianca():
+		_dizer("Criança é outra coisa: desligue a opção Criança antes de escolher a idade")
+		_atualizar_controles()
+		return
+	var idades: Idades = Idades.do_projeto()
+	if idades.achar(id).is_empty():
+		_dizer("Não conheço a idade \"%s\"" % id)
+		_atualizar_controles()
+		return
+	var nova := _copia()
+	nova.idade = "" if id == Idades.ADULTO else id
+	_mudar("Mudar a idade: " + idades.nome_de(id, nova.sexo).to_lower(), nova)
+
+
+## Volta ao zero as formas dadas, ou todas (e o peso e a altura) se a lista vier vazia. Formas que a base não
+## conhece, e a idade, ficam como estão.
+func zerar_formas(ids: PackedStringArray = PackedStringArray()) -> void:
+	if receita == null or receita.e_crianca():
+		return
+	var nova := _copia()
+	var todos := ids.is_empty()
+	var alvo: PackedStringArray = ids
+	if todos:
+		alvo = PackedStringArray(_perfil.formas.keys() + _perfil.conjuntos.keys())
+		nova.altura = 1.0
+	elif ids.has("altura"):
+		nova.altura = 1.0
+	for id: String in alvo:
+		nova.formas.erase(id)
+	_mudar("Voltar ao zero" if todos else "Voltar ao zero: " + ", ".join(alvo), nova)
+
+
+## O slider começou ou terminou de ser arrastado. Ao terminar, monta o que ficou esperando.
+func _arrasto_de_forma(arrastando: bool) -> void:
+	_arrastando_forma = arrastando
+	if not arrastando and _montagem_pendente:
+		_montar_o_que_esperava()
+
+
+## Monta já, ou, se um slider está sendo arrastado e acabou de montar, deixa para daqui a pouco.
+func _pedir_montagem() -> void:
+	var passou := Time.get_ticks_msec() - _ultima_montagem_ms
+	if _arrastando_forma and passou < ESPERA_ENTRE_MONTAGENS_MS:
+		_montagem_pendente = true
+		if _espera_da_montagem.is_stopped():
+			_espera_da_montagem.start((ESPERA_ENTRE_MONTAGENS_MS - passou) / 1000.0 + 0.001)
+		return
+	_montar_o_que_esperava()
+
+
+func _montar_o_que_esperava() -> void:
+	_montagem_pendente = false
+	_espera_da_montagem.stop()
+	if receita != null:
+		_remontar()
+	_ultima_montagem_ms = Time.get_ticks_msec()
 
 
 ## Sorteia com uma semente nova, no catálogo de hoje.
@@ -920,6 +1034,7 @@ func _aplicar(estado: Dictionary) -> void:
 	var trocou_base := perfil != _perfil
 	var remontar := trocou_base or previa.personagem() == null or _montador(perfil).muda(receita, nova)
 	var repintar := not remontar and (nova.cores != receita.cores or nova.emblema != receita.emblema)
+	var antes_da_altura := receita.altura if receita != null else 1.0
 	receita = nova
 	if trocou_base:
 		_usar_base(perfil)
@@ -928,11 +1043,16 @@ func _aplicar(estado: Dictionary) -> void:
 		_fechar_aviso_do_arquivo()
 	_atualizar_controles()
 	if remontar:
-		_remontar()
 		if trocou_base:
+			_remontar()
 			previa.enquadrar()
+		else:
+			_pedir_montagem()
 	elif repintar:
 		_montadores[perfil.id].repintar(previa.personagem(), receita)
+		previa.atualizar()
+	elif nova.altura != antes_da_altura:
+		_montadores[perfil.id].ajustar_altura(previa.personagem(), receita)
 		previa.atualizar()
 	if comparador.visible:
 		_atualizar_comparacao()
@@ -1053,6 +1173,7 @@ func _usar_base(perfil: PerfilDeBase) -> void:
 	_montar_linhas_pecas()
 	_montar_linhas_cores()
 	_montar_linhas_do_emblema()
+	corpo.montar(perfil, _marcar_trava)
 
 
 func _remontar() -> void:
@@ -1092,6 +1213,7 @@ func _atualizar_controles() -> void:
 		caixa.tooltip_text = texto
 		_marcar_trava(_linhas_ficha[campo]["trava"], receita.travado(ReceitaNpc.trava_de_ficha(campo)))
 	_atualizar_etiquetas()
+	corpo.atualizar(receita)
 	var sem_infantis := not _catalogo.tem_infantis()
 	_caixa_crianca.set_pressed_no_signal(receita.e_crianca())
 	# Desligada enquanto não houver peça infantil (e a criança que já existe pode voltar a adulto).
@@ -1312,6 +1434,19 @@ func _montar_coluna() -> void:
 	var conteudo := VBoxContainer.new()
 	conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rolagem.add_child(conteudo)
+
+	var rolagem_corpo := ScrollContainer.new()
+	rolagem_corpo.name = "Corpo"
+	rolagem_corpo.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	abas.add_child(rolagem_corpo)
+	corpo = CorpoPainel.new()
+	rolagem_corpo.add_child(corpo)
+	corpo.controle_pedido.connect(mudar_forma)
+	corpo.altura_pedida.connect(mudar_altura)
+	corpo.idade_pedida.connect(mudar_idade)
+	corpo.zerar_pedido.connect(zerar_formas)
+	corpo.trava_pedida.connect(travar)
+	corpo.arrasto_mudou.connect(_arrasto_de_forma)
 
 	var rolagem_ficha := ScrollContainer.new()
 	rolagem_ficha.name = "Ficha"

@@ -7,6 +7,10 @@ extends RefCounted
 ## pais na maioria das vezes; se não existe na base do filho (outro sexo), entra o mais parecido dela. As
 ## formas de rosto e corpo, quando as receitas as têm, seguem o mesmo jeito; sem elas, nada é inventado.
 ##
+## Idade e altura (catálogo 6 em diante): o filho nunca é mais velho que os pais. A idade dele sai da tabela "gera" de
+## cada idade dos pais (idades/*.idades.json: filho de adulto é jovem ou adulto, filho de velho é jovem ou adulto), e a
+## altura é a dos pais, no meio-termo, quando algum tem altura própria.
+##
 ## Roupa não se herda: sai do sorteio normal (perfil, região, travas), como em qualquer adulto. A ficha é
 ## nova, com o sobrenome de um dos pais quando algum tem. O parentesco fica na receita do filho, pelo id
 ## dos pais (nucleo/parentesco.gd). Se o NPC usa um módulo com o campo "familia", o laço entra nele.
@@ -22,6 +26,7 @@ const ReceitaNpc := preload("receita_npc.gd")
 const Sorteador := preload("sorteador.gd")
 const DefinicaoModulo := preload("definicao_modulo.gd")
 const ValoresModulos := preload("valores_modulos.gd")
+const Idades := preload("idades.gd")
 
 ## Afasta o gerador da família do das peças e do da ficha (que usa 1 << 32).
 const DESVIO := 1 << 33
@@ -37,6 +42,7 @@ const MEIO_TERMO_ATE := 0.7
 const VARIACAO_DO_BRILHO := 0.045
 const VARIACAO_DA_FORCA := 0.12
 const VARIACAO_DA_FORMA := 0.08
+const VARIACAO_DA_ALTURA := 0.02
 
 
 ## "vazia" é de onde o filho parte: a base dele, a versão do catálogo, perfil, região, idade e as travas.
@@ -48,7 +54,7 @@ static func gerar(vazia: ReceitaNpc, pais: Array, semente: int, catalogo: Catalo
 		definicoes: Array = []) -> ReceitaNpc:
 	var a: ReceitaNpc = pais[0]
 	var b: ReceitaNpc = pais[1]
-	var filho := Sorteador.sortear(vazia, semente, catalogo, perfil_npc, regiao)
+	var filho := Sorteador.sortear(vazia, semente, catalogo, perfil_npc, regiao, false)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = filho.semente + DESVIO
 
@@ -76,6 +82,8 @@ static func gerar(vazia: ReceitaNpc, pais: Array, semente: int, catalogo: Catalo
 	if not filho.travado(ReceitaNpc.trava_de_ficha("nome")):
 		_dar_sobrenome(filho, a, b, de_qual_sobrenome)
 	_herdar_modulos(filho, a, b, definicoes)
+	if not filho.e_crianca() and filho.catalogo >= Sorteador.CORPO_DESDE_CATALOGO:
+		_herdar_idade_e_altura(filho, a, b, catalogo.perfil)
 	var ids := PackedStringArray()
 	for pai: ReceitaNpc in [a, b]:
 		if not pai.id.is_empty() and not ids.has(pai.id):
@@ -83,6 +91,31 @@ static func gerar(vazia: ReceitaNpc, pais: Array, semente: int, catalogo: Catalo
 	if not ids.is_empty():
 		filho.parentesco["pais"] = Array(ids)
 	return filho
+
+
+## A idade do filho pela tabela "gera" das idades dos pais (a média das duas), e a altura entre as deles. Respeita as
+## travas "idade" e "altura". Cada coisa tem o seu número, para não mexer no resto.
+static func _herdar_idade_e_altura(filho: ReceitaNpc, a: ReceitaNpc, b: ReceitaNpc, perfil: PerfilDeBase) -> void:
+	var idades: Idades = Idades.do_projeto()
+	if not filho.travado(ReceitaNpc.TRAVA_DA_IDADE):
+		var tabela := {}
+		for pai: ReceitaNpc in [a, b]:
+			var gera := idades.gera_de(idades.id_de(pai.idade))
+			for id: String in gera:
+				tabela[id] = tabela.get(id, 0.0) + float(gera[id]) * 0.5
+		# Filho nunca é mais velho que o mais novo dos pais.
+		var limite := mini(idades.ordem_de(a.idade), idades.ordem_de(b.idade))
+		var ids := tabela.keys().filter(func(id: String) -> bool: return idades.ordem_de(id) <= limite)
+		ids.sort_custom(func(x: String, y: String) -> bool: return idades.ordem_de(x) < idades.ordem_de(y))
+		if not ids.is_empty():
+			var escolhida: String = ids[Sorteador.Pesos.pela_fracao(Sorteador._numero_do_campo(filho.semente, "familia:idade"),
+				ids.map(func(id: String) -> float: return tabela[id]))]
+			filho.idade = "" if escolhida == Idades.ADULTO else escolhida
+	if not filho.travado(ReceitaNpc.TRAVA_DA_ALTURA) and (a.altura != 1.0 or b.altura != 1.0):
+		var ponto := lerpf(MEIO_TERMO_DE, MEIO_TERMO_ATE, Sorteador._numero_do_campo(filho.semente, "familia:altura") / 4294967296.0)
+		var variacao := (Sorteador._numero_do_campo(filho.semente, "familia:altura_variacao") / 4294967296.0 * 2.0 - 1.0) * VARIACAO_DA_ALTURA
+		var limites := perfil.limites_da_altura()
+		filho.altura = snappedf(clampf(lerpf(a.altura, b.altura, ponto) + variacao, limites.x, limites.y), 0.01)
 
 
 ## Quatro números de 0 a 1: o jeito (um, outro ou meio-termo), o ponto do meio-termo, e a variação do brilho

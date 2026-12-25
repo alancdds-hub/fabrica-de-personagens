@@ -54,3 +54,11 @@ sobrenomes = PackedStringArray("", "Juros-Altos", "Moedinha", "da Conta", "Conta
 profissoes_f = PackedStringArray("agiota", "penhorista", "cobradora de dívidas", "cambista", "contadora de moedas", "dona da casa de penhores", "avaliadora", "emprestadora")
 profissoes_m = PackedStringArray("agiota", "penhorista", "cobrador de dívidas", "cambista", "contador de moedas", "dono da casa de penhores", "avaliador", "emprestador")
 frases = PackedStringArray("Dinheiro emprestado tem boa memória.", "Claro que empresto. Assine aqui, aqui e aqui.", "O prazo era ontem.", "Isso não é ameaça, é aritmética.", "Aceito o anel como garantia.", "Juro pequeno também cresce.", "Amizade é amizade, dívida é dívida.", "Conte de novo. Eu espero.", "Todo mundo me procura, ninguém me cumprimenta.", "Um aperto de mão vale nada. Papel, por favor.", "Que belo relógio. É seu ainda?")
+formas = {
+"peso_geral": [0.0, 0.5]
+}
+idades = {
+"jovem": 0.5,
+"adulto": 5.0,
+"velho": 3.0
+}

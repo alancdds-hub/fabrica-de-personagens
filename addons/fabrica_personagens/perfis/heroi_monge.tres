@@ -46,3 +46,12 @@ sobrenomes = PackedStringArray("", "Passo-Manso", "da Montanha", "Sino-Quieto", 
 profissoes_f = PackedStringArray("monja andarilha", "mestra de vara", "discípula do mosteiro", "guardiã dos degraus", "professora de luta", "copista do mosteiro", "carregadora de água", "guia da montanha")
 profissoes_m = PackedStringArray("monge andarilho", "mestre de vara", "discípulo do mosteiro", "guardião dos degraus", "professor de luta", "copista do mosteiro", "carregador de água", "guia da montanha")
 frases = PackedStringArray("Respire. De novo. Agora fale.", "A pressa tropeça sozinha.", "Varri o pátio três vezes. Está quase bom.", "Força é saber quando não bater.", "O caminho sobe, mas a vista paga.", "Tigela vazia, cabeça leve.", "Meu mestre dorme em pé. Eu ainda caio.", "Quem se irrita já perdeu metade.", "A vara é só para atravessar o rio. Quase sempre.", "Mil degraus se sobem um por um.", "Ouça o sino até ele acabar.")
+formas = {
+"corpo_musculo": [0.1, 0.5],
+"peso_geral": [-0.35, 0.0]
+}
+idades = {
+"jovem": 3.0,
+"adulto": 5.0,
+"velho": 2.0
+}

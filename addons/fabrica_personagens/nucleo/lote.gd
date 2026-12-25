@@ -20,6 +20,7 @@ const CatalogoPecas := preload("catalogo_pecas.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const Sorteador := preload("sorteador.gd")
 const TravaCrianca := preload("trava_crianca.gd")
+const Idades := preload("idades.gd")
 const Familia := preload("familia.gd")
 const BibliotecaModulos := preload("biblioteca_modulos.gd")
 
@@ -69,7 +70,8 @@ func gerar(pedido: Dictionary) -> Array[ReceitaNpc]:
 ## Pedido: {"quantidade", "semente", "sexo" ("f", "m" ou "" = os dois, alternados), "perfil" e
 ## "classe" (vazios = livre), "regiao" (vazio = sem), "modelo" (receita cujas travas valem: as de cor
 ## para todos, as de peça só para a mesma base), "catalogo" (versão do catálogo; sem ele, a de hoje),
-## "etiquetas" (lista de personalidade e fama, para todos: nucleo/etiquetas.gd), "idade" ("crianca" liga a trava de
+## "etiquetas" (lista de personalidade e fama, para todos: nucleo/etiquetas.gd), "idade" ("jovem", "adulto" ou "velho"
+## para todos; "crianca" liga a trava de
 ## criança: sem perfil, só peça infantil; sem peça infantil no catálogo o pedido é recusado), "pais" (duas receitas: em vez de sortear do zero, cada NPC é um filho deles, como em
 ## nucleo/familia.gd; só a roupa, o perfil, a região, a ficha e as travas saem do sorteio normal),
 ## "definicoes" (os módulos que o projeto tem, para o laço de família; sem eles, os da pasta de módulos)}.
@@ -315,6 +317,11 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 	r.usar_base(base)
 	r.catalogo = _trabalho["catalogo"]
 	r.idade = _trabalho.get("idade", "")
+	var da_tela := (Idades.do_projeto() as Idades).achar(r.idade)
+	if not da_tela.is_empty():
+		# O pedido disse a idade de todos (jovem, adulto ou velho): vale como trava, e o sorteio não a troca.
+		r.idade = "" if r.idade == Idades.ADULTO else r.idade
+		r.travar(ReceitaNpc.TRAVA_DA_IDADE, true)
 	for etiqueta: String in _trabalho.get("etiquetas", []):
 		r.por_etiqueta(etiqueta)
 	if perfil_npc != null:
@@ -332,6 +339,17 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 			r.travar(chave, true)
 		elif chave == ReceitaNpc.trava_de_ficha("profissao"):
 			r.ficha["profissao"] = modelo.ficha.get("profissao", "")
+			r.travar(chave, true)
+		elif chave == ReceitaNpc.TRAVA_DA_IDADE:
+			if not r.e_crianca() and not r.travado(chave):
+				r.idade = modelo.idade
+			r.travar(chave, true)
+		elif chave == ReceitaNpc.TRAVA_DA_ALTURA:
+			r.altura = modelo.altura
+			r.travar(chave, true)
+		elif chave.begins_with("forma:"):
+			if modelo.formas.has(chave.trim_prefix("forma:")):
+				r.formas[chave.trim_prefix("forma:")] = modelo.formas[chave.trim_prefix("forma:")]
 			r.travar(chave, true)
 		elif chave == ReceitaNpc.TRAVA_DO_EMBLEMA or chave.begins_with("item:"):
 			var campo := chave.trim_prefix("item:")

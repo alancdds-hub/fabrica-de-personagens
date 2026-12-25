@@ -85,6 +85,15 @@ extends Resource
 ## {"nome", "grupo" ("corpo" ou "rosto"), "minimo", "maximo", "menos", "mais"} ("menos" e "mais" são os textos das
 ## pontas). Em zero o corpo é o de sempre. Forma fora daqui é ignorada.
 @export var formas: Dictionary = {}
+## Controles que mexem em várias formas ao mesmo tempo (o peso): id -> {"nome", "dica", "minimo", "maximo", "menos",
+## "mais", "formas": {forma: quanto anda a cada 1 do controle}}. O valor fica em `formas` da receita, com o id do
+## controle, e é somado por cima do que cada forma já tem: não mexe nos ajustes finos e some se voltar a zero.
+@export var conjuntos: Dictionary = {}
+## Quanto o sorteio varia, forma por forma: id da forma, do conjunto ou "altura" -> [menor, maior]. O perfil de sorteio
+## pode trocar a faixa. O que não está aqui o sorteio não mexe.
+@export var sorteio_do_corpo: Dictionary = {}
+## Altura: a receita guarda quanto o personagem inteiro é escalado (1 = como veio do modelo). {"minimo", "maximo"}.
+@export var altura: Dictionary = {"minimo": 0.9, "maximo": 1.1}
 
 @export_group("Itens")
 ## Pontos fixos onde o personagem segura ou carrega coisas: ponto -> {"osso", "posicao", "acima", "frente"}.
@@ -108,6 +117,17 @@ func rotulo(encaixe: String) -> String:
 func limites_da_forma(forma: String) -> Vector2:
 	var dados: Dictionary = formas.get(forma, {})
 	return Vector2(dados.get("minimo", 0.0), dados.get("maximo", 0.0))
+
+
+## x = o menor valor que o controle (conjunto) aceita, y = o maior.
+func limites_do_conjunto(conjunto: String) -> Vector2:
+	var dados: Dictionary = conjuntos.get(conjunto, {})
+	return Vector2(dados.get("minimo", 0.0), dados.get("maximo", 0.0))
+
+
+## x = a menor altura (escala) que a base aceita, y = a maior.
+func limites_da_altura() -> Vector2:
+	return Vector2(altura.get("minimo", 1.0), altura.get("maximo", 1.0))
 
 
 ## Alvo de cor do material, ou "" se ele não recebe cor.

@@ -53,3 +53,11 @@ sobrenomes = PackedStringArray("", "da Mata", "Musgo", "Raiz-Funda", "do Carvalh
 profissoes_f = PackedStringArray("druida", "guardiã do bosque", "curandeira de bichos", "leitora das estações", "semeadora", "zeladora da nascente", "conselheira das árvores", "colhedora de ervas", "guardiã das abelhas")
 profissoes_m = PackedStringArray("druida", "guardião do bosque", "curandeiro de bichos", "leitor das estações", "semeador", "zelador da nascente", "conselheiro das árvores", "colhedor de ervas", "guardião das abelhas")
 frases = PackedStringArray("Peça licença antes de pisar aí.", "O carvalho discorda de você.", "A primavera chega quando quer.", "Esse cogumelo não. O outro.", "Os chifres são emprestados.", "Plante um, colha sombra para três.", "O rio contou que você viria.", "Lobo bem alimentado é vizinho educado.", "Tudo o que cai vira chão.", "Não arranque, converse primeiro.", "Estou ouvindo as raízes. Um momento.")
+formas = {
+"peso_geral": [-0.3, 0.3]
+}
+idades = {
+"jovem": 1.5,
+"adulto": 5.0,
+"velho": 3.0
+}

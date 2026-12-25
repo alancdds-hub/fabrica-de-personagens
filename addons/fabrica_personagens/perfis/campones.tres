@@ -68,3 +68,6 @@ paletas = {
 profissoes_f = PackedStringArray("lavradora", "pastora de cabras", "ordenhadora", "apicultora", "hortelã", "moleira", "lenhadora", "criadora de galinhas", "ceifeira", "vindimadora", "queijeira")
 profissoes_m = PackedStringArray("lavrador", "pastor de cabras", "ordenhador", "apicultor", "hortelão", "moleiro", "lenhador", "criador de porcos", "ceifeiro", "vindimador", "queijeiro")
 frases = PackedStringArray("A chuva vem aí, meu joelho não mente.", "Quem planta cedo janta tranquilo.", "Viu por aí uma cabra teimosa?", "A colheita deste ano promete.", "O galo cantou, já é tarde.", "Terra boa se conhece pelo cheiro.", "Leve uns ovos, estão fresquinhos.", "Depois da feira eu descanso. Talvez.", "A enxada não reclama, eu também não.", "Meu avô já plantava neste chão.")
+formas = {
+"corpo_musculo": [0.0, 0.4]
+}

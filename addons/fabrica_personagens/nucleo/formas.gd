@@ -10,6 +10,7 @@ extends RefCounted
 
 const PerfilDeBase := preload("perfil_de_base.gd")
 const ReceitaNpc := preload("receita_npc.gd")
+const Idades := preload("idades.gd")
 
 const VERSAO := 1
 const MALHAS_GUARDADAS := 64
@@ -31,20 +32,60 @@ var _lidas: Dictionary[String, Dictionary] = {}
 var _malhas: Dictionary = {}
 
 
-## As formas da receita que valem nesta base, já dentro dos limites e sem as zeradas. Nome que a base não tem
-## é ignorado aqui e continua guardado na receita. Criança não usa forma de adulto.
+## As formas que valem nesta base, já dentro dos limites e sem as zeradas. Nome que a base não tem é ignorado aqui
+## e continua guardado na receita. Criança não usa forma de adulto.
+## O valor de cada forma é a soma de três coisas, nesta ordem: o ajuste fino da receita, o que os controles de
+## conjunto (o peso) pedem a ela, e o que a idade (jovem, velho) acrescenta; no fim, preso aos limites da forma.
+## Sem conjunto e com idade adulta, é só o ajuste fino, como sempre foi.
 static func valores_de(receita: ReceitaNpc, perfil: PerfilDeBase) -> Dictionary[String, float]:
 	var valores: Dictionary[String, float] = {}
 	if receita.e_crianca():
 		return valores
+	var somas: Dictionary[String, float] = {}
 	for nome: String in perfil.formas:
-		if not receita.formas.has(nome):
+		if receita.formas.has(nome):
+			var limites := perfil.limites_da_forma(nome)
+			somas[nome] = clampf(receita.formas[nome], limites.x, limites.y)
+	for conjunto: String in perfil.conjuntos:
+		if not receita.formas.has(conjunto):
+			continue
+		var limites := perfil.limites_do_conjunto(conjunto)
+		var valor := clampf(receita.formas[conjunto], limites.x, limites.y)
+		if absf(valor) < MENOR_VALOR:
+			continue
+		var quanto: Dictionary = perfil.conjuntos[conjunto].get("formas", {})
+		for nome: String in perfil.formas:
+			if quanto.has(nome):
+				somas[nome] = somas.get(nome, 0.0) + valor * float(quanto[nome])
+	if not receita.idade.is_empty():
+		var idades: Idades = Idades.do_projeto()
+		var id := idades.id_de(receita.idade)
+		if id != Idades.ADULTO:
+			var da_idade := idades.formas_de(id, perfil.sexo)
+			for nome: String in perfil.formas:
+				if da_idade.has(nome):
+					somas[nome] = somas.get(nome, 0.0) + da_idade[nome]
+	for nome: String in perfil.formas:
+		if not somas.has(nome):
 			continue
 		var limites := perfil.limites_da_forma(nome)
-		var valor := clampf(receita.formas[nome], limites.x, limites.y)
+		var valor := clampf(somas[nome], limites.x, limites.y)
 		if absf(valor) >= MENOR_VALOR:
 			valores[nome] = valor
 	return valores
+
+
+## Quanto o personagem inteiro é escalado: a altura da receita vezes a da idade, presa aos limites da base. Criança
+## e receita sem altura dão 1. Não é forma: não mexe em malha nenhuma.
+static func escala_de(receita: ReceitaNpc, perfil: PerfilDeBase) -> float:
+	if receita.e_crianca():
+		return 1.0
+	var escala := receita.altura
+	if not receita.idade.is_empty():
+		var idades: Idades = Idades.do_projeto()
+		escala *= idades.altura_de(idades.id_de(receita.idade))
+	var limites := perfil.limites_da_altura()
+	return snappedf(clampf(escala, limites.x, limites.y), 0.0001)
 
 
 ## Devolve uma malha nova, ou a própria `malha` se nada nela muda.

@@ -80,3 +80,12 @@ paletas = {
 profissoes_f = PackedStringArray("caçadora", "batedora", "rastreadora", "arqueira", "guia de trilhas", "guardiã da floresta", "falcoeira")
 profissoes_m = PackedStringArray("caçador", "batedor", "rastreador", "arqueiro", "guia de trilhas", "guardião da floresta", "falcoeiro")
 frases = PackedStringArray("Silêncio. Você ouviu isso?", "Uma flecha basta, se a mão não tremer.", "As pegadas são recentes.", "O vento hoje está do nosso lado.", "Prefiro a mata às muralhas.", "Vi primeiro, atirei depois.", "Conheço um atalho, mas tem lama.", "Quem faz barulho não janta.", "Pena de ganso faz a melhor flecha.", "De longe tudo fica mais claro.")
+formas = {
+"corpo_musculo": [0.0, 0.4],
+"peso_geral": [-0.35, 0.1]
+}
+idades = {
+"jovem": 4.0,
+"adulto": 5.0,
+"velho": 0.5
+}

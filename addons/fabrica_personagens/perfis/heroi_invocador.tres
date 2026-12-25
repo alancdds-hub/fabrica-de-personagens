@@ -53,3 +53,8 @@ sobrenomes = PackedStringArray("", "do Portal", "Sete-Selos", "Chama-Longe", "da
 profissoes_f = PackedStringArray("invocadora", "desenhista de selos", "domadora de espíritos", "tradutora de runas", "guardiã do portal", "estudiosa de pactos", "cartógrafa de outros mundos", "tutora de criaturas")
 profissoes_m = PackedStringArray("invocador", "desenhista de selos", "domador de espíritos", "tradutor de runas", "guardião do portal", "estudioso de pactos", "cartógrafo de outros mundos", "tutor de criaturas")
 frases = PackedStringArray("Não pise no círculo, eu imploro.", "Ele não morde. Aquele ali, sim.", "Todo nome é uma chave.", "Chamei um dragão e veio um sapo falante.", "Pacto se lê até a letra miúda.", "A criatura disse que gostou de você.", "Se o ar cheirar a chuva, afaste-se.", "Do outro lado também é terça-feira.", "Falta um traço, e um traço muda tudo.", "Eles vêm porque eu peço por favor.", "Já devolvi o último. Quase inteiro.")
+idades = {
+"jovem": 3.0,
+"adulto": 5.0,
+"velho": 1.0
+}

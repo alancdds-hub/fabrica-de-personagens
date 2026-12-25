@@ -42,7 +42,10 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "volta a cor original" | apague o alvo de `cores` |
 | "roupa azul" | `cores.roupa`: tinge **todas** as roupas e o calçado juntos e só escurece ou puxa o tom. Roupa escura não clareia; nesse caso, troque a peça |
 | "troca a bota", "outro cabelo", "cabelo comprido" | `pecas.calcado`, `pecas.cabelo`: outro id do mesmo encaixe |
-| "mais gordo", "magrinha", "forte", "barrigudo", "ombros largos" | `formas`: `corpo_peso`, `corpo_musculo`, `corpo_barriga`, `corpo_ombros`... Um passo = 0,3 a 0,5. Os ids e limites de cada base estão em `formas`, no `.tres` dela. Tirar: apague o id. Criança não usa |
+| "mais gordo", "magrinha" | `formas.peso_geral` (−0,6 a 1,0; um passo = 0,3). Move várias formas juntas sem mexer nas outras; para barriga só, `corpo_barriga` |
+| "forte", "barrigudo", "ombros largos" | `formas`: `corpo_musculo`, `corpo_barriga`, `corpo_ombros`... Um passo = 0,3 a 0,5. Os ids e limites de cada base estão em `formas`, no `.tres` dela. Tirar: apague o id. Criança não usa |
+| "mais alto", "mais baixo" | `altura` (1 = como veio; 0,9 a 1,1; um passo = 0,05). Escala o personagem inteiro |
+| "mais velho", "uns 70 anos", "mais novo", "volta ao normal" | `idade`: `"velho"`, `"jovem"`; tirar o campo (ou `"adulto"`) volta ao NPC como foi feito, sem perder nada. O cabelo e a sobrancelha viram grisalho ou branco sozinhos ao montar: a `cores.cabelo` da receita não muda, então voltar ao normal traz a cor de volta. Para "mais velho ainda": some `formas` de rosto e corpo à mão. Criança é outra coisa: não é idade a mudar assim |
 | "nariz maior", "rosto mais fino", "queixo comprido" | `formas`: `rosto_nariz`, `rosto_fino`, `rosto_queixo`, `rosto_mandibula`, `rosto_macas`, `rosto_olhos` (os dois últimos são sutis) |
 | "tira o sapato", "careca" | apague o encaixe de `pecas` |
 | "põe um vestido" | `pecas.vestido`, e apague `cima`, `baixo` e `conjunto` |
@@ -75,8 +78,8 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 
 | Pedido | Situação |
 |---|---|
-| criança, ou filho criança | trava pronta, mas não há corpo nem roupa infantil no catálogo (A16): o filho sai adulto |
-| mais alto, mais velho | não há forma de altura nem de idade (A16) |
+| criança, ou filho criança | trava pronta, mas não há corpo nem roupa infantil no catálogo (A16, parte 2): o filho sai adulto |
+| rugas, cabelo ralo, dentes | só pelas formas e pela cor: a idade velha não desenha ruga (textura, A20) |
 | cicatriz, tatuagem, barba, maquiagem, sujeira | `decalques`, etapa A20 |
 | sorriso, pose | A19 |
 | animação, gesto | `animacoes`, Bloco C |

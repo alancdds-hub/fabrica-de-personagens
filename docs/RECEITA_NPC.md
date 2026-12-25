@@ -18,7 +18,9 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 	"regiao": "",
 	"pecas": { "cabelo": "cabelo_f05", "vestido": "vestido_f01", "calcado": "calcado_f01" },
 	"cores": { "cabelo": "#a03010" },
-	"formas": { "corpo_peso": 0.25, "rosto_fino": 0.4 },
+	"formas": { "corpo_musculo": 0.25, "peso_geral": 0.3, "rosto_fino": 0.4 },
+	"altura": 1.04,
+	"idade": "velho",
 	"decalques": [],
 	"travas": [],
 	"ficha": { "nome": "Ana", "profissao": "padeira", "frase": "Volte amanhã, ainda falta o acabamento." },
@@ -38,16 +40,17 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `cores` | alvo → cor: `pele`, `cabelo`, `olhos`, `sobrancelha`, `roupa`; sem o alvo, fica a cor da textura | sim |
 | `semente` | 0 a 4294967295; é o último sorteio usado | só ao sortear |
 | `catalogo` | versão do catálogo em que a semente vale; sem o campo, 1 (veja **Versões do catálogo**) | só ao sortear |
-| `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`), `cor:` + alvo (`"cor:cabelo"`) `ficha:` + campo (`"ficha:nome"`, `"ficha:profissao"`, `"ficha:frase"`), `item:` + módulo e campo (`"item:equipamento/mao_direita"`) ou `"emblema"` | só ao sortear |
+| `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`), `cor:` + alvo (`"cor:cabelo"`) `ficha:` + campo (`"ficha:nome"`, `"ficha:profissao"`, `"ficha:frase"`), `item:` + módulo e campo (`"item:equipamento/mao_direita"`), `"emblema"`, `forma:` + id (`"forma:corpo_musculo"`, `"forma:peso_geral"`), `"altura"` ou `"idade"` | só ao sortear |
 | `perfil`, `classe` | perfil de sorteio (veja a lista em **Perfis de sorteio**); `classe` só quando o perfil tem mais de uma (`heroi`, `chama`, `mare`); vazio = livre | só ao sortear |
 | `regiao` | `floresta`, `litoral` ou `montanha`; vazio = sem região. Muda as cores do sorteio | só ao sortear |
-| `idade` | vazio ou `adulto` = adulto; `crianca` liga a trava de criança (veja **Criança**). Só aparece no arquivo quando preenchido | sim: só peça infantil |
+| `idade` | vazio ou `adulto` = o NPC como foi feito; `jovem` e `velho` mudam o mesmo NPC (veja **Corpo, peso, altura e idade**); `crianca` liga a trava de criança (veja **Criança**). Só aparece no arquivo quando preenchido | sim |
+| `altura` | 0,5 a 1,5; 1 = a altura do modelo. Escala o personagem inteiro, com os pés no chão. Só aparece no arquivo quando não é 1. Criança ignora | sim |
 | `parentesco` | `{"pais": [ids], "filhos": [ids]}`, pelo `id` dos NPCs (veja **Famílias**). Só aparece quando preenchido | não: é só dado |
 | `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | só os itens conhecidos (veja **Itens na prévia**) |
 | `emblema` | `{"desenho": "lua", "lugar": "peito", "cor_1": "#2c3a6b", "cor_2": "#e8d27a"}` (veja **Emblema**). Só aparece quando preenchido; só `desenho` é obrigatório | sim |
 | `etiquetas` | lista de personalidade e fama: `["vaidosa", "Rainha do Queijo"]` (veja **Etiquetas**). Só aparece quando preenchida | só ao sortear |
 | `sorteados` | o que o sorteio pôs nos módulos e no emblema, para ele poder trocar depois sem tocar no que foi escrito à mão. O plugin cuida; não escreva à mão | não: é só dado |
-| `formas` (−1 a 1; 0 = o corpo de sempre) | peso, músculos, nariz... Os ids, nomes e limites de cada base estão em `formas`, no `bases/*.tres`. A roupa, o cabelo e os itens acompanham. Valor além do limite é preso na hora de montar; id que a base não tem fica guardado e não faz nada; criança não usa | sim |
+| `formas` (−1 a 1; 0 = o corpo de sempre) | músculos, barriga, nariz... e `peso_geral` (o controle de peso, que move várias formas juntas; veja **Corpo, peso, altura e idade**). Os ids, nomes e limites de cada base estão em `formas` e `conjuntos`, no `bases/*.tres`. A roupa, o cabelo, o emblema e os itens acompanham. Valor além do limite é preso na hora de montar; id que a base não tem fica guardado e não faz nada; criança não usa | sim |
 | `decalques`, `animacoes` | guardados; etapas futuras | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
@@ -151,6 +154,7 @@ frases = PackedStringArray("A luz não dorme.")
 | `emblemas` | opções de emblema, com `peso`; `desenho` vazio é ficar sem |
 | `paletas` | cores de `roupa`, `cabelo`, `pele`, `olhos`; sem o alvo, as da base |
 | `sobrenomes`, `profissoes_f`, `profissoes_m`, `frases` | a ficha; vazio usa o banco. Sobrenomes e frases servem aos dois sexos |
+| `formas`, `idades` | corpo e idade do sorteio (só do catálogo 6 em diante): `formas = { "corpo_musculo": [0.3, 0.7], "peso_geral": [-0.1, 0.6], "altura": [0.98, 1.06] }` (faixa de cada forma; o que falta usa a da base) e `idades = { "jovem": 1.0, "adulto": 4.0, "velho": 0.5 }` (pesos; o que falta usa o de cada idade). Veja **Corpo, peso, altura e idade** |
 
 - **Silhueta:** um perfil se reconhece de longe pelo item na mão, pelo que tem nas costas e pela cabeça, mais do que pela roupa. Dê a ele uma marca que saia sempre. Confira com `godot --path . --script testes/foto_silhuetas.gd -- <saida.png> f todos`, que mostra todos lado a lado, em cor e em preto, e lista os que mais se parecem.
 - **Mudar um perfil já usado:** acrescentar traje ou item muda o que as sementes antigas dão. Para não mudar, ponha `"desde_catalogo": N` no que entra e `"ate_catalogo": N - 1` no que sai, com N maior que a versão de hoje em `catalogos/versoes.json`.
@@ -170,6 +174,40 @@ Cruzar duas receitas: o filho herda a aparência dos pais (`nucleo/familia.gd`, 
 - **Módulos:** o filho usa os módulos que os pais usam, vazios. Qualquer módulo que tenha um campo `familia` de texto recebe ali "Filho de Ana e Beto" (ou "Filha"), sem caso especial: o **Vida** de exemplo tem esse campo.
 - **Lote de filhos:** `Lote.new().gerar({"quantidade": 8, "semente": 3, "pais": [mae, pai]})`, com as mesmas opções do lote (sexo, perfil, região, travas do modelo). Sem repetidos no mesmo lote.
 - **Na aba Família:** escolha os dois pais (**NPC da tela**, um **favorito** ou **Arquivo...**), ajuste quantidade, sexo, perfil, região e semente, aperte **Gerar filhos**, clique nas miniaturas para marcar e use **Salvar marcados**; duplo clique abre o filho na aba NPC.
+
+## Corpo, peso, altura e idade
+
+Aba **Corpo** (`painel/corpo_painel.gd`), ao lado de Aparência. Todo número vai para a receita; desfazer é o Ctrl+Z do editor (arrastar um slider vale um passo só).
+
+- **Sliders:** um por forma da base, em grupos (Corpo e Rosto), com cadeado (trava só aquela forma no sorteio), nome, número que se digita, botão `0` e o texto das duas pontas. **Voltar tudo ao zero** zera formas, peso e altura (a idade fica). A roda do mouse rola a aba e não mexe nos sliders.
+- **Peso:** `formas.peso_geral` (−0,6 magro a 1,0 gordo) é um *conjunto*: no `bases/*.tres`, `conjuntos` diz quanto de cada forma fina ele soma (`corpo_peso`, barriga, braços, coxas, quadril, cintura e rosto). Os sliders finos nunca são reescritos: o peso soma por cima, e o resultado é preso nos limites de cada forma. Dá para ter "gordo" e ainda ajustar a barriga à mão.
+- **Altura:** `altura` escala o personagem inteiro (padrão da base: 0,9 a 1,1). Os pés ficam no chão, o salto cresce junto, o emblema e os itens acompanham. Não é uma forma.
+- **Idade:** `jovem`, `adulto` (o NPC como foi feito, sem nada somado) e `velho`. Jovem é adulto jovem, de corpo de adulto; **criança é outra coisa** (veja **Criança**). A idade **não reescreve nada**: cada vez que o NPC é montado, o que ela muda é somado por cima (formas, altura, cor do cabelo, da sobrancelha, da pele e da roupa). Por isso trocar a idade e voltar a Adulto deixa a receita idêntica, e a pessoa continua reconhecível. Velho: cabelo grisalho ou branco (a escolha é fixa para cada NPC), rosto mais caído, corpo mais murcho, um pouco mais baixo, roupa e pele mais sóbrias.
+- **O que cada idade muda é dado**, não código. Arquivo `*.idades.json` em `res://idades` (pasta nos ajustes do projeto, `fabrica_personagens/pastas/idades`); o `id` repetido troca o do plugin (`addons/fabrica_personagens/idades/basicas.idades.json`):
+
+```json
+{
+	"formato": "fabrica_idades",
+	"idades": [
+		{ "id": "velho", "nome": "Velho", "nome_f": "Velha", "ordem": 3, "peso": 1.6,
+			"dica": "texto da aba",
+			"formas": { "corpo_musculo": -0.3, "rosto_fino": 0.3 },
+			"formas_f": { "corpo_busto": -0.2 },
+			"altura": 0.97,
+			"gera": { "jovem": 0.25, "adulto": 0.75 },
+			"cabelo": [ { "para": "#b2aeac", "mistura": 0.72, "peso": 3 }, { "para": "#ece9e7", "mistura": 0.94, "peso": 2 } ],
+			"sobrancelha": { "mistura": 0.9 },
+			"pele": { "saturacao": 0.85, "valor": 0.96 },
+			"roupa": { "saturacao": 0.55, "valor": 0.88, "sem_cor": "#d8d2c6" } }
+	]
+}
+```
+
+  `formas` (e `formas_f`/`formas_m`, só de um sexo) são somadas às da receita; `peso` é a chance no sorteio quando o perfil não diz outra coisa; `gera` diz que idades um filho dessa idade pode ter; `cabelo` mistura a cor para um cinza ou branco (`mistura` de 0 a 1; várias opções = sorteio por NPC); `roupa.sem_cor` é a cor de uma roupa sem cor na receita. Cada mudança de forma tem de ficar em até 0,35 (o teste confere).
+- **Sorteio e lote:** a partir do **catálogo 6**, o sorteio também varia formas, peso, altura e idade, com moderação e conforme o perfil (`formas`, com faixas de cada forma, e `idades`, com pesos, no `.tres` do perfil; sem eles valem `sorteio_do_corpo` e `altura` da base). O guerreiro é mais forte, o mago mais magro, o nobre mais cheio e quase nunca jovem, o líder da Chama e da Maré quase sempre velho. Catálogos de 1 a 5 saem exatamente como antes (conferido por impressão digital, com 8000 sorteios e 120 famílias). Cada campo tem o próprio número: travar um (`forma:...`, `altura`, `idade`) não muda os outros. O lote aceita `"idade": "jovem"|"adulto"|"velho"` no pedido (e trava a idade).
+- **Famílias:** o filho herda as formas (como na A13); a idade sai do que os pais podem gerar e nunca é mais velha que o mais novo dos pais (pais podem ser mais velhos que os filhos); a altura fica entre a dos pais, com variação de 2%.
+- **Emblema:** acompanha o corpo: o centro do desenho se desloca pelas mesmas formas da roupa.
+- **Custo:** cada valor novo de forma custa ~45 ms para montar (repetido, ~19 ms). Ao arrastar, a aba monta no máximo umas 12 vezes por segundo e monta o valor final ao soltar; mudar a altura é só trocar a escala (sem remontar).
 
 ## Criança
 

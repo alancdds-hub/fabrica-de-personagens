@@ -48,3 +48,12 @@ paletas = {
 profissoes_f = PackedStringArray("dama da corte", "baronesa", "condessa", "viscondessa", "herdeira", "conselheira", "diplomata", "mecenas", "senhora de terras", "embaixadora")
 profissoes_m = PackedStringArray("cavalheiro da corte", "barão", "conde", "visconde", "herdeiro", "conselheiro", "diplomata", "mecenas", "senhor de terras", "embaixador")
 frases = PackedStringArray("Creio que já fomos apresentados... ou não?", "O baile de ontem foi um tédio magnífico.", "Minha família não esquece favores.", "Diga ao cocheiro que espere.", "Esta cidade precisa de bons modos.", "Ouvi um boato delicioso.", "O chá esfria enquanto discutimos política.", "Tenho um assunto delicado para tratar.", "Herdei o nome e também as dívidas.", "Elegância é chegar na hora certa para ser visto.")
+formas = {
+"peso_geral": [-0.1, 0.6],
+"corpo_barriga": [0.0, 0.4]
+}
+idades = {
+"jovem": 2.0,
+"adulto": 5.0,
+"velho": 3.5
+}

@@ -64,3 +64,12 @@ sobrenomes = PackedStringArray("", "Mercúrio", "Meia-Dose", "Enxofre", "do Alam
 profissoes_f = PackedStringArray("alquimista", "boticária", "destiladora", "perfumista", "fabricante de tintas", "provadora de poções", "vidreira de laboratório", "pesquisadora de sais")
 profissoes_m = PackedStringArray("alquimista", "boticário", "destilador", "perfumista", "fabricante de tintas", "provador de poções", "vidreiro de laboratório", "pesquisador de sais")
 frases = PackedStringArray("Uma gota cura, duas dão soluço.", "Verde é bom sinal. Verde-claro, não.", "Quase ouro. Era para ser sopa.", "Agite antes. Nunca durante.", "Minhas sobrancelhas voltam a crescer.", "O rótulo caiu, mas eu lembro. Acho.", "Ciência é errar com anotações.", "Não cheire de perto.", "Troco poção por frasco vazio.", "Isso borbulha porque está feliz.", "Amanhã eu acerto a dose.")
+formas = {
+"peso_geral": [-0.3, 0.2],
+"corpo_musculo": [-0.4, 0.0]
+}
+idades = {
+"jovem": 0.8,
+"adulto": 4.0,
+"velho": 4.0
+}

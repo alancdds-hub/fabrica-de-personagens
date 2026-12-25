@@ -154,6 +154,13 @@
 			"novas": {},
 			"removidas": {},
 			"nota": "Sem peça nova: a partir daqui os perfis antigos também sorteiam itens."
+		},
+		{
+			"numero": 6,
+			"data": "2026-12-25",
+			"novas": {},
+			"removidas": {},
+			"nota": "Sem peça nova: a partir daqui o sorteio também varia formas de corpo e rosto, peso, altura e idade (jovem, adulto, velho)."
 		}
 	],
 	"pecas": {

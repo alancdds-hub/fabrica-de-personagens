@@ -6,7 +6,8 @@ extends RefCounted
 ## na base (PerfilDeBase.lugares_de_emblema).
 ##
 ## O emblema é um remendo de malha encostado na roupa, com os ossos e pesos dela: dobra e anda junto, e a peça
-## guardada não muda. É feito depois das formas de corpo, então acompanha a roupa que cresceu.
+## guardada não muda. É feito depois das formas de corpo, então acompanha a roupa que cresceu, e o lugar dele anda
+## com o corpo (peito mais alto com mais busto, mais fundo com mais peso).
 
 const Configuracao := preload("configuracao.gd")
 const PerfilDeBase := preload("perfil_de_base.gd")
@@ -82,7 +83,10 @@ static func lugar_de(emblema: Dictionary, base: PerfilDeBase) -> String:
 
 
 ## Põe o emblema da receita sobre a roupa. "roupas" são as malhas onde ele pode ficar. Devolve por que não deu, ou "".
-func aplicar(receita: ReceitaNpc, base: PerfilDeBase, roupas: Array[MeshInstance3D], personagem: Node3D) -> String:
+## "mover" diz quanto anda um lugar do corpo por causa das formas (o peito de quem engordou ou ganhou busto): o
+## emblema fica no mesmo lugar do corpo, e não no mesmo ponto do espaço.
+func aplicar(receita: ReceitaNpc, base: PerfilDeBase, roupas: Array[MeshInstance3D], personagem: Node3D,
+		mover: Callable = Callable()) -> String:
 	if receita.emblema.is_empty():
 		return ""
 	if achar(str(receita.emblema.get("desenho", ""))).is_empty():
@@ -90,10 +94,14 @@ func aplicar(receita: ReceitaNpc, base: PerfilDeBase, roupas: Array[MeshInstance
 	var lugar := lugar_de(receita.emblema, base)
 	if not base.lugares_de_emblema.has(lugar):
 		return "emblema: não conheço o lugar \"%s\"; use %s" % [lugar, ", ".join(PackedStringArray(base.lugares_de_emblema.keys()))]
+	var onde: Dictionary = base.lugares_de_emblema[lugar]
+	if mover.is_valid():
+		onde = onde.duplicate()
+		onde["centro"] = (onde["centro"] as Vector3) + (mover.call(onde["centro"]) as Vector3)
 	var da_frente: MeshInstance3D = null
 	var mais_perto := INF
 	for roupa: MeshInstance3D in roupas:
-		var perto := _distancia(_remendo(roupa.mesh, base, lugar))
+		var perto := _distancia(_remendo(roupa.mesh, base, lugar, onde))
 		if perto < mais_perto:
 			mais_perto = perto
 			da_frente = roupa
@@ -101,7 +109,7 @@ func aplicar(receita: ReceitaNpc, base: PerfilDeBase, roupas: Array[MeshInstance
 		return "emblema: não há roupa neste lugar (%s)" % base.lugares_de_emblema[lugar].get("nome", lugar)
 	var no := MeshInstance3D.new()
 	no.name = NOME_DO_NO
-	no.mesh = _remendo(da_frente.mesh, base, lugar)
+	no.mesh = _remendo(da_frente.mesh, base, lugar, onde)
 	no.skin = da_frente.skin
 	da_frente.get_parent().add_child(no)
 	no.owner = personagem
@@ -157,12 +165,12 @@ static func _distancia(remendo: ArrayMesh) -> float:
 	return remendo.get_meta(&"distancia") if remendo != null else INF
 
 
-func _remendo(roupa: Mesh, base: PerfilDeBase, lugar: String) -> ArrayMesh:
-	var chave := [roupa, base.id, lugar]
+func _remendo(roupa: Mesh, base: PerfilDeBase, lugar: String, onde: Dictionary) -> ArrayMesh:
+	var chave := [roupa, base.id, lugar, onde["centro"]]
 	if not _remendos.has(chave):
 		if _remendos.size() >= GUARDADOS:
 			_remendos.clear()
-		_remendos[chave] = _cortar(roupa, base.lugares_de_emblema[lugar])
+		_remendos[chave] = _cortar(roupa, onde)
 	return _remendos[chave]
 
 

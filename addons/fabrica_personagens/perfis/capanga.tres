@@ -48,3 +48,13 @@ sobrenomes = PackedStringArray("", "Punho", "Quebra-Porta", "Paredão", "Queixo-
 profissoes_f = PackedStringArray("capanga", "segurança de taverna", "cobradora de rua", "guarda-costas", "lutadora de porão", "porteira", "carregadora do cais", "braço direito do chefe")
 profissoes_m = PackedStringArray("capanga", "segurança de taverna", "cobrador de rua", "guarda-costas", "lutador de porão", "porteiro", "carregador do cais", "braço direito do chefe")
 frases = PackedStringArray("O chefe quer falar com você.", "Não gosto de repetir.", "Bonita vitrine. Seria uma pena.", "Entra quem tem nome na lista.", "Eu não penso, eu convenço.", "Minha mãe acha que trabalho com mudanças.", "Vai por bem ou vai no ombro?", "Já fui guarda. Pagavam menos.", "Segura aqui. Isso. Agora corre.", "Só levanto o porrete se precisar. Sempre precisa.", "Gosto de gatos. Conta isso para alguém e já sabe.")
+formas = {
+"corpo_musculo": [0.2, 0.6],
+"corpo_ombros": [0.1, 0.5],
+"peso_geral": [0.0, 0.5]
+}
+idades = {
+"jovem": 3.0,
+"adulto": 6.0,
+"velho": 0.5
+}

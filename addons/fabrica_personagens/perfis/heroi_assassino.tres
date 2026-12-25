@@ -57,3 +57,12 @@ sobrenomes = PackedStringArray("", "Sem-Rosto", "Passo-Leve", "da Névoa", "Nava
 profissoes_f = PackedStringArray("assassina de aluguel", "espiã", "sombra da corte", "cobradora silenciosa", "mensageira noturna", "lâmina da guilda", "caçadora de nomes", "especialista em venenos")
 profissoes_m = PackedStringArray("assassino de aluguel", "espião", "sombra da corte", "cobrador silencioso", "mensageiro noturno", "lâmina da guilda", "caçador de nomes", "especialista em venenos")
 frases = PackedStringArray("Você não me viu.", "Janela aberta é convite.", "Nunca me pergunte o segundo nome.", "Trabalho limpo não vira história.", "Gosto de telhados. Têm boa vista.", "Metade agora, metade quando ninguém notar.", "Eu já estava aqui quando você entrou.", "Não é pessoal. Nunca é.", "O silêncio cobra caro.", "Confira as sombras duas vezes.", "Seu chá estava bom. Só o chá.")
+formas = {
+"corpo_musculo": [0.0, 0.4],
+"peso_geral": [-0.4, 0.0]
+}
+idades = {
+"jovem": 4.0,
+"adulto": 5.0,
+"velho": 0.4
+}

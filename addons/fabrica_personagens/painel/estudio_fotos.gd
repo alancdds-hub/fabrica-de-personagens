@@ -47,7 +47,7 @@ func _foto_de_corpo(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i,
 	var topo := ALTURA_MINIMA
 	var salto := float(personagem.get_meta(&"salto_mm", 0.0)) / 1000.0
 	for no: Node in personagem.find_children("*", "MeshInstance3D", true, false):
-		topo = maxf(topo, no.get_aabb().end.y + salto)
+		topo = maxf(topo, (no.get_aabb().end.y + salto) * personagem.scale.y)
 	# Mira um pouco abaixo do meio: sobra lugar para a legenda embaixo dos pés.
 	_alvo = Vector3(0.0, topo * 0.48, 0.0)
 	_distancia = topo * 0.57 / tan(deg_to_rad(_camera.fov * 0.5))

@@ -10,6 +10,9 @@ const TravaCrianca := preload("trava_crianca.gd")
 const ValoresModulos := preload("valores_modulos.gd")
 
 const TRAVA_DO_EMBLEMA := "emblema"
+## Travas que o sorteio respeita: a idade e a altura (as formas usam "forma:" + id).
+const TRAVA_DA_IDADE := "idade"
+const TRAVA_DA_ALTURA := "altura"
 const VERSAO := 1
 const EXTENSAO := "npc.json"
 ## Só vão para o arquivo quando preenchidos, para receita antiga continuar igual.
@@ -17,6 +20,9 @@ const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "et
 const ETIQUETA_MAXIMA := 60
 const ETIQUETAS_MAXIMO := 20
 const TIPOS: Array[String] = ["personagem", "monstro"]
+## Limites que a receita aceita para a altura; cada base tem os seus (PerfilDeBase.altura).
+const ALTURA_MINIMA := 0.5
+const ALTURA_MAXIMA := 1.5
 
 ## Quem é este NPC, para sempre: editar, sortear de novo ou renomear o arquivo não muda. Vazio até a
 ## receita ser salva pela primeira vez. É por ele que o jogo liga o NPC ao estado (nucleo/estado_npc.gd).
@@ -33,9 +39,13 @@ var catalogo: int = 1
 var perfil: String = ""
 var classe: String = ""
 var regiao: String = ""
-## "" ou "adulto" = adulto; "crianca" liga a trava de criança (nucleo/trava_crianca.gd). Fora do arquivo
-## enquanto vazio, para receita antiga continuar igual.
+## "" ou "adulto" = adulto; "jovem" e "velho" mudam formas, cabelo e roupa só na hora de montar (nucleo/idades.gd);
+## "crianca" liga a trava de criança (nucleo/trava_crianca.gd). Fora do arquivo enquanto vazio, para receita antiga
+## continuar igual.
 var idade: String = ""
+## Quanto o personagem inteiro é escalado: 1 = como veio do modelo, 1.05 = 5% mais alto. Fora do arquivo enquanto 1.
+## Não é forma (não mexe na malha): é a escala do personagem, com o pé no chão. Criança não usa.
+var altura: float = 1.0
 ## Quem são os pais e os filhos, pelo id fixo dos NPCs: {"pais": [ids], "filhos": [ids]}. Só dado
 ## (nucleo/familia.gd e nucleo/parentesco.gd). Fora do arquivo enquanto vazio.
 var parentesco: Dictionary = {}
@@ -89,6 +99,7 @@ func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
 	if not formas.is_empty():
 		avisos_da_trava.append("Criança: tirei as formas, que são de adulto")
 		formas.clear()
+	altura = 1.0
 	if not etiquetas.is_empty():
 		avisos_da_trava.append("Criança: tirei as etiquetas (%s)" % ", ".join(etiquetas))
 		etiquetas.clear()
@@ -166,6 +177,11 @@ static func trava_de_item(campo: String) -> String:
 	return campo if campo == TRAVA_DO_EMBLEMA else "item:" + campo
 
 
+## Nome da trava de uma forma, de um conjunto (peso_geral): "forma:corpo_peso".
+static func trava_de_forma(id: String) -> String:
+	return "forma:" + id
+
+
 func travado(chave: String) -> bool:
 	return travas.has(chave)
 
@@ -229,6 +245,8 @@ func para_dicionario() -> Dictionary:
 	})
 	if not idade.is_empty():
 		d["idade"] = idade
+	if altura != 1.0:
+		d["altura"] = altura
 	if not parentesco.is_empty():
 		d["parentesco"] = parentesco.duplicate(true)
 	if not modulos.is_empty():
@@ -300,6 +318,11 @@ func _ler(d: Dictionary) -> void:
 			formas[str(nome)] = clampf(lidas_formas[nome], -1.0, 1.0)
 		else:
 			avisos.append("formas.%s: esperava número de -1 a 1" % nome)
+	var valor_altura: Variant = d.get("altura", 1.0)
+	if valor_altura is int or valor_altura is float:
+		altura = clampf(valor_altura, ALTURA_MINIMA, ALTURA_MAXIMA)
+	else:
+		avisos.append("altura: esperava um número perto de 1")
 	var lida_ficha: Dictionary = _pegar(d, "ficha", TYPE_DICTIONARY, {})
 	for campo: Variant in lida_ficha:
 		ficha[str(campo)] = str(lida_ficha[campo])
@@ -323,7 +346,7 @@ func _ler(d: Dictionary) -> void:
 	var conhecidos := para_dicionario()
 	for campo: Variant in d:
 		var vazio_conhecido: bool = campo in CAMPOS_QUE_SOMEM and (d[campo] == null or (d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty())
-		if not conhecidos.has(campo) and campo not in ["id", "idade"] and not vazio_conhecido:
+		if not conhecidos.has(campo) and campo not in ["id", "idade", "altura"] and not vazio_conhecido:
 			desconhecidos[campo] = d[campo]
 
 

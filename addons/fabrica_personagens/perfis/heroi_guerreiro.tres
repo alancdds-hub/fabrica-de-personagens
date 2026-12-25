@@ -70,3 +70,13 @@ paletas = {
 profissoes_f = PackedStringArray("espadachim", "mercenária", "lanceira", "cavaleira", "campeã de arena", "escudeira", "caçadora de recompensas", "veterana de guerra")
 profissoes_m = PackedStringArray("espadachim", "mercenário", "lanceiro", "cavaleiro", "campeão de arena", "escudeiro", "caçador de recompensas", "veterano de guerra")
 frases = PackedStringArray("Aço afiado e cabeça fria.", "Toda cicatriz conta uma história.", "Pago a primeira rodada se você aguentar o treino.", "Não procuro briga, mas ela me acha.", "Quem recua a tempo luta outro dia.", "Meu escudo já viu coisa pior.", "Aponte o problema que eu resolvo.", "Honra não enche barriga, contrato sim.", "Luto melhor depois do café.", "Ninguém fica para trás.")
+formas = {
+"corpo_musculo": [0.2, 0.6],
+"corpo_ombros": [0.1, 0.5],
+"peso_geral": [-0.1, 0.3]
+}
+idades = {
+"jovem": 4.0,
+"adulto": 5.0,
+"velho": 0.6
+}

@@ -23,9 +23,13 @@ const Regiao := preload("regiao.gd")
 const Ficha := preload("ficha.gd")
 const Etiquetas := preload("etiquetas.gd")
 const Configuracao := preload("configuracao.gd")
+const Idades := preload("idades.gd")
 
 ## O JSON não guarda inteiros maiores que 2^53; 32 bits sobram.
 const SEMENTE_MAXIMA := 4294967295
+## A partir desta versão do catálogo o sorteio também varia formas de corpo e rosto, peso, altura e idade. Receita
+## de versão anterior sorteia como antes: semente antiga dá o mesmo NPC.
+const CORPO_DESDE_CATALOGO := 6
 
 
 ## Devolve uma receita nova; a recebida não muda. O perfil de sorteio e a região só dizem o que pode
@@ -33,8 +37,11 @@ const SEMENTE_MAXIMA := 4294967295
 ## Receita de criança (idade "crianca"): sem perfil de sorteio, sem formas, e só peças que o catálogo
 ## marca como infantis (nucleo/trava_crianca.gd). Sem peça infantil, ela fica sem roupa; nunca veste a de
 ## adulto.
+## Com o catálogo na versão 6 ou mais, e não sendo criança, sorteia também as formas, a altura e a idade (`com_corpo`
+## desligado deixa isso para quem chama: as famílias herdam dos pais). Cada forma tem o seu número, então travar uma
+## não muda as outras nem as peças.
 static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
-		perfil_npc: PerfilDeSorteio = null, regiao: Regiao = null) -> ReceitaNpc:
+		perfil_npc: PerfilDeSorteio = null, regiao: Regiao = null, com_corpo: bool = true) -> ReceitaNpc:
 	var perfil := catalogo.perfil
 	var nova: ReceitaNpc = ReceitaNpc.de_dicionario(receita.para_dicionario())
 	nova.avisos = receita.avisos.duplicate()
@@ -49,6 +56,8 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 	_sortear_pecas(nova, rng, catalogo, perfil_npc, infantil, pesos)
 	_sortear_cores(nova, rng, perfil, perfil_npc, regiao, pesos)
 	_sortear_itens(nova, perfil_npc, catalogo, pesos)
+	if com_corpo and not infantil and nova.catalogo >= CORPO_DESDE_CATALOGO:
+		_sortear_corpo(nova, perfil, perfil_npc)
 	var fichas_travadas := PackedStringArray()
 	for campo: String in Ficha.CAMPOS:
 		if nova.travado(ReceitaNpc.trava_de_ficha(campo)):
@@ -244,6 +253,50 @@ static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: Pe
 			r.cores["sobrancelha"] = r.cores["cabelo"]
 		else:
 			r.cores.erase("sobrancelha")
+
+
+## Formas, peso, altura e idade, cada um com o seu número e dentro da faixa do perfil (ou da base). Só troca o que não
+## está travado ("forma:<id>", "altura", "idade"); as formas que a base não conhece ficam como estão.
+static func _sortear_corpo(r: ReceitaNpc, perfil: PerfilDeBase, perfil_npc: PerfilDeSorteio) -> void:
+	var controles: Array[String] = []
+	controles.assign(perfil.formas.keys() + perfil.conjuntos.keys())
+	for id: String in controles:
+		if not r.travado(ReceitaNpc.trava_de_forma(id)):
+			r.formas.erase(id)
+	for id: String in controles:
+		var faixa := faixa_do_corpo(id, perfil, perfil_npc)
+		if faixa.is_empty() or r.travado(ReceitaNpc.trava_de_forma(id)):
+			continue
+		var limites := perfil.limites_do_conjunto(id) if perfil.conjuntos.has(id) else perfil.limites_da_forma(id)
+		var valor := snappedf(clampf(_na_faixa(r.semente, "forma:" + id, faixa), limites.x, limites.y), 0.01)
+		if absf(valor) >= 0.01:
+			r.formas[id] = valor
+	if not r.travado(ReceitaNpc.TRAVA_DA_ALTURA):
+		var faixa := faixa_do_corpo("altura", perfil, perfil_npc)
+		var limites := perfil.limites_da_altura()
+		r.altura = 1.0 if faixa.is_empty() else snappedf(clampf(_na_faixa(r.semente, "altura", faixa), limites.x, limites.y), 0.01)
+	if not r.travado(ReceitaNpc.TRAVA_DA_IDADE):
+		var pesos := Idades.do_projeto().pesos_do_sorteio(perfil_npc) as Dictionary
+		var ids := pesos.keys()
+		if not ids.is_empty() and pesos.values().any(func(peso: float) -> bool: return peso > 0.0):
+			var escolhida: String = ids[Pesos.pela_fracao(_numero_do_campo(r.semente, "idade"), pesos.values())]
+			r.idade = "" if escolhida == Idades.ADULTO else escolhida
+
+
+## A faixa [menor, maior] em que o sorteio varia um controle: a do perfil de sorteio, senão a da base; vazia se não há.
+static func faixa_do_corpo(id: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSorteio) -> Array:
+	var faixa: Variant = perfil_npc.formas.get(id) if perfil_npc != null else null
+	if not (faixa is Array and faixa.size() == 2):
+		faixa = perfil.sorteio_do_corpo.get(id)
+	if faixa is Array and faixa.size() == 2 and (faixa[0] is int or faixa[0] is float) and (faixa[1] is int or faixa[1] is float):
+		return [minf(float(faixa[0]), float(faixa[1])), maxf(float(faixa[0]), float(faixa[1]))]
+	return []
+
+
+## Um número da faixa, com a maior chance perto do meio (a média de dois sorteios): ninguém sai só com os extremos.
+static func _na_faixa(semente: int, campo: String, faixa: Array) -> float:
+	var u := (_numero_do_campo(semente, campo + ":a") + _numero_do_campo(semente, campo + ":b")) / 8589934592.0
+	return lerpf(faixa[0], faixa[1], u)
 
 
 ## Itens e emblema que o perfil pede. Tira primeiro o que um sorteio anterior pôs, para o herói que virou camponês

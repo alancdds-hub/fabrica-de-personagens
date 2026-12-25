@@ -84,3 +84,12 @@ paletas = {
 profissoes_f = PackedStringArray("aprendiz de magia", "alquimista", "feiticeira", "astróloga", "escriba de runas", "ilusionista", "bibliotecária arcana", "encantadora de objetos", "vidente")
 profissoes_m = PackedStringArray("aprendiz de magia", "alquimista", "feiticeiro", "astrólogo", "escriba de runas", "ilusionista", "bibliotecário arcano", "encantador de objetos", "vidente")
 frases = PackedStringArray("Não toque no frasco azul.", "Foi só uma pequena explosão.", "As estrelas andam inquietas ultimamente.", "Li isso num livro que não devia abrir.", "Magia é paciência com faíscas.", "Perdi minha pena... está atrás da orelha, não é?", "Teoricamente, vai funcionar.", "Toda palavra antiga tem um preço.", "Meu mestre dizia para anotar tudo.", "Se a vela ficar verde, corra.")
+formas = {
+"corpo_musculo": [-0.4, 0.1],
+"peso_geral": [-0.3, 0.2]
+}
+idades = {
+"jovem": 2.0,
+"adulto": 4.0,
+"velho": 3.5
+}

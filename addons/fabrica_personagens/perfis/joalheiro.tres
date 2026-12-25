@@ -53,3 +53,11 @@ sobrenomes = PackedStringArray("", "Topázio", "Ourives", "Quilate", "da Pérola
 profissoes_f = PackedStringArray("joalheira", "ourives", "lapidária", "avaliadora de pedras", "gravadora de alianças", "cravadora", "vendedora de pérolas", "restauradora de coroas")
 profissoes_m = PackedStringArray("joalheiro", "ourives", "lapidário", "avaliador de pedras", "gravador de alianças", "cravador", "vendedor de pérolas", "restaurador de coroas")
 frases = PackedStringArray("Vidro. Bonito, mas vidro.", "Toda pedra guarda uma mentira.", "Aliança se aperta, casamento é que são elas.", "Segure contra a luz. Viu?", "Diamante não perdoa mão trêmula.", "Esta aqui já foi de uma rainha. Ou de duas.", "Não toque. Olhe com os olhos.", "Meio quilate separa o bom do inesquecível.", "Compro ouro, não compro história.", "O fecho está gasto; o amor, não sei.", "Brilho qualquer um tem. Fogo é outra coisa.")
+formas = {
+"peso_geral": [0.0, 0.4]
+}
+idades = {
+"jovem": 0.8,
+"adulto": 5.0,
+"velho": 3.0
+}

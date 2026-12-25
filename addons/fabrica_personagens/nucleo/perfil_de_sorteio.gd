@@ -27,6 +27,12 @@ extends Resource
 ## Emblema na roupa: {"desenho": "chama", "lugar": "peito", "peso": 3.0}, com "cor_1" e "cor_2" se não forem as do
 ## desenho; {"desenho": "", "peso": 1.0} é ficar sem. Também aceita "desde_catalogo" e "ate_catalogo".
 @export var emblemas: Array[Dictionary] = []
+## Quanto o sorteio varia o corpo deste perfil: id da forma, do conjunto (peso_geral) ou "altura" -> [menor, maior]. O
+## que não está aqui usa a faixa da base (sorteio_do_corpo). Só vale para catálogo 6 em diante.
+@export var formas: Dictionary = {}
+## Que idades este tipo de NPC costuma ter: id da idade -> peso (jovem, adulto, velho). Vazio = o peso padrão de cada
+## idade (idades/*.idades.json); o que está aqui troca o padrão só desta idade. Só vale para catálogo 6 em diante.
+@export var idades: Dictionary = {}
 ## alvo -> cores, em PackedColorArray ou em textos: ["#8fa6cc", "#ffffff"]. Alvo fora daqui usa a paleta da base.
 @export var paletas: Dictionary = {}
 ## Sobrenomes e apelidos que vêm depois do nome do banco. Sem marca de gênero: servem para os dois sexos. Um texto

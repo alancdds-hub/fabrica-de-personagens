@@ -4,9 +4,9 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada; a A15 (script) e a A18 terminaram
+- **Fazendo agora:** A16, parte 2 (criança). A parte 1 (sliders, peso, altura e idades) está pronta e enviada
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba é em T, então item de mão aparece de braços abertos até a A19 (a folha de silhuetas usa uma pose própria, em `testes/foto_silhuetas.gd`)
-- **Próxima:** A16
+- **Próxima:** A19
 
 ## Ordem
 
@@ -16,7 +16,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [x] **A18.0** roupas que faltam e perfis novos (Opus alto)
 - [x] **A15** formas de corpo e rosto (a escultura do Alan é opcional; seguir com as do script)
 - [x] **A18** copiar formas para as roupas
-- [ ] **A16** sliders, peso e idades (Sonnet alto)
+- [ ] **A16** sliders, peso e idades (Sonnet alto): parte 1 feita; falta a parte 2, criança
 - [ ] **A19** expressões, piscar, olhar, retratos (Sonnet alto)
 - [ ] **A20** decalques e camadas (Opus alto)
 - [ ] **A21** encaixe de roupa (Opus alto)
@@ -65,3 +65,4 @@ Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosq
 | A13 | 24/12/2026 | Núcleo das famílias (filho herda pele, cabelo, olhos, sobrancelha, penteado e formas; roupa e ficha novas), parentesco por id, campo `familia` do módulo Vida, aba Família e trava de criança em todos os caminhos (opção Criança desligada até haver peça `infantil`). Sem janela: 7994 verificações, 0 falhas; 1660 NPCs antigos idênticos. Editor com janela (cópia isolada): 21 conferências, 0 falhas. Folha de pais e filhos: `fotos_npcs/familia_1_20261224_224326.png` e `familia_2_...` (fora do git). Para a A18.0 e a A16: peça infantil se marca com `"infantil": true` no `catalogo.json`; receita de criança usa `idade: "crianca"` (`nucleo/trava_crianca.gd`). Fila em espera a pedido do dono |
 | A18.0 | 25/12/2026 | Parte 1: 24 peças por script, pontos de encaixe, itens e emblema. Parte 2: 16 perfis novos, itens e emblema no sorteio com trava por campo, etiquetas, perfis do projeto em `res://perfis`. Sem janela: 11781 verificações, 0 falhas; catálogos 1 a 4 idênticos. Editor real (cópia isolada): 24 conferências, 0 falhas. Folhas: `fotos_npcs/a18_0_combate_f.png`, `a18_0_combate_m.png`, `a18_0_perfis_f.png`, `a18_0_perfis_m.png` (fora do git). Para a A19: `receita.etiquetas` (`nucleo/etiquetas.gd`) já guarda personalidade e fama para a postura. Para a A16: item de criança se marca com `"infantil": true` |
 | A15 e A18 | 25/12/2026 | Formas de corpo e rosto por script, copiadas para as 104 peças sem mexer nos `.vrm` (`pecas/_formas/`, fora do git). Sem janela: 14352 verificações, 0 falhas; em zero, 52 de 52 fotos idênticas ao código anterior. O teste novo achou e corrigiu um defeito: ao piscar, o rosto com formas voltava ao original. Folhas: `fotos_npcs/a18_formas_*.png` e `a18_trajes_*.png` (fora do git). Para a A16: a lista do slider é `perfil.formas` (nome, grupo, mínimo, máximo, textos das pontas); gravar em `receita.formas[id]` e montar de novo (`montador.muda` já percebe). Cada valor novo custa ~45 ms: remontar ao soltar, ou no máximo umas 10 vezes por segundo. Criança não recebe forma (`Formas.valores_de`); jovem e velho podem misturar as que existem. Altura não é forma |
+| A16 parte 1 | 25/12/2026 | Aba **Corpo** (sliders com nome, pontas, número, zero, cadeado e Ctrl+Z; arrastar vale um passo e a montagem espera 80 ms entre valores), **peso** como conjunto `peso_geral` (soma sobre as formas finas, sem reescrevê-las), **altura** (`receita.altura`, escala do personagem, pés no chão), **idades** jovem/adulto/velho em dado (`idades/*.idades.json`, `nucleo/idades.gd`, somadas só ao montar; voltar a Adulto é idêntico). Sorteio, lote e famílias variam corpo, altura e idade com moderação por perfil, só do catálogo 6 em diante (sementes de 1 a 5 e famílias antigas conferidas por impressão digital: idênticas). Emblema segue o corpo. Sem janela: suíte inteira 27572 verificações, 0 falhas (só o corpo, 13218). Editor real (cópia isolada): Ctrl+Z real, arrasto de 40 valores com mediana de 10 ms por quadro (peso 75 ms, pico 97 ms), 0 falhas. Folhas da mesma pessoa jovem, adulta e velha: `fotos_npcs/a16_idades_f_1.png` e `a16_idades_m_1.png` (fora do git): a idade se lê pelo cabelo; o resto é discreto, de propósito. **Para a parte 2 (criança):** a receita é `idade: "crianca"` (`nucleo/trava_crianca.gd`; peça infantil = `"infantil": true` no catálogo); `Formas.valores_de` devolve `{}` e `Formas.escala_de` devolve 1 para criança, `Sorteador` e `Familia` já não varrem corpo, altura nem idade nela; `CorpoPainel` desliga os controles e mostra o aviso; `Idades.id_de("crianca")` vale adulto; `marcar_crianca` segue barrada por `tem_infantis()` (a opção Criança continua desligada) e o texto "chegam na etapa A16" da aba NPC precisa ser atualizado; a pasta de dados de idade tem a ordem jovem < adulto < velho que a família usa (`ordem`): criança fica fora dela. Dúvidas 9 a 11 em `DUVIDAS_DEV.md` |

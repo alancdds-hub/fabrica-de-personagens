@@ -58,3 +58,8 @@ sobrenomes = PackedStringArray("", "das Sete Ondas", "Lua-Cheia", "do Farol", "F
 profissoes_f = PackedStringArray("suma sacerdotisa da Maré", "guardiã do farol", "oradora das águas", "mestra dos navegantes", "juíza da Maré", "profetisa da lua cheia", "abadessa do cais")
 profissoes_m = PackedStringArray("sumo sacerdote da Maré", "guardião do farol", "orador das águas", "mestre dos navegantes", "juiz da Maré", "profeta da lua cheia", "abade do cais")
 frases = PackedStringArray("A Maré não obedece. Ela combina.", "Ouçam: até o silêncio tem ondas.", "Barco parado também afunda.", "O mar perdoa quem aprende a remar.", "Deixem na areia o que pesa.", "A lua puxa a água, e a água nos puxa.", "Nenhuma muralha convenceu uma onda.", "Levantem a rede devagar; há dias de pouco peixe.", "Vi a tempestade nascer e a chamei pelo nome.", "Quem bebe do poço cuida do poço.", "A vazante mostra o que a cheia escondeu.")
+idades = {
+"jovem": 0.3,
+"adulto": 5.0,
+"velho": 4.0
+}

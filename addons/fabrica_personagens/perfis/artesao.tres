@@ -59,3 +59,6 @@ paletas = {
 profissoes_f = PackedStringArray("padeira", "ferreira", "tecelã", "oleira", "carpinteira", "sapateira", "costureira", "tintureira", "cesteira", "vidraceira", "curtidora", "joalheira")
 profissoes_m = PackedStringArray("padeiro", "ferreiro", "tecelão", "oleiro", "carpinteiro", "sapateiro", "alfaiate", "tintureiro", "cesteiro", "vidraceiro", "curtidor", "joalheiro")
 frases = PackedStringArray("Pressa e capricho não moram juntos.", "Volte amanhã, ainda falta o acabamento.", "Isso aí eu conserto antes do almoço.", "Material bom custa, mas dura.", "Minhas mãos sabem antes de mim.", "Encomenda boa é encomenda paga.", "Não mexa, ainda está quente.", "Cada peça sai um pouco diferente, e é assim que eu gosto.", "Medir duas vezes, cortar uma.", "Aqui nada se joga fora.")
+formas = {
+"corpo_musculo": [0.0, 0.4]
+}

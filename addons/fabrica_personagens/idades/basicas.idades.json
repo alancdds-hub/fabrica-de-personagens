@@ -1,0 +1,65 @@
+{
+	"formato": "fabrica_idades",
+	"idades": [
+		{
+			"id": "jovem",
+			"nome": "Jovem",
+			"nome_f": "Jovem",
+			"ordem": 1,
+			"peso": 2.2,
+			"dica": "Adulto jovem, de corpo de adulto: traços mais firmes e barriga lisa. Criança é outra coisa.",
+			"formas": {
+				"corpo_barriga": -0.15,
+				"corpo_musculo": 0.05,
+				"rosto_macas": 0.14,
+				"rosto_olhos": 0.12,
+				"rosto_nariz": -0.1,
+				"rosto_fino": -0.05
+			},
+			"altura": 1.0,
+			"gera": { "jovem": 1.0 }
+		},
+		{
+			"id": "adulto",
+			"nome": "Adulto",
+			"nome_f": "Adulta",
+			"ordem": 2,
+			"peso": 6.0,
+			"dica": "O NPC como foi feito: nada muda.",
+			"gera": { "jovem": 0.6, "adulto": 0.4 }
+		},
+		{
+			"id": "velho",
+			"nome": "Velho",
+			"nome_f": "Velha",
+			"ordem": 3,
+			"peso": 1.6,
+			"dica": "Cabelo grisalho ou branco, rosto mais caído e corpo mais murcho; a roupa fica mais sóbria. A pessoa continua a mesma: voltar a Adulto traz tudo de volta.",
+			"formas": {
+				"corpo_musculo": -0.3,
+				"corpo_barriga": 0.2,
+				"corpo_ombros": -0.2,
+				"corpo_bracos": -0.15,
+				"corpo_coxas": -0.12,
+				"rosto_fino": 0.3,
+				"rosto_macas": -0.3,
+				"rosto_nariz": 0.3,
+				"rosto_olhos": -0.25,
+				"rosto_queixo": 0.2,
+				"rosto_mandibula": -0.15
+			},
+			"formas_f": {
+				"corpo_busto": -0.2
+			},
+			"altura": 0.97,
+			"gera": { "jovem": 0.25, "adulto": 0.75 },
+			"cabelo": [
+				{ "para": "#b2aeac", "mistura": 0.72, "peso": 3.0 },
+				{ "para": "#ece9e7", "mistura": 0.94, "peso": 2.0 }
+			],
+			"sobrancelha": { "mistura": 0.9 },
+			"pele": { "saturacao": 0.85, "valor": 0.96 },
+			"roupa": { "saturacao": 0.55, "valor": 0.88, "sem_cor": "#d8d2c6" }
+		}
+	]
+}

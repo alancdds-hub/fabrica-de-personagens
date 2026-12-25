@@ -55,3 +55,8 @@ sobrenomes = PackedStringArray("", "da Grande Chama", "Sol-Alto", "Primeira-Luz"
 profissoes_f = PackedStringArray("suma sacerdotisa da Chama", "guardiã do fogo antigo", "oradora do templo", "mestra das vigílias", "juíza da Chama", "profetisa do solstício", "abadessa")
 profissoes_m = PackedStringArray("sumo sacerdote da Chama", "guardião do fogo antigo", "orador do templo", "mestre das vigílias", "juiz da Chama", "profeta do solstício", "abade")
 frases = PackedStringArray("O fogo não pede fé, pede cuidado.", "Aproximem-se. Há luz para todos.", "A mesma chama que cozinha o pão derrete a espada.", "Falarei baixo, para ouvirem o braseiro.", "Apaguem o rancor antes de entrar.", "No solstício, até os reis varrem o templo.", "Já vi impérios virarem cinza morna.", "Quem carrega o fogo não corre.", "A noite é longa, por isso somos muitos.", "Não confundam brilho com luz.", "Que a cinza de hoje aqueça a semente de amanhã.")
+idades = {
+"jovem": 0.3,
+"adulto": 5.0,
+"velho": 4.0
+}

@@ -87,3 +87,8 @@ paletas = {
 profissoes_f = PackedStringArray("curandeira", "sacerdotisa", "noviça", "capelã", "peregrina", "herborista", "zeladora do santuário", "monja")
 profissoes_m = PackedStringArray("curandeiro", "sacerdote", "noviço", "capelão", "peregrino", "herborista", "zelador do santuário", "monge")
 frases = PackedStringArray("Que a sua estrada seja leve.", "Sente-se, deixe-me ver esse ferimento.", "Chá de camomila resolve metade dos males.", "O sino toca para todos.", "Quem escuta com calma já ajuda.", "Guardei pão para quem chegar tarde.", "A fé move montanhas, mas leve botas.", "Acendi uma vela pela sua viagem.", "Nenhuma porta aqui fica trancada.", "Descanse; o mundo espera até amanhã.")
+idades = {
+"jovem": 1.5,
+"adulto": 5.0,
+"velho": 3.0
+}

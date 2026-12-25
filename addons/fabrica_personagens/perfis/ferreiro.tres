@@ -47,3 +47,14 @@ sobrenomes = PackedStringArray("", "Brasa", "da Forja", "Bigorna", "Ferro-Frio",
 profissoes_f = PackedStringArray("ferreira", "mestra da forja", "armeira", "ferradora", "cuteleira", "serralheira", "fundidora", "aprendiz de forja")
 profissoes_m = PackedStringArray("ferreiro", "mestre da forja", "armeiro", "ferrador", "cuteleiro", "serralheiro", "fundidor", "aprendiz de forja")
 frases = PackedStringArray("Ferro se bate quente; conversa, também.", "Espada boa canta. Escute.", "Afaste-se da brasa, a barra da roupa pega.", "Três dias e fica pronto. Quatro, se eu dormir.", "Quem fez isto aqui não gostava de você.", "O segredo é a água. E o resto também.", "Prego torto ainda segura porta.", "Não faço enfeite, faço ferramenta que dura.", "Ouvido ruim, braço bom.", "Traga carvão que eu desconto.", "A forja nunca apaga. Nem no domingo.")
+formas = {
+"corpo_musculo": [0.3, 0.7],
+"corpo_ombros": [0.2, 0.6],
+"corpo_bracos": [0.2, 0.6],
+"peso_geral": [0.0, 0.4]
+}
+idades = {
+"jovem": 1.0,
+"adulto": 6.0,
+"velho": 1.5
+}

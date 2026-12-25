@@ -101,6 +101,8 @@ func enquadrar() -> void:
 	var topo := 0.0
 	for no: Node in _personagem.find_children("*", "MeshInstance3D", true, false):
 		topo = maxf(topo, no.get_aabb().end.y)
+	# A altura da receita escala o personagem inteiro.
+	topo *= _personagem.scale.y
 	_alvo = Vector3(0.0, topo * 0.5, 0.0)
 	_distancia = clampf(topo * 0.58 / tan(deg_to_rad(_camera.fov * 0.5)), DISTANCIA_MINIMA, DISTANCIA_MAXIMA)
 	_inclinacao = -0.08
@@ -132,7 +134,8 @@ func _ponto_do_osso(nome_esqueleto: String, nome_osso: String) -> Variant:
 	while pai != null and pai != _personagem:
 		ponto = pai.transform * ponto
 		pai = pai.get_parent() as Node3D
-	return ponto
+	# A escala da altura (e só ela) está na raiz do personagem.
+	return _personagem.transform * ponto
 
 
 ## Olha do mesmo ponto que a outra prévia.

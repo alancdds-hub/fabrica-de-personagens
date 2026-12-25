@@ -75,7 +75,7 @@ formas = {
 "maximo": 1.0,
 "menos": "magro",
 "minimo": -0.6,
-"nome": "Peso"
+"nome": "Peso do tronco"
 },
 "corpo_musculo": {
 "grupo": "corpo",
@@ -189,6 +189,47 @@ formas = {
 "minimo": -1.0,
 "nome": "Olhos"
 }
+}
+conjuntos = {
+"peso_geral": {
+"dica": "Engorda ou emagrece o corpo todo (tronco, barriga, braços, coxas e rosto) sem mexer nos ajustes finos",
+"formas": {
+"corpo_barriga": 0.4,
+"corpo_bracos": 0.4,
+"corpo_cintura": -0.2,
+"corpo_coxas": 0.4,
+"corpo_peso": 1.0,
+"corpo_quadril": 0.25,
+"rosto_fino": -0.35
+},
+"mais": "gordo",
+"maximo": 1.0,
+"menos": "magro",
+"minimo": -0.6,
+"nome": "Peso"
+}
+}
+sorteio_do_corpo = {
+"altura": [0.95, 1.03],
+"corpo_ombros": [-0.3, 0.3],
+"corpo_barriga": [-0.1, 0.3],
+"corpo_bracos": [-0.3, 0.3],
+"corpo_busto": [-0.4, 0.4],
+"corpo_cintura": [-0.3, 0.3],
+"corpo_coxas": [-0.3, 0.3],
+"corpo_musculo": [-0.3, 0.4],
+"corpo_quadril": [-0.3, 0.3],
+"peso_geral": [-0.35, 0.5],
+"rosto_fino": [-0.4, 0.4],
+"rosto_macas": [-0.4, 0.4],
+"rosto_mandibula": [-0.4, 0.4],
+"rosto_nariz": [-0.4, 0.4],
+"rosto_olhos": [-0.4, 0.4],
+"rosto_queixo": [-0.4, 0.4]
+}
+altura = {
+"maximo": 1.1,
+"minimo": 0.9
 }
 campos_com_item = {
 "equipamento/mao_direita": "mao_direita",

@@ -15,6 +15,7 @@ const AjusteCabelo := preload("ajuste_cabelo.gd")
 const Itens := preload("itens.gd")
 const Emblemas := preload("emblemas.gd")
 const Formas := preload("formas.gd")
+const Idades := preload("idades.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -135,15 +136,32 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		_esconder_pele(esqueleto, mascaras)
 	var mover_ponto := _deformar_corpo(esqueleto, valores)
 	_por_molas(personagem, molas)
-	pintor.pintar(personagem, receita.cores)
+	pintor.pintar(personagem, cores_da(receita))
 	itens.encaixar(receita, catalogo.perfil, esqueleto, personagem, mover_ponto)
-	var sem_emblema := emblemas.aplicar(receita, catalogo.perfil, roupas, personagem)
+	var sem_emblema := emblemas.aplicar(receita, catalogo.perfil, roupas, personagem, mover_ponto)
 	if not sem_emblema.is_empty():
 		avisos.append(sem_emblema)
 	# Levanta o esqueleto, e não a raiz: quem usa o personagem continua pondo a raiz no chão.
 	esqueleto.position.y += salto_mm / 1000.0
 	personagem.set_meta(&"salto_mm", salto_mm)
+	ajustar_altura(personagem, receita)
 	return personagem
+
+
+## As cores com que o NPC aparece: as da receita, e na idade velha o cabelo grisalho e a roupa mais sóbria (a receita
+## continua guardando as de adulto).
+func cores_da(receita: ReceitaNpc) -> Dictionary[String, Color]:
+	return (Idades.do_projeto() as Idades).cores_da(receita.cores, receita.idade, receita.semente, catalogo.perfil)
+
+
+## Põe a altura da receita no personagem já montado (barato: só a escala). A raiz é escalada com os pés no chão
+## (o personagem nasce com o pé em y = 0), e o salto, que está no esqueleto, cresce junto com o resto: bota com
+## salto de 3 cm num NPC 5% mais alto tem 3,15 cm, e o pé continua tocando o chão. O jogo que põe a raiz no chão não
+## precisa saber da escala.
+func ajustar_altura(personagem: Node3D, receita: ReceitaNpc) -> void:
+	var escala := Formas.escala_de(receita, catalogo.perfil)
+	personagem.scale = Vector3.ONE * escala
+	personagem.set_meta(&"escala", escala)
 
 
 ## Passar de uma receita à outra pede montar de novo? Se não, basta pintar.
@@ -157,7 +175,7 @@ func muda(antes: ReceitaNpc, depois: ReceitaNpc) -> bool:
 
 ## Só as cores (e o desenho do emblema), num personagem já montado com esta roupa.
 func repintar(personagem: Node3D, receita: ReceitaNpc) -> void:
-	pintor.pintar(personagem, receita.cores)
+	pintor.pintar(personagem, cores_da(receita))
 	emblemas.pintar(personagem, receita)
 
 

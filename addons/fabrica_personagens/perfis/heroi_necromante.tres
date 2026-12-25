@@ -57,3 +57,12 @@ sobrenomes = PackedStringArray("", "das Cinzas", "Corvo", "da Cripta", "Noitefri
 profissoes_f = PackedStringArray("coveira", "necromante", "leitora de lápides", "guardiã da cripta", "médium", "embalsamadora", "estudiosa dos mortos", "acendedora de velas", "escrivã de epitáfios")
 profissoes_m = PackedStringArray("coveiro", "necromante", "leitor de lápides", "guardião da cripta", "médium", "embalsamador", "estudioso dos mortos", "acendedor de velas", "escrivão de epitáfios")
 frases = PackedStringArray("Os mortos são ótimos ouvintes.", "Fale baixo, eles acabaram de dormir.", "Ninguém reclama do meu trabalho. Não mais.", "Isto é um osso de galinha. Provavelmente.", "A lua cheia atrasa tudo.", "Todo mundo volta para casa, cedo ou tarde.", "Seu bisavô manda lembranças.", "O frio aqui é de propósito.", "Não é maldição, é contrato.", "Trago flores todo domingo. Eles merecem.", "Só acordo quem deixou dívida.")
+formas = {
+"corpo_musculo": [-0.4, 0.0],
+"peso_geral": [-0.4, 0.0]
+}
+idades = {
+"jovem": 1.5,
+"adulto": 5.0,
+"velho": 2.5
+}

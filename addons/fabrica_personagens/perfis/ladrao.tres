@@ -60,3 +60,12 @@ sobrenomes = PackedStringArray("", "Mão-Leve", "Meia-Volta", "Gazua", "do Beco"
 profissoes_f = PackedStringArray("batedora de carteiras", "arrombadora", "contrabandista", "receptadora", "ladra de telhado", "trapaceira de cartas", "vigia da quadrilha", "falsificadora")
 profissoes_m = PackedStringArray("batedor de carteiras", "arrombador", "contrabandista", "receptador", "ladrão de telhado", "trapaceiro de cartas", "vigia da quadrilha", "falsificador")
 frases = PackedStringArray("Achei isso no chão. Do seu bolso.", "Fechadura boa é desafio, não aviso.", "Eu? Estava em outro lugar. Qualquer um.", "Bela bolsa. Pesada?", "Não é roubo se ninguém sente falta.", "Conheço um comprador que não pergunta.", "Corra primeiro, explique depois.", "Este saco? Roupa suja.", "O guarda da noite dorme às três.", "Só levo o que cabe nas mãos. São mãos grandes.", "Honra entre ladrões custa dez moedas.")
+formas = {
+"peso_geral": [-0.4, 0.1],
+"corpo_musculo": [-0.2, 0.3]
+}
+idades = {
+"jovem": 4.0,
+"adulto": 5.0,
+"velho": 0.6
+}

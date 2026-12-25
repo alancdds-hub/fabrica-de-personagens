@@ -15,6 +15,7 @@ const PASTA_ITENS := "fabrica_personagens/pastas/itens"
 const PASTA_EMBLEMAS := "fabrica_personagens/pastas/emblemas"
 const PASTA_PERFIS_DO_PROJETO := "fabrica_personagens/pastas/perfis"
 const PASTA_ETIQUETAS := "fabrica_personagens/pastas/etiquetas"
+const PASTA_IDADES := "fabrica_personagens/pastas/idades"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PASTA_REGIOES := "res://addons/fabrica_personagens/regioes"
@@ -22,6 +23,7 @@ const PASTA_MODULOS_DE_EXEMPLO := "res://addons/fabrica_personagens/modulos"
 const PASTA_ITENS_DO_PLUGIN := "res://addons/fabrica_personagens/itens"
 const PASTA_EMBLEMAS_DO_PLUGIN := "res://addons/fabrica_personagens/emblemas"
 const PASTA_ETIQUETAS_DO_PLUGIN := "res://addons/fabrica_personagens/etiquetas"
+const PASTA_IDADES_DO_PLUGIN := "res://addons/fabrica_personagens/idades"
 const ARQUIVO_BANCO_DE_FICHA := "res://addons/fabrica_personagens/fichas/banco.tres"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
@@ -32,6 +34,7 @@ const PADROES := {
 	PASTA_EMBLEMAS: "res://emblemas",
 	PASTA_PERFIS_DO_PROJETO: "res://perfis",
 	PASTA_ETIQUETAS: "res://etiquetas",
+	PASTA_IDADES: "res://idades",
 }
 
 
@@ -77,6 +80,10 @@ static func pasta_perfis() -> String:
 
 static func pasta_etiquetas() -> String:
 	return str(ProjectSettings.get_setting(PASTA_ETIQUETAS, PADROES[PASTA_ETIQUETAS]))
+
+
+static func pasta_idades() -> String:
+	return str(ProjectSettings.get_setting(PASTA_IDADES, PADROES[PASTA_IDADES]))
 
 
 static func carregar_bases() -> Array[PerfilDeBase]:
