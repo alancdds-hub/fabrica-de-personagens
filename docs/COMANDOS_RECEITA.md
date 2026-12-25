@@ -64,6 +64,10 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "cria um módulo de fama" | arquivo novo `modulos/fama.modulo.json`, no formato de [RECEITA_NPC.md](RECEITA_NPC.md#módulos). Mudou um que já existe: suba a `versao` |
 | "ele perdeu a espada", "está ferido" (durante o jogo) | é **estado**, não receita: fica no `.estado.json` ou no save do jogo |
 | "não mexe mais no cabelo" | `travas`: `"cabelo"` trava a peça e `"cor:cabelo"`, a cor; `"item:equipamento/mao_direita"`, um item; `"emblema"`, o emblema |
+| "faz ela sorrir", "ele está assustado", "chorando" | `expressao`: `feliz`, `triste`, `cansado`, `assustado`, `chorando`, `rindo`, `bravo` (`neutro` = apagar a linha), e `expressao_forca` de 0 a 1 para menos. Se for criança, as mesmas (sem arma na mão) |
+| "põe ela de braços cruzados", "mais cansado", "mais firme" | `pose`: `natural`, `firme`, `altivo`, `timido`, `cansado`, `relaxado`, `recatado`. Criança: sem `firme` e `altivo`. Pose nova (de braços cruzados, por exemplo) é arquivo novo `poses/<nome>.poses.json`: [RECEITA_NPC.md](RECEITA_NPC.md#expressões-olhar-e-poses) |
+| "faz uma expressão de desconfiada" | arquivo novo `expressoes/<nome>.expressoes.json`, com `formas` (nomes `Fcl_...` e pesos de 0 a 1) |
+| "ela pisca demais", "olha para o jogador" | é do jogo (arquivo `execucao/rosto_vivo.gd`), não da receita |
 | "faz um filho da Ana com o Beto", "o filho dos dois" | arquivo novo, **sem a linha `"id"`**, com `base`, `sexo` e as peças de uma base só. Aparência: pele, olhos e cabelo (e `cores.sobrancelha` igual ao cabelo) de uma das receitas, da outra ou um meio-termo (média das cores `#rrggbb`, mexida só um pouco); o penteado de um dos pais, ou o mais parecido da base do filho se for de outro sexo (confira na figura); roupa **não** herda: tire do `.tres` do perfil, como num adulto; `ficha` nova com o sobrenome de um dos pais; e `parentesco`: `{"pais": ["<id da Ana>", "<id do Beto>"]}` com os ids que estão nas receitas deles (se um não tiver `id`, peça para salvar na aba antes). Não mude a receita dos pais. Para vários irmãos, a aba **Família** faz na hora |
 | "faz ela criança", "um filho pequeno deles" | veja **Criança**, abaixo. Filhos crianças: aba **Família**, caixa **Criança** |
 | "faz uma versão homem" | arquivo novo, sem a linha `"id"`: `base`, `sexo` e **todas** as peças trocadas pelas da outra base, conferidas na figura |
@@ -82,7 +86,6 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 | criança em roupa de combate, com perfil, arma ou emblema; roupa de adulto em criança | não existe, por regra do dono: só a roupa infantil comum |
 | rugas, cabelo ralo, dentes | só pelas formas e pela cor: a idade velha não desenha ruga (textura, A20) |
 | cicatriz, tatuagem, barba, maquiagem, sujeira | `decalques`, etapa A20 |
-| sorriso, pose | A19 |
 | animação, gesto | `animacoes`, Bloco C |
 | cor só da calça ou só da bota; estampa | hoje há uma cor para a roupa toda |
 | cabelo mais comprido ou mais curto que os do catálogo | escolha outro cabelo |

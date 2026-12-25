@@ -1,9 +1,16 @@
 @tool
 extends "previa_3d.gd"
-## Prévia fora da tela e de tamanho fixo, para as fotos: mesma luz e fundo da prévia, com os braços
-## abaixados (o repouso do VRM é em T). Precisa de tela: em --headless não há imagem.
+## Prévia fora da tela e de tamanho fixo, para as fotos: mesma luz e fundo da prévia, com a pose e a expressão do NPC
+## (sem receita, a pose natural: o repouso do VRM é em T). Precisa de tela: em --headless não há imagem.
+##
+## O retrato padrão (`foto_retrato_padrao`) é o de ficha e de diálogo: fundo transparente e enquadramento sempre igual,
+## medido pela cabeça de cada um (de criança a adulto alto, com ou sem chapéu).
 
 const PerfilDeBase := preload("../nucleo/perfil_de_base.gd")
+const ReceitaNpc := preload("../nucleo/receita_npc.gd")
+const Poses := preload("../nucleo/poses.gd")
+const Expressoes := preload("../nucleo/expressoes.gd")
+const Itens := preload("../nucleo/itens.gd")
 
 ## Uma foto de corpo inteiro na folha de contato.
 const CELULA := Vector2i(360, 640)
@@ -13,8 +20,12 @@ const RETRATO := Vector2i(960, 1200)
 const MINIATURA := Vector2i(180, 320)
 ## Altura mínima no quadro: assim a folha mantém a escala e o cabelo alto não sai cortado.
 const ALTURA_MINIMA := 1.8
-## Giro em graus em torno do eixo para a frente do personagem.
-const BRACOS := {"LeftUpperArm": -68.0, "RightUpperArm": 68.0}
+## Retrato de ficha e de diálogo: tamanho, quantas cabeças de altura o quadro mostra e onde fica a linha dos olhos.
+const RETRATO_PADRAO := Vector2i(512, 640)
+const RETRATO_CABECAS := 2.6
+## A linha dos olhos fica a esta fração da altura da cabeça acima do centro do quadro.
+const RETRATO_OLHOS := 0.2
+const RETRATO_GIRO := 0.2
 
 var _legenda: Label
 
@@ -32,18 +43,20 @@ func _init() -> void:
 	_janela.add_child(_legenda)
 
 
-## Corpo inteiro com a legenda embaixo. O personagem passa a ser do estúdio.
-func foto_corpo(personagem: Node3D, perfil: PerfilDeBase, legenda: String) -> Image:
-	return await _foto_de_corpo(personagem, perfil, CELULA, legenda)
+## Corpo inteiro com a legenda embaixo. O personagem passa a ser do estúdio. Com a receita (e os itens do montador), vale
+## a pose e a expressão dela e os braços seguram o que ela pede.
+func foto_corpo(personagem: Node3D, perfil: PerfilDeBase, legenda: String, receita: ReceitaNpc = null, itens: Itens = null) -> Image:
+	return await _foto_de_corpo(personagem, perfil, CELULA, legenda, receita, itens)
 
 
 ## Corpo inteiro pequeno, sem legenda, para a lista do lote.
-func foto_miniatura(personagem: Node3D, perfil: PerfilDeBase) -> Image:
-	return await _foto_de_corpo(personagem, perfil, MINIATURA, "")
+func foto_miniatura(personagem: Node3D, perfil: PerfilDeBase, receita: ReceitaNpc = null, itens: Itens = null) -> Image:
+	return await _foto_de_corpo(personagem, perfil, MINIATURA, "", receita, itens)
 
 
-func _foto_de_corpo(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i, legenda: String) -> Image:
-	_preparar(personagem, perfil, tamanho, 35.0, legenda)
+func _foto_de_corpo(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i, legenda: String, receita: ReceitaNpc,
+		itens: Itens) -> Image:
+	_preparar(personagem, perfil, tamanho, 35.0, legenda, receita, itens)
 	var topo := ALTURA_MINIMA
 	var salto := float(personagem.get_meta(&"salto_mm", 0.0)) / 1000.0
 	for no: Node in personagem.find_children("*", "MeshInstance3D", true, false):
@@ -57,14 +70,62 @@ func _foto_de_corpo(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i,
 
 
 ## Busto do personagem, um pouco de lado.
-func foto_retrato(personagem: Node3D, perfil: PerfilDeBase) -> Image:
-	_preparar(personagem, perfil, RETRATO, 25.0, "")
+func foto_retrato(personagem: Node3D, perfil: PerfilDeBase, receita: ReceitaNpc = null, itens: Itens = null) -> Image:
+	_preparar(personagem, perfil, RETRATO, 25.0, "", receita, itens)
 	var cabeca: Variant = _ponto_do_osso(perfil.nome_esqueleto, perfil.osso_cabeca)
 	_alvo = cabeca if cabeca != null else Vector3(0.0, 1.45, 0.0)
 	_distancia = 0.31 / tan(deg_to_rad(_camera.fov * 0.5))
 	_inclinacao = 0.0
 	_mover_camera()
 	return await _foto_rgb()
+
+
+## Retrato de ficha e de diálogo: fundo transparente (RGBA) e o mesmo enquadramento para todos. O quadro mostra 2,6
+## alturas de cabeça, com a linha dos olhos um pouco acima do meio: criança e adulto alto saem com o rosto do mesmo
+## tamanho, e chapéu cabe no espaço de cima. `expressao` ("" = a da receita) e `forca` (negativa = a da receita)
+## deixam fazer várias expressões do mesmo NPC.
+func foto_retrato_padrao(personagem: Node3D, perfil: PerfilDeBase, receita: ReceitaNpc = null, itens: Itens = null,
+		expressao: String = "", forca: float = -1.0, tamanho: Vector2i = RETRATO_PADRAO, legenda: String = "") -> Image:
+	_preparar(personagem, perfil, tamanho, 20.0, legenda, receita, itens, expressao, forca, true)
+	_enquadrar_retrato(personagem, perfil, tamanho)
+	var foto := await _foto_rgba()
+	_fundo_transparente(false)
+	return foto
+
+
+## Onde a câmera fica e para onde olha, em função da cabeça do personagem (posado).
+func _enquadrar_retrato(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i) -> void:
+	var esqueleto := personagem.find_child(perfil.nome_esqueleto, true, false) as Skeleton3D
+	var olhos := Vector3(0.0, 1.45, 0.0)
+	var cabeca := 0.23
+	if esqueleto != null:
+		var pontos: Array[Vector3] = []
+		for osso: String in ["LeftEye", "RightEye"]:
+			if esqueleto.find_bone(osso) >= 0:
+				pontos.append(_ponto_posado(personagem, esqueleto, osso))
+		if pontos.size() == 2:
+			olhos = (pontos[0] + pontos[1]) * 0.5
+		else:
+			olhos = _ponto_posado(personagem, esqueleto, perfil.osso_cabeca) + Vector3(0.0, 0.07, 0.0)
+		var rosto := esqueleto.get_node_or_null(^"Face") as MeshInstance3D
+		if rosto != null:
+			cabeca = rosto.get_aabb().size.y * personagem.scale.y
+	_alvo = olhos - Vector3(0.0, RETRATO_OLHOS * cabeca, 0.0)
+	_distancia = (RETRATO_CABECAS * cabeca * 0.5) / tan(deg_to_rad(_camera.fov * 0.5))
+	_inclinacao = 0.0
+	_giro = RETRATO_GIRO
+	_mover_camera()
+	personagem.set_meta(&"cabeca", cabeca)
+
+
+## Onde o osso está agora, com a pose, no mundo da prévia.
+func _ponto_posado(personagem: Node3D, esqueleto: Skeleton3D, osso: String) -> Vector3:
+	var ponto := esqueleto.transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(osso)).origin
+	var pai := esqueleto.get_parent() as Node3D
+	while pai != null and pai != personagem:
+		ponto = pai.transform * ponto
+		pai = pai.get_parent() as Node3D
+	return personagem.transform * ponto
 
 
 ## Solta o personagem e para de desenhar.
@@ -84,7 +145,9 @@ static func juntar(fotos: Array[Image]) -> Image:
 
 
 func _preparar(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i, fov: float,
-		legenda: String) -> void:
+		legenda: String, receita: ReceitaNpc = null, itens: Itens = null, expressao: String = "", forca: float = -1.0,
+		transparente: bool = false) -> void:
+	_fundo_transparente(transparente)
 	_janela.size = tamanho
 	_camera.fov = fov
 	_giro = 0.25
@@ -92,22 +155,18 @@ func _preparar(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i, fov:
 	_legenda.position = Vector2(0.0, tamanho.y - 34.0)
 	_legenda.size = Vector2(tamanho.x, 28.0)
 	mostrar(personagem)
-	_baixar_bracos(perfil.nome_esqueleto)
+	compor(personagem, perfil, receita, itens, expressao, forca)
 
 
-func _baixar_bracos(nome_esqueleto: String) -> void:
-	var esqueleto := _personagem.find_child(nome_esqueleto, true, false) as Skeleton3D
-	if esqueleto == null:
-		return
-	for osso: String in BRACOS:
-		var i := esqueleto.find_bone(osso)
-		if i < 0:
-			continue
-		var pai := esqueleto.get_bone_parent(i)
-		var base := esqueleto.get_bone_global_rest(pai).basis.get_rotation_quaternion() if pai >= 0 else Quaternion()
-		var giro := Quaternion(Vector3.BACK, deg_to_rad(BRACOS[osso]))
-		esqueleto.set_bone_pose_rotation(i,
-			base.inverse() * giro * base * esqueleto.get_bone_rest(i).basis.get_rotation_quaternion())
+## Põe no personagem a pose da receita (a natural, sem receita) e a expressão dela, parada: a prévia e as fotos usam o
+## mesmo jeito de compor.
+static func compor(personagem: Node3D, perfil: PerfilDeBase, receita: ReceitaNpc = null, itens: Itens = null,
+		expressao: String = "", forca: float = -1.0) -> void:
+	var r: ReceitaNpc = receita if receita != null else ReceitaNpc.new()
+	(Poses.do_projeto() as Poses).aplicar(personagem, r, perfil, itens)
+	var id := expressao if not expressao.is_empty() else r.expressao
+	(Expressoes.do_projeto() as Expressoes).aplicar(personagem, id if not id.is_empty() else Expressoes.NEUTRO,
+		forca if forca >= 0.0 else r.expressao_forca)
 
 
 func _foto_rgb() -> Image:
@@ -115,3 +174,16 @@ func _foto_rgb() -> Image:
 	if foto != null:
 		foto.convert(Image.FORMAT_RGB8)
 	return foto
+
+
+func _foto_rgba() -> Image:
+	var foto: Image = await fotografar()
+	if foto != null:
+		foto.convert(Image.FORMAT_RGBA8)
+	return foto
+
+
+## Fundo transparente (e sem o disco do chão) para os retratos de ficha.
+func _fundo_transparente(ligado: bool) -> void:
+	_janela.transparent_bg = ligado
+	_chao.visible = not ligado

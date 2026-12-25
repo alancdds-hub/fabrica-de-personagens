@@ -11,8 +11,11 @@ const DISTANCIA_MAXIMA := 6.0
 
 var _janela: SubViewport
 var _camera: Camera3D
+## O disco sob os pés.
+var _chao: MeshInstance3D
 var _personagem: Node3D
 var _molas_ligadas := false
+var _animando := false
 var _giro := 0.35
 var _inclinacao := -0.08
 var _distancia := 2.9
@@ -43,17 +46,17 @@ func _init() -> void:
 	sol.light_energy = 0.9
 	_janela.add_child(sol)
 
-	var chao := MeshInstance3D.new()
+	_chao = MeshInstance3D.new()
 	var disco := CylinderMesh.new()
 	disco.top_radius = 0.6
 	disco.bottom_radius = 0.6
 	disco.height = 0.02
-	chao.mesh = disco
-	chao.position.y = -0.01
+	_chao.mesh = disco
+	_chao.position.y = -0.01
 	var cor_chao := StandardMaterial3D.new()
 	cor_chao.albedo_color = Color(0.36, 0.39, 0.45)
-	chao.material_override = cor_chao
-	_janela.add_child(chao)
+	_chao.material_override = cor_chao
+	_janela.add_child(_chao)
 
 	_camera = Camera3D.new()
 	_camera.fov = 35.0
@@ -69,6 +72,9 @@ func _ready() -> void:
 
 ## Fica com o personagem recebido e apaga o anterior.
 func mostrar(personagem: Node3D) -> void:
+	if personagem != null and personagem == _personagem:
+		_redesenhar()
+		return
 	if _personagem != null:
 		_personagem.queue_free()
 	_personagem = personagem
@@ -84,6 +90,12 @@ func personagem() -> Node3D:
 
 ## Redesenha depois de uma mudança feita no personagem que está na tela.
 func atualizar() -> void:
+	_redesenhar()
+
+
+## Desenha sempre (para o piscar e o olhar da aba Expressão se verem) ou só quando algo muda.
+func animar(ligado: bool) -> void:
+	_animando = ligado
 	_redesenhar()
 
 
@@ -148,6 +160,11 @@ func seguir(outra: SubViewportContainer) -> void:
 	_mover_camera()
 
 
+## Onde a câmera está agora, no mundo da prévia (para o olhar "para a câmera").
+func posicao_da_camera() -> Vector3:
+	return _camera.position
+
+
 ## Quão longe a câmera está do que olha, em metros.
 func distancia() -> float:
 	return _distancia
@@ -174,7 +191,7 @@ func _aplicar_molas() -> void:
 
 func _redesenhar() -> void:
 	_janela.render_target_update_mode = (
-		SubViewport.UPDATE_WHEN_VISIBLE if _molas_ligadas else SubViewport.UPDATE_ONCE)
+		SubViewport.UPDATE_WHEN_VISIBLE if _molas_ligadas or _animando else SubViewport.UPDATE_ONCE)
 
 
 func _mover_camera() -> void:

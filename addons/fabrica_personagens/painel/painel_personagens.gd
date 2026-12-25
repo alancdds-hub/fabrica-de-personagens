@@ -35,6 +35,10 @@ const Infancia := preload("../nucleo/infancia.gd")
 const Etiquetas := preload("../nucleo/etiquetas.gd")
 const Idades := preload("../nucleo/idades.gd")
 const CorpoPainel := preload("corpo_painel.gd")
+const ExpressaoPainel := preload("expressao_painel.gd")
+const Poses := preload("../nucleo/poses.gd")
+const Expressoes := preload("../nucleo/expressoes.gd")
+const Retratos := preload("retratos.gd")
 
 const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
@@ -66,6 +70,12 @@ var familia: FamiliaPainel
 ## Os módulos do NPC da tela (aba Módulos, à esquerda) e a tela que cria e importa módulos (à direita).
 var modulos_npc: ModulosDoNpc
 var corpo: CorpoPainel
+## Aba Expressão: expressão, pose, olhar e retratos.
+var expressao_aba: ExpressaoPainel
+## Só da prévia (não vai para a receita): ver em T, piscar e olhar andando, e para onde ele olha.
+var _previa_em_t := false
+var _previa_animando := false
+var _olhar_da_previa := "frente"
 var modulos_tela: ModulosPainel
 ## Os módulos que o projeto tem. Criada ao abrir a aba, na pasta de módulos dos ajustes do projeto.
 var biblioteca: BibliotecaModulos
@@ -529,6 +539,133 @@ func mudar_idade(id: String) -> void:
 	_mudar("Mudar a idade: " + idades.nome_de(id, nova.sexo).to_lower(), nova)
 
 
+## A expressão padrão do NPC (nucleo/expressoes.gd). "neutro" tira a da receita. Criança só usa as de criança.
+func mudar_expressao(id: String) -> void:
+	if receita == null:
+		return
+	var expressoes: Expressoes = Expressoes.do_projeto()
+	if not expressoes.conhece(id):
+		_dizer("Não conheço a expressão \"%s\"" % id)
+		_atualizar_controles()
+		return
+	if receita.e_crianca() and not expressoes.serve_a_crianca(id):
+		_dizer("Criança não usa a expressão %s" % expressoes.nome_de(id, receita.sexo).to_lower())
+		_atualizar_controles()
+		return
+	var nova := _copia()
+	nova.expressao = "" if id == Expressoes.NEUTRO else id
+	if nova.expressao.is_empty():
+		nova.expressao_forca = 1.0
+	_mudar("Mudar a expressão: " + expressoes.nome_de(id, nova.sexo).to_lower(), nova)
+
+
+## O quanto da expressão aparece (0 a 1).
+func mudar_forca_da_expressao(valor: float, juntar: bool = false) -> void:
+	if receita == null:
+		return
+	var nova := _copia()
+	nova.expressao_forca = snappedf(clampf(valor, 0.0, 1.0), 0.01)
+	_mudar("Mudar a força da expressão", nova, _documento, juntar)
+
+
+## A pose de repouso do NPC (nucleo/poses.gd). "natural" tira a da receita. Criança só usa as de criança.
+func mudar_pose(id: String) -> void:
+	if receita == null:
+		return
+	var poses: Poses = Poses.do_projeto()
+	if not poses.conhece(id):
+		_dizer("Não conheço a pose \"%s\"" % id)
+		_atualizar_controles()
+		return
+	if receita.e_crianca() and not poses.serve_a_crianca(id):
+		_dizer("Criança não usa a pose %s" % poses.nome_de(id, receita.sexo).to_lower())
+		_atualizar_controles()
+		return
+	var nova := _copia()
+	nova.pose = "" if id == Poses.PADRAO else id
+	_mudar("Mudar a pose: " + poses.nome_de(id, nova.sexo).to_lower(), nova)
+
+
+## Só da prévia: ver em T, piscar e olhar andando, e para onde olha.
+func ver_em_t(ligado: bool) -> void:
+	_previa_em_t = ligado
+	if previa.personagem() != null:
+		_remontar_pose_da_previa()
+
+
+func animar_previa(ligado: bool) -> void:
+	_previa_animando = ligado
+	previa.animar(ligado)
+	var rosto := _rosto_da_previa()
+	if rosto != null:
+		rosto.ativo = ligado
+		_expressao_na_previa()
+
+
+func olhar_na_previa(modo: String) -> void:
+	_olhar_da_previa = modo
+	_expressao_na_previa()
+	previa.atualizar()
+
+
+## A pose e a expressão da receita no personagem que está na prévia (a menos que se peça o T).
+func _compor_previa() -> void:
+	var personagem := previa.personagem()
+	if personagem == null or receita == null:
+		return
+	_remontar_pose_da_previa()
+
+
+func _remontar_pose_da_previa() -> void:
+	var personagem := previa.personagem()
+	if personagem == null or receita == null:
+		return
+	var poses: Poses = Poses.do_projeto()
+	if _previa_em_t:
+		var esqueleto := personagem.find_child(_perfil.nome_esqueleto, true, false) as Skeleton3D
+		if esqueleto != null:
+			Poses.liberar_ossos(esqueleto)
+		personagem.set_meta(&"pose", "")
+	else:
+		poses.aplicar(personagem, receita, _perfil, _montador(_perfil).itens)
+	_expressao_na_previa()
+	previa.atualizar()
+
+
+func _rosto_da_previa() -> Node:
+	var personagem := previa.personagem()
+	return personagem.get_node_or_null(^"RostoVivo") if personagem != null else null
+
+
+## A expressão da receita e o olhar escolhido, no rosto da prévia (parado, a menos que "piscar e olhar andando" esteja ligado).
+func _expressao_na_previa() -> void:
+	var personagem := previa.personagem()
+	if personagem == null or receita == null:
+		return
+	var expressoes: Expressoes = Expressoes.do_projeto()
+	var rosto := expressoes.rosto_de(personagem, receita.semente)
+	if rosto == null:
+		return
+	rosto.ativo = _previa_animando
+	var id := receita.expressao if expressoes.conhece(receita.expressao) else Expressoes.NEUTRO
+	rosto.expressao(id, receita.expressao_forca, 0.18 if _previa_animando else 0.0)
+	match _olhar_da_previa:
+		"camera":
+			rosto.olhar_para(previa.posicao_da_camera())
+		"esquerda":
+			rosto.olhar_na_direcao(25.0, 0.0)
+		"direita":
+			rosto.olhar_na_direcao(-25.0, 0.0)
+		"cima":
+			rosto.olhar_na_direcao(0.0, -14.0)
+		"baixo":
+			rosto.olhar_na_direcao(0.0, 14.0)
+		_:
+			rosto.parar_de_olhar()
+	if not _previa_animando:
+		rosto.olhar_ja()
+
+
 ## Volta ao zero as formas dadas, ou todas (e o peso e a altura) se a lista vier vazia. Formas que a base não
 ## conhece, e a idade, ficam como estão.
 func zerar_formas(ids: PackedStringArray = PackedStringArray()) -> void:
@@ -839,12 +976,66 @@ func tirar_retrato() -> String:
 		return ""
 	_ocupar_estudio(true)
 	_dizer("Tirando o retrato...")
-	var foto: Image = await estudio.foto_retrato(personagem, perfil)
+	var foto: Image = await estudio.foto_retrato(personagem, perfil, npc, _montador(perfil).itens)
 	estudio.limpar()
 	_ocupar_estudio(false)
 	var nome: String = npc.ficha["nome"].to_snake_case().validate_filename()
 	return _salvar_foto(foto, "retrato_%s_%s_%s" % [perfil.sexo, _nome_do_perfil_no_arquivo(npc),
 		nome if not nome.is_empty() else "semente_%d" % npc.semente])
+
+
+## Retrato de ficha do NPC da tela: fundo transparente, na pose e na expressão dele, com o mesmo enquadramento de todos.
+## Devolve o caminho do PNG, ou "" se não deu.
+func tirar_retrato_de_ficha() -> String:
+	var fotos := await _retratos_do_npc(PackedStringArray())
+	return "" if fotos.is_empty() else _salvar_foto(fotos.values()[0], "ficha_%s" % _nome_do_arquivo(receita))
+
+
+## Um retrato por expressão (a lista inteira, ou a de criança), todos iguais no enquadramento, e uma folha com todas
+## juntas. Devolve os caminhos (a folha primeiro), ou vazio se não deu.
+func tirar_retratos_de_todas() -> PackedStringArray:
+	var npc := _copia()
+	var fotos := await _retratos_do_npc(Retratos.TODAS)
+	var caminhos := PackedStringArray()
+	if fotos.is_empty():
+		return caminhos
+	var nome := _nome_do_arquivo(npc)
+	var celula: Vector2i = (fotos.values()[0] as Image).get_size()
+	var colunas := mini(4, fotos.size())
+	var linhas := ceili(float(fotos.size()) / colunas)
+	var folha := Image.create_empty(celula.x * colunas, celula.y * linhas, false, Image.FORMAT_RGBA8)
+	folha.fill(Color(0.86, 0.87, 0.89))
+	var i := 0
+	for id: String in fotos:
+		folha.blend_rect(fotos[id], Rect2i(Vector2i.ZERO, celula), Vector2i(i % colunas * celula.x, i / colunas * celula.y))
+		i += 1
+	var da_folha := _salvar_foto(folha, "expressoes_%s" % nome)
+	if da_folha.is_empty():
+		return caminhos
+	caminhos.append(da_folha)
+	for id: String in fotos:
+		var um := _salvar_foto(fotos[id], "retrato_%s_%s" % [nome, id])
+		if not um.is_empty():
+			caminhos.append(um)
+	return caminhos
+
+
+func _retratos_do_npc(expressoes: Variant) -> Dictionary:
+	if not _pode_fotografar():
+		return {}
+	var npc := _copia()
+	_ocupar_estudio(true)
+	_dizer("Tirando os retratos...")
+	var fotos: Dictionary = await Retratos.gerar(estudio, _montador(_perfil), npc, expressoes)
+	_ocupar_estudio(false)
+	if fotos.is_empty():
+		_dizer("Não consegui montar o NPC para os retratos")
+	return fotos
+
+
+func _nome_do_arquivo(npc: ReceitaNpc) -> String:
+	var nome: String = npc.ficha["nome"].to_snake_case().validate_filename()
+	return "%s_%s_%s" % [_perfil.sexo, _nome_do_perfil_no_arquivo(npc), nome if not nome.is_empty() else "semente_%d" % npc.semente]
 
 
 ## Folha de contato de NPCs sorteados com a base, o perfil e as travas da tela; ao lado vai um .txt com
@@ -878,7 +1069,7 @@ func tirar_folha(sementes: PackedInt64Array = PackedInt64Array()) -> String:
 		var personagem := montador.montar(npc)
 		var foto: Image = null
 		if personagem != null:
-			foto = await estudio.foto_corpo(personagem, perfil, "%02d · %s · %d" % [i + 1, npc.ficha["nome"], npc.semente])
+			foto = await estudio.foto_corpo(personagem, perfil, "%02d · %s · %d" % [i + 1, npc.ficha["nome"], npc.semente], npc, montador.itens)
 		if foto == null:
 			estudio.limpar()
 			_ocupar_estudio(false)
@@ -1052,6 +1243,7 @@ func _aplicar(estado: Dictionary) -> void:
 	var remontar := trocou_base or previa.personagem() == null or _montador(perfil).muda(receita, nova)
 	var repintar := not remontar and (nova.cores != receita.cores or nova.emblema != receita.emblema)
 	var antes_da_altura := receita.altura if receita != null else 1.0
+	var rosto_antes: Array = [receita.pose, receita.expressao, receita.expressao_forca] if receita != null else []
 	receita = nova
 	if trocou_base:
 		_usar_base(perfil)
@@ -1075,6 +1267,8 @@ func _aplicar(estado: Dictionary) -> void:
 	elif nova.altura != antes_da_altura:
 		_montadores[perfil.id].ajustar_altura(previa.personagem(), receita)
 		previa.atualizar()
+	if not remontar and rosto_antes != [nova.pose, nova.expressao, nova.expressao_forca]:
+		_compor_previa()
 	if comparador.visible:
 		_atualizar_comparacao()
 
@@ -1099,6 +1293,9 @@ func _atualizar_comparacao() -> void:
 			tela.atualizar()
 		else:
 			tela.mostrar(montador.montar(npc))
+			if tela.personagem() != null:
+				EstudioFotos.compor(tela.personagem(), perfil, npc, montador.itens)
+				tela.atualizar()
 			if antes.is_empty():
 				comparador.enquadrar()
 
@@ -1196,6 +1393,7 @@ func _usar_base(perfil: PerfilDeBase) -> void:
 	_montar_linhas_cores()
 	_montar_linhas_do_emblema()
 	corpo.montar(perfil, _marcar_trava)
+	expressao_aba.montar(perfil.sexo, _marcar_trava)
 
 
 func _remontar() -> void:
@@ -1206,6 +1404,7 @@ func _remontar() -> void:
 	var montador := _montadores[_perfil.id]
 	var personagem := montador.montar(receita)
 	previa.mostrar(personagem)
+	_compor_previa()
 	var linhas := receita.avisos + montador.avisos
 	if personagem != null and linhas.is_empty():
 		linhas.append("%d peças no catálogo. Salto: %.1f mm" % [
@@ -1238,6 +1437,7 @@ func _atualizar_controles() -> void:
 		_marcar_trava(_linhas_ficha[campo]["trava"], receita.travado(ReceitaNpc.trava_de_ficha(campo)))
 	_atualizar_etiquetas()
 	corpo.atualizar(receita)
+	expressao_aba.atualizar(receita)
 	var sem_infantis := not _catalogo.tem_infantis()
 	_caixa_crianca.set_pressed_no_signal(receita.e_crianca())
 	# Desligada enquanto não houver peça infantil (e a criança que já existe pode voltar a adulto).
@@ -1473,6 +1673,22 @@ func _montar_coluna() -> void:
 	corpo.zerar_pedido.connect(zerar_formas)
 	corpo.trava_pedida.connect(travar)
 	corpo.arrasto_mudou.connect(_arrasto_de_forma)
+
+	var rolagem_expressao := ScrollContainer.new()
+	rolagem_expressao.name = "Expressão"
+	rolagem_expressao.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	abas.add_child(rolagem_expressao)
+	expressao_aba = ExpressaoPainel.new()
+	rolagem_expressao.add_child(expressao_aba)
+	expressao_aba.expressao_pedida.connect(mudar_expressao)
+	expressao_aba.forca_pedida.connect(mudar_forca_da_expressao)
+	expressao_aba.pose_pedida.connect(mudar_pose)
+	expressao_aba.trava_pedida.connect(travar)
+	expressao_aba.em_t_mudou.connect(ver_em_t)
+	expressao_aba.animar_mudou.connect(animar_previa)
+	expressao_aba.olhar_pedido.connect(olhar_na_previa)
+	expressao_aba.retrato_pedido.connect(tirar_retrato_de_ficha)
+	expressao_aba.retratos_pedido.connect(func() -> void: tirar_retratos_de_todas())
 
 	var rolagem_ficha := ScrollContainer.new()
 	rolagem_ficha.name = "Ficha"

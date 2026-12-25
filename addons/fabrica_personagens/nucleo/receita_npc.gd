@@ -17,6 +17,9 @@ const VERSAO := 1
 const EXTENSAO := "npc.json"
 ## Só vão para o arquivo quando preenchidos, para receita antiga continuar igual.
 const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "etiquetas", "sorteados", "guardado"]
+## Travas do sorteio de postura (A19): o que o sorteio não troca.
+const TRAVA_DA_POSE := "pose"
+const TRAVA_DA_EXPRESSAO := "expressao"
 ## Travas do que é da pessoa em qualquer idade; as outras (peças, formas, itens...) ficam com a idade delas.
 const TRAVAS_DA_PESSOA: Array[String] = ["cor:pele", "cor:cabelo", "cor:olhos", "cor:sobrancelha", "ficha:nome"]
 const FICHA_DA_IDADE: Array[String] = ["profissao", "frase"]
@@ -76,6 +79,14 @@ var sorteados: Dictionary = {}
 ## emblema...), e {"crianca": {...}} num adulto que já foi criança. Só dado: nada daqui é montado, sorteado nem mostrado.
 ## Quem guarda e traz de volta é nucleo/infancia.gd. Fora do arquivo enquanto vazio.
 var guardado: Dictionary = {}
+## Pose padrão do NPC parado (id em poses/*.poses.json): braços, costas e cabeça (nucleo/poses.gd). Vazio = a pose natural.
+## O que muda durante o jogo (a pose do momento, a expressão do momento, para onde olha) é estado, não receita. Fora do
+## arquivo enquanto vazia.
+var pose: String = ""
+## Expressão padrão do NPC (id em expressoes/*.expressoes.json) e a força dela, de 0 a 1. Vazia = neutro. Fora do
+## arquivo enquanto vazia.
+var expressao: String = ""
+var expressao_forca: float = 1.0
 ## Campos que esta versão não conhece: voltam iguais para o arquivo.
 var desconhecidos: Dictionary = {}
 ## Problemas da última leitura. Vazio = tudo certo.
@@ -116,6 +127,13 @@ func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
 		avisos_da_trava.append("Criança: tirei as formas, que são de adulto")
 		formas.clear()
 	altura = 1.0
+	if not pose.is_empty() and not TravaCrianca.serve_a_pose(pose):
+		avisos_da_trava.append("Criança: tirei a pose \"%s\", que não é de criança" % pose)
+		pose = ""
+	if not expressao.is_empty() and not TravaCrianca.serve_a_expressao(expressao):
+		avisos_da_trava.append("Criança: tirei a expressão \"%s\", que não é de criança" % expressao)
+		expressao = ""
+		expressao_forca = 1.0
 	if not etiquetas.is_empty():
 		avisos_da_trava.append("Criança: tirei as etiquetas (%s)" % ", ".join(etiquetas))
 		etiquetas.clear()
@@ -149,7 +167,7 @@ func trazer_lado(lado: String) -> bool:
 	elif d.get("idade") == TravaCrianca.IDADE:
 		d.erase("idade")
 	var lida: RefCounted = de_dicionario(d)
-	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados"]:
+	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose"]:
 		set(campo, lida.get(campo))
 	if lida.cores.has("roupa"):
 		cores["roupa"] = lida.cores["roupa"]
@@ -172,7 +190,7 @@ func trazer_lado(lado: String) -> bool:
 func _da_idade() -> Dictionary:
 	var d := para_dicionario()
 	var saida := {}
-	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "travas"]:
+	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose", "travas"]:
 		if d.has(campo) and not (d[campo] is String and d[campo].is_empty()) and not (
 				(d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty()):
 			saida[campo] = d[campo]
@@ -340,6 +358,12 @@ func para_dicionario() -> Dictionary:
 		d["sorteados"] = sorteados.duplicate(true)
 	if not guardado.is_empty():
 		d["guardado"] = guardado.duplicate(true)
+	if not pose.is_empty():
+		d["pose"] = pose
+	if not expressao.is_empty():
+		d["expressao"] = expressao
+		if expressao_forca != 1.0:
+			d["expressao_forca"] = expressao_forca
 	d.merge(desconhecidos.duplicate(true))
 	return d
 
@@ -357,7 +381,7 @@ func _ler(d: Dictionary) -> void:
 		avisos.append("versao: esperava número")
 	elif int(versao) > VERSAO:
 		avisos.append("receita da versão %d, mais nova que o plugin (%d)" % [int(versao), VERSAO])
-	for campo: String in ["tipo", "fonte", "estilo", "base", "sexo", "perfil", "classe", "regiao", "idade"]:
+	for campo: String in ["tipo", "fonte", "estilo", "base", "sexo", "perfil", "classe", "regiao", "idade", "pose", "expressao"]:
 		if d.has(campo):
 			if d[campo] is String:
 				set(campo, d[campo])
@@ -406,6 +430,11 @@ func _ler(d: Dictionary) -> void:
 		altura = clampf(valor_altura, ALTURA_MINIMA, ALTURA_MAXIMA)
 	else:
 		avisos.append("altura: esperava um número perto de 1")
+	var valor_forca: Variant = d.get("expressao_forca", 1.0)
+	if valor_forca is int or valor_forca is float:
+		expressao_forca = clampf(valor_forca, 0.0, 1.0)
+	else:
+		avisos.append("expressao_forca: esperava um número de 0 a 1")
 	var lida_ficha: Dictionary = _pegar(d, "ficha", TYPE_DICTIONARY, {})
 	for campo: Variant in lida_ficha:
 		ficha[str(campo)] = str(lida_ficha[campo])
@@ -430,7 +459,7 @@ func _ler(d: Dictionary) -> void:
 	var conhecidos := para_dicionario()
 	for campo: Variant in d:
 		var vazio_conhecido: bool = campo in CAMPOS_QUE_SOMEM and (d[campo] == null or (d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty())
-		if not conhecidos.has(campo) and campo not in ["id", "idade", "altura"] and not vazio_conhecido:
+		if not conhecidos.has(campo) and campo not in ["id", "idade", "altura", "pose", "expressao", "expressao_forca"] and not vazio_conhecido:
 			desconhecidos[campo] = d[campo]
 
 

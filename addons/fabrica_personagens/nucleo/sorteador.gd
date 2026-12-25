@@ -13,7 +13,7 @@ extends RefCounted
 ##
 ## Itens e emblema só saem quando o perfil pede, cada campo com um número próprio, e só trocam o que o próprio
 ## sorteio tinha posto (ReceitaNpc.sorteados): o que foi escrito à mão fica. Etiquetas conhecidas mudam os pesos;
-## sem elas a escolha é a de sempre.
+## sem elas a escolha é a de sempre. Pose e expressão (nucleo/postura.gd) saem só com o catálogo na versão 8 ou mais.
 
 const PerfilDeBase := preload("perfil_de_base.gd")
 const CatalogoPecas := preload("catalogo_pecas.gd")
@@ -22,6 +22,7 @@ const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
 const Regiao := preload("regiao.gd")
 const Ficha := preload("ficha.gd")
 const Etiquetas := preload("etiquetas.gd")
+const Postura := preload("postura.gd")
 const Configuracao := preload("configuracao.gd")
 const Idades := preload("idades.gd")
 
@@ -63,6 +64,7 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 	_sortear_pecas(nova, rng, catalogo, perfil_npc, infantil, pesos)
 	_sortear_cores(nova, rng, perfil, perfil_npc, regiao, pesos)
 	_sortear_itens(nova, perfil_npc, catalogo, pesos)
+	Postura.sortear(nova)
 	if com_corpo and not infantil and nova.catalogo >= CORPO_DESDE_CATALOGO:
 		_sortear_corpo(nova, perfil, perfil_npc)
 	var fichas_travadas := PackedStringArray()

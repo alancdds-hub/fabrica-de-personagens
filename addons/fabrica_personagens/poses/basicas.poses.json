@@ -1,0 +1,63 @@
+{
+	"formato": "fabrica_poses",
+	"formato_versao": 1,
+	"poses": [
+		{ "id": "natural", "nome": "Natural", "ordem": 1, "peso": 6.0,
+			"dica": "braços soltos ao lado do corpo, cotovelos um pouco dobrados",
+			"dedos": 0.35,
+			"ossos": {
+				"*UpperArm": [-6, 0, -76], "*LowerArm": [0, -20, 0], "*Hand": [0, 0, 4],
+				"*UpperLeg": [0, 0, 1.5]
+			} },
+		{ "id": "firme", "nome": "Firme", "ordem": 2, "peso": 1.5, "crianca": false,
+			"dica": "costas retas, queixo erguido, braços retos e junto ao corpo, pés um pouco afastados",
+			"dedos": 0.45,
+			"ossos": {
+				"Chest": [-2, 0, 0], "Head": [-2, 0, 0],
+				"*Shoulder": [0, 0, 3],
+				"*UpperArm": [-2, 0, -81], "*LowerArm": [0, -9, 0],
+				"*UpperLeg": [0, 0, 4]
+			} },
+		{ "id": "altivo", "nome": "Altivo", "ordem": 3, "peso": 0.8, "crianca": false,
+			"dica": "peito aberto, queixo para cima, cabeça um pouco de lado",
+			"dedos": 0.3,
+			"ossos": {
+				"Spine": [-2, 0, 0], "Chest": [-3, 0, 0], "Head": [-6, 0, 3],
+				"*Shoulder": [0, 0, 4],
+				"*UpperArm": [-4, 0, -74], "*LowerArm": [0, -26, 0],
+				"*UpperLeg": [0, 0, 3]
+			} },
+		{ "id": "timido", "nome": "Tímido", "ordem": 4, "peso": 0.8,
+			"dica": "ombros fechados, cabeça baixa, as mãos juntas à frente",
+			"dedos": 0.45,
+			"ossos": {
+				"Spine": [5, 0, 0], "Chest": [4, 0, 0], "Head": [12, 0, 4],
+				"*Shoulder": [0, 0, -2],
+				"*UpperArm": [-14, 3, -80], "*LowerArm": [0, -48, 0], "*Hand": [0, 0, 10]
+			} },
+		{ "id": "cansado", "nome": "Cansado", "ordem": 5, "peso": 0.7,
+			"dica": "costas curvadas, cabeça pesada, braços largados",
+			"dedos": 0.5,
+			"ossos": {
+				"Spine": [8, 0, 0], "Chest": [6, 0, 0], "Head": [10, 0, 0],
+				"*Shoulder": [0, 0, -7],
+				"*UpperArm": [-3, 0, -80], "*LowerArm": [0, -12, 0]
+			} },
+		{ "id": "relaxado", "nome": "Relaxado", "ordem": 6, "peso": 1.4,
+			"dica": "cabeça de lado, ombros soltos, um braço mais dobrado",
+			"dedos": 0.4,
+			"ossos": {
+				"Chest": [0, 0, -2], "Head": [0, 0, 6],
+				"LeftShoulder": [0, 0, -3], "RightShoulder": [0, 0, 3],
+				"LeftUpperArm": [-8, 0, -72], "LeftLowerArm": [0, -36, 0],
+				"RightUpperArm": [-3, 0, 77], "RightLowerArm": [0, 14, 0]
+			} },
+		{ "id": "recatado", "nome": "Recatado", "ordem": 7, "peso": 0.8,
+			"dica": "mãos juntas à frente, postura educada",
+			"dedos": 0.4,
+			"ossos": {
+				"Chest": [1, 0, 0], "Head": [3, 0, 0],
+				"*UpperArm": [-14, 4, -82], "*LowerArm": [0, -56, 0], "*Hand": [0, 0, 12]
+			} }
+	]
+}

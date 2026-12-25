@@ -294,7 +294,7 @@ func _fotografar(npc: ReceitaNpc) -> Texture2D:
 	var personagem := montador.montar(npc)
 	if personagem == null:
 		return null
-	var foto: Image = await _estudio.foto_miniatura(personagem, base)
+	var foto: Image = await _estudio.foto_miniatura(personagem, base, npc, montador.itens)
 	return null if foto == null else ImageTexture.create_from_image(foto)
 
 

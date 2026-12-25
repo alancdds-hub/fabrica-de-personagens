@@ -21,6 +21,9 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 	"formas": { "corpo_musculo": 0.25, "peso_geral": 0.3, "rosto_fino": 0.4 },
 	"altura": 1.04,
 	"idade": "velho",
+	"pose": "timido",
+	"expressao": "feliz",
+	"expressao_forca": 0.7,
 	"decalques": [],
 	"travas": [],
 	"ficha": { "nome": "Ana", "profissao": "padeira", "frase": "Volte amanhã, ainda falta o acabamento." },
@@ -45,6 +48,8 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `regiao` | `floresta`, `litoral` ou `montanha`; vazio = sem região. Muda as cores do sorteio | só ao sortear |
 | `idade` | vazio ou `adulto` = o NPC como foi feito; `jovem` e `velho` mudam o mesmo NPC (veja **Corpo, peso, altura e idade**); `crianca` é a pessoa em criança, com a trava ligada (veja **Criança**). Só aparece no arquivo quando preenchido | sim |
 | `altura` | 0,5 a 1,5; 1 = a altura do modelo. Escala o personagem inteiro, com os pés no chão. Só aparece no arquivo quando não é 1. Criança ignora | sim |
+| `pose` | pose de repouso do NPC parado: `natural` (padrão, vazio), `firme`, `altivo`, `timido`, `cansado`, `relaxado`, `recatado`, ou uma sua (veja **Expressões, olhar e poses**). Só aparece quando preenchida | sim (a prévia já não é um T) |
+| `expressao`, `expressao_forca` | expressão padrão do rosto (`neutro` padrão, vazio, `feliz`, `triste`, `cansado`, `assustado`, `chorando`, `rindo`, `bravo`, ou uma sua) e quanto dela aparece (0 a 1, padrão 1). Só aparecem quando preenchidas. O que muda durante o jogo é **estado**, não receita | sim |
 | `parentesco` | `{"pais": [ids], "filhos": [ids]}`, pelo `id` dos NPCs (veja **Famílias**). Só aparece quando preenchido | não: é só dado |
 | `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | só os itens conhecidos (veja **Itens na prévia**) |
 | `emblema` | `{"desenho": "lua", "lugar": "peito", "cor_1": "#2c3a6b", "cor_2": "#e8d27a"}` (veja **Emblema**). Só aparece quando preenchido; só `desenho` é obrigatório | sim |
@@ -229,6 +234,71 @@ Regra do dono: criança usa só roupa infantil comum e discreta, e fica fora dos
 
 **Sem roupa infantil no catálogo** (pasta de personagens antiga), a opção aparece desligada, com a explicação: `python ferramentas/blender/costura.py --infantis` faz o corpo e as roupas.
 
+## Expressões, olhar e poses
+
+A receita guarda a **pose** e a **expressão padrão** do NPC (`pose`, `expressao`, `expressao_forca`). O que muda durante o jogo (rir de uma piada, olhar para o jogador, piscar) é **estado**, e vive no arquivo de execução, não na receita. Receita, semente e DNA antigos abrem e se desenham exatamente como antes (tem teste: sorteios e famílias dos catálogos 1, 3, 4, 5, 6 e 7 por impressão digital).
+
+**Expressões** (`nucleo/expressoes.gd`) são dado: `*.expressoes.json` em `addons/fabrica_personagens/expressoes/` e em `res://expressoes` (muda nos ajustes do projeto; a do projeto vale mais que a do plugin com o mesmo id). Cada uma é um nome para um conjunto das 57 formas do rosto do VRoid (`Fcl_ALL_*`, `Fcl_BRW_*`, `Fcl_EYE_*`, `Fcl_MTH_*`, `Fcl_HA_*`), com o peso de cada forma na força 1. Criar outra não pede código:
+
+```json
+{
+	"expressoes": [
+		{ "id": "soneca", "nome": "Soneca", "nome_f": "Soneca", "ordem": 20, "peso": 0.3,
+			"dica": "olhos quase fechados, boca relaxada",
+			"formas": { "Fcl_EYE_Close": 0.8, "Fcl_MTH_Small": 0.3 },
+			"olhar": [0, 8], "piscar": 0.2, "lagrima": 0.0, "crianca": true }
+	]
+}
+```
+
+`formas`: nome da forma → 0 a 1. `peso`: chance no sorteio (0 = nunca sai sozinha; `chorando` é 0). `olhar`: para onde os olhos ficam, em graus `[para a esquerda dele, para baixo]` (o triste olha um pouco para baixo). `piscar`: 1 = pisca normal, 0 = não pisca (quem ri de olho fechado). `lagrima`: acima de 0 aparecem duas gotas sob os olhos (só o `chorando` as usa). `crianca: false` tira a expressão da lista da criança (nenhuma das 8 do plugin é tirada). Todos os ids de forma são conferidos contra o modelo nos testes. Na força menor que 1 cada peso é multiplicado.
+
+**Piscar.** O intervalo vai de 2,4 a 6,8 s, sorteado a cada vez a partir de uma semente por NPC: ninguém pisca junto, e o mesmo NPC pisca sempre igual. Uma piscada em cada cinco é dupla. Expressão com olho fechado (cansado, chorando) pisca menos, e quem ri de olho fechado não pisca; o piscar e o olho fechado da expressão somam sem passar de 1. As formas de rosto da A16 e da A18 (nariz, mandíbula...) ficam: o piscar só mexe no peso das expressões, nunca na malha (tem teste que compara a malha antes e depois).
+
+**Olhar.** Os olhos giram até 26° para os lados e 16° para cima e para baixo; a cabeça acompanha 30% da volta e até 14° e 9°; um ponto atrás de quem olha (mais de 115°) faz o olhar voltar ao centro em vez de torcer o pescoço. Os ossos dos olhos do VRoid têm o repouso girado: o giro é sempre aplicado nos eixos do osso pai, senão a íris some. Se uma animação mexe na cabeça, o olhar soma por cima dela sem acumular quadro a quadro.
+
+**Poses** (`nucleo/poses.gd`) são dado: `*.poses.json` em `addons/fabrica_personagens/poses/` e em `res://poses`. Cada pose é uma lista de ângulos de osso (graus, nos eixos do osso pai em repouso: x = esquerda do personagem, y = para cima, z = para a frente; nome com `*` vale para os dois lados e o direito é o espelho do esquerdo):
+
+```json
+{ "poses": [ { "id": "timido", "nome": "Tímido", "ordem": 4, "peso": 0.8, "dica": "ombros fechados, cabeça baixa",
+	"dedos": 0.3, "crianca": true,
+	"ossos": { "Head": [14, -4, 4], "*UpperArm": [-14, 3, -80], "*LowerArm": [0, -48, 0] } } ] }
+```
+
+Ficam de fora da pose: dedos (curvados de leve, a mão com item fecha sobre ele) e olhos. Em toda pose os **pés ficam retos no chão** e o corpo desce o que as pernas fizeram os pés subirem; os braços se **afastam até 24°** do corpo se roupa larga, peso, idade velha ou item pedem (a folga é medida contra a pele e a roupa do corpo). **Braços com item:** com item na mão o braço sobe um pouco e o item fica de pé, sem cruzar o corpo; item que pende (lanterna, bolsa) fica ao lado; escudo prende no antebraço. As 7 poses do plugin: natural, firme, altivo, tímido, cansado, relaxado e recatado; `firme` e `altivo` (peito aberto) não são de criança. Tirar a pose na aba ("Ver em T") volta ao T do VRM só na prévia. Animações e poses de acampamento são da etapa C1.
+
+**Pose e expressão no sorteio** (`nucleo/postura.gd`), a partir do **catálogo 8**: cada pose e cada expressão tem um `peso` no arquivo, e as **etiquetas** de personalidade e fama o multiplicam, sem obrigar nada: no arquivo de etiquetas, `"posturas": { "firme": 2.5, "timido": 0.3 }` e `"expressoes": { "bravo": 4.0 }` (mesmo limite de 0,1 a 8 vezes das outras). O temido fica firme e bravo mais vezes, o humilde tímido ou recatado, o famoso feliz, o desleixado largado; mas todos continuam podendo sair com qualquer uma. A força da expressão sorteada vai de 0,6 a 1 (neutro, 1). Os números não saem do gerador do sorteio de peças: nada mais do NPC muda. Pose e expressão **travadas** (`travas`: `"pose"`, `"expressao"`) não mudam ao sortear. Criança sorteia só entre as comuns. Catálogo 7 ou menor não ganha pose nem expressão (a prévia mostra natural e neutro). Receita feita à mão com `pose` ou `expressao` que o plugin não conhece abre sem erro e usa a natural e o neutro.
+
+**Criança:** usa as expressões e poses comuns, sem arma, pela mesma trava (`nucleo/trava_crianca.gd`): pose ou expressão de adulto escrita à mão numa criança vai para `guardado.adulto`. A **pose é de cada idade**: ao virar criança a pose do adulto fica guardada e a criança começa na natural; ao crescer, volta. A expressão fica.
+
+**Na aba Expressão** (à esquerda, ao lado de Corpo): expressão e força (o slider arrastado é um passo só do Ctrl+Z), pose, cadeado de cada uma, **Ver em T** (só a prévia), para onde olha (frente, câmera, esquerda, direita, cima, baixo) e **Piscar e olhar andando** (só a prévia; desligado, ela não gasta nada), e os botões de retrato. Tudo passa pelo Ctrl+Z; trocar a pose ou a expressão não remonta o NPC. A prévia da aba já mostra a pose natural, não mais o T.
+
+**Retratos** (`painel/retratos.gd`, `Retratos.gerar`): PNG com **fundo transparente** e o **mesmo enquadramento para todos**: o quadro mostra 2,6 alturas de cabeça (medidas no rosto de cada um), com os olhos sempre na mesma linha, então criança, adulto alto e quem usa chapéu saem com o rosto do mesmo tamanho. **Retrato de ficha** faz o da pose e da expressão do NPC; **Todas as expressões** faz um PNG por expressão (as de criança, se for criança) mais uma folha. Outras etapas (a A22 gera os retratos dos NPCs prontos) chamam:
+
+```gdscript
+var estudio := EstudioFotos.new()   # painel/estudio_fotos.gd; precisa de tela (não funciona em --headless)
+add_child(estudio)
+var retratos: Dictionary = await Retratos.gerar(estudio, montador, receita, Retratos.TODAS)   # id da expressão -> Image RGBA, 512 x 640
+Retratos.salvar(retratos, "res://dialogos/retratos", "ana")   # ana_neutro.png, ana_feliz.png...
+```
+
+Sem o terceiro argumento de expressões, sai só a da receita; com uma lista (`PackedStringArray(["neutro", "bravo"])`), só essas. O personagem precisa estar na árvore para posar (o estúdio cuida).
+
+**No jogo, sem o plugin e sem o VRoid Studio:** `addons/fabrica_personagens/execucao/rosto_vivo.gd` é um arquivo só, sem dependência de nenhum outro do plugin. Copie-o (e o `basicas.expressoes.json`, se quiser as expressões prontas) para o jogo:
+
+```gdscript
+const RostoVivo := preload("res://rosto_vivo.gd")
+var rosto := RostoVivo.para(modelo, RostoVivo.ler_expressoes(["res://dados/basicas.expressoes.json"]), semente_do_npc)
+rosto.expressao("feliz", 0.7)            # troca (0,2 s de transição; o terceiro argumento muda isso)
+rosto.olhar_para(jogador.global_position) # olhos e um pouco da cabeça, com limite
+rosto.parar_de_olhar()
+rosto.piscar()                            # piscar agora
+rosto.passo_a_cada = 4                    # NPC longe da câmera atualiza a cada 4 quadros
+rosto.ativo = false                       # desliga: zero custo
+```
+
+**Custo medido** por NPC e por quadro (GDScript, nos testes; `testes/testes_expressao.gd`): parado, **0,6 µs**; piscando, 8 µs (uma piscada dura uns 11 quadros, a cada 2,4 a 6,8 s); olhando para um ponto, 5 µs; trocando de expressão, 14 µs (só nos poucos quadros da troca). Para o A32 (12 personagens e 120 monstros, 132 no total): parados, **0,08 ms por quadro**; todos olhando ao mesmo tempo, 0,7 ms; na prática bem menos, porque quase ninguém pisca no mesmo quadro. O custo de GPU de mexer em forma de rosto não entra nessa conta: monstro sem rosto do VRoid não usa o rosto vivo, e `passo_a_cada` e `ativo` cortam o resto. Montar e posar na prévia custa a mais: a pose gasta de ~10 ms (corpo normal) até ~60 ms (roupa larga, peso ou item pedindo o afastamento dos braços) por remontagem.
+
 ## Módulos
 
 Por cima da aparência, cada NPC pode ter módulos: listas de campos que você escolhe, importa ou cria. Um módulo é só dado, num `.modulo.json`:
@@ -280,7 +350,7 @@ O que muda durante o jogo não vai na receita. Fica num estado, ligado ao NPC pe
 }
 ```
 
-O valor do estado vale mais que o da receita, e o vazio diz que o NPC perdeu o que tinha. No plugin: `nucleo/estado_npc.gd` (`do_npc`, `definir`, `salvar`, `carregar`, `modulos_atuais`). Cicatriz, sujeira e desgaste entram aqui na A20.
+O valor do estado vale mais que o da receita, e o vazio diz que o NPC perdeu o que tinha. A expressão e o olhar do momento também são estado: o jogo os dá ao `RostoVivo` (veja **Expressões, olhar e poses**) e não precisa gravá-los na receita. No plugin: `nucleo/estado_npc.gd` (`do_npc`, `definir`, `salvar`, `carregar`, `modulos_atuais`). Cicatriz, sujeira e desgaste entram aqui na A20.
 
 **No jogo, sem o plugin,** receita, módulos e estado são JSON comum:
 

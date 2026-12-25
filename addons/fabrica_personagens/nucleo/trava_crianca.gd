@@ -23,6 +23,8 @@ const EXPLICACAO := "Falta a roupa infantil completa no catálogo (faça com fer
 	"Sem ela o NPC é adulto: criança só aparece com a roupa infantil completa."
 
 const ARQUIVO_DOS_ITENS := "res://addons/fabrica_personagens/nucleo/itens.gd"
+const ARQUIVO_DAS_POSES := "res://addons/fabrica_personagens/nucleo/poses.gd"
+const ARQUIVO_DAS_EXPRESSOES := "res://addons/fabrica_personagens/nucleo/expressoes.gd"
 
 ## base -> {"selo": o catalogo.json, com a data e o tamanho dele, "ids": {id: true}}
 static var _guardadas: Dictionary = {}
@@ -44,6 +46,19 @@ static func infantis_da_base(base_id: String) -> Dictionary:
 			_guardadas[base_id] = {"selo": selo, "ids": CatalogoPecas.new(base, pasta).infantis()}
 		return _guardadas[base_id]["ids"]
 	return {}
+
+
+## A pose serve a criança? Só as poses comuns de criança (poses.gd: "crianca": false as barra). Pose que ninguém conhece
+## fica como está: quem pede a pose vê o aviso, e o padrão vale.
+static func serve_a_pose(id: String) -> bool:
+	var poses: RefCounted = (load(ARQUIVO_DAS_POSES) as GDScript).call(&"do_projeto")
+	return not poses.call(&"conhece", id) or poses.call(&"serve_a_crianca", id)
+
+
+## A expressão serve a criança? Só as comuns de criança (expressoes.gd: "crianca": false as barra).
+static func serve_a_expressao(id: String) -> bool:
+	var expressoes: RefCounted = (load(ARQUIVO_DAS_EXPRESSOES) as GDScript).call(&"do_projeto")
+	return not expressoes.call(&"conhece", id) or expressoes.call(&"serve_a_crianca", id)
 
 
 ## Os campos de módulo ("modulo/campo") que falam de um item não marcado como infantil: arma, frasco, moedas...

@@ -1,8 +1,8 @@
 @tool
 extends RefCounted
 ## Etiquetas de personalidade e fama (vaidoso, desleixado, humilde, temido, famoso...). Na receita: "etiquetas":
-## ["vaidosa", "Rainha do Queijo"]. Etiqueta conhecida pesa no sorteio de roupa, cor e itens, sem obrigar nada; a que
-## ninguém conhece é texto livre e só fica anotada. A postura entra na A19, lendo a mesma lista.
+## ["vaidosa", "Rainha do Queijo"]. Etiqueta conhecida pesa no sorteio de roupa, cor, itens, pose e expressão, sem obrigar
+## nada; a que ninguém conhece é texto livre e só fica anotada.
 ##
 ## São dado (etiquetas/*.etiquetas.json, as do plugin e as do projeto). O arquivo traz "estilos" (nome -> ids de
 ## peças e de itens; "" é ficar sem item) e "etiquetas", que dizem quanto cada estilo e cada jeito de cor pesa.
@@ -106,6 +106,14 @@ func peso_do_id(lista: Array[Dictionary], id: String) -> float:
 	for e: Dictionary in lista:
 		for estilo: String in _estilos.get(id, PackedStringArray()):
 			peso *= _numero(e.get("estilos", {}), estilo)
+	return clampf(peso, PESO_MINIMO, PESO_MAXIMO)
+
+
+## Quanto as etiquetas puxam para esta pose (chave "posturas") ou esta expressão (chave "expressoes"); 1 = tanto faz.
+func peso_do_jeito(lista: Array[Dictionary], chave: String, id: String) -> float:
+	var peso := 1.0
+	for e: Dictionary in lista:
+		peso *= _numero(e.get(chave, {}), id)
 	return clampf(peso, PESO_MINIMO, PESO_MAXIMO)
 
 
