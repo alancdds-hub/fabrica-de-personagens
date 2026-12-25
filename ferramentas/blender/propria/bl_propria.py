@@ -226,7 +226,7 @@ def busto(p, cores):
     k = 1.0 if f else 1.20
     z = np.concatenate([np.linspace(-7.6, -12, 9), np.linspace(-13, -27, 8)])
     rx = curva(-z, [(7.6, 4.6), (8.4, 6.0), (9.6, 9.6), (11, 13.4), (13, 16.0), (16, 16.8), (27, 14.8)]) * k
-    ry = curva(-z, [(7.6, 4.7), (9, 6.2), (12, 8.3), (17, 10.2), (27, 10.2)]) * (1 if f else 1.10)
+    ry = curva(-z, [(7.6, 4.6), (9, 5.4), (12, 6.8), (17, 8.9), (27, 9.4)]) * (1 if f else 1.12)
     tubo([(a, -3.2 + .06 * (-a - 7.6), b, d) for a, b, d in zip(z, rx, ry)], 0)
     g = 1.0 if f else 1.28
     zz = np.linspace(-5.6, -9.2, 6)
