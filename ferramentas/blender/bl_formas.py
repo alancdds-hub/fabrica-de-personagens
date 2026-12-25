@@ -8,28 +8,20 @@ Modo "criar" (F2.3):
   esculpido), a não ser com --refazer NOME[,NOME] ou --refazer todas.
   Salva o .blend, exporta pecas/corpo_formas.vrm e faz a folha pecas/previas_formas.png.
 
-Modo "copiar" (F2.4):
-  Lê as formas do corpo_formas.vrm e copia para cada peça (roupa acompanha o corpo,
-  cabelo perto do rosto acompanha o rosto). Cada ponto da peça pega o movimento do ponto
-  mais perto da pele, com força menor quanto mais longe a peça estiver da pele.
-  Regrava a peça (.vrm) e põe a lista de formas no .json dela.
+A cópia para as roupas e os cabelos fica em bl_formas_pecas.py.
 
 Todas as formas valem de -1 a 1 (o negativo faz o contrário: cintura -1 = mais larga).
 """
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import sys
-import time
 import traceback
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
-from mathutils.interpolate import poly_3d_calc
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bl_comum as c  # noqa: E402
@@ -98,6 +90,26 @@ def geometria(obj: bpy.types.Object, perto: float, longe: float) -> tuple[list[V
     return normais, [suave(perto, longe, kd.find(v.co)[2]) for v in me.vertices]
 
 
+def alisar(obj: bpy.types.Object, deltas: list[Vector], voltas: int) -> list[Vector]:
+    """Média com os vizinhos. Pontos repetidos na costura do UV andam juntos."""
+    me = obj.data
+    numero: dict[tuple, int] = {}
+    de = [numero.setdefault(chave(v.co), len(numero)) for v in me.vertices]
+    valor = [Vector()] * len(numero)
+    for i, d in zip(de, deltas):
+        valor[i] = d
+    vizinhos: list[set[int]] = [set() for _ in numero]
+    for e in me.edges:
+        a, b = de[e.vertices[0]], de[e.vertices[1]]
+        if a != b:
+            vizinhos[a].add(b)
+            vizinhos[b].add(a)
+    for _ in range(voltas):
+        valor = [v * 0.5 + sum((valor[j] for j in viz), Vector()) * (0.5 / len(viz)) if viz and v.length > 0 else v
+                 for v, viz in zip(valor, vizinhos)]
+    return [valor[i] for i in de]
+
+
 # ----------------------------------------------------------------------------------------
 # Formas do CORPO (malha Body). Cada função devolve o deslocamento de um vértice.
 # Medidas em metros; o corpo do VRoid tem ~1,58 m (fem.) e ~1,74 m (masc.).
@@ -108,7 +120,7 @@ EXTREMOS = ("Head", "Neck", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"
 BUSTO = ("Bust",)
 
 
-def formas_corpo(body: bpy.types.Object, ossos: dict[str, Vector]) -> dict[str, list[Vector]]:
+def formas_corpo(body: bpy.types.Object, ossos: dict[str, Vector], feminino: bool) -> dict[str, list[Vector]]:
     me = body.data
     P = Pesos(body)
     normais, borda = geometria(body, 0.005, 0.02)
@@ -118,6 +130,12 @@ def formas_corpo(body: bpy.types.Object, ossos: dict[str, Vector]) -> dict[str, 
     y_eixo = ossos["J_Bip_C_Spine"].y
     ombro_e = ossos["J_Bip_L_UpperArm"]
     ombro_d = ossos["J_Bip_R_UpperArm"]
+    z_joelho, z_tornozelo = ossos["J_Bip_L_LowerLeg"].z, ossos["J_Bip_L_Foot"].z
+    x_ombro, x_cotovelo, x_punho = (abs(ossos[f"J_Bip_L_{o}"].x) for o in ("UpperArm", "LowerArm", "Hand"))
+    x_biceps, x_antebraco = x_ombro + 0.52 * (x_cotovelo - x_ombro), x_cotovelo + 0.30 * (x_punho - x_cotovelo)
+    # No corpo masculino o quadril alarga menos, e ombro e peito crescem mais.
+    robusto = 1.0 if feminino else 1.35
+    largura_quadril = 0.018 if feminino else 0.012
 
     f: dict[str, list[Vector]] = {n: [] for n in (
         "corpo_busto", "corpo_cintura", "corpo_quadril", "corpo_coxas", "corpo_ombros",
@@ -130,47 +148,64 @@ def formas_corpo(body: bpy.types.Object, ossos: dict[str, Vector]) -> dict[str, 
         a = borda[i]
         nada = Vector((0.0, 0.0, 0.0))
 
+        # Perna para o lado da outra perna cresce menos, senão as coxas se atravessam.
+        perna = P.de(i, "UpperLeg", "LowerLeg")
+        dentro = max(0.0, -n.x * sinal(co.x)) * perna
+        livre = 1.0 - 0.75 * dentro
+        frente, tras = max(0.0, -n.y), max(0.0, n.y)
+        radial = Vector((co.x, co.y - y_eixo, 0.0))
+        radial = radial.normalized() if radial.length > 1e-6 else nada
+
         # Busto: cresce para fora e um pouco para a frente.
         f["corpo_busto"].append((n * 0.012 + Vector((0, -0.006, 0))) * busto * a)
 
         # Cintura: aperta em direção ao eixo do corpo, numa faixa em volta da cintura.
-        radial = Vector((co.x, co.y - y_eixo, 0.0))
-        g = sino(co.z, z_cintura, 0.06) * tronco * (1 - busto)
-        f["corpo_cintura"].append(-radial.normalized() * 0.018 * g * a if radial.length > 1e-6 else nada)
+        g = sino(co.z, z_cintura, 0.065) * tronco * (1 - busto)
+        f["corpo_cintura"].append(-radial * 0.016 * g * a)
 
         # Quadril: alarga para os lados e um pouco o bumbum.
-        g = sino(co.z, z_quadril - 0.03, 0.07) * tronco
-        d = Vector((sinal(co.x) * 0.018 * suave(0.0, 0.10, abs(co.x)), max(n.y, 0.0) * 0.010, 0.0))
-        f["corpo_quadril"].append(d * g * a)
+        g = sino(co.z, z_quadril - 0.03, 0.08) * tronco
+        d = Vector((sinal(co.x) * largura_quadril * suave(0.02, 0.11, abs(co.x)), tras * 0.010, 0.0))
+        f["corpo_quadril"].append(d * g * livre * a)
 
-        # Coxas: mais grossas (perna de cima).
-        w = P.de(i, "UpperLeg") * suave(z_quadril - 0.38, z_quadril - 0.15, co.z)
-        f["corpo_coxas"].append(n * 0.010 * w * a)
+        # Coxas: mais grossas (perna de cima), sem engrossar o joelho.
+        w = P.de(i, "UpperLeg") * suave(z_joelho + 0.03, z_joelho + 0.22, co.z)
+        f["corpo_coxas"].append(n * 0.013 * w * livre * a)
 
         # Ombros: mais largos (deltoide) em volta da junta do ombro.
         dist = min((co - ombro_e).length, (co - ombro_d).length)
-        g = math.exp(-(dist / 0.07) ** 2)
-        f["corpo_ombros"].append((n * 0.010 + Vector((sinal(co.x) * 0.008, 0, 0))) * g * a)
+        g = math.exp(-(dist / 0.075) ** 2)
+        f["corpo_ombros"].append((n * 0.011 + Vector((sinal(co.x) * 0.008, 0, 0))) * robusto * g * a)
 
-        # Braços: mais grossos (bíceps e antebraço), mãos ficam iguais.
-        w = P.de(i, "UpperArm", "LowerArm")
-        f["corpo_bracos"].append(n * 0.008 * w * a)
+        # Braços: bíceps e antebraço cheios, cotovelo e punho finos, mãos iguais.
+        w = P.de(i, "UpperArm") * (0.45 + 0.55 * sino(abs(co.x), x_biceps, 0.075))
+        w += P.de(i, "LowerArm") * (0.25 + 0.6 * sino(abs(co.x), x_antebraco, 0.07))
+        f["corpo_bracos"].append(n * 0.013 * w * a)
 
         # Peito (peitoral): frente do tórax, fora do busto.
-        w = P.de(i, "Chest") * max(0.0, -n.y) * (1 - busto) * tronco
-        f["corpo_peito"].append(n * 0.012 * w * a)
+        w = P.de(i, "Chest") * frente * (1 - busto) * tronco
+        f["corpo_peito"].append(n * 0.013 * robusto * w * a)
 
-        # Barriga: frente da barriga para a frente.
-        g = sino(co.z, z_barriga, 0.07) * max(0.0, -n.y) * tronco
-        f["corpo_barriga"].append((Vector((0, -0.025, 0)) + n * 0.005) * g * a)
+        # Barriga: redonda, para a frente e um pouco para os lados.
+        g = sino(co.z, z_barriga, 0.10 if co.z > z_barriga else 0.08) * tronco * (1 - busto)
+        f["corpo_barriga"].append((Vector((0, -0.040, -0.004)) * frente + radial * 0.012 * (1 - tras)) * g * a)
 
-        # Peso: o corpo todo mais cheio (menos cabeça, pescoço, mãos e pés).
-        w = 1.0 - P.de(i, *EXTREMOS)
-        f["corpo_peso"].append(n * 0.012 * w * a)
+        # Peso: cada região engorda o que é natural nela. Cabeça, mãos e pés não mudam.
+        cheio = sino(co.z, z_barriga, 0.15)
+        w = P.de(i, "Hips", "Spine", "Chest", *BUSTO) * (0.010 + 0.011 * cheio) * (1 - 0.35 * busto)
+        w += P.de(i, "UpperLeg") * (0.009 + 0.010 * suave(z_joelho, z_quadril - 0.05, co.z)) * livre
+        w += P.de(i, "LowerLeg") * (0.004 + 0.005 * suave(z_tornozelo + 0.08, z_tornozelo + 0.25, co.z)) * livre
+        w += P.de(i, "Shoulder") * 0.007 + P.de(i, "Neck") * 0.003
+        w += P.de(i, "UpperArm") * (0.008 + 0.005 * sino(abs(co.x), x_biceps, 0.09)) + P.de(i, "LowerArm") * 0.005
+        barriga = frente * cheio * tronco * (1 - busto) * (1 - perna)
+        f["corpo_peso"].append((n * w + Vector((0, -0.014, 0)) * barriga) * a)
 
     # Músculo: mistura de braços, ombros, peito e coxas.
-    f["corpo_musculo"] = [b * 1.0 + o * 0.8 + p * 0.7 + x * 0.5 for b, o, p, x in zip(
+    f["corpo_musculo"] = [b * 1.0 + o * 0.8 + p * 0.9 + x * 0.6 for b, o, p, x in zip(
         f["corpo_bracos"], f["corpo_ombros"], f["corpo_peito"], f["corpo_coxas"])]
+    # As formas saem de regras por região: alisar entre vizinhos tira os degraus do meio.
+    for nome in f:
+        f[nome] = alisar(body, f[nome], 3)
     return f
 
 
@@ -220,18 +255,21 @@ def formas_rosto(face: bpy.types.Object, ossos: dict[str, Vector]) -> dict[str, 
         # Maçãs do rosto mais altas e cheias.
         alvo_x = abs(m["olho_e"].x) + 0.022
         d2 = math.hypot(abs(co.x) - alvo_x, co.z - (ze - 0.024))
-        g = math.exp(-(d2 / 0.014) ** 2) * frente
-        f["rosto_macas"].append(n * 0.004 * g * a)
+        g = math.exp(-(d2 / 0.018) ** 2) * frente
+        f["rosto_macas"].append(n * 0.0045 * g * a)
 
         # Nariz maior: ponta para a frente e mais largo.
         g = math.exp(-((co - nariz).length / 0.012) ** 2)
-        f["rosto_nariz"].append(Vector((co.x * 0.25, -0.004, 0)) * g * a)
+        f["rosto_nariz"].append(Vector((co.x * 0.35, -0.0055, 0)) * g * a)
 
         # Olhos maiores: aumenta em volta do centro de cada olho (de frente).
         olho = m["olho_e"] if co.x >= 0 else m["olho_d"]
         r = math.hypot(co.x - olho.x, co.z - olho.z)
-        w = suave(0.030, 0.016, r) * frente
-        f["rosto_olhos"].append(Vector((co.x - olho.x, 0, co.z - olho.z)) * 0.12 * w * a)
+        w = suave(0.036, 0.020, r) * frente * suave(0.006, 0.018, abs(co.x))  # sem repuxar o nariz
+        f["rosto_olhos"].append(Vector((co.x - olho.x, 0, co.z - olho.z)) * 0.18 * w * a)
+    # Sem degrau perto da orelha. Olho, nariz e maçãs não: ali cílio, íris e pele são malhas que andam juntas.
+    for nome in ("rosto_mandibula", "rosto_fino", "rosto_queixo"):
+        f[nome] = alisar(face, f[nome], 12)
     return f
 
 
@@ -273,7 +311,7 @@ def criar(a: argparse.Namespace) -> dict:
     refazer = set(a.refazer.split(",")) if a.refazer else set()
     todas = "todas" in refazer
     resultado = {}
-    for obj, formas in ((body, formas_corpo(body, ossos)), (face, formas_rosto(face, ossos))):
+    for obj, formas in ((body, formas_corpo(body, ossos, pecas.parent.name == "female")), (face, formas_rosto(face, ossos))):
         for nome, deltas in formas.items():
             resultado[nome] = por_forma(obj, nome, deltas, todas or nome in refazer)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
@@ -325,101 +363,15 @@ def previa_formas(body: bpy.types.Object, face: bpy.types.Object, saida: Path) -
     pv.folha(imagens, saida)
 
 
-# ----------------------------------------------------------------------------------------
-# Copiar (F2.4)
-# ----------------------------------------------------------------------------------------
-
-
-class Fonte:
-    """Uma malha do corpo com formas, pronta para consulta do ponto mais perto."""
-
-    def __init__(self, obj: bpy.types.Object, prefixo: str, perto: float, longe: float):
-        me = obj.data
-        self.verts = [v.co.copy() for v in me.vertices]
-        self.polys = [list(p.vertices) for p in me.polygons]
-        self.bvh = BVHTree.FromPolygons(self.verts, self.polys)
-        base = me.shape_keys.reference_key.data
-        self.formas = {k.name: [k.data[i].co - base[i].co for i in range(len(base))]
-                       for k in me.shape_keys.key_blocks[1:] if k.name.startswith(prefixo)}
-        self.perto, self.longe = perto, longe
-
-    def deslocamentos(self, ponto: Vector) -> dict[str, Vector] | None:
-        loc, _, idx, dist = self.bvh.find_nearest(ponto)
-        if loc is None or dist > self.longe:
-            return None
-        forca = 1.0 - suave(self.perto, self.longe, dist)
-        poly = self.polys[idx]
-        pesos = poly_3d_calc([self.verts[i] for i in poly], loc)
-        return {nome: sum((d[i] * w for i, w in zip(poly, pesos)), Vector()) * forca
-                for nome, d in self.formas.items()}
-
-
-def ler_fontes(corpo_formas: Path) -> list[Fonte]:
-    c.cena_vazia()
-    c.importar_vrm(corpo_formas)
-    body, face = c.corpo(), c.rosto()
-    if body.data.shape_keys is None:
-        raise RuntimeError("corpo_formas.vrm não tem formas (rode 'formas.py criar' antes)")
-    # Roupa larga (saia, capa) fica longe da pele: segue até 15 cm, com força caindo.
-    return [Fonte(body, "corpo_", 0.04, 0.15), Fonte(face, "rosto_", 0.005, 0.03)]
-
-
-def copiar_uma(vrm: Path, fontes: list[Fonte], saida: Path) -> dict:
-    c.cena_vazia()
-    arm = c.importar_vrm(vrm)
-    criadas: set[str] = set()
-    for obj in c.malhas():
-        me = obj.data
-        acumulado: dict[str, list[Vector]] = {}
-        for i, v in enumerate(me.vertices):
-            for fonte in fontes:
-                d = fonte.deslocamentos(v.co)
-                if not d:
-                    continue
-                for nome, vec in d.items():
-                    acumulado.setdefault(nome, [Vector()] * len(me.vertices))[i] = vec
-        for nome, deltas in acumulado.items():
-            if max(d.length for d in deltas) < 1e-5:
-                continue
-            if por_forma(obj, nome, deltas, refazer=True) != "vazia (este corpo não tem a região)":
-                criadas.add(nome)
-    c.exportar_vrm(saida, arm)
-    return {"formas": sorted(criadas)}
-
-
-def copiar(a: argparse.Namespace) -> dict:
-    fontes = ler_fontes(Path(a.pecas) / "corpo_formas.vrm")
-    lista = json.loads(Path(a.trabalhos).read_text(encoding="utf-8"))
-    resultado = {}
-    for t in lista:
-        inicio = time.time()
-        try:
-            r = copiar_uma(Path(t["entrada"]), fontes, Path(t["saida"]))
-            js = Path(t["entrada"]).with_suffix(".json")
-            if js.exists() and Path(t["saida"]) == Path(t["entrada"]):
-                dados = json.loads(js.read_text(encoding="utf-8"))
-                dados["formas"] = r["formas"]
-                c.salvar_json(js, dados)
-            resultado[Path(t["entrada"]).stem] = r["formas"]
-            print("RESULTADO_OK", Path(t["entrada"]).stem, len(r["formas"]), "formas",
-                  round(time.time() - inicio, 1), "s", flush=True)
-        except Exception as e:  # noqa: BLE001
-            traceback.print_exc()
-            print("RESULTADO_ERRO", Path(t["entrada"]).stem, repr(e), flush=True)
-            resultado[Path(t["entrada"]).stem] = f"erro: {e!r}"
-    return resultado
-
-
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("modo", choices=["criar", "copiar"])
+    p.add_argument("modo", choices=["criar"])
     p.add_argument("--pecas", required=True, help="pasta personagens/<sexo>/pecas")
     p.add_argument("--refazer", default="", help="criar: formas a refazer (NOME,NOME ou 'todas')")
     p.add_argument("--sem-previa", action="store_true")
-    p.add_argument("--trabalhos", help="copiar: JSON com lista de {entrada, saida}")
     a = p.parse_args(c.argumentos())
     try:
-        r = criar(a) if a.modo == "criar" else copiar(a)
+        r = criar(a)
         for k, v in r.items():
             print("FORMA", k, v, flush=True)
         return 0 if not any(isinstance(v, str) and v.startswith("erro") for v in r.values()) else 1

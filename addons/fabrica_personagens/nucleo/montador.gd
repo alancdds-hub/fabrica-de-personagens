@@ -14,6 +14,7 @@ const MascaraPele := preload("mascara_pele.gd")
 const AjusteCabelo := preload("ajuste_cabelo.gd")
 const Itens := preload("itens.gd")
 const Emblemas := preload("emblemas.gd")
+const Formas := preload("formas.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -34,6 +35,7 @@ var mascara: MascaraPele
 var ajuste_cabelo: AjusteCabelo
 var itens: Itens
 var emblemas: Emblemas
+var formas: Formas
 ## Acima de zero, as peças são lidas com as texturas reduzidas a este tamanho (para miniaturas). Vale
 ## para o que ainda não foi lido.
 var lado_maximo_textura := 0
@@ -53,6 +55,7 @@ func _init(catalogo_: CatalogoPecas) -> void:
 	ajuste_cabelo = AjusteCabelo.new()
 	itens = Itens.new()
 	emblemas = Emblemas.new()
+	formas = Formas.new()
 
 
 func _notification(o_que: int) -> void:
@@ -80,6 +83,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var cabelos: Array[MeshInstance3D] = []
 	var chapeus: Array[Dictionary] = []
 	var roupas: Array[MeshInstance3D] = []
+	var valores := Formas.valores_de(receita, catalogo.perfil)
 
 	for encaixe: String in catalogo.perfil.encaixes:
 		if not pecas.has(encaixe):
@@ -105,6 +109,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 			avisos.append("%s: não consegui abrir %s" % [encaixe, info.id])
 			continue
 		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas)
+		for malha: MeshInstance3D in malhas:
+			malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
 			cabelos = malhas
 		else:
@@ -127,9 +133,10 @@ func montar(receita: ReceitaNpc) -> Node3D:
 			cabelo.mesh = ajuste_cabelo.aplicar(cabelo.mesh, chapeu, _na_pele(cabelo.skin, catalogo.perfil.osso_cabeca))
 	if usar_mascaras:
 		_esconder_pele(esqueleto, mascaras)
+	var mover_ponto := _deformar_corpo(esqueleto, valores)
 	_por_molas(personagem, molas)
 	pintor.pintar(personagem, receita.cores)
-	itens.encaixar(receita, catalogo.perfil, esqueleto, personagem)
+	itens.encaixar(receita, catalogo.perfil, esqueleto, personagem, mover_ponto)
 	var sem_emblema := emblemas.aplicar(receita, catalogo.perfil, roupas, personagem)
 	if not sem_emblema.is_empty():
 		avisos.append(sem_emblema)
@@ -142,6 +149,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 ## Passar de uma receita à outra pede montar de novo? Se não, basta pintar.
 func muda(antes: ReceitaNpc, depois: ReceitaNpc) -> bool:
 	return antes.base != depois.base or antes.pecas != depois.pecas or antes.idade != depois.idade \
+		or Formas.valores_de(antes, catalogo.perfil) != Formas.valores_de(depois, catalogo.perfil) \
 		or antes.emblema.is_empty() != depois.emblema.is_empty() \
 		or Emblemas.lugar_de(antes.emblema, catalogo.perfil) != Emblemas.lugar_de(depois.emblema, catalogo.perfil) \
 		or itens.mostrados(antes, catalogo.perfil) != itens.mostrados(depois, catalogo.perfil)
@@ -168,12 +176,32 @@ func preparar_um(receita: ReceitaNpc) -> bool:
 
 ## Troca só a malha deste personagem; a do corpo guardado continua inteira.
 func _esconder_pele(esqueleto: Skeleton3D, mascaras: Array[String]) -> void:
+	var pele := _pele_do_corpo(esqueleto)
+	if pele != null:
+		pele.mesh = mascara.aplicar(pele.mesh, mascaras)
+
+
+## Põe as formas da receita na pele e no rosto. Devolve quem diz quanto anda um lugar do corpo (para os itens),
+## ou um Callable vazio se a receita não tem forma.
+func _deformar_corpo(esqueleto: Skeleton3D, valores: Dictionary[String, float]) -> Callable:
+	if valores.is_empty():
+		return Callable()
+	for no: Node in _esqueleto_de(_corpo).get_children():
+		if not no is MeshInstance3D:
+			continue
+		var malha := esqueleto.get_node(NodePath(no.name)) as MeshInstance3D
+		malha.mesh = formas.aplicar(malha.mesh, catalogo.caminho_formas_do_corpo(), valores)
+	var pele := _pele_do_corpo(_esqueleto_de(_corpo))
+	return formas.deslocamento.bind(pele.mesh if pele != null else null, catalogo.caminho_formas_do_corpo(), valores)
+
+
+func _pele_do_corpo(esqueleto: Skeleton3D) -> MeshInstance3D:
 	for no: Node in esqueleto.get_children():
 		var malha := no as MeshInstance3D
-		if malha == null or malha.mesh.get_surface_count() != 1:
-			continue
-		if malha.mesh.surface_get_material(0).resource_name.contains(catalogo.perfil.material_pele_do_corpo):
-			malha.mesh = mascara.aplicar(malha.mesh, mascaras)
+		if malha != null and malha.mesh.get_surface_count() == 1 \
+				and malha.mesh.surface_get_material(0).resource_name.contains(catalogo.perfil.material_pele_do_corpo):
+			return malha
+	return null
 
 
 func _garantir_corpo() -> bool:

@@ -14,6 +14,7 @@ class Peca:
 	var caminho: String
 	var caminho_previa: String
 	var caminho_mascara: String
+	var caminho_formas: String
 	## Quanto a sola levanta o personagem, em milímetros.
 	var salto_mm: float
 	var avisos: PackedStringArray
@@ -72,6 +73,7 @@ func recarregar() -> void:
 		peca.caminho = pasta.path_join(perfil.formato_peca.format(campos))
 		peca.caminho_previa = pasta.path_join(perfil.formato_previa.format(campos))
 		peca.caminho_mascara = pasta.path_join(perfil.formato_mascara.format(campos))
+		peca.caminho_formas = pasta.path_join(perfil.formato_formas.format(campos))
 		peca.salto_mm = float(item.get("salto_mm", 0.0))
 		peca.avisos = PackedStringArray(item.get("avisos", []))
 		peca.medidas = _medidas(item)
@@ -108,6 +110,10 @@ func tem_infantis() -> bool:
 
 func caminho_corpo() -> String:
 	return pasta.path_join(perfil.arquivo_corpo)
+
+
+func caminho_formas_do_corpo() -> String:
+	return pasta.path_join(perfil.formato_formas.format({"tipo": "corpo", "nome": "corpo"}))
 
 
 func peca(id: String) -> Peca:

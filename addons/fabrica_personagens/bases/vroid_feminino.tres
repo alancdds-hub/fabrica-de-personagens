@@ -68,6 +68,128 @@ cor_da_textura = {
 "roupa": Color(1, 1, 1, 1),
 "sobrancelha": Color(0.45, 0.28, 0.17, 1)
 }
+formas = {
+"corpo_peso": {
+"grupo": "corpo",
+"mais": "gordo",
+"maximo": 1.0,
+"menos": "magro",
+"minimo": -0.6,
+"nome": "Peso"
+},
+"corpo_musculo": {
+"grupo": "corpo",
+"mais": "forte",
+"maximo": 1.0,
+"menos": "franzino",
+"minimo": -0.6,
+"nome": "Músculos"
+},
+"corpo_barriga": {
+"grupo": "corpo",
+"mais": "grande",
+"maximo": 1.0,
+"menos": "reta",
+"minimo": -0.3,
+"nome": "Barriga"
+},
+"corpo_ombros": {
+"grupo": "corpo",
+"mais": "largos",
+"maximo": 1.0,
+"menos": "estreitos",
+"minimo": -1.0,
+"nome": "Ombros"
+},
+"corpo_busto": {
+"grupo": "corpo",
+"mais": "maior",
+"maximo": 1.0,
+"menos": "menor",
+"minimo": -1.0,
+"nome": "Busto"
+},
+"corpo_bracos": {
+"grupo": "corpo",
+"mais": "grossos",
+"maximo": 1.0,
+"menos": "finos",
+"minimo": -1.0,
+"nome": "Braços"
+},
+"corpo_cintura": {
+"grupo": "corpo",
+"mais": "fina",
+"maximo": 1.0,
+"menos": "reta",
+"minimo": -1.0,
+"nome": "Cintura"
+},
+"corpo_quadril": {
+"grupo": "corpo",
+"mais": "largo",
+"maximo": 1.0,
+"menos": "estreito",
+"minimo": -1.0,
+"nome": "Quadril"
+},
+"corpo_coxas": {
+"grupo": "corpo",
+"mais": "grossas",
+"maximo": 1.0,
+"menos": "finas",
+"minimo": -1.0,
+"nome": "Coxas"
+},
+"rosto_fino": {
+"grupo": "rosto",
+"mais": "fino",
+"maximo": 1.0,
+"menos": "redondo",
+"minimo": -1.0,
+"nome": "Rosto"
+},
+"rosto_mandibula": {
+"grupo": "rosto",
+"mais": "larga",
+"maximo": 1.0,
+"menos": "estreita",
+"minimo": -1.0,
+"nome": "Mandíbula"
+},
+"rosto_queixo": {
+"grupo": "rosto",
+"mais": "comprido",
+"maximo": 1.0,
+"menos": "curto",
+"minimo": -1.0,
+"nome": "Queixo"
+},
+"rosto_macas": {
+"grupo": "rosto",
+"mais": "altas",
+"maximo": 1.0,
+"menos": "baixas",
+"minimo": -1.0,
+"nome": "Maçãs do rosto"
+},
+"rosto_nariz": {
+"grupo": "rosto",
+"mais": "grande",
+"maximo": 1.0,
+"menos": "pequeno",
+"minimo": -1.0,
+"nome": "Nariz"
+},
+"rosto_olhos": {
+"grupo": "rosto",
+"mais": "maiores",
+"maximo": 1.0,
+"menos": "menores",
+"minimo": -1.0,
+"nome": "Olhos"
+}
+}
 campos_com_item = {
 "equipamento/mao_direita": "mao_direita",
 "equipamento/mao_esquerda": "mao_esquerda",

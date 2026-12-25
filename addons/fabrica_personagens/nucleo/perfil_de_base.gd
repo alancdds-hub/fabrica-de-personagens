@@ -20,6 +20,9 @@ extends Resource
 ## Quanto da pele a peça tapa (ferramentas/blender/mascaras.py).
 @export var formato_mascara: String = "_mascaras/{nome}.json"
 
+## Quanto cada ponto da peça anda em cada forma (ferramentas/blender/formas.py).
+@export var formato_formas: String = "_formas/{nome}.json"
+
 @export_group("Encaixes")
 ## Ordem em que aparecem no painel. O nome do encaixe é o "tipo" do catálogo.
 @export var encaixes: PackedStringArray = []
@@ -77,6 +80,12 @@ extends Resource
 ## Trecho do nome do material da pele do corpo, a que some debaixo da roupa.
 @export var material_pele_do_corpo: String = "Body_00_SKIN"
 
+@export_group("Formas")
+## Formas de corpo e rosto que esta base oferece, na ordem da tela: nome da forma (o mesmo da receita) ->
+## {"nome", "grupo" ("corpo" ou "rosto"), "minimo", "maximo", "menos", "mais"} ("menos" e "mais" são os textos das
+## pontas). Em zero o corpo é o de sempre. Forma fora daqui é ignorada.
+@export var formas: Dictionary = {}
+
 @export_group("Itens")
 ## Pontos fixos onde o personagem segura ou carrega coisas: ponto -> {"osso", "posicao", "acima", "frente"}.
 ## Tudo nos eixos do personagem em repouso (T; x para a esquerda dele, y para cima, z para a frente), em metros a
@@ -93,6 +102,12 @@ extends Resource
 
 func rotulo(encaixe: String) -> String:
 	return str(rotulos.get(encaixe, encaixe.capitalize()))
+
+
+## x = o menor valor que a forma aceita nesta base, y = o maior.
+func limites_da_forma(forma: String) -> Vector2:
+	var dados: Dictionary = formas.get(forma, {})
+	return Vector2(dados.get("minimo", 0.0), dados.get("maximo", 0.0))
 
 
 ## Alvo de cor do material, ou "" se ele não recebe cor.

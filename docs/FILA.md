@@ -4,7 +4,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada; a A18.0 terminou (partes 1 e 2)
+- **Fazendo agora:** A15 + A18 (juntas). **Onde parou:** formas feitas e copiadas nas 104 peças (`pecas/_formas/`), o plugin já as usa (`nucleo/formas.gd`), zero idêntico em 52 de 52 fotos, trajes conferidos por foto. Falta: prévias novas do `criar`, testes das formas, medir o custo, folhas em `fotos_npcs/` e docs
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba é em T, então item de mão aparece de braços abertos até a A19 (a folha de silhuetas usa uma pose própria, em `testes/foto_silhuetas.gd`)
 - **Próxima:** A15
 

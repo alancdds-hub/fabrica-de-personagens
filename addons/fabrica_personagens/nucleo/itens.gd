@@ -88,7 +88,9 @@ func pecas_de(receita: ReceitaNpc, base: PerfilDeBase) -> Dictionary[String, Str
 
 
 ## Prende os itens no personagem e fecha a mão que segura alguma coisa.
-func encaixar(receita: ReceitaNpc, base: PerfilDeBase, esqueleto: Skeleton3D, personagem: Node3D) -> void:
+## `mover` diz quanto anda um lugar do corpo por causa das formas (corpo mais largo leva a bainha junto).
+func encaixar(receita: ReceitaNpc, base: PerfilDeBase, esqueleto: Skeleton3D, personagem: Node3D,
+		mover: Callable = Callable()) -> void:
 	var usados := _usados(receita, base)
 	for campo: String in usados:
 		var item: Dictionary = usados[campo]
@@ -106,7 +108,11 @@ func encaixar(receita: ReceitaNpc, base: PerfilDeBase, esqueleto: Skeleton3D, pe
 		var malha := MeshInstance3D.new()
 		malha.name = "Item_%s" % item["id"]
 		malha.mesh = malha_de(item)
-		malha.transform = no_osso(base, esqueleto, ponto) * _ajuste(item, ponto)
+		var lugar := no_osso(base, esqueleto, ponto)
+		if mover.is_valid():
+			var repouso := esqueleto.get_bone_global_rest(esqueleto.find_bone(preso.bone_name))
+			lugar.origin += repouso.basis.inverse() * (mover.call(repouso * lugar.origin) as Vector3)
+		malha.transform = lugar * _ajuste(item, ponto)
 		preso.add_child(malha)
 		malha.owner = personagem
 		if item.get("segurar", true):

@@ -171,7 +171,9 @@ def main() -> int:
     p.add_argument("--blender")
     a = p.parse_args()
 
-    import mascaras  # Aqui dentro porque o mascaras.py também importa este arquivo.
+    # Aqui dentro porque estes também importam este arquivo.
+    import formas
+    import mascaras
 
     blender = achar_blender(a.blender)
     print(f"Blender: {blender}")
@@ -213,6 +215,8 @@ def main() -> int:
             lista.unlink(missing_ok=True)
             print(f"  tempo: {time.time() - inicio:.0f} s")
         if mascaras.fazer(blender, pasta, letra, so):
+            total_falhas += 1
+        if (saida / "corpo_formas.vrm").exists() and formas.copiar(blender, saida, so):
             total_falhas += 1
         if not a.sem_previa and (pendentes or not (saida / "previas_pecas.png").exists()):
             folha_de_previas(blender, saida)

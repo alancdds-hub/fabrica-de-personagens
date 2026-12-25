@@ -19,6 +19,7 @@ import re
 import sys
 from pathlib import Path
 
+import formas
 import mascaras
 import separar
 
@@ -87,6 +88,8 @@ def main() -> int:
         arq.unlink(missing_ok=True)
         nomes = {t["nome"] for t in trabalhos}
         falhas += mascaras.fazer(blender, pasta, letra, nomes, refazer=True)
+        if (saida / "corpo_formas.vrm").exists():
+            falhas += formas.copiar(blender, saida, nomes) != 0
         if not a.sem_previa:
             separar.folha_de_previas(blender, saida, sorted(nomes))
         separar.relatorio(saida, letra)
