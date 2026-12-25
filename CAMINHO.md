@@ -147,19 +147,19 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | A16 | Sliders de corpo e rosto no plugin + peso e idades **jovem, adulto e velho**. **Criança, adulto e idoso saem da mesma receita**; a versão criança segue a regra da A13 (só roupa infantil comum e discreta, sem perfis nem formas de adulto) | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A19 | Expressões (feliz, triste, cansado, assustado, chorando, rindo, bravo, neutro), **piscar**, **olhar para** um ponto, e poses e **retratos com expressão**. **Retrato automático** para ficha e diálogos. As etiquetas de personalidade e fama (A18.0) também pesam na postura | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 
-**Peças que faltam para os perfis** (hoje entra a mais próxima; peça nova se acrescenta no `.tres` do perfil):
+**Peças que faltam para os perfis** (a parte 1 da A18.0 fez as da coluna "Feito", com script; peça nova se acrescenta no `.tres` do perfil, em traje com `desde_catalogo`):
 
-| Perfil | Falta | No lugar, usa |
+| Perfil | Feito na A18.0 | Ainda falta |
 |---|---|---|
-| Camponês | roupa rústica (túnica de linho, colete), chapéu de palha | camisa, suéter, camiseta e calças lisas; no feminino, vestido com avental |
-| Artesão | avental masculino, luvas | quase as mesmas peças do camponês, com outras cores e cabelos |
-| Nobre | vestido longo de festa, sapato fino masculino | casacos, sobretudo e vestidos curtos; mocassim e coturno |
-| Guarda | uniforme, cota de malha, elmo | armadura preta colada, casaco militar ou camisa e calça com coturno |
-| Guerreiro | armadura de placas, ombreiras | armadura preta colada |
-| Arqueiro | roupa de arqueiro masculina, capuz, aljava | no masculino, camisa, calça e botas (fica parecido com o camponês) |
-| Mago | chapéu de mago, túnica masculina longa | casaco com capa |
-| Sacerdote | hábito masculino longo, capuz | túnica branca e azul (no masculino deixa as pernas de fora) |
-| Todos | armas e acessórios | nada |
+| Camponês | camisa de linho com colete (`cima_52`), chapéu de palha (`cabeca_54`) | saia rústica longa no feminino |
+| Artesão | camisa com avental de couro (`cima_m53`) | luvas; avental de couro no feminino |
+| Nobre | nada | vestido longo de festa, sapato fino masculino |
+| Guarda | elmo (`cabeca_53`), couraça (`cima_51`), ombreiras avulsas (`ombros_51`) | uniforme de pano, cota de malha |
+| Guerreiro | armadura de placas (`cima_51` + `baixo_51`), masculina e feminina | manoplas e bota de aço |
+| Arqueiro | traje de arqueiro (`cima_54`), capuz (`cabeca_51`), aljava (equipamento) | bota baixa que não atravesse a calça (A21) |
+| Mago | chapéu (`cabeca_52`), túnica longa (`vestido_m52`) | túnica longa feminina |
+| Sacerdote | hábito longo (`vestido_51`), capuz claro (`cabeca_55`) | nada |
+| Todos | pontos de encaixe, armas e escudos simples, emblema de guilda | modelos bonitos de arma |
 
 ## Andar 4 — Decalques e encaixe de roupa ☐
 

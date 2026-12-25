@@ -3,12 +3,15 @@ extends SceneTree
 ## lado, e o rosto de perto. Precisa de tela.
 ##   godot --path . --script testes/foto_roupa.gd -- <saida.png> <f|m> <traje> [<traje>...]
 ## Traje: peças separadas por "+", e depois cores e equipamento, se quiser:
+##   perfil:heroi guerreiro   (seis NPCs sorteados com este perfil, só de três-quartos)
 ##   cabelo_m05+vestido_m51+calcado_m03:roupa=8fa6cc:cabelo=d9b36c:mao_direita=espada:emblema=lua
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
 const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc.gd")
+const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd")
+const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 
 const TAMANHO := Vector2i(400, 720)
@@ -42,10 +45,14 @@ func _initialize() -> void:
 		var montador := Montador.new(catalogo)
 		var folha := Image.create_empty(TAMANHO.x * VISTAS.size(), TAMANHO.y * (args.size() - 2), false, Image.FORMAT_RGB8)
 		for i: int in args.size() - 2:
-			var modelo := montador.montar(_receita(perfil, catalogo, args[i + 2]))
+			var fotos: Array[Image] = []
+			if args[i + 2].begins_with("perfil:"):
+				for r: ReceitaNpc in _sorteados(perfil, catalogo, args[i + 2].trim_prefix("perfil:")):
+					fotos.append_array(await _fotografar(montador.montar(r), perfil, [VISTAS[1]]))
+			else:
+				fotos = await _fotografar(montador.montar(_receita(perfil, catalogo, args[i + 2])), perfil, VISTAS)
 			for aviso: String in montador.avisos:
 				print("AVISO ", aviso)
-			var fotos := await _fotografar(modelo, perfil)
 			for j: int in fotos.size():
 				folha.blit_rect(fotos[j], Rect2i(Vector2i.ZERO, TAMANHO), Vector2i(TAMANHO.x * j, TAMANHO.y * i))
 		folha.save_png(args[0])
@@ -67,6 +74,19 @@ func _receita(perfil: PerfilDeBase, catalogo: CatalogoPecas, texto: String) -> R
 		if perfil.alvos_de_cor.has(par[0]):
 			receita.cores[par[0]] = Color(par[1])
 	return receita
+
+
+func _sorteados(base: PerfilDeBase, catalogo: CatalogoPecas, nome: String) -> Array[ReceitaNpc]:
+	var saida: Array[ReceitaNpc] = []
+	for p: PerfilDeSorteio in Configuracao.carregar_perfis_de_sorteio():
+		if " ".join([p.id, p.classe]).strip_edges() != nome:
+			continue
+		for semente: int in VISTAS.size():
+			var r := ReceitaNpc.new()
+			r.usar_base(base)
+			r.catalogo = catalogo.versoes.atual()
+			saida.append(Sorteador.sortear(r, 1000 + semente * 7919, catalogo, p))
+	return saida
 
 
 func _montar_estudio() -> void:
@@ -95,7 +115,7 @@ func _montar_estudio() -> void:
 	_camera.add_child(sol)
 
 
-func _fotografar(modelo: Node3D, perfil: PerfilDeBase) -> Array[Image]:
+func _fotografar(modelo: Node3D, perfil: PerfilDeBase, vistas: Array[Array]) -> Array[Image]:
 	var fotos: Array[Image] = []
 	var molas := modelo.get_node_or_null(^"secondary")
 	if molas != null:
@@ -104,7 +124,7 @@ func _fotografar(modelo: Node3D, perfil: PerfilDeBase) -> Array[Image]:
 	var esqueleto := modelo.find_child(perfil.nome_esqueleto, true, false) as Skeleton3D
 	var altura := esqueleto.get_bone_global_rest(esqueleto.find_bone(perfil.osso_cabeca)).origin.y + 0.2
 	await process_frame
-	for vista: Array in VISTAS:
+	for vista: Array in vistas:
 		posar(esqueleto, vista[0])
 		var direcao := Vector3(0, 0.06, 1).normalized().rotated(Vector3.UP, deg_to_rad(vista[1]))
 		_camera.position = Vector3(0, altura * float(vista[2]), 0) + direcao * float(vista[3])

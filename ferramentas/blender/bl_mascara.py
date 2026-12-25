@@ -129,7 +129,7 @@ class Roupa:
         self.uv, self.alfa, self.corte = [], [], []
         pontos, faces, soma = [], [], 0
         for nome, material, p in glb.primitivas():
-            if "_CLOTH" not in nome:
+            if "_CLOTH" not in nome and "_FIXO" not in nome:
                 continue
             at = p["attributes"]
             ind = glb.acessor(p["indices"]).reshape(-1, 3).astype(np.int64)

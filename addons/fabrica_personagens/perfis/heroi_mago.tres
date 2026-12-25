@@ -27,6 +27,29 @@ trajes = Array[Dictionary]([{
 "cima": ["cima_f07", "cima_m07"],
 "baixo": ["baixo_f01", "baixo_f06", "baixo_m01", "baixo_m02"]
 }
+}, {
+"encaixes": ["vestido", "cabeca"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f04", "vestido_m52"],
+"cabeca": ["cabeca_f52", "cabeca_m52"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_m52"]
+}
+}, {
+"encaixes": ["conjunto", "cabeca"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"conjunto": ["conjunto_f05", "conjunto_f06", "conjunto_m06"],
+"cabeca": ["cabeca_f52", "cabeca_m52"]
+}
 }])
 pecas = {
 "cabelo": ["cabelo_f05", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m04", "cabelo_m05", "cabelo_m07"],

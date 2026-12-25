@@ -11,15 +11,43 @@ ordem = 5
 trajes = Array[Dictionary]([{
 "encaixes": ["conjunto"],
 "peso": 3.0,
+"ate_catalogo": 3,
 "pecas": {
 "conjunto": ["conjunto_f01", "conjunto_m01"]
 }
 }, {
 "encaixes": ["cima", "baixo"],
 "peso": 1.0,
+"ate_catalogo": 3,
 "pecas": {
 "cima": ["cima_f04", "cima_f05", "cima_m04", "cima_m05"],
 "baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f51", "cima_m51"],
+"baixo": ["baixo_f51", "baixo_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f51", "cima_m51"],
+"baixo": ["baixo_f51", "baixo_m51"],
+"cabeca": ["cabeca_f53", "cabeca_m53"]
+}
+}, {
+"encaixes": ["cima", "baixo", "ombros"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f52", "cima_m52"],
+"baixo": ["baixo_f02", "baixo_m02"],
+"ombros": ["ombros_f51", "ombros_m51"]
 }
 }])
 pecas = {

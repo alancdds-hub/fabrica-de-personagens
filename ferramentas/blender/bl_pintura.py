@@ -159,6 +159,52 @@ def borrar(a: np.ndarray, sv: float, su: float) -> np.ndarray:
     return np.fft.irfft2(np.fft.rfft2(a) * filtro, a.shape)
 
 
+def aco(tela: Tela, cor=None, semente: int = 3, forca: float = 1.0) -> Tela:
+    """Metal polido de desenho: faixas de luz e sombra pela direção para onde a placa olha."""
+    cor = rgb("b9c0cd") if cor is None else cor
+    escuro = np.clip(cor * [0.60, 0.63, 0.72], 0, 1)
+    tela.encher(cor)
+    N = tela.g.em(tela.g.normais(), tela.linha, tela.coluna)
+    N /= np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-9)
+    az = np.arctan2(np.abs(N[..., 0]), -N[..., 1])  # 0 = frente, pi = costas
+    luz = (np.exp(-((az - 0.55) / 0.16) ** 2) + 0.6 * np.exp(-((az - 0.95) / 0.07) ** 2)
+           + 0.8 * np.exp(-((az - 2.45) / 0.20) ** 2))
+    tela.vezes(escuro, (np.exp(-((az - 1.30) / 0.24) ** 2) * 0.55 + suave(0.0, -0.8, N[..., 2]) * 0.75
+                        + np.exp(-(az / 0.20) ** 2) * 0.08) * forca)
+    tela.clarear((luz * 0.55 * suave(-0.7, 0.0, N[..., 2]) + suave(0.25, 0.9, N[..., 2]) * 0.35) * forca)
+    tela.manchas(semente, 0.14, 26, escuro)
+    return tela
+
+
+def couro(tela: Tela, cor, semente: int = 4) -> Tela:
+    """Couro: manchas quentes, grão fino e a face mais clara no meio."""
+    tela.encher(cor)
+    tela.manchas(semente, 0.35, 34, rgb("8a6a58"))
+    s = np.random.default_rng(semente + 50)
+    grao = borrar(s.normal(0, 1, tela.U.shape), 1.6, 1.6)
+    tela.cor *= 1 + (grao / max(grao.std(), 1e-9) * 0.022)[..., None]
+    return tela
+
+
+def perto_de(tela: Tela, pontos: np.ndarray) -> np.ndarray:
+    """Distância de cada pixel (no lugar dele no corpo) até uma linha de pontos fechada, dos dois lados do corpo."""
+    P = np.stack([np.abs(tela.X), tela.Y, tela.Z], -1).reshape(-1, 3)
+    melhor = np.full(len(P), np.inf)
+    for a, b in zip(pontos, np.roll(pontos, -1, 0)):
+        d = b - a
+        t = np.clip((P - a) @ d / max(d @ d, 1e-12), 0, 1)
+        melhor = np.minimum(melhor, np.linalg.norm(P - a - t[:, None] * d, axis=1))
+    return melhor.reshape(tela.U.shape)
+
+
+def da_beira(tela: Tela) -> np.ndarray:
+    """Distância até o lado mais perto da peça (colunas da ponta)."""
+    g = tela.g
+    U0 = g.em(np.broadcast_to(g.U[:, :1], g.U.shape), tela.linha, tela.coluna)
+    U1 = g.em(np.broadcast_to(g.U[:, -1:], g.U.shape), tela.linha, tela.coluna)
+    return np.minimum(tela.U - U0, U1 - tela.U)
+
+
 # ----------------------------------------------------------------------------- formas (distância com sinal)
 
 def circulo(u, v, r):

@@ -167,6 +167,7 @@ class Grade:
     pintar: bool = True                   # False: usa o UV de outra grade que já pintou este retângulo
     origem_u: float = 0.5                 # coluna (0 a 1) onde a medida U vale zero
     vinco: bool = False                   # sombreado de quina viva (placa de metal)
+    fixo: bool = False                    # não recebe a cor de roupa da receita (metal, palha, couro)
     extra: dict = field(default_factory=dict)
     ao: np.ndarray | None = None
 
@@ -427,10 +428,11 @@ def alisar_pesos(W: np.ndarray, voltas: int, fechado: bool = True) -> np.ndarray
 
 # ----------------------------------------------------------------------------- por cima de outra grade
 
-def faixa_sobre(base: Grade, nome: str, linhas: np.ndarray, colunas: np.ndarray, altura: float, ret: tuple,
+def faixa_sobre(base: Grade, nome: str, linhas: np.ndarray, colunas: np.ndarray, altura, ret: tuple,
                 borda: float = 0.0, fechada: bool = False, **k) -> Grade:
     """Pano por cima de outro (cinto, estola, aplique): pega a superfície da base e sobe `altura`.
     Usa os pesos da base, então os dois andam juntos e um não atravessa o outro.
+    altura: um número, ou uma por ponto (placa abaulada, saia de placas).
     linhas e colunas: matrizes com a posição (quebrada) de cada ponto na base."""
     linhas, colunas = np.broadcast_arrays(np.asarray(linhas, float), np.asarray(colunas, float))
     n = base.nc - 1
@@ -490,8 +492,10 @@ def sombra_ambiente(m: Manequim, grades: list[Grade], alcance: float = 0.16, rai
 
 # ----------------------------------------------------------------------------- malha final
 
-def montar_malha(m: Manequim, nome: str, grades: list[Grade], lado: int, material) -> bpy.types.Object:
+def montar_malha(m: Manequim, nome: str, grades: list[Grade], lado: int, imagem) -> bpy.types.Object:
     verts, faces, uvs, lisas, pesos = [], [], [], [], []
+    # O "_CLOTH" no nome é o que faz a cor de roupa da receita pegar; o "_FIXO" fica sempre como foi pintado.
+    materiais = [n for n, fixo in (("CLOTH", False), ("FIXO", True)) if any(g.fixo == fixo for g in grades)]
     soma = 0
     for g in grades:
         verts.append(g.P.reshape(-1, 3))
@@ -513,7 +517,7 @@ def montar_malha(m: Manequim, nome: str, grades: list[Grade], lado: int, materia
                 quad.reverse()
             faces.append([q[0] for q in quad])
             uvs += [(q[1], q[2]) for q in quad]
-            lisas.append(not g.vinco)
+            lisas.append((not g.vinco, materiais.index("FIXO" if g.fixo else "CLOTH")))
         soma += g.nl * g.nc
     verts, pesos = np.concatenate(verts), np.concatenate(pesos)
     # Costura: junta pontos no mesmo lugar (tronco com manga, fim de tubo). O UV é por canto, não se perde.
@@ -545,8 +549,10 @@ def montar_malha(m: Manequim, nome: str, grades: list[Grade], lado: int, materia
     me.validate()
     camada = me.uv_layers.new(name="UVMap")
     camada.data.foreach_set("uv", np.array(uv_boas, dtype=np.float32).ravel())
-    me.polygons.foreach_set("use_smooth", lisas_boas)
-    me.materials.append(material)
+    me.polygons.foreach_set("use_smooth", [x[0] for x in lisas_boas])
+    me.polygons.foreach_set("material_index", [x[1] for x in lisas_boas])
+    for n in materiais:
+        me.materials.append(material_mtoon(f"Fabrica_{nome}_{n}", imagem))
     ob = bpy.data.objects.new(nome, me)
     bpy.context.scene.collection.objects.link(ob)
     pesos[pesos < 0.01] = 0.0

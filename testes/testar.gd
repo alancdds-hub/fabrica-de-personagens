@@ -2119,7 +2119,8 @@ func _testar_cores(perfil: PerfilDeBase) -> void:
 		return
 	var montador := Montador.new(catalogo)
 
-	# Toda superfície de peça recebe a cor esperada.
+	# Toda superfície de peça recebe a cor esperada. A "_FIXO" das peças nossas (metal, couro, palha) não recebe
+	# nenhuma, de propósito.
 	var erradas: Array[String] = []
 	for encaixe: String in perfil.encaixes:
 		var alvo_certo := "cabelo" if encaixe == "cabelo" else "roupa"
@@ -2129,7 +2130,7 @@ func _testar_cores(perfil: PerfilDeBase) -> void:
 				var malha: Mesh = dados["malha"]
 				for i: int in malha.get_surface_count():
 					var nome := malha.surface_get_material(i).resource_name
-					if perfil.alvo_do_material(nome) != alvo_certo:
+					if perfil.alvo_do_material(nome) != ("" if nome.contains("_FIXO") else alvo_certo):
 						erradas.append("%s: %s" % [peca.id, nome])
 	_ok(erradas.is_empty(), "materiais sem o alvo certo: %s" % [erradas.slice(0, 5)])
 

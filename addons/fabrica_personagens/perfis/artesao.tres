@@ -11,6 +11,7 @@ ordem = 2
 trajes = Array[Dictionary]([{
 "encaixes": ["cima", "baixo"],
 "peso": 3.0,
+"ate_catalogo": 3,
 "pecas": {
 "cima": ["cima_f01", "cima_f03", "cima_f04", "cima_f05", "cima_m03", "cima_m04", "cima_m05"],
 "baixo": ["baixo_f02", "baixo_f03", "baixo_f04", "baixo_f06", "baixo_m02", "baixo_m03"]
@@ -20,6 +21,22 @@ trajes = Array[Dictionary]([{
 "peso": 1.0,
 "pecas": {
 "vestido": ["vestido_f01"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f01", "cima_f03", "cima_f52", "cima_m53"],
+"baixo": ["baixo_f02", "baixo_f03", "baixo_f06", "baixo_m02", "baixo_m03"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f05", "cima_m52"],
+"baixo": ["baixo_f02", "baixo_f04", "baixo_m02", "baixo_m03"]
 }
 }])
 pecas = {

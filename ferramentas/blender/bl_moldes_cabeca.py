@@ -198,6 +198,8 @@ def chapeu_de_palha(m: Manequim, op: dict):
     gd = Grade("dentro", tubo(P_dentro), ret=(0, 868, 512, 60), inverter=True)
     grades = [ga, gc, gd]
     for g in grades:
+        g.fixo = True  # a palha fica cor de palha; quem muda com a roupa é a fita
+    for g in grades:
         g.W = c.tudo_na_cabeca(g.P)
     cols = np.arange(gc.nc, dtype=float)[None]
     faixa = faixa_sobre(gc, "fita", np.linspace(0.05, 1.35, 4)[:, None], cols, 0.0035, (516, 868, 508, 90),
@@ -308,6 +310,8 @@ def elmo(m: Manequim, op: dict):
         cr.P = P0 + fora * h[..., None]
         cr.fracoes()
         grades.append(cr)
+    for g in grades:
+        g.fixo = True
     sombra_ambiente(m, grades, 0.08, corpo=False)
     # Só a franja escapa pela abertura do rosto: o resto fica apertado dentro do elmo.
     a_p = math.radians(38)

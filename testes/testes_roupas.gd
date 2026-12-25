@@ -96,8 +96,15 @@ func _testar_pecas_proprias(bases: Array[PerfilDeBase]) -> void:
 				var faltam := range(malha.skin.get_bind_count()).filter(func(i: int) -> bool:
 					return esqueleto.find_bone(malha.skin.get_bind_name(i)) < 0)
 				_ok(faltam.is_empty(), "%s: ossos fora da base: %d" % [id, faltam.size()])
-				var tinta := malha.get_surface_override_material(0) as ShaderMaterial
-				_ok(tinta != null and tinta.next_pass != null, "%s: recebe a cor da roupa, com contorno MToon" % id)
+				# O pano recebe a cor da roupa; metal, couro e palha ("_FIXO") ficam da própria cor.
+				for s: int in malha.mesh.get_surface_count():
+					var original := malha.mesh.surface_get_material(s)
+					var tinta := malha.get_surface_override_material(s) as ShaderMaterial
+					if original.resource_name.contains("_CLOTH"):
+						_ok(tinta != null and tinta.next_pass != null, "%s: recebe a cor da roupa, com contorno MToon" % id)
+					else:
+						_ok(original.resource_name.contains("_FIXO") and tinta == null, "%s: %s não muda de cor" % [
+							id, original.resource_name])
 			npc.free()
 	blocos += 1
 

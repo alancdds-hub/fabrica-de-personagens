@@ -38,9 +38,7 @@ def costurar(t: dict, corpo: Path, sexo: str) -> dict:
     imagem = bl_pintura.montar_folha(telas, lado, t["nome"])
     if t.get("textura"):
         imagem.save(filepath=str(Path(t["textura"]) / f"{t['nome']}.png"))
-    # O "_CLOTH" no nome é o que faz a cor de roupa da receita pegar nesta peça.
-    material = bl_molde.material_mtoon(f"Fabrica_{t['nome']}_CLOTH", imagem)
-    bl_molde.montar_malha(m, t["nome"], grades, lado, material)
+    bl_molde.montar_malha(m, t["nome"], grades, lado, imagem)
     c.apagar_objeto(m.corpo)
     c.apagar_objeto(m.rosto)
     # As molas do corpo base já estão no corpo; a peça não as repete.

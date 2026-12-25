@@ -121,6 +121,32 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 4,
+			"data": "2026-12-25",
+			"novas": {
+				"vroid_feminino": [
+					"baixo_f51",
+					"cabeca_f55",
+					"cima_f51",
+					"cima_f52",
+					"cima_f54",
+					"ombros_f51",
+					"vestido_f51"
+				],
+				"vroid_masculino": [
+					"baixo_m51",
+					"cabeca_m55",
+					"cima_m51",
+					"cima_m52",
+					"cima_m53",
+					"cima_m54",
+					"ombros_m51",
+					"vestido_m52"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -168,7 +194,8 @@
 				],
 				"perfis": [
 					"campones",
-					"artesao"
+					"artesao",
+					"heroi arqueiro"
 				]
 			},
 			"baixo_f04": {
@@ -813,7 +840,9 @@
 				"materiais": [
 					"Fabrica_cabeca_f51_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"heroi arqueiro"
+				]
 			},
 			"cabeca_f52": {
 				"encaixe": "cabeca",
@@ -824,7 +853,9 @@
 				"materiais": [
 					"Fabrica_cabeca_f52_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"heroi mago"
+				]
 			},
 			"cabeca_f53": {
 				"encaixe": "cabeca",
@@ -833,9 +864,12 @@
 				"pele": 0.0,
 				"vertices": 2156,
 				"materiais": [
-					"Fabrica_cabeca_f53_CLOTH"
+					"Fabrica_cabeca_f53_FIXO"
 				],
-				"perfis": []
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
 			},
 			"cabeca_f54": {
 				"encaixe": "cabeca",
@@ -844,9 +878,112 @@
 				"pele": 0.0,
 				"vertices": 2088,
 				"materiais": [
-					"Fabrica_cabeca_f54_CLOTH"
+					"Fabrica_cabeca_f54_CLOTH",
+					"Fabrica_cabeca_f54_FIXO"
 				],
-				"perfis": []
+				"perfis": [
+					"campones"
+				]
+			},
+			"baixo_f51": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3881,
+				"materiais": [
+					"Fabrica_baixo_f51_CLOTH",
+					"Fabrica_baixo_f51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabeca_f55": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1716,
+				"materiais": [
+					"Fabrica_cabeca_f55_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote"
+				]
+			},
+			"cima_f51": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 9476,
+				"materiais": [
+					"Fabrica_cima_f51_CLOTH",
+					"Fabrica_cima_f51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cima_f52": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 5232,
+				"materiais": [
+					"Fabrica_cima_f52_CLOTH",
+					"Fabrica_cima_f52_FIXO"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro"
+				]
+			},
+			"cima_f54": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 6760,
+				"materiais": [
+					"Fabrica_cima_f54_CLOTH",
+					"Fabrica_cima_f54_FIXO"
+				],
+				"perfis": [
+					"heroi arqueiro"
+				]
+			},
+			"ombros_f51": {
+				"encaixe": "ombros",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1100,
+				"materiais": [
+					"Fabrica_ombros_f51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"vestido_f51": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 6044,
+				"materiais": [
+					"Fabrica_vestido_f51_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote"
+				]
 			}
 		},
 		"vroid_masculino": {
@@ -1476,7 +1613,9 @@
 				"materiais": [
 					"Fabrica_cabeca_m51_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"heroi arqueiro"
+				]
 			},
 			"cabeca_m52": {
 				"encaixe": "cabeca",
@@ -1487,7 +1626,9 @@
 				"materiais": [
 					"Fabrica_cabeca_m52_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"heroi mago"
+				]
 			},
 			"cabeca_m53": {
 				"encaixe": "cabeca",
@@ -1496,9 +1637,12 @@
 				"pele": 0.0,
 				"vertices": 2156,
 				"materiais": [
-					"Fabrica_cabeca_m53_CLOTH"
+					"Fabrica_cabeca_m53_FIXO"
 				],
-				"perfis": []
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
 			},
 			"cabeca_m54": {
 				"encaixe": "cabeca",
@@ -1507,9 +1651,126 @@
 				"pele": 0.0,
 				"vertices": 2088,
 				"materiais": [
-					"Fabrica_cabeca_m54_CLOTH"
+					"Fabrica_cabeca_m54_CLOTH",
+					"Fabrica_cabeca_m54_FIXO"
 				],
-				"perfis": []
+				"perfis": [
+					"campones"
+				]
+			},
+			"baixo_m51": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3881,
+				"materiais": [
+					"Fabrica_baixo_m51_CLOTH",
+					"Fabrica_baixo_m51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabeca_m55": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1716,
+				"materiais": [
+					"Fabrica_cabeca_m55_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote"
+				]
+			},
+			"cima_m51": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 9876,
+				"materiais": [
+					"Fabrica_cima_m51_CLOTH",
+					"Fabrica_cima_m51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cima_m52": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 5473,
+				"materiais": [
+					"Fabrica_cima_m52_CLOTH",
+					"Fabrica_cima_m52_FIXO"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro"
+				]
+			},
+			"cima_m53": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 4692,
+				"materiais": [
+					"Fabrica_cima_m53_CLOTH",
+					"Fabrica_cima_m53_FIXO"
+				],
+				"perfis": [
+					"artesao"
+				]
+			},
+			"cima_m54": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 6680,
+				"materiais": [
+					"Fabrica_cima_m54_CLOTH",
+					"Fabrica_cima_m54_FIXO"
+				],
+				"perfis": [
+					"heroi arqueiro"
+				]
+			},
+			"ombros_m51": {
+				"encaixe": "ombros",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1100,
+				"materiais": [
+					"Fabrica_ombros_m51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"vestido_m52": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 6051,
+				"materiais": [
+					"Fabrica_vestido_m52_CLOTH"
+				],
+				"perfis": [
+					"heroi mago"
+				]
 			}
 		}
 	}
