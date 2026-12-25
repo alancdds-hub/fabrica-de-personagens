@@ -183,11 +183,12 @@ def altura_uv(f: Forma, v):
     return np.where(ang > 0, .60 + .39 * np.clip(ang, 0, 1), .60 * np.clip(1 + d[..., 2] / 52, 0.02, 1))
 
 
-def touca(f: Forma, linha, solta=.12, dente=0.0, na=60, nz=12):
+def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12):
     """Casca que cobre o couro até a linha do cabelo: lista (ângulo, altura) de 0 (testa) a pi (nuca)."""
     a = np.linspace(-PI, PI, na + 1)
     zl = curva(np.abs(a), linha)
     zl = zl + dente * suave(2.0, 2.3, np.abs(a)) * np.where(np.arange(na + 1) % 2, 1.0, -.6 - .5 * np.sin(np.arange(na + 1) * 1.7))   # nuca em pontas
+    zl = zl + franjado * suave(1.12, .95, np.abs(a)) * np.where(np.arange(na + 1) % 2, .5, -.6 - .5 * np.sin(np.arange(na + 1) * 2.3))   # testa sem linha reta
     ts = np.linspace(0, 16, 500)
     fim = np.empty(na + 1)
     for i, (ai, zi) in enumerate(zip(a, zl)):
@@ -223,7 +224,7 @@ def montar(p, r, nome):
     d = PENTEADOS[nome](p)
     f = Forma(r.ref["aneis"], d["volume"], d.get("perfil", ((-60, 0), (30, 0))))
     sorte = np.random.default_rng(d.get("semente", 7))
-    partes = [touca(f, d["linha"], d.get("solta_da_touca", .12), d.get("dente", 0.0))] + [mecha(f, m, sorte) for m in d["mechas"]]
+    partes = [touca(f, d["linha"], d.get("solta_da_touca", .12), d.get("dente", 0.0), d.get("franjado", 0.0))] + [mecha(f, m, sorte) for m in d["mechas"]]
     return partes, d["mechas"]
 
 

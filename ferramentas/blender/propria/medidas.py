@@ -23,12 +23,12 @@ ANEIS_F = [
     [7.10, 5.93, 7.25, -1.60, 7.83, -8.00, 7.57, 2.28, 2.19],   # 9
     [7.00, 4.24, 6.62, -1.60, 5.55, -7.60, 6.86, 2.18, 2.35],   # 10
     [6.80, 2.55, 6.38, -1.60, 4.75, -7.30, 6.25, 2.12, 2.55],   # 11
-    [6.55, 1.07, 5.86, -1.70, 4.05, -7.00, 5.62, 2.06, 2.65],   # 12
-    [5.95, 0.17, 5.22, -1.80, 3.50, -6.80, 5.09, 2.02, 2.50],   # 13
-    [4.75, -0.04, 4.50, -2.00, 3.02, -6.60, 4.46, 2.00, 2.10],   # 14
-    [3.10, 0.21, 3.95, -2.50, 2.50, -6.40, 3.61, 2.00, 1.80],   # 15
-    [1.70, 0.06, 3.62, -2.80, 1.81, -6.25, 2.12, 2.00, 1.40],   # 16
-    [1.05, -1.18, 3.48, -2.90, -0.52, -6.15, 0.00, 2.00, 1.00],   # 17
+    [6.55, 1.07, 5.88, -1.70, 4.00, -7.00, 5.62, 2.06, 2.65],   # 12
+    [5.95, 0.17, 5.38, -1.80, 3.30, -6.80, 5.09, 2.02, 2.50],   # 13
+    [4.75, -0.04, 4.90, -2.00, 2.55, -6.60, 4.46, 2.00, 2.10],   # 14
+    [3.10, 0.21, 4.42, -2.50, 1.75, -6.40, 3.61, 2.00, 1.80],   # 15
+    [1.70, 0.06, 3.95, -2.80, 0.75, -6.25, 2.12, 2.00, 1.40],   # 16
+    [1.05, -1.18, 3.62, -2.90, -0.75, -6.15, 0.00, 2.00, 1.00],   # 17
     [0.75, -2.95, 3.45, -3.10, -2.51, -6.30, -1.92, 2.00, 1.00],   # 18
     [0.55, -4.87, 3.60, -3.30, -4.51, -6.80, -3.84, 2.00, 1.00],   # 19
     [0.70, -6.50, 4.10, -3.50, -6.13, -7.50, -5.61, 2.00, 1.00],   # 20
@@ -70,7 +70,7 @@ FEMININO = dict(
     relevo=dict(orbita=0.42, maca=0.24, labio=0.24, queixo=0.24, vinco_queixo=0.24, supercilio=0.0, covinha=0.10),
     orelha=dict(alto=5.2, largo=3.0, z=8.7, y=-1.5, abre=0.36),
     avanco=2.6, cores_do_busto=("e9e2d3", "5d7a86"),
-    cores=dict(pele="f7dcc8", olhos="3f9d8f", cabelo="b5613c", sobrancelha="8a4a33"),
+    cores=dict(pele="f7dcc8", olhos="3f9d8f", cabelo="8a4258", sobrancelha="6d3545"),
 )
 
 MASCULINO = dict(
@@ -118,18 +118,18 @@ FORMAS_DE_EXPRESSAO = {
 # Valem de -1 a 1. "aneis" = quanto a meia-largura (w), a frente (z) ou o avanço (y) muda, por número do anel.
 TRACOS = {
     "rosto_fino": dict(w={7: -.10, 8: -.25, 9: -.42, 10: -.52, 11: -.50, 12: -.45, 13: -.38, 14: -.30}, menos="largo", mais="fino"),
-    "rosto_mandibula": dict(w={9: .15, 10: .42, 11: .62, 12: .70, 13: .66, 14: .50}, ez={10: -.4, 11: -.7, 12: -.8, 13: -.8, 14: -.6},
-                            zs={10: -.2, 11: -.4, 12: -.5, 13: -.45, 14: -.3}, menos="delicada", mais="pesada"),
-    "rosto_queixo": dict(zf={10: 0, 11: -.35, 12: -.75, 13: -.95, 14: -.90, 15: -.5}, yf={11: .12, 12: .42, 13: .50, 14: .40}, menos="curto", mais="comprido"),
-    "rosto_macas": dict(maca=.38, w={7: .12, 8: .22, 9: .18}, menos="lisas", mais="salientes"),
-    "rosto_nariz": dict(nariz=dict(sai=.75, largo=.30, ponte=.30, z=-.22), menos="pequeno", mais="grande"),
-    "rosto_nariz_torto": dict(nariz=dict(torto=.62, ponte=.25), menos="para a direita", mais="para a esquerda"),
-    "rosto_olhos": dict(olho=dict(l=.24, cima=.30, baixo=.18, iris=.17), menos="pequenos", mais="grandes"),
-    "rosto_olhos_distancia": dict(olho=dict(x=.36), sobr=dict(x0=.30), menos="juntos", mais="afastados"),
-    "rosto_olhos_inclinacao": dict(olho=dict(inclina=.13), menos="caídos", mais="puxados"),
-    "rosto_boca": dict(boca=dict(l=.45), menos="pequena", mais="larga"),
+    "rosto_mandibula": dict(w={8: .10, 9: .28, 10: .46, 11: .55, 12: .52, 13: .42, 14: .25}, ez={10: -.4, 11: -.6, 12: -.7, 13: -.6, 14: -.4},
+                            zs={10: -.2, 11: -.35, 12: -.4, 13: -.3, 14: -.15}, menos="delicada", mais="pesada"),
+    "rosto_queixo": dict(zf={10: 0, 11: -.45, 12: -.95, 13: -1.2, 14: -1.1, 15: -.6}, yf={11: .12, 12: .42, 13: .50, 14: .40}, menos="curto", mais="comprido"),
+    "rosto_macas": dict(maca=.55, w={7: .15, 8: .26, 9: .16, 10: -.12, 11: -.16}, menos="lisas", mais="salientes"),
+    "rosto_nariz": dict(nariz=dict(sai=1.05, largo=.42, ponte=.50, z=-.32), menos="pequeno", mais="grande"),
+    "rosto_nariz_torto": dict(nariz=dict(torto=.95, ponte=.30), menos="para a direita", mais="para a esquerda"),
+    "rosto_olhos": dict(olho=dict(l=.32, cima=.46, baixo=.30, iris=.26), menos="pequenos", mais="grandes"),
+    "rosto_olhos_distancia": dict(olho=dict(x=.44), sobr=dict(x0=.38), menos="juntos", mais="afastados"),
+    "rosto_olhos_inclinacao": dict(olho=dict(inclina=.18), menos="caídos", mais="puxados"),
+    "rosto_boca": dict(boca=dict(l=.62), menos="pequena", mais="larga"),
     "rosto_sobrancelha": dict(sobr=dict(grossura=.17, dz=-.12), menos="fina", mais="grossa"),
-    "rosto_assimetria": dict(torto=1.0, menos="para um lado", mais="para o outro"),
+    "rosto_assimetria": dict(torto=1.3, menos="para um lado", mais="para o outro"),
     "rosto_orelhas": dict(orelha=dict(abre=.42, alto=.5), menos="coladas", mais="de abano"),
 }
 

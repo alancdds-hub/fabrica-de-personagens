@@ -452,7 +452,8 @@ class Rosto:
         baixo = np.concatenate([meia[-1][N_BOCA - 1:] * [-1, 1], meia[1][N_BOCA - 1: -1][::-1]])
         q = np.linspace(-1, 1, len(cima))
         alto = .30 + .14 * np.sqrt(np.clip(1 - (q * .95) ** 2, 0, 1))
-        partes.append(self._tira(p, nada, "dentes", cima * [.90, 1] + [0, .10], alto + .06, 0.0, -.42, -.42, "dente"))
+        sobe = .5 * (1 - min(1.0, (eb.get("cima", 0) + eb.get("baixo", 0)) / .42))      # boca fechada: os dentes somem atrás do lábio de cima
+        partes.append(self._tira(p, nada, "dentes", cima * [.90, 1] + [0, .10 + sobe], alto + .06, 0.0, -.42, -.42, "dente"))
         fundo_z, abre = baixo[len(baixo) // 2, 1], max(.02, eb.get("baixo", 0) + .4 * eb.get("cima", 0))
         g = 14
         ang = np.arange(g) * 2 * PI / g
@@ -483,7 +484,7 @@ class Rosto:
             z = (s["z"] + d.get("dz", 0) + .26 * p["torto"] * lado + (s["arco"] + d.get("arco", 0)) * np.sin(PI * (t * .80 + .06)) + s["sobe"] * t
                  + d.get("dentro", 0) * (1 - t) ** 1.6 + d.get("fora", 0) * t**1.4)
             w = s["grossura"] * suave(-.22, .16, t) * (1 - suave(s["ponta"] - .25, 1.0, t) * .93)
-            partes.append(self._tira(p, e, "sobrancelha" + ("_e" if lado > 0 else "_d"), np.stack([x, z], 1), w, w, .07, .09, None, SOBRANCELHA, lado))
+            partes.append(self._tira(p, e, "sobrancelha" + ("_e" if lado > 0 else "_d"), np.stack([x, z], 1), w, w, .15, .16, None, SOBRANCELHA, lado))
         return partes
 
     # ------------------------------------------------------------ orelhas

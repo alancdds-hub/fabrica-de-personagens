@@ -1,12 +1,12 @@
 {
  "leia": "Seis rostos de exemplo por sexo, do bonito ao feio: traços de -1 a 1. Feio = dois ou três traços fortes juntos, sem deboche.",
  "f": [
-  {"nome": "Delicada", "tracos": {"rosto_fino": 0.5, "rosto_olhos": 0.45, "rosto_nariz": -0.4, "rosto_boca": -0.2}, "pele": "f7dcc8", "cabelo": "b5613c", "olhos": "3f9d8f", "penteado": "cabelo_f102"},
+  {"nome": "Delicada", "tracos": {"rosto_fino": 0.5, "rosto_olhos": 0.45, "rosto_nariz": -0.4, "rosto_boca": -0.2}, "pele": "f7dcc8", "cabelo": "8a4258", "olhos": "3f9d8f", "penteado": "cabelo_f102"},
   {"nome": "Olhos puxados", "tracos": {"rosto_olhos_inclinacao": 0.9, "rosto_macas": 0.6, "rosto_mandibula": -0.3, "rosto_boca": 0.4}, "pele": "b57d56", "cabelo": "3a2a2a", "olhos": "8a5a2c", "penteado": "cabelo_f101"},
   {"nome": "Rosto redondo", "tracos": {"rosto_fino": -0.8, "rosto_queixo": -0.6, "rosto_macas": -0.5, "rosto_nariz": -0.2}, "pele": "ecc3a0", "cabelo": "d9a85c", "olhos": "5a7fc0", "penteado": "cabelo_f101"},
   {"nome": "Forte", "tracos": {"rosto_mandibula": 0.8, "rosto_sobrancelha": 0.8, "rosto_nariz": 0.5, "rosto_olhos": -0.35}, "pele": "6b4330", "cabelo": "2a2022", "olhos": "6b4a2a", "penteado": "cabelo_f102"},
-  {"nome": "Dura", "tracos": {"rosto_queixo": 0.8, "rosto_nariz": 0.9, "rosto_olhos": -0.8, "rosto_macas": 0.9}, "pele": "ecc3a0", "cabelo": "77706e", "olhos": "6f8a92", "penteado": "cabelo_f101"},
-  {"nome": "Irregular", "tracos": {"rosto_assimetria": 1, "rosto_nariz_torto": 0.9, "rosto_nariz": 0.8, "rosto_olhos_distancia": -0.8, "rosto_orelhas": 0.6}, "pele": "f7dcc8", "cabelo": "8a4a2c", "olhos": "7a8a4a", "penteado": "cabelo_f101"}
+  {"nome": "Dura", "tracos": {"rosto_queixo": 0.9, "rosto_nariz": 1, "rosto_olhos": -1, "rosto_macas": 1, "rosto_mandibula": 0.6}, "pele": "ecc3a0", "cabelo": "77706e", "olhos": "6f8a92", "penteado": "cabelo_f101"},
+  {"nome": "Irregular", "tracos": {"rosto_assimetria": 1, "rosto_nariz_torto": 1, "rosto_nariz": 1, "rosto_olhos": -0.8, "rosto_olhos_distancia": -0.6, "rosto_boca": 0.7, "rosto_orelhas": 0.8}, "pele": "f7dcc8", "cabelo": "8a4a2c", "olhos": "7a8a4a", "penteado": "cabelo_f101"}
  ],
  "m": [
   {"nome": "Herói", "tracos": {"rosto_mandibula": 0.3, "rosto_olhos": 0.35, "rosto_nariz": -0.2}, "pele": "ecc3a0", "cabelo": "4a342e", "olhos": "4f7fb0", "penteado": "cabelo_m101"},
@@ -14,6 +14,6 @@
   {"nome": "Bonachão", "tracos": {"rosto_fino": -0.8, "rosto_queixo": -0.4, "rosto_olhos_inclinacao": -0.6, "rosto_boca": 0.5}, "pele": "b57d56", "cabelo": "2a2022", "olhos": "6b4a2a", "penteado": "cabelo_m101"},
   {"nome": "Bruto", "tracos": {"rosto_mandibula": 1, "rosto_sobrancelha": 1, "rosto_nariz": 0.6, "rosto_olhos": -0.5}, "pele": "6b4330", "cabelo": "1f1a1c", "olhos": "7a5a30", "penteado": "cabelo_m101"},
   {"nome": "Ossudo", "tracos": {"rosto_queixo": 1, "rosto_macas": 1, "rosto_nariz": 0.9, "rosto_olhos": -0.7}, "pele": "f7dcc8", "cabelo": "77706e", "olhos": "7f8f98", "penteado": "cabelo_m101"},
-  {"nome": "Torto", "tracos": {"rosto_assimetria": -1, "rosto_nariz_torto": -1, "rosto_nariz": 1, "rosto_orelhas": 1, "rosto_olhos_distancia": -0.7}, "pele": "ecc3a0", "cabelo": "8a4a2c", "olhos": "7a8a4a", "penteado": "cabelo_m101"}
+  {"nome": "Torto", "tracos": {"rosto_assimetria": -1, "rosto_nariz_torto": -1, "rosto_nariz": 1, "rosto_orelhas": 1, "rosto_olhos_distancia": -0.7, "rosto_olhos": -0.8, "rosto_boca": 0.8}, "pele": "ecc3a0", "cabelo": "8a4a2c", "olhos": "7a8a4a", "penteado": "cabelo_m101"}
  ]
 }

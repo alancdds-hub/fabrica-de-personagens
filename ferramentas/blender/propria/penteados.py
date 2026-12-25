@@ -77,7 +77,7 @@ def chanel(p):
     for a, z, w, c, y, px, v in ((.62, 11.0, 1.25, -.12, 5.0, .6, -.8), (.88, 8.2, 1.40, -.16, 4.3, .4, -1.0)):
         mechas.append(dict(raiz=(rx + .1, y), para=a, ate=z, largo=w, solta=(-.1, .95, .5), curva=c, giro=.05, puxa=(px, 0, 0), n=11, fino=.38, cheio=.36, vira=v))
     mechas.append(dict(raiz=(rx, 5.0), para=-.05, ate=10.6, largo=.40, solta=(-.1, 1.25, .8), curva=.18, puxa=(-1.0, 0, 0), n=10, fino=.3, cheio=.5, vira=1.0))
-    return dict(volume=dict(lado=.80, frente=.55, tras=.85, topo=1.65), semente=4, mechas=mechas, perfil=((-60, -.6), (-1, -.9), (2, -.2), (6, .75), (10, .65), (13.4, 0), (30, 0)),
+    return dict(volume=dict(lado=.95, frente=.60, tras=.95, topo=2.0), semente=4, mechas=mechas, perfil=((-60, -.6), (-1, -.9), (2, -.2), (6, .75), (10, .65), (13.4, 0), (30, 0)),
                 linha=[(0, 16.0), (.5, 15.6), (.95, 13.8), (1.25, 11.2), (1.45, 8.8), (1.7, 7.0), (2.2, 5.0), (PI, 3.4)])
 
 
@@ -85,14 +85,15 @@ def comprido(p):
     """Comprido até o meio das costas, em ondas largas, risca quase no meio, franja em cortina, mechas à frente dos ombros."""
     s = np.random.default_rng(9)
     risca = lambda a: (.5 + .10 * np.sign(np.sin(a)), float(np.interp(np.cos(a), [-1, .2, 1], [-3.8, 0.2, 5.2])))
-    junta = lambda a: (PI - a) * .44                 # dos lados para trás: passa por trás do ombro
+    junta = lambda a: (PI - a) * .30
+    fim = lambda atras, lado_: lambda a: float(np.interp(abs(PI - a), [0, .75, 1.15, 1.50], [atras, atras + 2.0, lado_ - 4.0, lado_]))   # em U: dos lados acaba antes do ombro                 # dos lados para trás: passa por trás do ombro
     mechas = []
-    mechas += _treme(leque(1.55, 2 * PI - 1.55, 8, raiz=lambda a: (4.4 * np.sin(a), -1.45 + 4.6 * np.cos(a)), ate=lambda a: -21.0 + 5 * np.cos(a), largo=2.9, giro=junta,
-                           solta=(.0, .1, -.4), n=13, fino=.55, cheio=.24), s, 1.8, onda=1.2, vira=1.5)
-    mechas += _treme(leque(1.60, 2 * PI - 1.60, 8, raiz=risca, ate=lambda a: -18.0 + 6 * np.cos(a), largo=2.7, giro=junta, solta=(-.12, .55, .4), n=15, fino=.42, cheio=.36), s, 2.6, para=.07, onda=1.5, vira=1.7,
+    mechas += _treme(leque(1.55, 2 * PI - 1.55, 8, raiz=lambda a: (4.4 * np.sin(a), -1.45 + 4.6 * np.cos(a)), ate=fim(-24.0, -5.5), largo=2.9, giro=junta,
+                           solta=(.0, .1, -.4), n=13, fino=.66, cheio=.24), s, 1.0, onda=1.2, vira=1.5)
+    mechas += _treme(leque(1.60, 2 * PI - 1.60, 8, raiz=risca, ate=fim(-22.5, -4.5), largo=2.8, giro=junta, solta=(-.12, .55, .4), n=15, fino=.50, cheio=.36), s, 1.6, para=.07, onda=1.5, vira=1.7,
                      ginga=.6, solta=.45, abre=.6)
-    mechas += _treme(leque(1.75, 2 * PI - 1.75, 6, raiz=risca, ate=-10.0, largo=2.2, giro=junta, solta=(-.10, .95, .9), n=14, fino=.36, cheio=.40), s, 4.0, para=.10, onda=1.6, vira=1.8, ginga=.7, solta=.4, abre=.6)
-    mechas += _treme(leque(1.55, 2 * PI - 1.55, 4, raiz=risca, ate=-13.0, largo=.80, giro=junta, solta=(-.1, 1.0, 1.0), n=14, fino=.30, cheio=.5), s, 5.0, para=.15, onda=1.8, vira=2.0, ginga=.8, solta=.3, abre=.7)
+    mechas += _treme(leque(1.75, 2 * PI - 1.75, 6, raiz=risca, ate=fim(-14.0, -1.5), largo=2.2, giro=junta, solta=(-.10, .95, .9), n=14, fino=.36, cheio=.40), s, 4.0, para=.10, onda=1.6, vira=1.8, ginga=.7, solta=.4, abre=.6)
+    mechas += _treme(leque(1.55, 2 * PI - 1.55, 4, raiz=risca, ate=fim(-16.0, -4.0), largo=.80, giro=junta, solta=(-.1, 1.0, 1.0), n=14, fino=.30, cheio=.5), s, 5.0, para=.15, onda=1.8, vira=2.0, ginga=.8, solta=.3, abre=.7)
     for lado in (1, -1):
         # à frente do ombro
         for a, z, w, y, g, v, h, f in ((1.16, -15.5, 1.85, 3.0, -.34, -1.2, .70, .0), (1.34, -10.0, 1.7, 1.8, -.30, -.9, .55, .4), (1.05, -8.0, .65, 3.4, -.26, 1.4, 1.1, .7)):
@@ -101,7 +102,7 @@ def comprido(p):
         # cortina: sai da risca para a frente e abre para o lado enquanto cai
         for a, g, z, w, y, h, v in ((.36, .24, 11.0, .95, 5.6, .85, .7), (.52, .36, 8.8, 1.45, 5.5, 1.05, 1.0), (.74, .34, 5.0, 1.60, 5.2, 1.1, 1.2), (.95, .18, .0, 1.50, 4.5, .95, -1.0), (.60, .36, 7.4, .45, 5.4, 1.4, 1.3)):
             mechas.append(dict(raiz=(.5 + .12 * lado, y), para=lado * a, ate=z + .5 * lado, largo=w, solta=(-.1, h, .6), curva=.12 * lado, giro=g * lado, n=12, fino=.40, cheio=.36, vira=v * lado, ginga=.25))
-    return dict(volume=dict(lado=.80, frente=.60, tras=.80, topo=1.65), semente=9, perfil=((-60, 2.6), (-15, 2.2), (-8, 1.0), (-3, .2), (3, .25), (8, .75), (13.4, 0), (30, 0)), mechas=mechas,
+    return dict(volume=dict(lado=.95, frente=.65, tras=.90, topo=2.0), semente=9, franjado=.35, perfil=((-60, 2.6), (-15, 2.2), (-8, 1.0), (-3, .2), (3, .25), (8, .75), (13.4, 0), (30, 0)), mechas=mechas,
                 linha=[(0, 17.4), (.4, 16.9), (.95, 14.0), (1.25, 11.2), (1.45, 8.8), (1.7, 7.0), (2.2, 5.0), (PI, 3.4)],
                 correntes=[dict(para=a, raio=r, alturas=z) for a, r, z in (
                     (PI, 9.6, (2.0, -7.0, -16.0)), (2.45, 9.4, (2.0, -7.0, -16.0)), (-2.45, 9.4, (2.0, -7.0, -16.0)), (1.85, 9.2, (2.0, -7.0, -16.0)), (-1.85, 9.2, (2.0, -7.0, -16.0)),
@@ -134,8 +135,8 @@ def curto(p):
     for a, z, w, y, h, c, v in ((-.12, 12.2, .42, 4.8, 1.55, .26, -1.1), (-.46, 13.0, .60, 4.0, 2.35, .34, -.9), (-1.02, 11.6, .60, 2.4, 2.05, .26, .6), (-1.68, 10.6, .60, -.6, 1.55, .12, .6), (1.25, 11.6, .55, 1.6, 1.25, 0, .5)):
         mechas.append(dict(raiz=(2.8, y), para=a, ate=z, largo=w, solta=(-.1, h, h * .75), curva=c, giro=-.05, n=11, fino=.32, cheio=.5, vira=v))
     # alto de trás, com as pontas soltas da cabeça
-    mechas += _treme(leque(2.15, 2 * PI - 2.15, 6, raiz=raiz, ate=12.0, largo=1.8, solta=(-.1, .95, 1.30), n=9, fino=.36, cheio=.42), s, 1.0, giro=.14, vira=1.3, solta=.35)
-    return dict(volume=dict(lado=.40, frente=.45, tras=.50, topo=1.55), semente=21, mechas=mechas, solta_da_touca=.10, dente=.7,
+    mechas += _treme(leque(2.15, 2 * PI - 2.15, 6, raiz=raiz, ate=10.8, largo=1.8, solta=(-.1, .95, 1.15), n=9, fino=.36, cheio=.42), s, .9, giro=.10, vira=.5, solta=.3)
+    return dict(volume=dict(lado=.40, frente=.45, tras=.50, topo=1.55), semente=21, mechas=mechas, solta_da_touca=.10, dente=.7, franjado=.55,
                 linha=[(0, 17.6), (.3, 17.7), (.6, 17.0), (.86, 15.4), (1.04, 13.2), (1.14, 10.8), (1.25, 8.2), (1.36, 9.0), (1.47, 11.2), (1.56, 11.6), (1.85, 11.7), (2.02, 9.2), (2.3, 7.0), (PI, 4.9)])
 
 

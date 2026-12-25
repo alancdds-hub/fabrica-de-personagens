@@ -65,7 +65,7 @@ func _pintar(malha: MeshInstance3D, i: int, cores: Dictionary) -> void:
 			if original.next_pass != null:
 				m.next_pass = original.next_pass.duplicate()
 				m.next_pass.set_shader_parameter(&"_OutlineColor", Color(cor.r * 0.42, cor.g * 0.30, cor.b * 0.30))
-			malha.set_surface_override_material(i, m)
+			malha.set_surface_override_material(i, _sem_sombra_projetada(m))
 			return
 	# Sem cor pedida: o importador entrega a cor do VRM em escala linear, e o MToon espera a da tela. O pintor.gd já escreve certa.
 	var certa := original.duplicate() as ShaderMaterial
@@ -74,7 +74,14 @@ func _pintar(malha: MeshInstance3D, i: int, cores: Dictionary) -> void:
 	if original.next_pass != null:
 		certa.next_pass = original.next_pass.duplicate()
 		certa.next_pass.set_shader_parameter(&"_OutlineColor", (original.next_pass.get_shader_parameter(&"_OutlineColor") as Color).linear_to_srgb())
-	malha.set_surface_override_material(i, certa)
+	malha.set_surface_override_material(i, _sem_sombra_projetada(certa))
+
+
+## O rosto não recebe sombra projetada: a do cabelo e a dele mesmo chegam pontilhadas. Fica só a borda da luz, limpa.
+static func _sem_sombra_projetada(m: ShaderMaterial) -> ShaderMaterial:
+	if m.resource_name.begins_with("Propria_Rosto") or m.resource_name.begins_with("Propria_Olhos"):
+		m.set_shader_parameter(&"_ReceiveShadowRate", 0.0)
+	return m
 
 
 ## A mesma conta de medidas.py: a sombra nasce da cor da pele. Vai para o pintor.gd na BP1.3.
@@ -259,12 +266,13 @@ func _lagrimas(pessoa: Node3D) -> Node3D:
 	for nome: String in ["LeftEye", "RightEye"]:
 		var olho := esqueleto.get_bone_global_rest(esqueleto.find_bone(nome)).origin
 		var frente := 0.0
+		var lado := 0.0345 * signf(olho.x)          # sob a íris: o osso do olho fica bem atrás e mais para dentro
 		for p: Vector3 in rosto.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-			if absf(p.x - olho.x) < 0.012 and absf(p.y - olho.y + 0.034) < 0.012:
+			if absf(p.x - lado) < 0.012 and absf(p.y - olho.y + 0.034) < 0.012:
 				frente = maxf(frente, p.z)
 		var gota := MeshInstance3D.new()
 		gota.mesh = RostoVivo._malha_da_lagrima()
-		gota.position = Vector3(olho.x * 1.04, olho.y - 0.034, frente + 0.002)
+		gota.position = Vector3(lado, olho.y - 0.034, frente + 0.002)
 		no.add_child(gota)
 	return no
 
@@ -274,13 +282,15 @@ func _variacoes(sexos: Array) -> Image:
 	var fotos: Array[Image] = []
 	_luz("estudio")
 	for sexo: String in sexos:
-		var pessoas: Array[Node3D] = []
-		var dados: Array = _dado("rostos.json")[sexo]
-		for r: Dictionary in dados:
-			pessoas.append(_pessoa(sexo, r["tracos"], {"pele": r["pele"], "olhos": r["olhos"], "cabelo": r["cabelo"], "sobrancelha": Color(r["cabelo"]).darkened(0.25).to_html(false)}, true, r["penteado"]))
-		for g: float in [0.0, 40.0]:
-			for i: int in dados.size():
-				fotos.append(await _foto(pessoas[i], Vector2i(380, 400), g, 0.0, 0.34, dados[i]["nome"] if g == 0.0 else ""))
+		var frente: Array[Image] = []
+		var lado: Array[Image] = []
+		for r: Dictionary in _dado("rostos.json")[sexo]:
+			var cores := {"pele": r["pele"], "olhos": r["olhos"], "cabelo": r["cabelo"], "sobrancelha": Color(r["cabelo"]).darkened(0.25).to_html(false)}
+			var p := _pessoa(sexo, r["tracos"], cores, true, r["penteado"])
+			frente.append(await _foto(p, Vector2i(380, 400), 0.0, 0.0, 0.34, r["nome"]))
+			lado.append(await _foto(p, Vector2i(380, 400), 40.0, 0.0, 0.34))
+		fotos.append_array(frente)
+		fotos.append_array(lado)
 	return _juntar(fotos, 6)
 
 
