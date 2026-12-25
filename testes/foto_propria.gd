@@ -7,7 +7,7 @@ extends SceneTree
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 const Carregador := preload("res://addons/fabrica_personagens/nucleo/carregador_modelo.gd")
 const RostoVivo := preload("res://addons/fabrica_personagens/execucao/rosto_vivo.gd")
-## A pasta das peças prontas; "antes_depois" compara com a cópia guardada em propria_antes (fora do git).
+## A pasta das peças prontas; "antes_depois" compara com a versão 1 guardada em propria_rosto_v1 (fora do git).
 static var PASTA := "res://personagens/propria/"
 const PASTAS := {"f": "feminino/", "m": "masculino/"}
 const CABELOS := {"f": "cabelo_f101", "m": "cabelo_m101"}
@@ -314,7 +314,9 @@ func _olhar(sexos: Array) -> Image:
 	_luz("estudio")
 	for sexo: String in sexos:
 		var p := _pessoa(sexo)
-		for o: Vector2 in [Vector2.ZERO, Vector2(13, 0), Vector2(-13, 0), Vector2(0, 8), Vector2(0, -8), Vector2(13, 8), Vector2(-13, -8)]:
+		var limite: Array = JSON.parse_string(FileAccess.get_file_as_string(PASTA + PASTAS[sexo] + "cabeca.json"))["limite_do_olhar"]
+		for q: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, -1)]:
+			var o := q * Vector2(limite[0], limite[1])
 			_olhos(p, o.x, o.y)
 			for g: float in [0.0, 40.0]:
 				fotos.append(await _foto(p, Vector2i(400, 220), g, 0.0, 0.16, "%d, %d" % [o.x, o.y] if g == 0.0 else "", 0.09))
@@ -326,18 +328,33 @@ func _olhar(sexos: Array) -> Image:
 	return _juntar(fotos, 6)
 
 
-## Antes e depois, lado a lado: frente, três quartos e perfil, na mesma luz e na mesma escala. Antes = commit cdb40ef.
+## Versão 1 (etiqueta rosto-v1) em cima e a nova embaixo: frente, três quartos, perfil, costas e a silhueta do perfil em preto.
 func _antes_depois(sexos: Array) -> Image:
 	var fotos: Array[Image] = []
 	_luz("estudio")
 	for sexo: String in sexos:
 		for c: String in {"f": ["cabelo_f101", "cabelo_f102"], "m": ["cabelo_m101"]}[sexo]:
-			for vez: String in ["propria_antes", "propria"]:
+			for vez: String in ["propria_rosto_v1", "propria"]:
 				PASTA = "res://personagens/%s/" % vez
 				var p := _pessoa(sexo, {}, {}, true, c)
-				for g: float in [0.0, 38.0, 90.0]:
-					fotos.append(await _foto(p, Vector2i(560, 620), g, 0.0, 0.50, ("ANTES" if vez == "propria_antes" else "DEPOIS") if g == 0.0 else "", 0.02))
-	return _juntar(fotos, 3)
+				# o pescoço da nova fica mais à frente do osso: centra pela cabeça, para a comparação ser justa
+				p.position.z = 0.0 if vez == "propria_rosto_v1" else 0.013
+				for v: float in [0.0, 38.0, 90.0, 180.0]:
+					fotos.append(await _foto(p, Vector2i(560, 600), v, 0.0, 0.46, ("VERSÃO 1" if vez == "propria_rosto_v1" else "NOVA") if v == 0.0 else "", 0.03))
+				fotos.append(await _silhueta(p, Vector2i(560, 600)))
+	return _juntar(fotos, 5)
+
+
+## O perfil todo em preto, sem cabelo: se em preto não parecer um rosto bonito, não está pronto.
+func _silhueta(pessoa: Node3D, tamanho: Vector2i) -> Image:
+	var preto := StandardMaterial3D.new()
+	preto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	preto.albedo_color = Color.BLACK
+	for m: MeshInstance3D in pessoa.find_children("*", "MeshInstance3D", true, false):
+		m.visible = m.name != "Hair"
+		for i: int in m.mesh.get_surface_count():
+			m.set_surface_override_material(i, preto)
+	return await _foto(pessoa, tamanho, 90.0, 0.0, 0.46, "", 0.03)
 
 
 ## Folha para aprovar: os três cabelos grandes, em seis vistas.

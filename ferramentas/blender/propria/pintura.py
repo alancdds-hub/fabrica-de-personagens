@@ -48,10 +48,10 @@ def pele(pessoa: dict, lado: int = 1024) -> np.ndarray:
     cor = _mistura(cor, (1.0, .93, .92), q * (.85 if f else .0))
     q = np.exp(-((x / .62) ** 2) - ((z - base + (.62 if f else .55)) / .07) ** 2) * frente
     cor = _mistura(cor, (.86, .66, .61), q * .55)
-    # sombra do queixo no pescoço: borda limpa, curva
-    pe = -1.7 if f else -1.9
-    borda = pe + 3.4 * suave(.5, 1.9, np.abs(a))
-    q = suave(borda - .16, borda + .08, z) * suave(14.5, 15.3, t) * suave(1.75, 1.45, np.abs(a))
+    # sombra do maxilar no pescoço: nasce na quina do queixo, corre por baixo do maxilar e some atrás da orelha
+    aa = np.abs(a)
+    fim = 17.15 - 3.0 * suave(.35, 2.0, aa)
+    q = suave(fim + .10, fim - .04, t) * suave(13.70, 13.95, t) * suave(2.05, 1.95, aa)
     cor = _mistura(cor, (.90, .76, .71), q * .85)
     # orelha: concha e dobra mais escuras
     m = (v > .868) & (u < .16)

@@ -231,9 +231,9 @@ Todas do Godot, com a luz padrão do estúdio, vestidos, em `fotos_npcs/`:
 
 1. **Quem gera a base não abre o VRoid.** O comando liga um vigia do Python (`sys.addaudithook`) que derruba a execução se ela tentar abrir algo de `personagens/female`, `personagens/male` ou um `.vroid`.
 2. Toda medida é um número escrito em `medidas.py`, com proporção decidida por nós. O rascunho usou altura de quadril parecida com a do corpo atual, por conveniência: na BP1 as proporções são definidas do zero.
-3. Proibido usar modelo do VRoid como superfície para assentar, alisar, projetar ou copiar peso. Olhar uma foto para entender o estilo pode; medir para reproduzir, não.
+3. Proibido usar modelo do VRoid como superfície para assentar, alisar, projetar ou copiar peso. **Ajuste do dono em 25/12, 17:52:** ele pode servir de **molde**: `medir_molde.py` lê perfil, larguras, posição da orelha, do pescoço e do olho e escreve só uma tabela de números; quem escolhe os de `medidas.py` olha a tabela e muda de propósito. O gerador não lê essa tabela, e o rosto tem de ficar abaixo de 40% na conferência.
 4. Textura nasce de conta nossa. Nunca de imagem do VRoid recolorida.
-5. **Só o programa que confere** lê os dois lados, e ele não grava modelo.
+5. **Só o programa que confere e o que mede o molde** leem os dois lados, e nenhum dos dois grava modelo.
 6. Cada peça leva no `.json` a origem, o programa e a versão que a fez.
 
 ### O teste que barra (A22.0)

@@ -2,10 +2,11 @@
 
 Uma mecha:
     raiz   (x, y) onde nasce, vista de cima (cm; x = esquerda da pessoa, y = frente)
-    para   ângulo em que chega à borda da cabeça (0 = testa, +1,57 = orelha esquerda, pi = nuca)
-    ate    altura da ponta (cm; queixo = 0, olhos ~9, sobrancelha ~12)
-    largo  meia-largura; solta = altura sobre a cabeça na raiz, no meio e na ponta; curva = arco visto de cima
-    giro   quanto a ponta anda para o lado ao cair; abre = ponta para fora (+) ou para dentro (-); cola = 1 segue a nuca
+    via    por onde passa, até a ponta: (ângulo, altura), com 0 = testa, 90 graus = orelha esquerda, 180 = nuca;
+           ou ("x", x, altura), um ponto visto de frente. Altura em cm: queixo = 0, olhos ~9, sobrancelha ~12, topo ~21
+    solta  quanto se afasta da cabeça na raiz e em cada ponto de `via` (+ para fora, - para dentro)
+    largo  meia-largura; fino = onde começa a afinar (0 a 1); ponta = quanto a folha é cheia; cheio = altura do gomo
+    cola   1 = segue o crânio e a nuca em vez de cair reto
 """
 from __future__ import annotations
 
@@ -19,125 +20,145 @@ LISTA = {
 }
 
 
-def leque(de, ate, quantas, /, **m):
-    """Mechas lado a lado, de um ângulo a outro. Valor (a, b) anda de a para b; função recebe o ângulo."""
-    r = []
-    for i, a in enumerate(np.linspace(de, ate, quantas)):
-        k = i / max(1, quantas - 1)
-        q = {"para": float(a)}
-        for nome, v in m.items():
-            q[nome] = v(a) if callable(v) else v
-        q["ordem"] = k
-        r.append(q)
-    return r
+def g(graus: float) -> float:
+    return float(np.radians(graus))
 
 
-def _treme(lista, sorte, ate=.5, para=.03, largo=.12, giro=.05, onda=0.0, vira=0.0, ginga=0.0, solta=0.0, abre=0.0):
-    """Tira a regularidade: cada mecha sai um pouco diferente (sempre igual a cada vez que o programa roda)."""
-    for m in lista:
-        m["ate"] += sorte.uniform(-ate, ate)
-        m["para"] += sorte.uniform(-para, para)
-        m["largo"] *= 1 + sorte.uniform(-largo, largo)
-        m["giro"] = m.get("giro", 0.0) + sorte.uniform(-giro, giro)
-        if onda:
-            m["onda"], m["voltas"], m["fase"] = onda * sorte.uniform(.6, 1.3), sorte.uniform(.7, 1.1), sorte.uniform(0, 6)
-        if vira:
-            m["vira"] = m.get("vira", 0.0) + vira * sorte.choice([-1, 1]) * sorte.uniform(.35, 1.0)
-        if ginga:
-            m["ginga"], m["ondas"], m["fase2"] = ginga * sorte.uniform(.5, 1.2), sorte.uniform(.7, 1.3), sorte.uniform(0, 1)
-        if solta:
-            h = sorte.uniform(-.4, 1.0) * solta
-            m["solta"] = (m["solta"][0], m["solta"][1] + h * .7, m["solta"][2] + h)
-        if abre:
-            m["abre"] = m.get("abre", 0.0) + sorte.uniform(-1, 1) * abre
-    return lista
+def _volta(graus):
+    """180 = nuca; devolve (lado, quanto falta para a nuca em graus)."""
+    d = 180 - graus
+    return (1 if d >= 0 else -1), abs(d)
+
+
+def forro(raiz, vias, largo=1.7):
+    """Mechas rentes ao couro, por baixo da franja: tapam o vão que se via de lado."""
+    return [dict(raiz=raiz, via=list(v), solta=(-.45, *([-.15] * (len(v) - 1)), -.35), largo=largo, n=9, fino=.60, cheio=.25) for v in vias]
 
 
 def chanel(p):
-    """Curto na altura do queixo, repicado, risca à esquerda, franja penteada para a direita, pontas que viram."""
+    """Chanel de bico: mais curto na nuca, mais comprido na frente; risca à esquerda, franja penteada para a direita."""
     s = np.random.default_rng(4)
-    rx, ri, rf = 1.9, -3.6, 5.6                      # risca: x, fim atrás, começo na frente
-    risca = lambda a: (rx * (1 if np.cos(a) > -.6 else .5), float(np.interp(np.cos(a), [-1, .2, 1], [ri, 0.5, rf - .6])))
+    tr = lambda q: s.uniform(-q, q)
+    risca = lambda a: (1.9 - .7 * (np.cos(g(a)) < -.3), float(np.interp(np.cos(g(a)), [-1, .2, 1], [-3.4, 1.0, 4.6])))
     mechas = []
-    # por baixo: enche a nuca e os lados
-    mechas += _treme(leque(1.36, 2 * PI - 1.36, 11, raiz=lambda a: (4.2 * np.sin(a), -1.45 + 4.4 * np.cos(a)), ate=lambda a: .6 - 1.6 * (np.cos(a) < -.4), largo=2.5,
-                           solta=(.0, .15, -.15), abre=-1.5, n=8, fino=.55, cheio=.24), s, .7, vira=1.0)
-    # corpo do cabelo: grandes, médias e finas misturadas
-    mechas += _treme(leque(1.50, 2 * PI - 1.50, 9, raiz=risca, ate=lambda a: 1.4, largo=2.7, solta=(-.12, .55, .45), abre=-1.2, n=11, fino=.46, cheio=.34), s, 1.1, onda=.5, vira=1.3, ginga=.35, solta=.35, abre=.6)
-    mechas += _treme(leque(1.70, 2 * PI - 1.70, 7, raiz=risca, ate=lambda a: 5.4, largo=2.1, solta=(-.10, .95, 1.0), abre=-.2, n=10, fino=.40, cheio=.42), s, 1.8, para=.08, onda=.5, vira=1.6, ginga=.4, solta=.4, abre=.8)
-    mechas += _treme(leque(1.42, 2 * PI - 1.42, 8, raiz=risca, ate=lambda a: .4, largo=.75, solta=(-.1, .85, .95), abre=.4, n=11, fino=.30, cheio=.5), s, 1.6, para=.12, onda=.8, vira=1.8, ginga=.5, solta=.4, abre=1.1)
-    # mechas que emolduram o rosto: a do rosto é mais comprida que as de trás
-    for lado, a, z, w, g, v in ((1, 1.05, .6, 1.25, -.16, -1.3), (1, 1.27, 2.4, 1.7, -.05, -.9), (-1, 1.07, .0, 1.30, -.18, 1.3), (-1, 1.29, 1.9, 1.7, -.05, .9), (1, 1.12, 3.6, .55, -.05, 1.0), (-1, 1.15, 3.0, .55, -.05, -1.0)):
-        mechas.append(dict(raiz=(rx, 3.8 if a < 1.2 else 2.0), para=lado * a, ate=z, largo=w, solta=(-.1, .75, .55), giro=lado * g, abre=-.7, n=12, fino=.40,
-                           curva=.12 * lado, onda=.35 * lado, voltas=.9, fase=.5, vira=v, ginga=.25, cheio=.4))
-    # franja: da risca para a direita, cada vez mais comprida; larga e fina alternadas, com a ponta virando
-    for a, z, w, c, y, px, v in ((.36, 12.2, .75, .02, 5.4, -.3, .5), (.12, 11.3, 1.55, .16, 5.2, -.9, .9), (-.22, 11.9, .80, .22, 5.0, -.9, .7), (-.42, 10.5, 1.75, .26, 4.7, -1.1, 1.0), (-.70, 10.6, .95, .28, 4.3, -.9, .8),
-                                 (-.88, 7.6, 1.55, .26, 3.9, -.6, 1.1)):
-        mechas.append(dict(raiz=(rx - .1, y), para=a, ate=z, largo=w, solta=(-.1, 1.0, .5), curva=c, giro=-.06, puxa=(px, 0, 0), n=11, fino=.36, cheio=.36, vira=v))
-    for a, z, w, c, y, px, v in ((.62, 11.0, 1.25, -.12, 5.0, .6, -.8), (.88, 8.2, 1.40, -.16, 4.3, .4, -1.0)):
-        mechas.append(dict(raiz=(rx + .1, y), para=a, ate=z, largo=w, solta=(-.1, .95, .5), curva=c, giro=.05, puxa=(px, 0, 0), n=11, fino=.38, cheio=.36, vira=v))
-    mechas.append(dict(raiz=(rx, 5.0), para=-.05, ate=10.6, largo=.40, solta=(-.1, 1.25, .8), curva=.18, puxa=(-1.0, 0, 0), n=10, fino=.3, cheio=.5, vira=1.0))
-    return dict(volume=dict(lado=.95, frente=.60, tras=.95, topo=2.0), semente=4, mechas=mechas, perfil=((-60, -.6), (-1, -.9), (2, -.2), (6, .75), (10, .65), (13.4, 0), (30, 0)),
+    fim = lambda a: float(np.interp(_volta(a)[1], [0, 60, 120], [2.9, 1.7, -.1]))
+    # por baixo: enche, com a ponta para dentro
+    for a in np.linspace(76, 284, 11):
+        mechas.append(dict(raiz=risca(a), via=[(g(a), 15.0), (g(a), 8.0), (g(a), fim(a) + .4)], solta=(-.3, -.1, -.1, -1.3), largo=2.5, n=8, fino=.62, cheio=.22))
+    # corpo: folhas largas que caem e viram para dentro e para a frente
+    for a in np.linspace(66, 294, 11):
+        q, d = _volta(a)
+        a += tr(4)
+        z = fim(a) + tr(.7)
+        mechas.append(dict(raiz=risca(a), via=[(g(a + q * 5), 15.6), (g(a + q * 3), 9.0), (g(a - q * 1), 4.2), (g(a - q * (9 + tr(4))), z)],
+                           solta=(-.35, .40 + tr(.15), .55 + tr(.25), .35, -.9 + tr(.6)), largo=2.25 + tr(.45), n=13, fino=.50, ponta=2.0, cheio=.36))
+    # por cima: médias, em alturas diferentes, com a ponta um pouco solta; é o que quebra o contorno
+    for a, z, w, o in ((80, 3.4, 1.35, .9), (101, 6.0, 1.7, 1.9), (128, 3.0, 1.9, .6), (150, 7.0, 1.5, 2.1), (174, 4.4, 2.0, .7), (199, 7.6, 1.5, 2.0), (222, 3.4, 1.9, .6), (246, 6.2, 1.7, 1.9), (270, 3.2, 1.4, .9)):
+        q, d = _volta(a)
+        mechas.append(dict(raiz=risca(a), via=[(g(a + q * 8), 16.4), (g(a + q * 6), 11.4), (g(a), z + 3.0), (g(a - q * 13), z)],
+                           solta=(-.35, .75, 1.05, .95, o), largo=w, n=13, fino=.42, ponta=1.7, cheio=.42))
+    # finas, uma aqui e outra ali
+    for a, z, w, o, v in ((91, 1.4, .6, 1.5, -8), (139, 1.6, .55, 1.9, -9), (187, 3.0, .55, 1.4, 9), (234, 1.8, .55, 1.9, 9), (264, .9, .6, 1.4, 8)):
+        mechas.append(dict(raiz=risca(a), via=[(g(a), 16.0), (g(a + v * .4), 9.6), (g(a), z + 3), (g(a - v), z)], solta=(-.1, 1.0, 1.25, .8, o), largo=w, n=12, fino=.35, cheio=.55))
+    # emolduram o rosto: descem da risca, abrem na maçã e fecham no queixo
+    for via, w, o in (([(g(44), 15.4), (g(58), 10.6), (g(60), 5.6), (g(50), .6)], 1.55, (-.1, .75, .80, .45, -.35)),
+                      ([(g(-44), 15.6), (g(-60), 10.8), (g(-61), 5.4), (g(-49), -.2)], 1.65, (-.1, .75, .85, .45, -.35)),
+                      ([(g(52), 14.8), (g(66), 9.6), (g(68), 5.4), (g(60), 2.6)], 1.1, (-.1, 1.05, 1.1, .8, .5)),
+                      ([(g(-54), 14.8), (g(-68), 9.6), (g(-70), 5.6), (g(-61), 3.0)], 1.1, (-.1, 1.05, 1.1, .8, .5))):
+        mechas.append(dict(raiz=(1.9, 3.6), via=via, solta=o, largo=w, n=14, fino=.46, ponta=1.8, cheio=.42))
+    mechas += forro((1.9, 3.8), ((("x", -.8, 16.8), ("x", -3.4, 14.8), ("x", -5.6, 12.6), (g(-58), 9.0)), (("x", .4, 16.8), ("x", -1.6, 15.2), ("x", -3.6, 13.4)), (("x", 3.6, 16.4), ("x", 5.4, 14.2), (g(56), 10.0))))
+    # franja: sai da risca, sobe um pouco e varre a testa para a direita dela, cada folha mais comprida que a outra
+    for a, b, c, w, h in (((1.1, 16.9), (.5, 14.2), (-.6, 11.1), 1.0, .45), ((.2, 16.8), (-1.3, 14.0), (-2.9, 11.6), 1.4, .55), ((-.8, 16.6), (-3.0, 13.8), (-4.9, 10.9), 1.5, .5),
+                          ((-1.8, 16.2), (-4.7, 13.4), (-6.7, 9.2), 1.55, .45), ((2.8, 16.6), (4.2, 14.0), (5.4, 11.3), 1.35, .40), ((3.6, 16.2), (6.0, 13.2), (7.2, 8.6), 1.5, .40),
+                          ((.7, 17.0), (-.5, 13.9), (-2.1, 12.0), .50, 1.05), ((2.2, 16.9), (2.8, 14.3), (2.4, 12.0), .60, .75), ((-1.4, 16.8), (-4.0, 13.9), (-5.9, 11.7), .55, 1.1)):
+        mechas.append(dict(raiz=(1.9, 4.6), via=[("x", *a), ("x", *b), ("x", *c)], solta=(-.4, h + .15, h, .15), largo=w, n=12, fino=.40, ponta=1.8, cheio=.44))
+    return dict(volume=dict(lado=1.30, frente=.70, tras=1.60, topo=2.3), semente=4, mechas=mechas, perfil=((-60, -1.4), (-1, -1.3), (2, -.7), (6, .35), (10, .45), (13.4, 0), (30, 0)),
                 linha=[(0, 16.0), (.5, 15.6), (.95, 13.8), (1.25, 11.2), (1.45, 8.8), (1.7, 7.0), (2.2, 5.0), (PI, 3.4)])
 
 
 def comprido(p):
-    """Comprido até o meio das costas, em ondas largas, risca quase no meio, franja em cortina, mechas à frente dos ombros."""
+    """Comprido até o meio das costas: massa cheia que desce atrás do ombro, franja em cortina e uma mecha larga à frente de cada lado."""
     s = np.random.default_rng(9)
-    risca = lambda a: (.5 + .10 * np.sign(np.sin(a)), float(np.interp(np.cos(a), [-1, .2, 1], [-3.8, 0.2, 5.2])))
-    junta = lambda a: (PI - a) * .30
-    fim = lambda atras, lado_: lambda a: float(np.interp(abs(PI - a), [0, .75, 1.15, 1.50], [atras, atras + 2.0, lado_ - 4.0, lado_]))   # em U: dos lados acaba antes do ombro                 # dos lados para trás: passa por trás do ombro
+    tr = lambda q: s.uniform(-q, q)
+    risca = lambda a: (.5, float(np.interp(np.cos(g(a)), [-1, .2, 1], [-3.8, 0.4, 4.8])))
+    junta = lambda a, k: 180 - (180 - a) * k            # vai fechando para as costas, por trás do ombro
     mechas = []
-    mechas += _treme(leque(1.55, 2 * PI - 1.55, 8, raiz=lambda a: (4.4 * np.sin(a), -1.45 + 4.6 * np.cos(a)), ate=fim(-24.0, -5.5), largo=2.9, giro=junta,
-                           solta=(.0, .1, -.4), n=13, fino=.66, cheio=.24), s, 1.0, onda=1.2, vira=1.5)
-    mechas += _treme(leque(1.60, 2 * PI - 1.60, 8, raiz=risca, ate=fim(-22.5, -4.5), largo=2.8, giro=junta, solta=(-.12, .55, .4), n=15, fino=.50, cheio=.36), s, 1.6, para=.07, onda=1.5, vira=1.7,
-                     ginga=.6, solta=.45, abre=.6)
-    mechas += _treme(leque(1.75, 2 * PI - 1.75, 6, raiz=risca, ate=fim(-14.0, -1.5), largo=2.2, giro=junta, solta=(-.10, .95, .9), n=14, fino=.36, cheio=.40), s, 4.0, para=.10, onda=1.6, vira=1.8, ginga=.7, solta=.4, abre=.6)
-    mechas += _treme(leque(1.55, 2 * PI - 1.55, 4, raiz=risca, ate=fim(-16.0, -4.0), largo=.80, giro=junta, solta=(-.1, 1.0, 1.0), n=14, fino=.30, cheio=.5), s, 5.0, para=.15, onda=1.8, vira=2.0, ginga=.8, solta=.3, abre=.7)
-    for lado in (1, -1):
-        # à frente do ombro
-        for a, z, w, y, g, v, h, f in ((1.16, -15.5, 1.85, 3.0, -.34, -1.2, .70, .0), (1.34, -10.0, 1.7, 1.8, -.30, -.9, .55, .4), (1.05, -8.0, .65, 3.4, -.26, 1.4, 1.1, .7)):
-            mechas.append(dict(raiz=(.5 + .15 * lado, y), para=lado * a, ate=z + 1.4 * lado, largo=w, solta=(-.1, h, h * .9), giro=g * lado, onda=1.5 * lado, voltas=1.15, fase=.6 + f,
-                               n=15, fino=.38, curva=.10 * lado, vira=v * lado, ginga=.6 * lado, abre=.8, cheio=.4))
-        # cortina: sai da risca para a frente e abre para o lado enquanto cai
-        for a, g, z, w, y, h, v in ((.36, .24, 11.0, .95, 5.6, .85, .7), (.52, .36, 8.8, 1.45, 5.5, 1.05, 1.0), (.74, .34, 5.0, 1.60, 5.2, 1.1, 1.2), (.95, .18, .0, 1.50, 4.5, .95, -1.0), (.60, .36, 7.4, .45, 5.4, 1.4, 1.3)):
-            mechas.append(dict(raiz=(.5 + .12 * lado, y), para=lado * a, ate=z + .5 * lado, largo=w, solta=(-.1, h, .6), curva=.12 * lado, giro=g * lado, n=12, fino=.40, cheio=.36, vira=v * lado, ginga=.25))
-    return dict(volume=dict(lado=.95, frente=.65, tras=.90, topo=2.0), semente=9, franjado=.35, perfil=((-60, 2.6), (-15, 2.2), (-8, 1.0), (-3, .2), (3, .25), (8, .75), (13.4, 0), (30, 0)), mechas=mechas,
+    for a in np.linspace(78, 282, 9):
+        mechas.append(dict(raiz=risca(a), via=[(g(a), 15.0), (g(a), 7.0), (g(junta(a, .74)), -3.0), (g(junta(a, .56)), -10.0), (g(junta(a, .52)), -17.0)],
+                           solta=(-.3, -.1, -.1, .1, .2, -.4), largo=2.9, n=11, fino=.78, ponta=2.6, cheio=.20))
+    # a massa: folhas largas com um S comprido; a ponta afina devagar e cada uma acaba numa altura
+    for i, a in enumerate(np.linspace(72, 288, 9)):
+        q, d = _volta(a)
+        a += tr(3)
+        v = (7 if i % 2 else -6) + tr(2)
+        z = -23.6 + d * .045 + (2.4 if i % 2 else 0) + (.8 if i == 4 else 0) + tr(.6)
+        mechas.append(dict(raiz=risca(a), via=[(g(a), 15.4), (g(a), 7.5), (g(junta(a, .76)), -2.0), (g(junta(a, .60) + v * .5), -9.0), (g(junta(a, .54) - v * .5), -16.0), (g(junta(a, .54) + v * .6), z)],
+                           solta=(-.35, .40, .55, .65, 1.0 + tr(.2), .9, 1.1 + tr(.5)), largo=3.3 + tr(.3), n=18, fino=.52, ponta=1.55, cheio=.38))
+    # por cima, mais curtas: camadas na altura do ombro e das costas
+    for a, z, w, v in ((88, -6.0, 2.0, 5), (113, -15.5, 2.3, -6), (146, -21.0, 2.4, 7), (172, -13.0, 2.1, -7), (201, -21.8, 2.4, 7), (228, -13.5, 2.2, -6), (251, -18.5, 2.3, 5), (272, -6.5, 2.0, -5)):
+        meio = (7.0 + z) / 2
+        k = float(np.interp(-meio, [-1, 6], [.88, .66]))
+        mechas.append(dict(raiz=risca(a), via=[(g(a), 16.2), (g(a), 9.5), (g(junta(a, k) + v * .5), meio), (g(junta(a, k * .86) - v), z)],
+                           solta=(-.35, .8, 1.05, 1.35, 1.5), largo=w, n=15, fino=.40, ponta=1.5, cheio=.44))
+    mechas += forro((.5, 4.2), ((("x", 2.4, 17.0), ("x", 4.6, 14.8), (g(52), 11.6), (g(60), 8.0)), (("x", -1.4, 17.0), ("x", -4.2, 14.8), (g(-52), 11.6), (g(-60), 8.0)), (("x", .5, 19.4), ("x", .9, 17.6)), (("x", 1.8, 19.0), ("x", 3.4, 16.6)), (("x", -.8, 19.0), ("x", -2.4, 16.6))), 1.9)
+    for q in (1, -1):
+        # à frente do ombro: uma larga e uma menor por cima
+        mechas.append(dict(raiz=(.5, 2.6), via=[(g(q * 58), 15.0), (g(q * 74), 8.4), (g(q * 72), 2.0), (g(q * 54), -4.5), (g(q * 53), -10.5), (g(q * 40), -17.0 + q)],
+                           solta=(-.3, .60, .85, .85, 1.0, 1.9, 1.7), largo=2.15, n=18, fino=.42, ponta=1.5, cheio=.44))
+        mechas.append(dict(raiz=(.5, 3.2), via=[(g(q * 50), 15.4), (g(q * 66), 9.0), (g(q * 67), 3.5), (g(q * 58), -1.0), (g(q * 66), -6.5 - q)],
+                           solta=(-.3, .95, 1.2, 1.2, 1.3, 2.2), largo=1.25, n=15, fino=.40, ponta=1.6, cheio=.48))
+        # cortina: sobe da risca, abre na sobrancelha e acaba na maçã do rosto e no queixo
+        for a, b, fim, w, h in (((1.2, 17.4), (3.1, 14.5), [("x", 6.0 * q + .1, 11.8), (g(q * 63), 8.2)], 1.35, .60), ((2.3, 17.0), (5.0, 13.8), [(g(q * 60), 9.6), (g(q * 65), 5.6), (g(q * 55), 1.8)], 1.65, .50),
+                                ((.8, 17.6), (1.9, 15.0), [("x", (3.3 - .5 * q) * q, 12.2)], .65, .85)):
+            via = [("x", a[0] * q + .3, a[1]), ("x", b[0] * q + .2, b[1]), *fim]
+            mechas.append(dict(raiz=(.5 + .1 * q, 3.7), via=via, solta=(-.3, h + .30, h + .05, *np.linspace(h, .35, len(fim))), largo=w, n=14, fino=.42, ponta=1.8, cheio=.42))
+    return dict(volume=dict(lado=1.25, frente=.70, tras=1.50, topo=2.4), semente=9, franjado=.35, perfil=((-60, 2.6), (-15, 2.2), (-8, 1.2), (-3, .7), (3, .8), (8, .75), (13.4, 0), (30, 0)), mechas=mechas,
                 linha=[(0, 17.4), (.4, 16.9), (.95, 14.0), (1.25, 11.2), (1.45, 8.8), (1.7, 7.0), (2.2, 5.0), (PI, 3.4)],
                 correntes=[dict(para=a, raio=r, alturas=z) for a, r, z in (
-                    (PI, 9.6, (2.0, -7.0, -16.0)), (2.45, 9.4, (2.0, -7.0, -16.0)), (-2.45, 9.4, (2.0, -7.0, -16.0)), (1.85, 9.2, (2.0, -7.0, -16.0)), (-1.85, 9.2, (2.0, -7.0, -16.0)),
-                    (.90, 9.2, (2.0, -8.0)), (-.90, 9.2, (2.0, -8.0)))])
+                    (PI, 10.4, (2.0, -7.0, -16.0)), (2.45, 10.2, (2.0, -7.0, -16.0)), (-2.45, 10.2, (2.0, -7.0, -16.0)), (1.85, 9.8, (2.0, -7.0, -16.0)), (-1.85, 9.8, (2.0, -7.0, -16.0)),
+                    (.90, 9.6, (2.0, -8.0)), (-.90, 9.6, (2.0, -8.0)))])
 
 
 def curto(p):
-    """Curto penteado de lado: risca à esquerda dele, topete para a direita com a testa à mostra, lados rentes, nuca em pontas."""
+    """Curto penteado de lado: topete que sobe da risca e varre para a direita dele, lados baixos, nuca que afina no meio."""
     s = np.random.default_rng(21)
-    cx, cy = 1.0, -4.6                                # redemoinho
-    raiz = lambda a: (cx * .5 + 1.4 * np.sin(a), cy + 1.4 * np.cos(a))
-    perto = lambda a: (5.6 * np.sin(a), -1.45 + 6.0 * np.cos(a))
+    tr = lambda q: s.uniform(-q, q)
     mechas = []
-    # nuca e lados, rentes, em andares; os lados vão para trás
-    mechas += _treme(leque(2.12, 2 * PI - 2.12, 8, raiz=perto, ate=lambda a: 3.6 + 3.2 * abs(np.sin(a)), largo=1.75, solta=(0, .10, .06), cola=1.0, n=7, fino=.40, cheio=.26), s, .5, giro=.08, vira=.5)
-    mechas += _treme(leque(1.98, 2 * PI - 1.98, 8, raiz=perto, ate=lambda a: 7.0 + 1.4 * abs(np.sin(a)), largo=1.85, solta=(0, .32, .30), cola=1.0, n=7, fino=.38, cheio=.32), s, .9, giro=.12, vira=.8, solta=.15)
-    mechas += _treme(leque(1.75, 2 * PI - 1.75, 8, raiz=raiz, ate=10.2, largo=2.0, solta=(-.1, .60, .70), cola=.8, n=9, fino=.36, cheio=.38), s, 1.1, giro=.10, vira=.6, solta=.3)
-    for lado in (1, -1):
-        for a, z, w, h, g in ((1.18, 10.4, 1.10, .20, .12), (1.42, 11.0, 1.35, .28, .14), (1.70, 10.6, 1.35, .34, .10)):
-            mechas.append(dict(raiz=(5.0 * lado, 2.0 - 2.4 * (a - 1.1)), para=lado * a, ate=z, largo=w, solta=(-.05, h, h * .7), cola=1.0, giro=g * lado, n=7, fino=.42, cheio=.28))
-        mechas.append(dict(raiz=(5.6 * lado, 1.2), para=lado * 1.27, ate=7.6, largo=.80, solta=(0, .12, .04), cola=1.0, giro=.05 * lado, n=7, fino=.35, cheio=.22))      # costeleta
-    # do lado da risca (esquerdo dele): curto, penteado para trás
-    for a, z, w, h, y, v in ((.86, 13.0, 1.15, .75, 3.8, .2), (1.08, 11.6, 1.35, .80, 2.6, .25), (1.40, 10.8, 1.60, .85, .8, .3), (1.80, 10.4, 1.60, .85, -1.6, .3)):
-        mechas.append(dict(raiz=(3.0, y), para=a, ate=z, largo=w, solta=(-.1, h, h * .9), giro=.18, n=9, fino=.38, cheio=.36, vira=v))
-    # topete: nasce na risca, sobe e cruza a testa por cima, caindo na têmpora direita
-    for a, g, z, w, y, h, c, v in ((.10, -.10, 14.7, 1.05, 5.2, 1.35, .22, -.5), (-.28, -.15, 13.9, 1.55, 5.0, 1.75, .30, -.8), (-.62, -.12, 12.6, 1.75, 4.4, 1.85, .32, -.9), (-.90, .05, 11.3, 1.70, 3.4, 1.65, .28, .4),
-                                   (-1.16, .12, 10.4, 1.60, 2.0, 1.35, .22, .4), (-1.50, .14, 10.6, 1.60, .2, 1.15, .14, .4), (-1.86, .10, 10.4, 1.60, -1.8, 1.0, .08, .4)):
-        mechas.append(dict(raiz=(3.0, y), para=a, ate=z, largo=w, solta=(-.1, h, h * .62), curva=c, giro=g, n=12, fino=.36, cheio=.40, vira=v))
-    # soltas: finas, por cima e uma na testa
-    for a, z, w, y, h, c, v in ((-.12, 12.2, .42, 4.8, 1.55, .26, -1.1), (-.46, 13.0, .60, 4.0, 2.35, .34, -.9), (-1.02, 11.6, .60, 2.4, 2.05, .26, .6), (-1.68, 10.6, .60, -.6, 1.55, .12, .6), (1.25, 11.6, .55, 1.6, 1.25, 0, .5)):
-        mechas.append(dict(raiz=(2.8, y), para=a, ate=z, largo=w, solta=(-.1, h, h * .75), curva=c, giro=-.05, n=11, fino=.32, cheio=.5, vira=v))
-    # alto de trás, com as pontas soltas da cabeça
-    mechas += _treme(leque(2.15, 2 * PI - 2.15, 6, raiz=raiz, ate=10.8, largo=1.8, solta=(-.1, .95, 1.15), n=9, fino=.36, cheio=.42), s, .9, giro=.10, vira=.5, solta=.3)
-    return dict(volume=dict(lado=.40, frente=.45, tras=.50, topo=1.55), semente=21, mechas=mechas, solta_da_touca=.10, dente=.7, franjado=.55,
-                linha=[(0, 17.6), (.3, 17.7), (.6, 17.0), (.86, 15.4), (1.04, 13.2), (1.14, 10.8), (1.25, 8.2), (1.36, 9.0), (1.47, 11.2), (1.56, 11.6), (1.85, 11.7), (2.02, 9.2), (2.3, 7.0), (PI, 4.9)])
+    alto = lambda a: (.9 + 1.2 * np.sin(g(a)), -3.4 + 1.2 * np.cos(g(a)))        # redemoinho
+    perto = lambda a, k=1.0: (5.6 * k * np.sin(g(a)), -1.45 + 6.2 * k * np.cos(g(a)))
+    # nuca, em três andares: as pontas descem para o meio
+    for a in np.linspace(116, 244, 8):
+        q, d = _volta(a)
+        mechas.append(dict(raiz=perto(a), via=[(g(a), 11.0), (g(a + q * d * .12), 7.0), (g(a + q * d * .22), 3.9 + d * .034 + tr(.6))], solta=(.0, .25, .25, .08), largo=1.55, cola=1.0, n=9, fino=.45, cheio=.30))
+    for a in np.linspace(104, 256, 8):
+        q, d = _volta(a)
+        mechas.append(dict(raiz=perto(a, .9), via=[(g(a - q * 3), 13.0), (g(a), 9.6), (g(a + q * (4 + d * .16)), 6.0 + d * .030 + tr(.7))], solta=(.0, .55, .60, .40 + tr(.2)), largo=1.65 + tr(.2), cola=1.0, n=10, fino=.42, cheio=.36))
+    # alto de trás: saem do redemoinho e acabam soltas
+    for i, a in enumerate(np.linspace(96, 264, 8)):
+        q, d = _volta(a)
+        mechas.append(dict(raiz=alto(a), via=[(g(a - 8), 17.6), (g(a - 4), 13.6), (g(a + 7 + tr(4)), 9.0 + tr(.9) + (1.6 if i % 2 else 0))], solta=(-.2, .80, 1.1, 1.5 + tr(.5)), largo=1.75 + tr(.25), cola=.5, n=11, fino=.40, cheio=.36))
+    for q in (1, -1):
+        # lados: baixos, penteados para trás, e a costeleta
+        for a, b, z, w, o in ((58, 74, 11.4, 1.15, .40), (70, 90, 10.6, 1.30, .50), (86, 106, 10.4, 1.35, .55)):
+            mechas.append(dict(raiz=(4.4 * q, 2.6 - (a - 58) * .10), via=[(g(q * a), 14.8), (g(q * (a + b) / 2), 12.6), (g(q * b), z)], solta=(-.05, o, o + .05, o * .7), largo=w, cola=.9, n=9, fino=.42, cheio=.36))
+        mechas.append(dict(raiz=(5.4 * q, 1.9), via=[(g(q * 69), 12.6), (g(q * 72), 10.0), (g(q * 74), 7.3)], solta=(.0, .20, .16, .05), largo=.85, cola=1.0, n=8, fino=.35, cheio=.26))
+    # do lado da risca: curtas, para trás
+    for y, a, b, z, w, h in ((4.4, 40, 58, 13.2, 1.15, .95), (3.2, 52, 74, 12.0, 1.35, 1.0), (1.4, 70, 92, 11.2, 1.5, 1.0), (-.8, 92, 112, 10.8, 1.55, 1.0)):
+        mechas.append(dict(raiz=(2.7, y), via=[(g(a), 17.0), (g((a + b) / 2), 14.8), (g(b), z)], solta=(-.1, h, h, h * .75), largo=w, n=10, fino=.40, cheio=.42))
+    mechas += forro((2.7, 4.2), ((("x", .6, 17.8), ("x", -2.0, 16.2), ("x", -4.6, 14.4)), (("x", -.8, 17.6), ("x", -4.0, 15.6), (g(-60), 12.4)), (("x", 1.4, 17.8), ("x", .0, 16.8), ("x", -1.8, 15.6)), (("x", 1.0, 20.2), ("x", -1.4, 18.0)), (("x", -.6, 19.8), ("x", -3.6, 17.0))), 1.6)
+    # topete: levanta na risca, passa por cima da testa e cai na têmpora
+    for y, a, b, c, w, h in ((4.9, (1.3, 18.6), (-.4, 17.4), ("x", -1.9, 13.3), 1.15, 1.2), (4.8, (.4, 19.0), (-2.4, 17.0), ("x", -4.6, 12.5), 1.6, 1.65), (4.3, (-.5, 19.0), (-4.0, 16.4), ("x", -6.5, 11.3), 1.75, 1.75),
+                             (3.4, (-1.5, 18.8), (-5.5, 15.6), (g(-66), 10.2), 1.75, 1.5)):
+        mechas.append(dict(raiz=(2.7, y), via=[("x", *a), ("x", *b), c], solta=(-.35, h, h * .95, .35), largo=w, n=13, fino=.40, ponta=1.8, cheio=.50))
+    for y, a, b, z, w, h in ((2.0, -62, -82, 10.8, 1.6, 1.45), (.4, -80, -100, 10.6, 1.6, 1.25), (-1.4, -98, -118, 10.4, 1.6, 1.1)):
+        mechas.append(dict(raiz=(2.6, y), via=[(g(a + 8), 17.8), (g((a + b) / 2), 14.4), (g(b), z)], solta=(-.1, h, h * .9, h * .6), largo=w, n=12, fino=.40, cheio=.42))
+    # soltas: duas na testa e três no contorno
+    for y, via, w, o in ((4.7, [("x", 1.9, 17.8), ("x", .9, 16.0), ("x", .7, 13.4)], .60, (-.1, .9, .9, .2)), (4.8, [("x", .9, 18.8), ("x", -1.5, 16.8), ("x", -3.1, 11.8)], .7, (-.1, 2.2, 2.2, .5)),
+                         (3.0, [("x", -1.0, 18.2), ("x", -4.8, 16.0), (g(-60), 11.8)], .60, (-.1, 2.1, 2.1, 1.5)), (1.0, [(g(-75), 17.4), (g(-88), 14.4), (g(-100), 11.6)], .60, (-.1, 1.8, 1.8, 1.5)),
+                         (2.2, [(g(56), 17.0), (g(72), 14.6), (g(88), 12.2)], .60, (-.1, 1.3, 1.4, 1.3))):
+        mechas.append(dict(raiz=(2.7, y), via=via, solta=o, largo=w, n=11, fino=.34, cheio=.55))
+    return dict(volume=dict(lado=.60, frente=.50, tras=.90, topo=1.7), semente=21, mechas=mechas, solta_da_touca=.10, dente=.5, franjado=.20,
+                linha=[(0, 17.6), (.3, 17.7), (.6, 17.0), (.86, 15.4), (1.04, 13.2), (1.14, 10.8), (1.25, 8.2), (1.36, 9.0), (1.47, 11.2), (1.56, 11.9), (1.85, 11.9), (2.02, 9.4), (2.3, 7.0), (PI, 4.9)])
 
 
 PENTEADOS = {"cabelo_f101": chanel, "cabelo_f102": comprido, "cabelo_m101": curto}

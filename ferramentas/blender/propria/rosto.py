@@ -16,9 +16,9 @@ from superficie import EZ, PI, W, YF, ZF, ZS, achar, casca, curva, dentro, linha
 PELE, DETALHE, IRIS, SOBRANCELHA = range(4)
 MATERIAIS = ("Propria_Rosto_PELE", "Propria_Rosto_DETALHE", "Propria_Olhos_IRIS", "Propria_Rosto_SOBRANCELHA")
 N_OLHO, N_BOCA = 36, 9          # pontos do contorno do olho (volta inteira) e de meia boca (um lábio)
-RAIO_DO_OLHO = 5.5              # o osso do olho fica a esta distância atrás da íris
+RAIO_DO_OLHO = 4.0              # o osso do olho fica a esta distância atrás da íris
 # Olhar: até onde o osso pode girar sem a íris sair do branco (graus, lados e cima/baixo). Vai para a base na BP1.3.
-LIMITE_DO_OLHAR = (13.0, 8.0)
+LIMITE_DO_OLHAR = (17.0, 11.0)
 # Quadradinhos de cor do desenho DETALHE (pintura.py): nome -> (u0, v0, u1, v1)
 CELULAS = {n: (i % 4 / 4, i // 4 / 4, i % 4 / 4 + .25, i // 4 / 4 + .25) for i, n in enumerate(
     ("branco", "dente", "lingua", "boca", "cilio", "cilio_baixo", "vinco", "linha_boca", "brilho", "labio", "narina"))}
@@ -128,18 +128,22 @@ class Rosto:
         s += r["maca"] * np.exp(-(((ax - 4.4) / 1.7) ** 2) - ((z - o["z"] * .70) / 1.6) ** 2)
         s -= r["covinha"] * np.exp(-(((ax - 4.9) / 1.3) ** 2) - ((z - b["z"] - .55) / 1.5) ** 2)
         s += e["macas"] * .22 * np.exp(-(((ax - 3.5) / 1.4) ** 2) - ((z - o["z"] * .645) / 1.1) ** 2)
-        nz, topo = n["z"], o["z"] + 2.6
+        # nariz: uma crista estreita, que nasce rasa entre os olhos, desce curva (ou reta, com `ponte`) e acaba numa ponta curta
+        nz, topo = n["z"], o["z"] + 1.6
         meio = n["torto"] * np.sin(PI * np.clip((topo - z) / (topo - nz + 1.2), 0, 1)) + n["torto"] * .45 * suave(nz + 1.5, nz, z)
-        perfil = curva(z, [(0, 0), (nz - 1.05, 0), (nz - .62, .30), (nz - .18, .92), (nz + .08 + n["arrebita"], 1.0), (nz + .75, .80),
-                           (nz + 2.0, .47 + .10 * n["ponte"]), (o["z"] + .3, .20 + .16 * n["ponte"]), (topo, 0), (26, 0)])
-        largo = curva(z, [(0, .8), (nz, n["largo"]), (nz + 1.0, n["largo"] * .80), (nz + 2.4, n["largo"] * .72), (topo, n["largo"] * 1.1), (26, 1)])
+        k, raiz = n["ponte"], o["z"] - .1
+        reto = lambda h: k * (1 - (h - nz) / (raiz + .9 - nz))
+        perfil = curva(z, [(0, 0), (nz - 1.0, 0), (nz - .58, .26), (nz - .20, .80), (nz + .06 + n["arrebita"], 1.0), (nz + .55, max(.80, .80 * reto(nz + .55) / max(k, .3))),
+                           (nz + 1.35, .46 + .30 * k * (1 - (1.35) / (raiz + .9 - nz))), (raiz - .9, .17 + .26 * k), (raiz, .05 + .17 * k), (topo, 0), (26, 0)])
+        largo = curva(z, [(0, .8), (nz - .5, n["largo"] * 1.15), (nz, n["largo"]), (nz + 1.0, n["largo"] * .78), (nz + 2.2, n["largo"] * .80), (topo, n["largo"] * 1.2), (26, 1)])
         s += n["sai"] * perfil * np.exp(-(((x - meio) / largo) ** 2))
-        s += n["sai"] * .20 * sino(z, nz - .12, .42) * sino(np.abs(x - meio), n["largo"] * .95, .36)     # asas
+        s += n["sai"] * .16 * sino(z, nz - .12, .42) * sino(np.abs(x - meio), n["largo"] * .98, .34)     # asas
+        # boca: o volume já está nos anéis; aqui só dois lábios discretos, a quebra da boca e o apoio do queixo
         bz, bl = b["z"], b["l"]
-        s += r["labio"] * np.exp(-((x / (bl * .80)) ** 2) - ((z - bz - .30) / .36) ** 2)
-        s += r["labio"] * 1.15 * np.exp(-((x / (bl * .68)) ** 2) - ((z - bz + .42) / .36) ** 2)
-        s -= r["vinco_queixo"] * np.exp(-((x / 1.6) ** 2) - ((z - bz + 1.30) / .48) ** 2)
-        s += r["queixo"] * np.exp(-((x / 1.7) ** 2) - ((z - 1.15) / .85) ** 2)
+        s += r["labio"] * np.exp(-((x / (bl * .80)) ** 2) - ((z - bz - .34) / .40) ** 2)
+        s += r["labio"] * .9 * np.exp(-((x / (bl * .68)) ** 2) - ((z - bz + .42) / .40) ** 2)
+        s -= r["vinco_queixo"] * np.exp(-((x / 1.7) ** 2) - ((z - bz + 1.35) / .62) ** 2)
+        s += r["queixo"] * np.exp(-((x / 1.7) ** 2) - ((z - 1.05) / .85) ** 2)
         s += e["boca"].get("bico", 0) * np.exp(-((x / 1.1) ** 2) - ((z - bz) / .9) ** 2)
         return s
 
@@ -159,9 +163,13 @@ class Rosto:
         ref = casca(self.ref["aneis"], a, t)
         frente = suave(.12, .55, np.cos(a)) * (np.asarray(t) < 15.5)
         pos[..., 1] += self.relevo(p, e, ref[..., 0], ref[..., 2]) * frente * suave(-.2, .5, ref[..., 2])
-        torto = p["torto"]
-        if torto:
-            pos[..., 0] += torto * .34 * suave(7.0, .5, pos[..., 2]) * suave(-9.0, -1.0, pos[..., 2])
+        return self.entortar(p, pos)
+
+    @staticmethod
+    def entortar(p, pos):
+        """A assimetria leva o queixo para um lado: a pele e tudo o que mora atrás dela andam juntos."""
+        if p["torto"]:
+            pos[..., 0] += p["torto"] * .34 * suave(9.5, .0, pos[..., 2]) * suave(-9.0, -1.0, pos[..., 2])
         return pos
 
     def sobre(self, p, e, xz, solta=0.0):
@@ -192,7 +200,7 @@ class Rosto:
             tipo.append(k)
 
         nz, oz = self.ref["nariz"]["z"], self.ref["olho"]["z"]
-        for t in np.concatenate([[0, 1.0, 2.0, 3.0, 3.8, 4.4], np.arange(4.94, 14.01, .36), [14.5, 15, 15.6, 16.2, 17, 18, 19, 20]]):
+        for t in np.concatenate([[0, 1.0, 2.0, 3.0, 3.8, 4.4], np.arange(4.94, 14.01, .36), [14.4, 14.8, 15.2, 15.6, 16, 16.5, 17, 17.5, 18, 19, 20]]):
             aa = np.linspace(0, PI, 200)
             arco = casca(tab, aa, t)
             c = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(arco, axis=0), axis=1))])
@@ -201,7 +209,7 @@ class Rosto:
                 meta = np.concatenate([np.linspace(0, corte, max(4, int(round(corte / .72))) + 1),
                                        np.linspace(corte, c[-1], max(3, int(round((c[-1] - corte) / 1.9))) + 1)[1:]])
             else:
-                meta = np.linspace(0, c[-1], max(4, int(round(c[-1] / (1.55 if t > 14 else 2.1)))) + 1)
+                meta = np.linspace(0, c[-1], max(4, int(round(c[-1] / (.95 if 14 < t < 17.2 else 1.55 if t > 14 else 2.1)))) + 1)
             for a in np.interp(meta, c, aa):
                 xz = casca(tab, a, t)[[0, 2]][None]
                 if a < 1.5 and t < 14 and (dentro(xz, borda_olho)[0] or dentro(xz, borda_boca)[0]):
@@ -271,6 +279,8 @@ class Rosto:
         self.presos = np.unique(np.concatenate([self.olho_i[1], self.olho_i[-1], self.boca_i[1], self.boca_i[-1]]))
         livre[self.presos] = False
         self.livres = np.nonzero(livre)[0]
+        m = np.concatenate([self.livres, self.presos])
+        self.at0 = achar(self.ref["aneis"], self.xz0[m, 0], self.xz0[m, 1])
         n = len(self.at)
         L = np.zeros((n, n))
         e = np.concatenate([self.faces[:, [0, 1]], self.faces[:, [1, 2]], self.faces[:, [2, 0]]])
@@ -292,7 +302,10 @@ class Rosto:
         anda[self.livres] = self.arrasto @ anda[self.presos]
         a, t = self.at[:, 0].copy(), self.at[:, 1].copy()
         m = np.concatenate([self.livres, self.presos])
-        a[m], t[m] = achar(self.ref["aneis"], self.xz0[m, 0] + anda[m, 0], self.xz0[m, 1] + anda[m, 1])
+        # anda só a diferença, e nada perto da beira do maxilar: ali (x, z) não diz sozinho onde o ponto está
+        a1, t1 = achar(self.ref["aneis"], self.xz0[m, 0] + anda[m, 0], self.xz0[m, 1] + anda[m, 1])
+        k = suave(13.3, 11.4, t[m]) * suave(1.45, 1.2, np.abs(a[m]))
+        a[m], t[m] = a[m] + (a1 - self.at0[0]) * k, t[m] + (t1 - self.at0[1]) * k
         return dict(nome="pele", v=self.ponto(p, e, a, t), f=self.faces, uv=uv_da_pele(*self.at.T), mat=PELE, n=self._normais(p))
 
     def _normais(self, p):
@@ -302,7 +315,11 @@ class Rosto:
         pos = casca(p["aneis"], a, t)
         ovo = normalizar((pos - [0, -1.6, 9.0]) / np.array([7.2, 8.9, 14.0]) ** 2)
         q = .55 * suave(-.1, .5, np.cos(a)) * suave(.4, 3.5, pos[:, 2])
-        return normalizar(lisa * (1 - q[:, None]) + ovo * q[:, None])
+        n = normalizar(lisa * (1 - q[:, None]) + ovo * q[:, None])
+        # por baixo do queixo a sombra é a pintada, de borda limpa: a luz não desenha outra por cima
+        baixo = suave(12.6, 13.6, t) * suave(18.5, 16.5, t) * suave(-.5, -.1, np.cos(a))
+        n[:, 2] += (np.maximum(n[:, 2], -.08) - n[:, 2]) * baixo
+        return normalizar(n)
 
     def _tira(self, p, e, nome, linha_, dentro_, fora_, solta_dentro, solta_fora, celula, mat=DETALHE, lado=1):
         """Fita sobre a pele: `fora_` para a esquerda de quem anda na linha, `dentro_` para a direita."""
@@ -331,9 +348,9 @@ class Rosto:
         o = p["olho"]
         x, z = (o["x"] + o["iris_x"]) * lado, o["z"] + o["iris_z"] + .10 * p["torto"] * lado
         a, t = achar(self.ref["aneis"], x, z)
-        n = normalizar(normal_da_casca(p["aneis"], a, t) * [1, 1, .4] + np.array([0, .9, 0]))
+        n = normalizar(normalizar(normal_da_casca(p["aneis"], a, t) * [1, 1, .35]) * o["vira"] + np.array([0, 1 - o["vira"], 0]))
         c = casca(p["aneis"], a, t) + [0, float(self.relevo(p, juntar_expressao(None), np.array(x), np.array(z))), 0]
-        return c - n * .24, n
+        return c - n * .15, n
 
     def _disco(self, p, nome, lado, centro, nor, cx, cz, rx, rz, aneis, frente, celula, mat, g, giro=0.0):
         dir_ = normalizar(np.cross(nor, [0, 0, 1.0]))       # para a direita de quem é a pessoa
@@ -343,7 +360,7 @@ class Rosto:
         for q in aneis:
             dx, dz = q * np.cos(ang), q * np.sin(ang)
             x, z = cx + rx * (dx * np.cos(giro) - dz * np.sin(giro)), cz + rz * (dx * np.sin(giro) + dz * np.cos(giro))
-            vs.append(centro + x[:, None] * dir_ + z[:, None] * cima + (frente - (x**2 + z**2) / 11.0)[:, None] * nor)
+            vs.append(centro + x[:, None] * dir_ + z[:, None] * cima + (frente - (x**2 + z**2) / 26.0)[:, None] * nor)
             us.append(np.stack([.5 + .5 * dx, .5 + .5 * dz], 1))
         f = []
         for k in range(len(aneis) - 1):
@@ -352,7 +369,7 @@ class Rosto:
                 f += [(k * g + i, (k + 1) * g + i, (k + 1) * g + j), (k * g + i, (k + 1) * g + j, k * g + j)]
         n = len(aneis) * g
         f += [(i, (i + 1) % g, n) for i in range(g)]
-        v = np.concatenate(vs + [(centro + cx * dir_ + cz * cima + nor * (frente - (cx**2 + cz**2) / 11.0))[None]])
+        v = np.concatenate(vs + [(centro + cx * dir_ + cz * cima + nor * (frente - (cx**2 + cz**2) / 26.0))[None]])
         a, t = achar(self.ref["aneis"], np.array(p["olho"]["x"] * lado), np.array(p["olho"]["z"]))
         tri = v[np.array(f)]
         if (np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]) @ nor).sum() < 0:
@@ -373,12 +390,12 @@ class Rosto:
             # branco: tigela atrás do furo
             meio = np.array([o["x"], cont0[:, 1].mean()])
             vs, us = [], []
-            aneis = [(1.20, .14), (.96, .50), (.74, .92), (.40, 1.05)]
+            aneis = [(1.20, .14), (.96, .36), (.74, .62), (.40, .74)]
             for k, fundo in aneis:
                 v, a, t = self.sobre(p, nada, (meio + (cont0 - meio) * k) * [lado, 1], -fundo)
                 vs.append(v)
                 us.append(.5 + .5 * (cont0 - meio) / [o["l"], o["cima"]] * k / 1.2)
-            v, a, t = self.sobre(p, nada, [meio * [lado, 1]], -1.05)
+            v, a, t = self.sobre(p, nada, [meio * [lado, 1]], -.76)
             v = np.concatenate(vs + [v])
             us.append(np.array([[.5, .5]]))
             f = []
@@ -392,7 +409,7 @@ class Rosto:
                                       np.full(len(v), a[0]), np.full(len(v), t[0])))
             # beirada da pálpebra: da pele para dentro
             v0, a, t = self.sobre(p, e, cont * [lado, 1], 0.0)
-            v1 = v0 + np.array([-.10 * lado, -.55, 0]) * np.where(cont[:, :1] > o["x"], 1.0, .6)
+            v1 = v0 + np.array([-.10 * lado, -.50, 0]) * np.where(cont[:, :1] > o["x"], 1.0, .45)
             f = np.array([k for i in range(N_OLHO) for k in ((i, N_OLHO + i, (i + 1) % N_OLHO), (N_OLHO + i, N_OLHO + (i + 1) % N_OLHO, (i + 1) % N_OLHO))])
             partes.append(self._parte(p, "beirada" + s, np.concatenate([v0, v1]), f if lado < 0 else f[:, ::-1], np.tile([.5, .92], (2 * N_OLHO, 1)), "branco",
                                       np.concatenate([a, a]), np.concatenate([t, t])))
@@ -434,9 +451,9 @@ class Rosto:
         g = 20
         ang = np.arange(g) * 2 * PI / g
         vs = []
-        for k, fundo in ((1.0, .16), (.82, .75), (.4, 1.7)):
+        for k, fundo in ((1.0, .22), (.82, .75), (.4, 1.7)):
             a, t = achar(self.ref["aneis"], k * 2.25 * np.cos(ang), b["z"] - .80 + k * 1.70 * np.sin(ang))
-            vs.append(casca(p["aneis"], a, t) + normal_da_casca(p["aneis"], a, t) * -fundo)
+            vs.append(self.entortar(p, casca(p["aneis"], a, t) + normal_da_casca(p["aneis"], a, t) * -fundo))
         vs = np.concatenate(vs + [vs[-1].mean(0, keepdims=True)])
         f = []
         for k in range(2):
@@ -519,7 +536,7 @@ class Rosto:
         partes = []
         for lado in (1, -1):
             ab = o["abre"]
-            x0 = float(np.interp(o["z"], [4, 7, 10], [linha(p["aneis"], t)[W] for t in (12, 9.4, 7.0)])) - .30
+            x0 = float(np.interp(o["z"], [4, 7, 10], [linha(p["aneis"], t)[W] for t in (12, 9.4, 7.0)])) - .04
             tras, fora = np.array([np.sin(ab), -np.cos(ab), 0]), np.array([np.cos(ab), np.sin(ab), 0])
             v = np.array([x0, o["y"], o["z"]]) + q[:, :1] * tras + q[:, 2:] * fora + q[:, 1:2] * np.array([.05, -.16, 1.0])
             tri = v[f]

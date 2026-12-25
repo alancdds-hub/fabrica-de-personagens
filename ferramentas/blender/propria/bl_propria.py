@@ -149,8 +149,8 @@ def esqueleto(p, r, extras=()):
     q = p["altura_do_queixo"]
     lugares = {   # osso: (pai, cabeça, ponta) no espaço da cabeça (cm)
         "Hips": (None, (0, -2.6, -q * .37), (0, -2.6, -q * .31)), "Spine": ("Hips", (0, -2.6, -q * .31), (0, -2.6, -q * .23)),
-        "Chest": ("Spine", (0, -2.6, -q * .23), (0, -2.8, -q * .15)), "UpperChest": ("Chest", (0, -2.8, -q * .15), (0, -3.0, -5.4)),
-        "Neck": ("UpperChest", (0, -3.0, -5.4), (0, -2.4, 1.6)), "Head": ("Neck", (0, -2.4, 1.6), (0, -2.4, 12)),
+        "Chest": ("Spine", (0, -2.4, -q * .23), (0, -2.1, -q * .15)), "UpperChest": ("Chest", (0, -2.1, -q * .15), (0, -1.9, -5.4)),
+        "Neck": ("UpperChest", (0, -1.9, -5.4), (0, -1.5, 1.6)), "Head": ("Neck", (0, -1.5, 1.6), (0, -1.5, 12)),
     }
     for g, s in (("Left", 1), ("Right", -1)):
         o, n = r.centro_da_iris(rosto.com_tracos(p, None), s)
@@ -228,11 +228,11 @@ def busto(p, cores):
     rx = curva(-z, [(7.6, 4.6), (8.4, 6.0), (9.6, 9.6), (11, 13.4), (13, 16.0), (16, 16.8), (27, 14.8)]) * k
     ry = curva(-z, [(7.6, 4.6), (9, 5.4), (12, 6.8), (17, 8.9), (27, 9.4)]) * (1 if f else 1.12)
     sobe = 2.3 if f else 2.6                          # pescoço de adulto, sem ser comprido
-    tubo([(a + sobe, -3.2 + .06 * (-a - 7.6), b, d) for a, b, d in zip(z, rx, ry)], 0)
+    tubo([(a + sobe, -1.95 + .06 * (-a - 7.6), b, d) for a, b, d in zip(z, rx, ry)], 0)
     g = 1.04 if f else 1.24
     zz = np.linspace(-5.6, -9.2, 6)
-    tubo([(a + sobe, -3.35 - .02 * i, (3.9 + .24 * i ** 1.35) * g, (4.45 + .22 * i ** 1.3) * (g * .96)) for i, a in enumerate(zz)], 1)
-    tubo([(-5.6 + sobe, -3.35, 3.9 * g, 4.45 * g * .96), (-5.5 + sobe, -3.35, 3.7 * g, 4.25 * g * .96), (-7.0 + sobe, -3.3, 3.6 * g, 4.1 * g * .96)], 1)
+    tubo([(a + sobe, -1.95 - .02 * i, (3.9 + .24 * i ** 1.35) * g, (4.45 + .22 * i ** 1.3) * (g * .96)) for i, a in enumerate(zz)], 1)
+    tubo([(-5.6 + sobe, -1.95, 3.9 * g, 4.45 * g * .96), (-5.5 + sobe, -1.95, 3.7 * g, 4.25 * g * .96), (-7.0 + sobe, -1.95, 3.6 * g, 4.1 * g * .96)], 1)
     im = bpy.data.images.get("branca") or imagem("branca", pintura.branca())
     mats = []
     for nome, h in zip(("Provisorio_Blusa", "Provisorio_Gola"), cores):
@@ -367,8 +367,9 @@ def acender(nome):
                 n.inputs[i].default_value = d[i]
 
 
-def fotografar(co, p, arquivo, giro, alto=0.0, luz="estudio", tamanho=(420, 480), campo=.36, alvo_z=7.2):
+def fotografar(co, p, arquivo, giro, alto=0.0, luz="estudio", tamanho=(420, 480), campo=.36, alvo_z=7.2, silhueta=False):
     sc = bpy.context.scene
+    sc.render.film_transparent = silhueta            # a folha pinta de preto o que não é fundo
     acender(luz)
     alvo = Vector(mundo((0, -1.0, alvo_z), p))
     g, h = math.radians(giro), math.radians(alto)
@@ -388,7 +389,10 @@ def folha(arquivos, colunas, destino):
         w, h = im.size
         px = np.empty(w * h * 4, np.float32)
         im.pixels.foreach_get(px)
-        ims.append(px.reshape(h, w, 4))
+        px = px.reshape(h, w, 4)
+        if "_sil" in Path(a).stem:
+            px = np.concatenate([np.repeat(1 - (px[..., 3:] > .5), 3, 2), np.ones((h, w, 1))], 2)
+        ims.append(px)
         bpy.data.images.remove(im)
         Path(a).unlink()
     h, w = ims[0].shape[:2]
@@ -495,9 +499,10 @@ def main():
             print("RESULTADO_TRI", {o.name: triangulos(o) for o in objs})
             for luz in a.luzes.split(","):
                 for v in a.vistas.split(","):
-                    g, _, h = v.partition("/")
-                    fotos.append(saida / f"_{a.sexo}_{i}_{luz}_{len(fotos)}.png")
-                    fotografar(co, p, fotos[-1], float(g), float(h or 0), luz, tuple(int(x) for x in a.tamanho.split("x")), a.campo, a.alvo)
+                    preto = v.endswith("s")          # "90s": a silhueta do perfil, em preto
+                    g, _, h = v.rstrip("s").partition("/")
+                    fotos.append(saida / f"_{a.sexo}_{i}_{luz}_{len(fotos)}{'_sil' if preto else ''}.png")
+                    fotografar(co, p, fotos[-1], float(g), float(h or 0), luz, tuple(int(x) for x in a.tamanho.split("x")), a.campo, a.alvo, preto)
         folha(fotos, a.colunas or len(a.vistas.split(",")) * (len(a.luzes.split(",")) if len(casos) > 1 else 1), a.previa)
         print("RESULTADO_FOTO", a.previa)
     if a.exportar:
