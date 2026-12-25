@@ -21,13 +21,13 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [x] **A19** expressões, piscar, olhar, poses, retratos (Sonnet alto)
 - [x] **A20, parte 1** decalques e estado, sem depender do rosto nem do UV do VRoid (Opus alto)
 - [x] **BP0** plano da base própria e da ordem até o beta (Opus extra alto)
-- [ ] **BP1.1** rosto, olhos e cabelo de uma mulher e um homem nossos (Opus alto)
-- [ ] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto)
-- [ ] **BP1.3** ligar no plugin e folha de fotos (Opus alto). **Avisar o dono e esperar a aprovação do visual**; enquanto isso, seguir com as quatro abaixo
+- [ ] **BP1.1** rosto, olhos e cabelo de uma mulher e um homem nossos (Opus alto). Em 25/12, 16:32, o dono viu as primeiras fotos e pediu uma rodada só de **proporção e beleza do rosto**. **Avisar e esperar a aprovação do rosto antes do corpo**; enquanto isso, seguir com A22.0, A22, A22.1 e A22.4
 - [ ] **A22.0** teste que barra o VRoid num NPC de entrega (Opus alto)
 - [ ] **A22** assar NPC (Opus alto)
 - [ ] **A22.1** pedido em uma linha e por descrição (Sonnet alto)
-- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
+- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24. Antes do corpo próprio, a prova é só técnica; a prova de verdade é repetida depois da BP1.3, com a base própria
+- [ ] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto), **só depois da aprovação do rosto**
+- [ ] **BP1.3** ligar no plugin e folha de fotos (Opus alto). **Avisar o dono e esperar a aprovação do visual**
 - [ ] **BP2.1** feições e olhos, com o que o dono pedir, **só depois da aprovação das fotos** (Opus alto). Sem resposta ainda: adiantar A22.2 e A22.3
 - [ ] **BP2.2** cabelos (Opus alto)
 - [ ] **BP2.3** recosturar as nossas 24 peças (Sonnet alto)
