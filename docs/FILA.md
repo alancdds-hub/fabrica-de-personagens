@@ -42,7 +42,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Rodízio de testes no PC
 
-**Suspenso desde 25/12, por ordem do dono:** só a Fábrica roda por enquanto. Testes pesados, com janela e de FPS podem ser feitos a qualquer hora, ainda criando e apagando a trava. Se a trava for de outra fila, ou os Godots dos jogos voltarem, o rodízio abaixo volta a valer. A regra do `AVISO MOUSE:` continua.
+**Suspenso desde 25/12, por ordem do dono:** só a Fábrica roda por enquanto. Testes pesados, com janela e de FPS podem ser feitos a qualquer hora, ainda criando e apagando a trava. Se a trava for de outra fila, ou os Godots dos jogos voltarem, o rodízio abaixo volta a valer. Teste com mouse e teclado de verdade também está liberado pelo dono (25/12), sem `AVISO MOUSE:`, enquanto só a Fábrica roda: antes de cada um, conferir se alguém está usando o PC e, se estiver, deixar para depois.
 
 Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosque, :20 a :38 Lumeria, :40 a :58 Fábrica**. Os 2 minutos finais servem para fechar tudo.
 
