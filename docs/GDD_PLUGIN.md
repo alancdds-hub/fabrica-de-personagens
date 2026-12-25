@@ -27,11 +27,11 @@ Aba do editor do Godot que cria NPCs e monstros 3D a partir de bases e peças, c
 
 ## 2. Objetivos e limites
 **Objetivos:** gerar NPCs bonitos e variados rápido; mulheres femininas (vestidos, sensual sem ser vulgar), homens robustos e bonitos; NPC leve no jogo; plugin completo o bastante para vender depois.
-**Limites:** o jogo não monta personagens em tempo de execução; o plugin não vai no build; nada de peças do VRoid em versão vendida.
+**Limites:** o jogo não monta personagens em tempo de execução; o plugin não vai no build; nada do VRoid em NPC nenhum, de uso próprio ou vendido (decisão de 25/12). Quem usa o montador é o Claude, dentro do Godot; o jogo recebe os NPCs prontos.
 **Versão do Godot:** 4.7.2; só passa para o 4.8 depois que o teste de troca do Bosque Errante passar.
 
 ## 3. Regras de licença
-- Uso interno com VRoid: liberado (plugin privado, NPC assado).
+- **Base própria (decisão de 25/12):** corpos, rostos, olhos, cabelos e roupas são nossos. O VRoid é só referência visual: nada de malha, UV, textura ou peso copiado ou levemente alterado. Detalhes no `CAMINHO.md`.
 - Versão vendável: núcleo neutro de base, demo com bases CC0, sem peças do VRoid, sem clipes do Mixamo.
 - Modelos, skills e animações: anotar origem e licença de cada pacote em `docs/ORIGEM_ASSETS.md`; a versão vendável só usa o que for nosso ou CC0.
 - Detalhes: `PESQUISA_E_IDEIAS.md`, seção 2.
@@ -51,7 +51,7 @@ Tudo em GDScript tipado, em `addons/fabrica_personagens/`.
 **Conjuntos de estilo:** por agora os dois jogos (Bosque Errante e Lumeria) são em **anime** e usam **os mesmos assets**, monstros incluídos. Os outros estilos vêm por último.
 | Conjunto | Fonte | Visual | Material |
 |---|---|---|---|
-| **Anime** | VRoid Studio | estilo anime | MToon |
+| **Anime** | base própria (VRoid só como referência visual) | estilo anime | MToon |
 | **Realista** | MakeHuman / MPFB 2 (Blender) | mais realista | PBR |
 | Outros | Ultra HD, voxel, low poly e cartoon (modelos fornecidos pelo Alan); Quaternius, bases próprias | livre | livre |
 

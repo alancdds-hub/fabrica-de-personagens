@@ -4,9 +4,10 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada; a A19 terminou
+- **Fazendo agora:** A20, só a parte que não depende do rosto nem do UV do VRoid
+- **Rumo novo (25/12):** nada do VRoid será usado; base própria e beta no Bosque passam na frente. Ver "Decisão do dono em 25/12" no CAMINHO
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba já não é em T (A19), e a folha de silhuetas continua com a pose própria de `testes/foto_silhuetas.gd`
-- **Próxima:** A20
+- **Próxima:** BP0
 
 ## Ordem
 
@@ -18,14 +19,18 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [x] **A18** copiar formas para as roupas
 - [x] **A16** sliders, peso e idades; parte 2, criança
 - [x] **A19** expressões, piscar, olhar, poses, retratos (Sonnet alto)
-- [ ] **A20** decalques e camadas (Opus alto)
-- [ ] **A21** encaixe de roupa (Opus alto)
-- [ ] **A22.0** licença do VRoid (Opus alto)
+- [ ] **A20, parte 1** decalques e estado, sem depender do rosto nem do UV do VRoid (Opus alto)
+- [ ] **BP0** plano da base própria e da ordem até o beta (Opus extra alto)
+- [ ] **BP1** uma mulher e um homem nossos, com fotos (Opus alto). **Avisar o dono e esperar a aprovação do visual**; enquanto isso, seguir com as quatro abaixo
+- [ ] **A22.0** licença, revista (Opus alto)
 - [ ] **A22** assar NPC (Opus alto)
-- [ ] **A22.1** pedido em uma linha (Sonnet alto)
+- [ ] **A22.1** pedido em uma linha e por descrição (Sonnet alto)
+- [ ] **A22.4** prova em projeto vazio, só com a base própria (Opus alto)
+- [ ] **BP2** resto da base própria, **só depois da aprovação das fotos** (Opus alto)
+- [ ] **A20, parte 2** o que depende do rosto novo: rugas, barba, maquiagem, sardas (Opus alto)
+- [ ] **A21** encaixe de roupa, já na base própria (Opus alto)
 - [ ] **A22.2** guia para os jogos (Sonnet alto)
 - [ ] **A22.3** conferência automática (Opus alto)
-- [ ] **A22.4** prova em projeto vazio (Opus alto)
 - [ ] **A31** malhas juntas e atlas (Opus alto)
 - [ ] **A32** 4 níveis de qualidade (Opus extra alto)
 - [ ] **B1 a B7** monstros (Sonnet alto e Opus alto, conforme o CAMINHO)
@@ -43,7 +48,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Rodízio de testes no PC
 
-**Suspenso desde 25/12, por ordem do dono:** só a Fábrica roda por enquanto. Testes pesados, com janela e de FPS podem ser feitos a qualquer hora, ainda criando e apagando a trava. Se a trava for de outra fila, ou os Godots dos jogos voltarem, o rodízio abaixo volta a valer. Teste com mouse e teclado de verdade também está liberado pelo dono (25/12), sem `AVISO MOUSE:`, enquanto só a Fábrica roda: antes de cada um, conferir se alguém está usando o PC e, se estiver, deixar para depois.
+**Volta a valer desde 25/12, 11:32:** a fila do Bosque voltou a trabalhar. Conferir a trava antes de todo teste pesado. A regra do `AVISO MOUSE:` também volta (a liberação de mouse e teclado era enquanto só a Fábrica rodava).
 
 Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosque, :20 a :38 Lumeria, :40 a :58 Fábrica**. Os 2 minutos finais servem para fechar tudo.
 

@@ -9,7 +9,8 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 | 1 | A aba que cria o NPC (A0 a A9), separação das peças (A14) e pele sob a roupa (A17) | **Feito** — falta aprovar as folhas de fotos |
 | 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Feito** — A10 a A13 feitas |
 | 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | **Feito** — A18.0, A15, A18, A16 e A19 feitas. Fila: [docs/FILA.md](docs/FILA.md) |
-| 4 | Decalques e encaixe de roupa (A20, A21) | **Agora** — a próxima é a A20 |
+| 4 | Decalques e encaixe de roupa (A20, A21) | A20 só na parte que não depende do rosto nem do UV do VRoid; o resto dela e a A21 esperam a base própria |
+| — | **Base própria e beta no Bosque** (BP0 a BP2, A22.0, A22, A22.1, A22.4): passa na frente, por decisão do dono em 25/12 | **Agora** — [decisão](#decisão-do-dono-em-2512-base-própria) |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
 | 6 | Qualidade gráfica, do máximo ao baixo (A31, A32) | |
 | 7 | Monstros (Bloco B) | |
@@ -36,6 +37,16 @@ Cada linha abaixo é **uma sessão**. Comece a sessão já no modo indicado.
 
 O plugin fica no **Godot 4.7.2** e só passa para o 4.8 depois que o **teste de troca do Bosque Errante** passar.
 No PC do Alan o 4.7.2 está em `D:\Desenvolvedor\Executavel do godot\`; o 4.8 que existe em `D:\` não é para abrir este projeto.
+
+---
+
+## Decisão do dono em 25/12: base própria
+
+- **Nenhum modelo puxado do VRoid será usado, em momento nenhum.** Eles ficam em `personagens/` só como referência visual, para criarmos os nossos, um pouco diferentes, sem ser cópia. Não apagar. Nada de malha, UV, textura ou peso copiado ou levemente alterado.
+- **O jogo não tem montador:** os NPCs entram prontos. Quem usa o montador é o Claude, dentro do Godot.
+- **O plugin é adiantado para o beta no Bosque**, gerando NPCs para lá.
+- **Hoje ainda vêm do VRoid** ([docs/ORIGEM_ASSETS.md](docs/ORIGEM_ASSETS.md)): corpos, rostos e peças até o número 50. O corpo infantil deriva dele, e as nossas peças 51 em diante usam medidas, pesos e esqueleto dele. Tudo isso será refeito na base própria.
+- **É seguro adiantar A22, A22.1 e A22.4**, antes da A21, da A31 e da A32: assar depende da receita e do montador, não do encaixe fino da roupa nem do atlas. Condições: o NPC assado sempre pode ser refeito pela receita; o formato dele aceita juntar malhas depois (A31) sem mudar o que o jogo chama; e **nada do VRoid entra num NPC assado de entrega**, nem na prova da A22.4.
 
 ---
 
@@ -175,13 +186,22 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | A20 | Decalques e camadas (tatuagem, cicatriz, bordado, sujeira, maquiagem, barba). **Cicatriz, sujeira e desgaste são estado** (mudam no jogo, fora da receita; ver A12.1). Também como estado: **ferido, caído, roupa de luto e de festa** | nova | Claude Code VS Code | **Opus alto** |
 | A21 | Encaixe de roupa no corpo (formas sincronizadas; a pele escondida já veio na A17) e **roupa sobre roupa**: bota `calcado_01` atravessa as calças `baixo_02` e `baixo_03`, `calcado_02` aparece um pouco na barra delas, e casacos `cima_06`, `cima_07` e `cima_08` brigam com as saias `baixo_04` e `baixo_05`. **Vistos na A18, nas formas extremas:** couraça `cima_f51` (a 1ª lâmina da cintura cobre um pedaço do galão, gorda); `cima_m05` sobre `baixo_m06` (dois pontos do cós furam a camiseta, gordo); `cima_f01` com `baixo_f01` (faixa branca entre corpete e calça, gorda); `cima_m52` e `cima_m53` (risco na barra, de costas, gordo andando); `vestido_m52` (ponta da bota atravessa a barra, andando). **Já em zero:** `calcado_01` também em `baixo_m01` (cresce com o peso); capuz `cabeca_55` contra as golas altas de `cima_07` e `conjunto_f06`. **Máscaras de pele com formas:** nenhuma falhou nas fotos; só `cima_f01` + `baixo_f01` merece nova conferência, para saber se a faixa branca é babado ou pele. Também aqui: roupa escura não clareia ao trocar a cor; prévia e Folha de 20 usam texturas cheias (~1,4 GB por base); manchas rosadas no rosto de alguns NPCs (vistas nas folhas de família da A13; causa provável, vista em `a16_idades_m_1.png`: a sombra do MToon no rosto, rosada em todo tom de pele e com corte duro, enquanto o pescoço quase não tem sombra; a cor da sombra deve seguir a pele e o rosto ficar mais limpo) | F3.6 | Claude Code VS Code | **Opus alto** |
 
+## Base própria ☐ (passa na frente)
+Corpo feminino e masculino, rosto, olhos, cabelos, roupas e corpo infantil **nossos**, em estilo anime. O VRoid é só referência visual.
+
+| # | Trabalho | Antes | Quem faz | Modo |
+|---|---|---|---|---|
+| BP0 | **Plano da base própria:** comparar os caminhos possíveis, dizer o que do sistema pronto continua valendo e a ordem mais curta e segura até o beta no Bosque | nova | Claude Code VS Code | **Opus extra alto** |
+| BP1 | **Primeira entrega: uma mulher e um homem nossos**, com fotos, para o Alan aprovar o visual. A base já nasce com formas de **adulto** com diferença visível: busto, bumbum e pernas (grande, pequeno, grosso, fino), altura, peso, bonito ou feio. O resto dos modelos só depois da aprovação | nova | Claude Code VS Code + **Alan aprova** | **Opus alto** |
+| BP2 | Resto da base: mais rostos, olhos, cabelos e roupas, e o corpo infantil próprio (só roupa infantil comum, sem perfis nem formas de adulto, como já é). Etapas definidas no plano da BP0 | nova | Claude Code VS Code | **Opus alto** |
+
 ## Andar 5 — NPC pronto para jogo ☐
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A22.0 | **Licença do VRoid/pixiv para jogo que monta modelos em tempo real**: conferir nas páginas oficiais e anotar com link e data. Até haver resposta clara, vale a regra atual (nada montado no jogo). **Plano B:** estoque grande de NPCs já montados | nova | Claude Code VS Code | **Opus alto** |
-| A22 | Assar NPC: cena que roda sem o plugin + receita. **Trocar só a roupa ou a arma**, mantendo rosto e cabelo. **Criar NPC durante o jogo**, sem editor e sem travar: montando peças só se a A22.0 liberar; senão, sorteando do estoque já montado | F3.8 | Claude Code VS Code | **Opus alto** |
-| A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade** | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A22.0 | **Licença, revista em 25/12:** a pergunta sobre o VRoid montar modelos em tempo real caiu, porque nada dele será usado e o jogo não terá montador. Fica: conferir que a base própria não herda nada do VRoid (malha, UV, textura, peso) e que a origem de cada parte está em `docs/ORIGEM_ASSETS.md`, com um teste que barra peça do VRoid num NPC assado de entrega | nova | Claude Code VS Code | **Opus alto** |
+| A22 | Assar NPC: cena que roda sem o plugin + receita. **Trocar só a roupa ou a arma**, mantendo rosto e cabelo. **NPC novo durante o jogo** sai do estoque já montado, sem editor e sem travar: o jogo não monta peças | F3.8 | Claude Code VS Code | **Opus alto** |
+| A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade**. **Pedido por descrição:** o Claude pede cada NPC **adulto** descrevendo a aparência (busto, bumbum e pernas grandes, pequenos, grossos ou finos; altura, peso, bonito ou feio), a roupa e a personalidade. Criança fica fora disso: só o corpo infantil próprio | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.2 | Guia curto de uso para os jogos | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.3 | Conferência automática de cada NPC assado, com foto e aviso de peça atravessando | nova | Claude Code VS Code | **Opus alto** |
 | A22.4 | **Prova:** 1 NPC assado rodando num projeto vazio de teste, fora dos jogos | nova | Claude Code VS Code | **Opus alto** |
@@ -292,3 +312,5 @@ Por último. Cada conjunto de estilo tem bases e peças próprias, que **não se
 - **Construtor de roupas dentro do jogo**, só com peças feitas do zero (com peças do VRoid a licença não deixa).
 - **Rostos e olhos**: só depois de as roupas estarem testadas.
 - **Monetizar** só conteúdo CC0 ou feito do zero.
+- **Roupas de calor e de frio** (25/12, para bem depois).
+- **Animações com jeito próprio** (25/12, para bem depois): cada um pula diferente, tropeça, cai.
