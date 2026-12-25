@@ -4,8 +4,8 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada, em espera a pedido do dono até ele avisar (24/12)
-- **Próxima:** A18.0
+- **Fazendo agora:** A18.0, parte 1 (roupas, encaixes e emblema); a parte 2 (perfis, etiquetas e silhueta) vem em outro subagente
+- **Próxima:** A15
 
 ## Ordem
 
@@ -41,6 +41,8 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 5. Se o limite do Pro acabar: deixar este arquivo em dia e programar a retomada para depois da renovação.
 
 ## Rodízio de testes no PC
+
+**Suspenso desde 25/12, por ordem do dono:** só a Fábrica roda por enquanto. Testes pesados, com janela e de FPS podem ser feitos a qualquer hora, ainda criando e apagando a trava. Se a trava for de outra fila, ou os Godots dos jogos voltarem, o rodízio abaixo volta a valer. A regra do `AVISO MOUSE:` continua.
 
 Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosque, :20 a :38 Lumeria, :40 a :58 Fábrica**. Os 2 minutos finais servem para fechar tudo.
 
