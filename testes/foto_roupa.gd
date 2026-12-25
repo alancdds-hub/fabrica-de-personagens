@@ -25,7 +25,15 @@ const ANDANDO := {
 	"LeftUpperLeg": Vector3(-32, 0, 0), "LeftLowerLeg": Vector3(22, 0, 0),
 	"RightUpperLeg": Vector3(20, 0, 0), "RightLowerLeg": Vector3(24, 0, 0), "Spine": Vector3(4, 8, 0),
 }
+const ERGUENDO := {
+	"LeftUpperArm": Vector3(-20, 0, -66), "LeftLowerArm": Vector3(0, -85, 0),
+	"RightUpperArm": Vector3(-15, 0, 66), "RightLowerArm": Vector3(0, 85, 0),
+}
 ## pose, giro, altura do alvo (fração da altura), distância
+const VISTAS_COM_ITEM: Array[Array] = [
+	[SOLTO, 0.0, 0.5, 4.6], [SOLTO, 40.0, 0.5, 4.6], [SOLTO, 200.0, 0.5, 4.6],
+	[ERGUENDO, 25.0, 0.5, 4.6], [ERGUENDO, 90.0, 0.5, 4.6], [ERGUENDO, -30.0, 0.72, 1.9],
+]
 const VISTAS: Array[Array] = [
 	[SOLTO, 0.0, 0.55, 4.1], [SOLTO, 38.0, 0.55, 4.1], [SOLTO, 180.0, 0.55, 4.1],
 	[ANDANDO, 25.0, 0.55, 4.1], [ANDANDO, 90.0, 0.55, 4.1], [SOLTO, 18.0, 0.93, 1.45],
@@ -50,7 +58,8 @@ func _initialize() -> void:
 				for r: ReceitaNpc in _sorteados(perfil, catalogo, args[i + 2].trim_prefix("perfil:")):
 					fotos.append_array(await _fotografar(montador.montar(r), perfil, [VISTAS[1]]))
 			else:
-				fotos = await _fotografar(montador.montar(_receita(perfil, catalogo, args[i + 2])), perfil, VISTAS)
+				var r := _receita(perfil, catalogo, args[i + 2])
+				fotos = await _fotografar(montador.montar(r), perfil, VISTAS if r.modulos.is_empty() else VISTAS_COM_ITEM)
 			for aviso: String in montador.avisos:
 				print("AVISO ", aviso)
 			for j: int in fotos.size():
@@ -73,6 +82,8 @@ func _receita(perfil: PerfilDeBase, catalogo: CatalogoPecas, texto: String) -> R
 		var par := parte.split("=")
 		if perfil.alvos_de_cor.has(par[0]):
 			receita.cores[par[0]] = Color(par[1])
+		else:
+			receita.modulos.get_or_add("equipamento", {"versao": 1, "campos": {}})["campos"][par[0]] = par[1]
 	return receita
 
 
@@ -140,7 +151,9 @@ func _fotografar(modelo: Node3D, perfil: PerfilDeBase, vistas: Array[Array]) -> 
 
 ## Giros em graus no espaço do personagem (x = para a esquerda dele, y = para cima, z = para a frente).
 static func posar(esqueleto: Skeleton3D, pose: Dictionary) -> void:
-	esqueleto.reset_bone_poses()
+	# Só os ossos das poses: a mão fechada em volta do cabo fica como está.
+	for osso: String in SOLTO.merged(ANDANDO).merged(ERGUENDO):
+		esqueleto.reset_bone_pose(esqueleto.find_bone(osso))
 	for osso: String in pose:
 		var i := esqueleto.find_bone(osso)
 		var giro := Quaternion.from_euler(pose[osso] * PI / 180.0)

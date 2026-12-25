@@ -3,7 +3,7 @@
 	"formato_versao": 1,
 	"id": "equipamento",
 	"nome": "Equipamento",
-	"descricao": "Dez espaços. Em cada um vai o nome ou o id do item, como o seu jogo o chama. Só dado: a prévia ainda não mostra.",
+	"descricao": "Dez espaços. Em cada um vai o nome ou o id do item, como o seu jogo o chama. A prévia mostra o que ela conhece: armas, escudos, chapéus, mochila e outros das listas; o resto fica só anotado.",
 	"versao": 1,
 	"campos": [
 		{
@@ -11,7 +11,7 @@
 			"nome": "Cabeça (topo)",
 			"tipo": "texto",
 			"dica": "Chapéu, capuz, coroa, elmo",
-			"opcoes": ["Chapéu", "Capuz", "Elmo", "Boné"]
+			"opcoes": ["Capuz", "Chapéu de mago", "Elmo", "Chapéu de palha", "Coroa"]
 		},
 		{
 			"id": "cabeca_meio",
@@ -45,31 +45,33 @@
 			"nome": "Capa",
 			"tipo": "texto",
 			"dica": "O que vai nas costas",
-			"opcoes": ["Capa", "Mochila"]
+			"opcoes": ["Mochila", "Aljava", "Escudo", "Espada", "Capa"]
 		},
 		{
 			"id": "mao_direita",
 			"nome": "Mão direita",
 			"tipo": "texto",
-			"opcoes": ["Espada", "Cajado", "Ferramenta", "Lanterna"]
+			"opcoes": ["Espada", "Machado", "Martelo", "Adaga", "Cajado", "Lanterna"]
 		},
 		{
 			"id": "mao_esquerda",
 			"nome": "Mão esquerda",
 			"tipo": "texto",
-			"opcoes": ["Escudo", "Livro", "Tocha"]
+			"opcoes": ["Escudo", "Escudo redondo", "Arco", "Livro", "Tocha"]
 		},
 		{
 			"id": "acessorio_1",
 			"nome": "Acessório 1",
 			"tipo": "texto",
-			"opcoes": ["Anel", "Cinto", "Amuleto"]
+			"dica": "Arma, livro ou lanterna aqui aparece na cintura, do lado esquerdo",
+			"opcoes": ["Espada", "Adaga", "Livro", "Anel", "Cinto", "Amuleto"]
 		},
 		{
 			"id": "acessorio_2",
 			"nome": "Acessório 2",
 			"tipo": "texto",
-			"opcoes": ["Anel", "Cinto", "Amuleto"]
+			"dica": "Como o 1, do lado direito",
+			"opcoes": ["Adaga", "Martelo", "Lanterna", "Anel", "Cinto", "Amuleto"]
 		}
 	]
 }

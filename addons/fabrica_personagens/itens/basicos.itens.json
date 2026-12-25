@@ -1,0 +1,113 @@
+{
+	"itens": [
+		{"id": "espada", "nome": "Espada", "nomes": ["espada longa", "sabre", "katana", "florete"], "ajustes": {"cintura": {"posicao": [0, 0.05, 0.045], "giro": [155, 90, 0]}, "costas": {"posicao": [0.17, 0.2, 0.03], "giro": [-150, 90, 0]}}, "partes": [
+			{"forma": "torno", "cor": "6b4630", "secoes": [[-0.07, 0.03, 0.026], [0, 0.034, 0.028], [0.06, 0.03, 0.026]], "lados": 10},
+			{"forma": "torno", "cor": "d8b04a", "secoes": [[-0.0195, 0.0], [-0.018, 0.015], [-0.0139, 0.0276], [-0.0075, 0.0361], [-0.0, 0.0391], [0.0075, 0.0361], [0.0139, 0.0276], [0.018, 0.015], [0.0195, 0.0]], "lados": 12, "posicao": [0, -0.083, 0]},
+			{"forma": "caixa", "cor": "d8b04a", "tamanho": [0.024, 0.022, 0.19], "posicao": [0, 0.07, 0]},
+			{"forma": "torno", "cor": "d8b04a", "secoes": [[-0.015, 0.0], [-0.0139, 0.0115], [-0.0106, 0.0212], [-0.0058, 0.0277], [-0.0, 0.03], [0.0058, 0.0277], [0.0106, 0.0212], [0.0139, 0.0115], [0.015, 0.0]], "lados": 12, "posicao": [0, 0.07, 0.1]},
+			{"forma": "torno", "cor": "d8b04a", "secoes": [[-0.015, 0.0], [-0.0139, 0.0115], [-0.0106, 0.0212], [-0.0058, 0.0277], [-0.0, 0.03], [0.0058, 0.0277], [0.0106, 0.0212], [0.0139, 0.0115], [0.015, 0.0]], "lados": 12, "posicao": [0, 0.07, -0.1]},
+			{"forma": "torno", "cor": "c3cad6", "secoes": [[0.08, 0.058, 0.016], [0.6, 0.046, 0.013], [0.76, 0.036, 0.01], [0.86, 0.001, 0.001]], "lados": 4}
+		]},
+		{"id": "adaga", "nome": "Adaga", "nomes": ["faca", "punhal"], "ajustes": {"cintura": {"posicao": [0, 0.06, 0.03], "giro": [165, 90, 0]}, "costas": {"posicao": [0.0, -0.2, 0.03], "giro": [-105, 90, 0]}}, "partes": [
+			{"forma": "torno", "cor": "6b4630", "secoes": [[-0.05, 0.026, 0.022], [0.045, 0.028, 0.024]], "lados": 10},
+			{"forma": "torno", "cor": "8f98a8", "secoes": [[-0.017, 0.0], [-0.0157, 0.013], [-0.012, 0.024], [-0.0065, 0.0314], [-0.0, 0.034], [0.0065, 0.0314], [0.012, 0.024], [0.0157, 0.013], [0.017, 0.0]], "lados": 12, "posicao": [0, -0.062, 0]},
+			{"forma": "caixa", "cor": "8f98a8", "tamanho": [0.028, 0.018, 0.1], "posicao": [0, 0.054, 0]},
+			{"forma": "torno", "cor": "c3cad6", "secoes": [[0.06, 0.038, 0.012], [0.19, 0.03, 0.01], [0.27, 0.001, 0.001]], "lados": 4}
+		]},
+		{"id": "machado", "nome": "Machado", "nomes": ["machadinha"], "ajustes": {"cintura": {"posicao": [0, 0.0, 0.03], "giro": [170, 90, 0]}, "costas": {"posicao": [-0.05, -0.12, 0.03], "giro": [-30, 90, 0]}}, "partes": [
+			{"forma": "torno", "cor": "8a6040", "secoes": [[-0.2, 0.03, 0.026], [0.0, 0.032, 0.028], [0.52, 0.03, 0.026], [0.54, 0.02, 0.018]], "lados": 10},
+			{"forma": "torno", "cor": "8f98a8", "secoes": [[0.4, 0.05, 0.044], [0.52, 0.05, 0.044]], "lados": 8},
+			{"forma": "chapa", "cor": "c3cad6", "contorno": [[0, 0.41], [0.05, 0.425], [0.1, 0.36], [0.135, 0.4], [0.147, 0.46], [0.135, 0.52], [0.1, 0.56], [0.05, 0.495], [0, 0.51]], "espessura": 0.014}
+		]},
+		{"id": "martelo", "nome": "Martelo", "nomes": ["marreta", "ferramenta"], "ajustes": {"cintura": {"posicao": [0, -0.12, 0.03], "giro": [-10, 90, 0]}, "costas": {"posicao": [0.0, -0.05, 0.05], "giro": [-30, 90, 0]}}, "partes": [
+			{"forma": "torno", "cor": "8a6040", "secoes": [[-0.12, 0.03, 0.026], [0.0, 0.034, 0.03], [0.24, 0.03, 0.026]], "lados": 10},
+			{"forma": "caixa", "cor": "8f98a8", "tamanho": [0.06, 0.065, 0.15], "posicao": [0, 0.26, 0]},
+			{"forma": "caixa", "cor": "c3cad6", "tamanho": [0.066, 0.071, 0.03], "posicao": [0, 0.26, 0.075]},
+			{"forma": "caixa", "cor": "c3cad6", "tamanho": [0.066, 0.071, 0.03], "posicao": [0, 0.26, -0.075]}
+		]},
+		{"id": "cajado", "nome": "Cajado", "nomes": ["bastão", "cetro", "bordão"], "ajustes": {"costas": {"posicao": [0.0, -0.1, 0.04], "giro": [-25, 90, 0]}}, "partes": [
+			{"forma": "torno", "cor": "8a6040", "secoes": [[-0.95, 0.026], [-0.9, 0.034], [0, 0.034], [0.5, 0.038], [0.62, 0.05], [0.66, 0.03]], "lados": 10},
+			{"forma": "torno", "cor": "d8b04a", "secoes": [[0.5, 0.046], [0.52, 0.052], [0.54, 0.046]], "lados": 12},
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[0, 0.6, 0.0], [0, 0.68, 0.05], [0, 0.77, 0.06], [0, 0.83, 0.035]], "raio": 0.014, "raio_da_ponta": 0.006},
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[0, 0.6, 0.0], [0, 0.68, -0.05], [0, 0.77, -0.06], [0, 0.83, -0.035]], "raio": 0.014, "raio_da_ponta": 0.006},
+			{"forma": "torno", "cor": "6fc7e8", "secoes": [[0.66, 0.001], [0.74, 0.075], [0.77, 0.075], [0.87, 0.001]], "lados": 6}
+		]},
+		{"id": "arco", "nome": "Arco", "nomes": ["arco longo"], "ajustes": {"costas": {"posicao": [0.03, 0.0, 0.03], "giro": [-20, 90, 0]}}, "partes": [
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[0, -0.62, -0.17], [0, -0.58, -0.15], [0, -0.42, -0.07], [0, -0.2, -0.01], [0, 0, 0], [0, 0.2, -0.01], [0, 0.42, -0.07], [0, 0.58, -0.15], [0, 0.62, -0.17]], "raio": 0.013},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[-0.06, 0.034], [0.06, 0.034]], "lados": 10},
+			{"forma": "tubo", "cor": "e8e0cc", "pontos": [[0, -0.6, -0.16], [0, 0.6, -0.16]], "raio": 0.002}
+		]},
+		{"id": "escudo", "nome": "Escudo", "nomes": ["escudo de guarda"], "segurar": false, "ponto_no_lugar_de": {"mao_esquerda": "antebraco_esquerdo", "mao_direita": "antebraco_direito"}, "ajustes": {"costas": {"posicao": [0, -0.02, 0.06], "giro": [0, 0, 0]}}, "partes": [
+			{"forma": "casca", "cor": "8f98a8", "linhas": [[-0.36, 0.02], [-0.3, 0.14], [-0.2, 0.26], [-0.05, 0.36], [0.1, 0.4], [0.26, 0.41]], "curva": 0.05, "espessura": 0.012},
+			{"forma": "casca", "cor": "9a3f3f", "linhas": [[-0.31, 0.02], [-0.27, 0.1], [-0.18, 0.215], [-0.05, 0.305], [0.1, 0.345], [0.225, 0.355]], "curva": 0.05, "espessura": 0.004, "posicao": [0, 0, 0.007]},
+			{"forma": "torno", "cor": "d8b04a", "secoes": [[0, 0.13], [0.02, 0.12], [0.04, 0.07], [0.045, 0.01]], "lados": 16, "giro": [90, 0, 0], "posicao": [0, 0.02, 0.0]}
+		]},
+		{"id": "broquel", "nome": "Escudo redondo", "nomes": ["broquel", "rodela"], "segurar": false, "ponto_no_lugar_de": {"mao_esquerda": "antebraco_esquerdo", "mao_direita": "antebraco_direito"}, "ajustes": {"costas": {"posicao": [0, 0, 0.03], "giro": [0, 0, 0]}}, "partes": [
+			{"forma": "torno", "cor": "8a6040", "secoes": [[-0.012, 0.5], [0.0, 0.5], [0.02, 0.36], [0.034, 0.18], [0.036, 0.01]], "lados": 24, "giro": [90, 0, 0]},
+			{"forma": "torno", "cor": "8f98a8", "secoes": [[-0.018, 0.52], [0.006, 0.52], [0.01, 0.47], [-0.012, 0.47]], "lados": 24, "anel": true, "giro": [90, 0, 0]},
+			{"forma": "torno", "cor": "8f98a8", "secoes": [[0.02, 0.16], [0.045, 0.14], [0.065, 0.08], [0.072, 0.01]], "lados": 16, "giro": [90, 0, 0]}
+		]},
+		{"id": "livro", "nome": "Livro", "nomes": ["grimório", "diário"], "infantil": true, "ajustes": {"cintura": {"posicao": [0, -0.08, 0.035], "giro": [0, 90, 0]}}, "partes": [
+			{"forma": "caixa", "cor": "7a3b46", "tamanho": [0.012, 0.2, 0.15], "posicao": [0.018, 0.03, 0.05]},
+			{"forma": "caixa", "cor": "7a3b46", "tamanho": [0.012, 0.2, 0.15], "posicao": [-0.018, 0.03, 0.05]},
+			{"forma": "caixa", "cor": "efe6d0", "tamanho": [0.026, 0.186, 0.138], "posicao": [0, 0.03, 0.052]},
+			{"forma": "caixa", "cor": "7a3b46", "tamanho": [0.046, 0.2, 0.012], "posicao": [0, 0.03, -0.024]},
+			{"forma": "caixa", "cor": "d8b04a", "tamanho": [0.05, 0.03, 0.03], "posicao": [0, 0.03, 0.12]}
+		]},
+		{"id": "tocha", "nome": "Tocha", "nomes": ["archote"], "ajustes": {"cintura": {"posicao": [0, 0, 0.03], "giro": [165, 90, 0]}}, "partes": [
+			{"forma": "torno", "cor": "8a6040", "secoes": [[-0.16, 0.026], [0.24, 0.042]], "lados": 10},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[0.22, 0.06], [0.33, 0.066]], "lados": 12},
+			{"forma": "torno", "cor": "f08a2c", "secoes": [[0.31, 0.05], [0.37, 0.1], [0.43, 0.075], [0.53, 0.001]], "lados": 10},
+			{"forma": "torno", "cor": "ffd75e", "secoes": [[0.32, 0.03], [0.385, 0.105], [0.41, 0.05], [0.46, 0.001]], "lados": 7}
+		]},
+		{"id": "lanterna", "nome": "Lanterna", "nomes": ["lampião", "candeeiro"], "infantil": true, "ajustes": {"cintura": {"posicao": [0, 0.0, 0.07], "giro": [0, 0, 0]}, "mao_direita": {"posicao": [0, 0, 0], "giro": [-90, 0, 0]}, "mao_esquerda": {"posicao": [0, 0, 0], "giro": [-90, 0, 0]}}, "partes": [
+			{"forma": "tubo", "cor": "4a3226", "pontos": [[0, 0, -0.055], [0, -0.0, 0.055]], "raio": 0.007},
+			{"forma": "tubo", "cor": "4a3226", "pontos": [[0, 0, 0.055], [0, -0.05, 0.06], [0, -0.1, 0.045]], "raio": 0.004},
+			{"forma": "tubo", "cor": "4a3226", "pontos": [[0, 0, -0.055], [0, -0.05, -0.06], [0, -0.1, -0.045]], "raio": 0.004},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[-0.13, 0.12], [-0.1, 0.05], [-0.095, 0.03]], "lados": 8},
+			{"forma": "torno", "cor": "ffe08a", "secoes": [[-0.25, 0.085], [-0.13, 0.085]], "lados": 8},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[-0.275, 0.12], [-0.25, 0.115]], "lados": 8},
+			{"forma": "tubo", "cor": "4a3226", "pontos": [[0.045, -0.255, 0.045], [0.045, -0.125, 0.045]], "raio": 0.004},
+			{"forma": "tubo", "cor": "4a3226", "pontos": [[0.045, -0.255, -0.045], [0.045, -0.125, -0.045]], "raio": 0.004},
+			{"forma": "tubo", "cor": "4a3226", "pontos": [[-0.045, -0.255, 0.045], [-0.045, -0.125, 0.045]], "raio": 0.004},
+			{"forma": "tubo", "cor": "4a3226", "pontos": [[-0.045, -0.255, -0.045], [-0.045, -0.125, -0.045]], "raio": 0.004}
+		]},
+		{"id": "aljava", "nome": "Aljava", "nomes": ["flechas"], "segurar": false, "ajustes": {"costas": {"posicao": [0.03, -0.02, 0.075], "giro": [0, 0, -14]}, "cintura": {"posicao": [0.03, -0.1, 0.07], "giro": [0, 0, -15]}}, "partes": [
+			{"forma": "torno", "cor": "6b4630", "secoes": [[-0.26, 0.085], [-0.25, 0.1], [0.2, 0.125], [0.21, 0.12]], "lados": 16},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[0.17, 0.13], [0.205, 0.134]], "lados": 16},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[-0.255, 0.106], [-0.22, 0.112]], "lados": 16},
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[0.02, 0.1, 0.02], [0.02, 0.28, 0.02]], "raio": 0.004},
+			{"forma": "caixa", "cor": "e9e2d2", "tamanho": [0.004, 0.075, 0.034], "posicao": [0.02, 0.25, 0.02]},
+			{"forma": "caixa", "cor": "e9e2d2", "tamanho": [0.034, 0.075, 0.004], "posicao": [0.02, 0.25, 0.02]},
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[-0.025, 0.1, 0.01], [-0.025, 0.31, 0.01]], "raio": 0.004},
+			{"forma": "caixa", "cor": "b4544c", "tamanho": [0.004, 0.075, 0.034], "posicao": [-0.025, 0.28, 0.01]},
+			{"forma": "caixa", "cor": "b4544c", "tamanho": [0.034, 0.075, 0.004], "posicao": [-0.025, 0.28, 0.01]},
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[0.0, 0.1, -0.03], [0.0, 0.295, -0.03]], "raio": 0.004},
+			{"forma": "caixa", "cor": "b4544c", "tamanho": [0.004, 0.075, 0.034], "posicao": [0.0, 0.265, -0.03]},
+			{"forma": "caixa", "cor": "b4544c", "tamanho": [0.034, 0.075, 0.004], "posicao": [0.0, 0.265, -0.03]},
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[0.03, 0.1, -0.015], [0.03, 0.32, -0.015]], "raio": 0.004},
+			{"forma": "caixa", "cor": "e9e2d2", "tamanho": [0.004, 0.075, 0.034], "posicao": [0.03, 0.29000000000000004, -0.015]},
+			{"forma": "caixa", "cor": "e9e2d2", "tamanho": [0.034, 0.075, 0.004], "posicao": [0.03, 0.29000000000000004, -0.015]},
+			{"forma": "tubo", "cor": "8a6040", "pontos": [[-0.015, 0.1, 0.035], [-0.015, 0.27, 0.035]], "raio": 0.004},
+			{"forma": "caixa", "cor": "b4544c", "tamanho": [0.004, 0.075, 0.034], "posicao": [-0.015, 0.24, 0.035]},
+			{"forma": "caixa", "cor": "b4544c", "tamanho": [0.034, 0.075, 0.004], "posicao": [-0.015, 0.24, 0.035]}
+		]},
+		{"id": "mochila", "nome": "Mochila", "nomes": ["bolsa de viagem"], "infantil": true, "segurar": false, "partes": [
+			{"forma": "torno", "cor": "6b4630", "secoes": [[-0.2, 0.1, 0.2], [-0.19, 0.15, 0.27], [-0.05, 0.18, 0.3], [0.1, 0.16, 0.28], [0.14, 0.1, 0.2]], "lados": 20, "posicao": [0, 0, 0.07]},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[0.03, 0.19, 0.31], [0.1, 0.175, 0.295], [0.15, 0.1, 0.2]], "lados": 20, "posicao": [0, 0, 0.07]},
+			{"forma": "torno", "cor": "b9a47a", "secoes": [[-0.19, 0.1], [-0.18, 0.115], [0.18, 0.115], [0.19, 0.1]], "lados": 16, "giro": [0, 0, 90], "posicao": [0, 0.2, 0.06]},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[-0.012, 0.122], [0.012, 0.122]], "lados": 16, "giro": [0, 0, 90], "posicao": [0.1, 0.2, 0.06]},
+			{"forma": "torno", "cor": "4a3226", "secoes": [[-0.012, 0.122], [0.012, 0.122]], "lados": 16, "giro": [0, 0, 90], "posicao": [-0.1, 0.2, 0.06]},
+			{"forma": "caixa", "cor": "d8b04a", "tamanho": [0.04, 0.03, 0.012], "posicao": [0, 0.03, 0.166]}
+		]},
+		{"id": "coroa", "nome": "Coroa", "nomes": ["tiara", "diadema"], "infantil": true, "segurar": false, "partes": [
+			{"forma": "torno", "cor": "d8b04a", "secoes": [[-0.02, 0.2], [0.02, 0.206], [0.02, 0.196], [-0.02, 0.19]], "lados": 24, "anel": true},
+			{"forma": "torno", "cor": "d8b04a", "secoes": [[0.01, 0.034, 0.008], [0.05, 0.001, 0.001]], "lados": 4, "repete": 8, "posicao": [0, 0, 0.1]},
+			{"forma": "torno", "cor": "b83a4b", "secoes": [[0, 0.022, 0.022], [0.012, 0.001, 0.001]], "lados": 8, "giro": [90, 0, 0], "posicao": [0, 0, 0.102]}
+		]},
+		{"id": "capuz", "nome": "Capuz", "nomes": ["capuz"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m51", "vroid_feminino": "cabeca_f51"}},
+		{"id": "chapeu_de_mago", "nome": "Chapéu de mago", "nomes": ["chapéu pontudo"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m52", "vroid_feminino": "cabeca_f52"}},
+		{"id": "elmo", "nome": "Elmo", "nomes": ["capacete"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m53", "vroid_feminino": "cabeca_f53"}},
+		{"id": "chapeu_de_palha", "nome": "Chapéu de palha", "nomes": ["chapéu"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m54", "vroid_feminino": "cabeca_f54"}}
+	]
+}

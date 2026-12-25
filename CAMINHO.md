@@ -159,14 +159,14 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | Arqueiro | traje de arqueiro (`cima_54`), capuz (`cabeca_51`), aljava (equipamento) | bota baixa que não atravesse a calça (A21) |
 | Mago | chapéu (`cabeca_52`), túnica longa (`vestido_m52`) | túnica longa feminina |
 | Sacerdote | hábito longo (`vestido_51`), capuz claro (`cabeca_55`) | nada |
-| Todos | pontos de encaixe, armas e escudos simples, emblema de guilda | modelos bonitos de arma |
+| Todos | pontos de encaixe; armas, escudos, mochila, livro, lanterna e coroa em formas simples | modelos bonitos de arma |
 
 ## Andar 4 — Decalques e encaixe de roupa ☐
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
 | A20 | Decalques e camadas (tatuagem, cicatriz, bordado, sujeira, maquiagem, barba). **Cicatriz, sujeira e desgaste são estado** (mudam no jogo, fora da receita; ver A12.1). Também como estado: **ferido, caído, roupa de luto e de festa** | nova | Claude Code VS Code | **Opus alto** |
-| A21 | Encaixe de roupa no corpo (formas sincronizadas; a pele escondida já veio na A17) e **roupa sobre roupa**: bota `calcado_01` atravessa as calças `baixo_02` e `baixo_03`, `calcado_02` aparece um pouco na barra delas, e casacos `cima_06`, `cima_07` e `cima_08` brigam com as saias `baixo_04` e `baixo_05`. As máscaras valem para o corpo sem formas: conferir de novo com as formas no máximo. Também aqui: roupa escura não clareia ao trocar a cor; sacerdote homem fica de pernas nuas; arqueiro homem parece camponês; todos os guerreiros saem de armadura preta; prévia e Folha de 20 usam texturas cheias (~1,4 GB por base); manchas rosadas no rosto de alguns NPCs (vistas nas folhas de família da A13; causa a confirmar, talvez a cor do rosto contra a do corpo) | F3.6 | Claude Code VS Code | **Opus alto** |
+| A21 | Encaixe de roupa no corpo (formas sincronizadas; a pele escondida já veio na A17) e **roupa sobre roupa**: bota `calcado_01` atravessa as calças `baixo_02` e `baixo_03`, `calcado_02` aparece um pouco na barra delas, e casacos `cima_06`, `cima_07` e `cima_08` brigam com as saias `baixo_04` e `baixo_05`. As máscaras valem para o corpo sem formas: conferir de novo com as formas no máximo. Também aqui: roupa escura não clareia ao trocar a cor; prévia e Folha de 20 usam texturas cheias (~1,4 GB por base); manchas rosadas no rosto de alguns NPCs (vistas nas folhas de família da A13; causa a confirmar, talvez a cor do rosto contra a do corpo) | F3.6 | Claude Code VS Code | **Opus alto** |
 
 ## Andar 5 — NPC pronto para jogo ☐
 

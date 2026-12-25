@@ -244,7 +244,7 @@ static func id_valido(texto: String) -> bool:
 
 
 ## Um id a partir do nome que a pessoa escreveu: "Vida & Família" -> "vida_familia".
-static func id_de_nome(texto: String, padrao: String = "modulo") -> String:
+static func simplificar(texto: String) -> String:
 	const COM := "áàâãäéèêëíìîïóòôõöúùûüçñ"
 	const SEM := "aaaaaeeeeiiiiooooouuuucn"
 	var saida := ""
@@ -255,7 +255,11 @@ static func id_de_nome(texto: String, padrao: String = "modulo") -> String:
 			saida += limpa
 		elif not saida.is_empty() and not saida.ends_with("_"):
 			saida += "_"
-	saida = saida.left(34).trim_suffix("_")  # Sobra lugar para "_2", "_3"...
+	return saida.trim_suffix("_")
+
+
+static func id_de_nome(texto: String, padrao: String = "modulo") -> String:
+	var saida := simplificar(texto).left(34).trim_suffix("_")  # Sobra lugar para "_2", "_3"...
 	return saida if id_valido(saida) else ("%s_%s" % [padrao, saida]).trim_suffix("_")
 
 

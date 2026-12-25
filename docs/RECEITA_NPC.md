@@ -43,7 +43,7 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `regiao` | `floresta`, `litoral` ou `montanha`; vazio = sem região. Muda as cores do sorteio | só ao sortear |
 | `idade` | vazio ou `adulto` = adulto; `crianca` liga a trava de criança (veja **Criança**). Só aparece no arquivo quando preenchido | sim: só peça infantil |
 | `parentesco` | `{"pais": [ids], "filhos": [ids]}`, pelo `id` dos NPCs (veja **Famílias**). Só aparece quando preenchido | não: é só dado |
-| `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | não: é só dado |
+| `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | só os itens conhecidos (veja **Itens na prévia**) |
 | `formas` (−1 a 1), `decalques`, `animacoes` | guardados; etapas futuras | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
@@ -123,7 +123,9 @@ Por cima da aparência, cada NPC pode ter módulos: listas de campos que você e
 - **Tipos:** `texto`, `texto_longo`, `numero` (com `minimo` e `maximo`, se quiser), `sim_nao` e `lista` (de textos). Todo campo aceita `dica`.
 - **Sempre livre:** `opcoes` são sugestões, e qualquer outro texto vale. Além disso, todo módulo aceita `livres` em cada NPC: um nome e um texto inventados na hora.
 - **Onde ficam:** os do projeto em `res://modulos` (muda nos ajustes do projeto) e dois de exemplo em `addons/fabrica_personagens/modulos/`: **Vida** (família, sonho, medo, perda, segredo, fala) e **Equipamento** (cabeça topo, meio e baixo, armadura, botas, capa, duas mãos, dois acessórios). São arquivos comuns, sem nada especial no código. Um do projeto com o mesmo `id` vale no lugar do exemplo.
-- **Equipamento é só dado:** guarda o nome do item e ainda não veste nada na prévia.
+- **Itens na prévia:** a base diz que campos podem ter item (`campos_com_item`: `"equipamento/mao_direita"` → ponto) e onde ficam os pontos fixos do corpo (`pontos_de_encaixe`: mãos, antebraços, costas, cintura dos dois lados e cabeça; osso, posição em metros, para onde vai a ponta e para onde vai a face). O item é procurado pelo nome dentro do texto do campo ("Espada velha do avô" é a espada); o que não for achado continua só anotado.
+	- **Arquivo de item** (`*.itens.json`, em `addons/fabrica_personagens/itens/` e em `res://itens`, que vale mais): `id`, `nome`, `nomes` (outros nomes) e `partes`, com formas simples: `caixa` (`tamanho`), `torno` (`secoes`: altura, largura e espessura; `lados`), `tubo` (`pontos`, `raio`), `chapa` (`contorno`, `espessura`) e `casca` (`linhas`, `curva`), todas com `cor`, `posicao` e `giro`. A origem é onde a mão segura, +Y a ponta e +Z a frente. `ajustes` muda a posição num ponto (a espada na cintura aponta para baixo), `segurar: false` deixa a mão aberta e `infantil: true` libera para criança. Em vez de `partes`, `peca` veste uma peça do catálogo quando o encaixe dela está livre (elmo, capuz, chapéu).
+	- **No jogo:** `Itens.no_osso(base, esqueleto, ponto)` dá o lugar do ponto visto do osso, para prender o modelo do jogo num `BoneAttachment3D`; ou copie os números da base.
 - **Importar:** o arquivo é lido como texto JSON, nunca com `load()`, e nada nele é executado. Limites: 256 KB, 200 campos, 500 opções por campo. Fora do formato, ele é recusado com o motivo. Módulo com `id` repetido só entra se você mandar substituir.
 - **Nada se perde:** módulo que não está instalado, de versão mais nova ou num formato estranho fica na receita como veio. Trocar ou apagar a definição não apaga o que os NPCs têm. A `versao` sobe sozinha quando um módulo muda. Número com mais de 15 algarismos: guarde como texto.
 - **Sorteio:** não mexe nos módulos, e eles não mexem no sorteio.

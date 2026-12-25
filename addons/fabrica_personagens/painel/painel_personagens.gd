@@ -861,7 +861,7 @@ func _aplicar(estado: Dictionary) -> void:
 	nova.id = _documentos[_documento]["id"]
 	var perfil := _perfil_de(nova.base)
 	var trocou_base := perfil != _perfil
-	var remontar := trocou_base or previa.personagem() == null or nova.pecas != receita.pecas
+	var remontar := trocou_base or previa.personagem() == null or _montador(perfil).muda(receita, nova)
 	var repintar := not remontar and nova.cores != receita.cores
 	receita = nova
 	if trocou_base:
@@ -896,7 +896,7 @@ func _atualizar_comparacao() -> void:
 		_na_comparacao[lado] = dados
 		var montador := _montador(perfil)
 		var tela: Previa3D = comparador.previas[lado]
-		if antes.get("base") == dados["base"] and antes.get("pecas") == dados["pecas"] and tela.personagem() != null:
+		if not antes.is_empty() and tela.personagem() != null and not montador.muda(ReceitaNpc.de_dicionario(antes), npc):
 			montador.pintor.pintar(tela.personagem(), npc.cores)
 			tela.atualizar()
 		else:

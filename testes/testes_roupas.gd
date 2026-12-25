@@ -1,5 +1,6 @@
 extends RefCounted
-## Testes da A18.0: sementes antigas iguais, trajes por época do catálogo e as peças feitas por nós.
+## Testes da A18.0: sementes antigas iguais, trajes por época do catálogo, as peças feitas por nós, os itens nos
+## pontos de encaixe.
 ## Chamado pelo testar.gd, ou sozinho por testar_roupas.gd.
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
@@ -11,8 +12,9 @@ const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd
 const CarregadorModelo := preload("res://addons/fabrica_personagens/nucleo/carregador_modelo.gd")
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const AjusteCabelo := preload("res://addons/fabrica_personagens/nucleo/ajuste_cabelo.gd")
+const Itens := preload("res://addons/fabrica_personagens/nucleo/itens.gd")
 
-const BLOCOS := 3
+const BLOCOS := 4
 ## O que o catálogo 1 dava antes da A18.0 (200 sementes, livre + os 8 perfis de então), por base. Se isto
 ## mudar, o NPC salvo só com a semente vira outro: não troque o número, ache o que mudou.
 const RESUMO_DO_CATALOGO_1 := {
@@ -31,6 +33,7 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 	_testar_sementes_antigas(bases)
 	_testar_pecas_proprias(bases)
 	_testar_cabelo_no_chapeu(bases)
+	_testar_itens(bases)
 
 
 func _ok(condicao: bool, texto: String) -> void:
@@ -166,3 +169,79 @@ static func _sobras(pontos: PackedVector3Array, ajuste: Dictionary) -> int:
 		if p.y > borda and (p - ponto).dot(normal) > 0.02 and ((p - centro) / raios).length() > 1.02:
 			fora += 1
 	return fora
+
+
+## Itens dos módulos na prévia: os pontos são dado da base, o texto do campo acha o item, e ele vai preso no osso.
+func _testar_itens(bases: Array[PerfilDeBase]) -> void:
+	var itens := Itens.new()
+	_ok(itens.erros.is_empty() and itens.itens.size() >= 18, "itens lidos: %d %s" % [itens.itens.size(), itens.erros])
+	for par: Array in [["Espada", "espada"], ["Espada velha do avô, que ainda corta muito bem", "espada"], ["ESCUDO REDONDO", "broquel"],
+			["Escudo do sol", "escudo"], ["Chapéu de mago", "chapeu_de_mago"], ["bastão torto", "cajado"], ["Anel", ""], ["", ""],
+			["Espadarte", ""]]:
+		_ok(itens.achar(par[0]).get("id", "") == par[1], "\"%s\" é %s: %s" % [par[0], par[1], itens.achar(par[0]).get("id", "")])
+	for id: String in itens.itens:
+		var item := itens.itens[id]
+		_ok(item.has("partes") != item.has("peca"), "%s: formas simples ou peça do catálogo" % id)
+		if item.has("partes"):
+			var tamanho := itens.malha_de(item).get_aabb().size
+			_ok(tamanho.length() > 0.1 and tamanho[tamanho.max_axis_index()] < 2.0, "%s: tamanho em metros: %s" % [id, tamanho])
+	for base: PerfilDeBase in bases:
+		for ponto: String in ["mao_direita", "mao_esquerda", "costas", "cintura", "cintura_direita", "cabeca"]:
+			var dados: Dictionary = base.pontos_de_encaixe.get(ponto, {})
+			_ok(dados.has_all(["osso", "posicao", "acima", "frente"]) and absf(dados["acima"].dot(dados["frente"])) < 0.001,
+				"%s: ponto %s" % [base.id, ponto])
+		for campo: String in base.campos_com_item:
+			_ok(base.pontos_de_encaixe.has(base.campos_com_item[campo]), "%s: %s aponta para um ponto" % [base.id, campo])
+		var catalogo := CatalogoPecas.new(base, Configuracao.pasta_personagens())
+		if not catalogo.erro.is_empty() or not CarregadorModelo.falta_importador().is_empty():
+			continue
+		_testar_itens_presos(Montador.new(catalogo), base)
+	blocos += 1
+
+
+func _testar_itens_presos(montador: Montador, base: PerfilDeBase) -> void:
+	var sem := ReceitaNpc.new()
+	sem.usar_base(base)
+	var campos := {"mao_direita": "Espada", "mao_esquerda": "Escudo", "capa": "Mochila", "cabeca_topo": "Elmo", "botas": "Espada"}
+	var com := _com_campos(sem, campos)
+	_ok(montador.muda(sem, com) and not montador.muda(com, _com_campos(sem, campos)), "%s: item novo pede montar de novo" % base.id)
+	_ok(not montador.muda(sem, _com_campos(sem, {"botas": "Botas", "capa": "Xale"})), "%s: o que não aparece não pede" % base.id)
+	var limpo := montador.montar(sem)
+	_ok(limpo.find_children("Encaixe_*", "BoneAttachment3D", true, false).is_empty(), "%s: sem equipamento, nada preso" % base.id)
+	limpo.free()
+	var npc := montador.montar(com)
+	var esqueleto := npc.find_child(base.nome_esqueleto, true, false) as Skeleton3D
+	_ok(montador.avisos.is_empty() and npc.find_child("cabeca_%s53*" % base.sexo, true, false) != null
+		and not com.pecas.has("cabeca"), "%s: o elmo é vestido sem entrar na receita: %s" % [base.id, montador.avisos])
+	_ok(npc.find_children("Encaixe_*", "BoneAttachment3D", true, false).size() == 3, "%s: três itens presos" % base.id)
+	for caso: Array in [["mao_direita", "RightHand", "espada"], ["mao_esquerda", "LeftLowerArm", "escudo"], ["capa", "UpperChest", "mochila"]]:
+		var preso := npc.find_child("Encaixe_" + caso[0], true, false) as BoneAttachment3D
+		_ok(preso != null and preso.bone_name == caso[1] and preso.get_child(0).name == "Item_" + caso[2], "%s: %s" % [base.id, caso])
+	# Em repouso, a espada fica na mão com a ponta para a frente do personagem.
+	var mao := esqueleto.find_bone("RightHand")
+	var lugar := esqueleto.get_bone_global_rest(mao) * Itens.no_osso(base, esqueleto, "mao_direita")
+	_ok(lugar.basis.y.is_equal_approx(Vector3.BACK) and lugar.basis.determinant() > 0.99
+		and lugar.origin.distance_to(esqueleto.get_bone_global_rest(mao).origin) < 0.12, "%s: a mão segura no lugar: %s" % [base.id, lugar])
+	var dedo := esqueleto.find_bone("RightIndexProximal")
+	_ok(not esqueleto.get_bone_pose_rotation(dedo).is_equal_approx(esqueleto.get_bone_rest(dedo).basis.get_rotation_quaternion()),
+		"%s: a mão se fecha" % base.id)
+	npc.free()
+	# O chapéu escolhido na receita vale mais que o do módulo.
+	com.pecas["cabeca"] = "cabeca_%s51" % base.sexo
+	npc = montador.montar(com)
+	_ok(npc.find_child("cabeca_%s51*" % base.sexo, true, false) != null and npc.find_child("cabeca_%s53*" % base.sexo, true, false) == null,
+		"%s: o capuz da receita vale mais que o elmo do módulo" % base.id)
+	npc.free()
+	# Criança: nem arma, nem peça que o catálogo não marca como infantil; o livro pode.
+	var crianca := _com_campos(sem, {"mao_direita": "Espada", "mao_esquerda": "Livro", "cabeca_topo": "Elmo"})
+	crianca.idade = "crianca"
+	npc = montador.montar(crianca)
+	_ok(npc.find_child("Encaixe_mao_direita", true, false) == null and npc.find_child("Encaixe_mao_esquerda", true, false) != null
+		and npc.find_child("cabeca_*", true, false) == null, "%s: criança só com o livro" % base.id)
+	npc.free()
+
+
+static func _com_campos(de: ReceitaNpc, campos: Dictionary) -> ReceitaNpc:
+	var r: ReceitaNpc = ReceitaNpc.de_dicionario(de.para_dicionario())
+	r.modulos["equipamento"] = {"versao": 1, "campos": campos}
+	return r

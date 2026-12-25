@@ -77,6 +77,16 @@ extends Resource
 ## Trecho do nome do material da pele do corpo, a que some debaixo da roupa.
 @export var material_pele_do_corpo: String = "Body_00_SKIN"
 
+@export_group("Itens")
+## Pontos fixos onde o personagem segura ou carrega coisas: ponto -> {"osso", "posicao", "acima", "frente"}.
+## Tudo nos eixos do personagem em repouso (T; x para a esquerda dele, y para cima, z para a frente), em metros a
+## partir do osso. "acima" é para onde vai a ponta do item (+Y dele) e "frente", a face (+Z dele).
+@export var pontos_de_encaixe: Dictionary = {}
+## Campo de módulo que pode dizer um item ("modulo/campo") -> ponto de encaixe.
+@export var campos_com_item: Dictionary = {}
+## Ponto -> {osso do dedo: giro em graus}: como a mão se fecha quando segura alguma coisa.
+@export var dedos_ao_segurar: Dictionary = {}
+
 
 func rotulo(encaixe: String) -> String:
 	return str(rotulos.get(encaixe, encaixe.capitalize()))

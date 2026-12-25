@@ -12,6 +12,7 @@ const CarregadorModelo := preload("carregador_modelo.gd")
 const Pintor := preload("pintor.gd")
 const MascaraPele := preload("mascara_pele.gd")
 const AjusteCabelo := preload("ajuste_cabelo.gd")
+const Itens := preload("itens.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -30,6 +31,7 @@ var catalogo: CatalogoPecas
 var pintor: Pintor
 var mascara: MascaraPele
 var ajuste_cabelo: AjusteCabelo
+var itens: Itens
 ## Acima de zero, as peças são lidas com as texturas reduzidas a este tamanho (para miniaturas). Vale
 ## para o que ainda não foi lido.
 var lado_maximo_textura := 0
@@ -47,6 +49,7 @@ func _init(catalogo_: CatalogoPecas) -> void:
 	pintor = Pintor.new(catalogo.perfil)
 	mascara = MascaraPele.new()
 	ajuste_cabelo = AjusteCabelo.new()
+	itens = Itens.new()
 
 
 func _notification(o_que: int) -> void:
@@ -66,6 +69,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	for no: Node in personagem.find_children("*", "", true, false):
 		no.owner = personagem
 	var esqueleto := _esqueleto_de(personagem)
+	var pecas := itens.pecas_de(receita, catalogo.perfil)
 	var molas: Array[Resource] = _molas_de(personagem)
 	var salto_mm := 0.0
 	var vestidos: Array[String] = []
@@ -74,9 +78,9 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var chapeus: Array[Dictionary] = []
 
 	for encaixe: String in catalogo.perfil.encaixes:
-		if not receita.pecas.has(encaixe):
+		if not pecas.has(encaixe):
 			continue
-		var id := receita.pecas[encaixe]
+		var id := pecas[encaixe]
 		var info := catalogo.para_vestir(encaixe, id)
 		if info == null:
 			avisos.append("%s: a peça %s não existe nesta base" % [encaixe, id])
@@ -119,10 +123,17 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		_esconder_pele(esqueleto, mascaras)
 	_por_molas(personagem, molas)
 	pintor.pintar(personagem, receita.cores)
+	itens.encaixar(receita, catalogo.perfil, esqueleto, personagem)
 	# Levanta o esqueleto, e não a raiz: quem usa o personagem continua pondo a raiz no chão.
 	esqueleto.position.y += salto_mm / 1000.0
 	personagem.set_meta(&"salto_mm", salto_mm)
 	return personagem
+
+
+## Passar de uma receita à outra pede montar de novo? Se não, basta pintar.
+func muda(antes: ReceitaNpc, depois: ReceitaNpc) -> bool:
+	return antes.base != depois.base or antes.pecas != depois.pecas or antes.idade != depois.idade \
+		or itens.mostrados(antes, catalogo.perfil) != itens.mostrados(depois, catalogo.perfil)
 
 
 ## Lê do disco, no máximo, um modelo que a receita pede e ainda não foi lido. Devolve true se leu: quem
@@ -130,8 +141,9 @@ func montar(receita: ReceitaNpc) -> Node3D:
 func preparar_um(receita: ReceitaNpc) -> bool:
 	if _corpo == null:
 		return _garantir_corpo()
-	for encaixe: String in receita.pecas:
-		var info := catalogo.para_vestir(encaixe, receita.pecas[encaixe])
+	var pecas := itens.pecas_de(receita, catalogo.perfil)
+	for encaixe: String in pecas:
+		var info := catalogo.para_vestir(encaixe, pecas[encaixe])
 		if info != null and not _pecas.has(info.id):
 			return _ler_peca(info) != null
 	return false

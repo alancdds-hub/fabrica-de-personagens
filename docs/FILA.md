@@ -5,7 +5,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 ## Onde estamos
 
 - **Fazendo agora:** A18.0, parte 1 (roupas, encaixes e emblema); a parte 2 (perfis, etiquetas e silhueta) vem em outro subagente
-- **A18.0 parte 1, onde parou:** todas as roupas prontas e no catálogo 4, já nos trajes dos perfis (hábitos, túnica de mago, armadura de placas, linho com colete, avental, arqueiro, ombreiras, capuzes, chapéus e elmo). Método: `ferramentas/blender/costura.py`. A seguir: pontos de encaixe, equipamento na prévia, emblema de guilda, docs e fotos finais
+- **A18.0 parte 1, onde parou:** todas as roupas prontas e no catálogo 4, já nos trajes dos perfis. Pontos de encaixe na base e itens simples na prévia (armas, escudos, mochila, livro, lanterna, coroa), lidos do módulo Equipamento. Método das peças: `ferramentas/blender/costura.py`. A seguir: emblema de guilda, README do Blender e fotos finais
 - **Próxima:** A15
 
 ## Ordem

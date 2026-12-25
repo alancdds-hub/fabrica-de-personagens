@@ -49,7 +49,7 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "dá um nome e uma frase pra ela" | `ficha.nome`, `ficha.frase` (combinando com sexo e perfil), com as travas |
 | "ela é do litoral", "cores de montanha" | `regiao` **e** as cores tiradas do `.tres` da região. Mudar só `regiao` não muda a aparência |
 | "o sonho dela é ver o mar", "ele tem medo de altura" | `modulos.vida.campos`: `familia`, `sonho`, `medo`, `perda`, `segredo` (textos), `fala` (lista de textos). Módulo que ainda não está no NPC: `"vida": { "versao": 1, "campos": { ... } }`, com a `versao` da definição |
-| "põe um escudo na mão esquerda", "capa vermelha" | `modulos.equipamento.campos`: `cabeca_topo`, `cabeca_meio`, `cabeca_baixo`, `armadura`, `botas`, `capa`, `mao_direita`, `mao_esquerda`, `acessorio_1`, `acessorio_2`. É só dado: avise que a prévia não mostra |
+| "põe um escudo na mão esquerda", "dá uma espada pra ele" | `modulos.equipamento.campos`: `cabeca_topo`, `cabeca_meio`, `cabeca_baixo`, `armadura`, `botas`, `capa`, `mao_direita`, `mao_esquerda`, `acessorio_1`, `acessorio_2`. A prévia mostra os itens de `addons/fabrica_personagens/itens/*.itens.json` (procura o nome no texto): nas mãos, nas costas (`capa`), na cintura (`acessorio_1` e `2`) e na cabeça (`cabeca_topo`). O resto fica só anotado: avise |
 | "anota que ela gosta de pão" | não há campo para isso: `modulos.vida.livres`, `"Comida preferida": "pão"` |
 | "cria um módulo de fama" | arquivo novo `modulos/fama.modulo.json`, no formato de [RECEITA_NPC.md](RECEITA_NPC.md#módulos). Mudou um que já existe: suba a `versao` |
 | "ele perdeu a espada", "está ferido" (durante o jogo) | é **estado**, não receita: fica no `.estado.json` ou no save do jogo |
@@ -75,7 +75,7 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 | animação, gesto | `animacoes`, Bloco C |
 | cor só da calça ou só da bota; estampa | hoje há uma cor para a roupa toda |
 | cabelo mais comprido ou mais curto que os do catálogo | escolha outro cabelo |
-| chapéu, luva, arma, armadura de placas **na prévia** | dá para anotar em `modulos.equipamento`, mas não há peça; o que falta está no `CAMINHO.md`, etapa A18.0 |
+| capa, luva, óculos, colar, anel **na prévia** | dá para anotar em `modulos.equipamento`, mas não há desenho deles; armadura e botas são peças (`pecas`), não itens |
 | usar peça feminina na base masculina, ou o contrário | cada base só usa o próprio catálogo |
 | sortear ou gerar lote pelo Claude Code | fica nas abas (a linha de comando é a etapa A22.1); o Claude escolhe as peças à mão |
 

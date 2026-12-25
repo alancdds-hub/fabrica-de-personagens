@@ -68,3 +68,97 @@ cor_da_textura = {
 "roupa": Color(1, 1, 1, 1),
 "sobrancelha": Color(0.45, 0.28, 0.17, 1)
 }
+campos_com_item = {
+"equipamento/mao_direita": "mao_direita",
+"equipamento/mao_esquerda": "mao_esquerda",
+"equipamento/capa": "costas",
+"equipamento/cabeca_topo": "cabeca",
+"equipamento/acessorio_1": "cintura",
+"equipamento/acessorio_2": "cintura_direita"
+}
+dedos_ao_segurar = {
+"mao_direita": {
+"RightIndexProximal": Vector3(0, 0, 62),
+"RightIndexIntermediate": Vector3(0, 0, 85),
+"RightIndexDistal": Vector3(0, 0, 55),
+"RightMiddleProximal": Vector3(0, 0, 62),
+"RightMiddleIntermediate": Vector3(0, 0, 85),
+"RightMiddleDistal": Vector3(0, 0, 55),
+"RightRingProximal": Vector3(0, 0, 62),
+"RightRingIntermediate": Vector3(0, 0, 85),
+"RightRingDistal": Vector3(0, 0, 55),
+"RightLittleProximal": Vector3(0, 0, 62),
+"RightLittleIntermediate": Vector3(0, 0, 85),
+"RightLittleDistal": Vector3(0, 0, 55),
+"RightThumbMetacarpal": Vector3(8, -3, 14),
+"RightThumbProximal": Vector3(12, 8, 22),
+"RightThumbDistal": Vector3(6, 16, 22)
+},
+"mao_esquerda": {
+"LeftIndexProximal": Vector3(0, 0, -62),
+"LeftIndexIntermediate": Vector3(0, 0, -85),
+"LeftIndexDistal": Vector3(0, 0, -55),
+"LeftMiddleProximal": Vector3(0, 0, -62),
+"LeftMiddleIntermediate": Vector3(0, 0, -85),
+"LeftMiddleDistal": Vector3(0, 0, -55),
+"LeftRingProximal": Vector3(0, 0, -62),
+"LeftRingIntermediate": Vector3(0, 0, -85),
+"LeftRingDistal": Vector3(0, 0, -55),
+"LeftLittleProximal": Vector3(0, 0, -62),
+"LeftLittleIntermediate": Vector3(0, 0, -85),
+"LeftLittleDistal": Vector3(0, 0, -55),
+"LeftThumbMetacarpal": Vector3(8, 3, -14),
+"LeftThumbProximal": Vector3(12, -8, -22),
+"LeftThumbDistal": Vector3(6, -16, -22)
+}
+}
+pontos_de_encaixe = {
+"mao_direita": {
+"acima": Vector3(0, 0, 1),
+"frente": Vector3(-1, 0, 0),
+"osso": "RightHand",
+"posicao": Vector3(-0.0621, -0.0198, -0.004)
+},
+"mao_esquerda": {
+"acima": Vector3(0, 0, 1),
+"frente": Vector3(1, 0, 0),
+"osso": "LeftHand",
+"posicao": Vector3(0.0621, -0.0198, -0.004)
+},
+"antebraco_direito": {
+"acima": Vector3(1, 0, 0),
+"frente": Vector3(0, 1, 0),
+"osso": "RightLowerArm",
+"posicao": Vector3(-0.135, 0.0792, 0)
+},
+"antebraco_esquerdo": {
+"acima": Vector3(-1, 0, 0),
+"frente": Vector3(0, 1, 0),
+"osso": "LeftLowerArm",
+"posicao": Vector3(0.135, 0.0792, 0)
+},
+"costas": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(0, 0, -1),
+"osso": "UpperChest",
+"posicao": Vector3(0, -0.018, -0.117)
+},
+"cintura": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(1, 0, 0),
+"osso": "Hips",
+"posicao": Vector3(0.1575, 0.018, 0)
+},
+"cintura_direita": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(-1, 0, 0),
+"osso": "Hips",
+"posicao": Vector3(-0.1575, 0.018, 0)
+},
+"cabeca": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(0, 0, 1),
+"osso": "Head",
+"posicao": Vector3(0, 0.17, 0.005)
+}
+}
