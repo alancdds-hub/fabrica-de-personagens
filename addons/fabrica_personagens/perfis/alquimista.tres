@@ -73,3 +73,7 @@ idades = {
 "adulto": 4.0,
 "velho": 4.0
 }
+camadas = {
+"bordado": 0.25,
+"tatuagem": 0.15
+}

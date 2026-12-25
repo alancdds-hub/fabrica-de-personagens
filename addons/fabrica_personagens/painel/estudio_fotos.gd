@@ -11,6 +11,7 @@ const ReceitaNpc := preload("../nucleo/receita_npc.gd")
 const Poses := preload("../nucleo/poses.gd")
 const Expressoes := preload("../nucleo/expressoes.gd")
 const Itens := preload("../nucleo/itens.gd")
+const MarcasVivas := preload("../execucao/marcas_vivas.gd")
 
 ## Uma foto de corpo inteiro na folha de contato.
 const CELULA := Vector2i(360, 640)
@@ -159,11 +160,18 @@ func _preparar(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i, fov:
 
 
 ## Põe no personagem a pose da receita (a natural, sem receita) e a expressão dela, parada: a prévia e as fotos usam o
-## mesmo jeito de compor.
+## mesmo jeito de compor. As marcas à mostra (nucleo/camadas.gd) mandam: o caído fica deitado e a cara é a que a marca pede.
 static func compor(personagem: Node3D, perfil: PerfilDeBase, receita: ReceitaNpc = null, itens: Itens = null,
 		expressao: String = "", forca: float = -1.0) -> void:
 	var r: ReceitaNpc = receita if receita != null else ReceitaNpc.new()
 	(Poses.do_projeto() as Poses).aplicar(personagem, r, perfil, itens)
+	var marcas := personagem.get_node_or_null(NodePath(MarcasVivas.NOME_DO_NO)) as MarcasVivas
+	if marcas != null:
+		marcas.deitar_de_novo()
+		var pedida: Dictionary = marcas.expressao_pedida()
+		if expressao.is_empty() and not pedida.is_empty():
+			expressao = pedida["id"]
+			forca = pedida["forca"]
 	var id := expressao if not expressao.is_empty() else r.expressao
 	(Expressoes.do_projeto() as Expressoes).aplicar(personagem, id if not id.is_empty() else Expressoes.NEUTRO,
 		forca if forca >= 0.0 else r.expressao_forca)

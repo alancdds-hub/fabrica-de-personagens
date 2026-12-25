@@ -20,6 +20,8 @@ const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "et
 ## Travas do sorteio de postura (A19): o que o sorteio não troca.
 const TRAVA_DA_POSE := "pose"
 const TRAVA_DA_EXPRESSAO := "expressao"
+## O sorteio não troca nenhuma camada (A20).
+const TRAVA_DAS_CAMADAS := "camadas"
 ## Travas do que é da pessoa em qualquer idade; as outras (peças, formas, itens...) ficam com a idade delas.
 const TRAVAS_DA_PESSOA: Array[String] = ["cor:pele", "cor:cabelo", "cor:olhos", "cor:sobrancelha", "ficha:nome"]
 const FICHA_DA_IDADE: Array[String] = ["profissao", "frase"]
@@ -61,6 +63,10 @@ var pecas: Dictionary[String, String] = {}
 var cores: Dictionary[String, Color] = {}
 ## nome da forma -> valor, de -1 a 1
 var formas: Dictionary[String, float] = {}
+## As camadas de quem a pessoa é (tatuagem, bordado...), na ordem: a última fica por cima. Cada uma: {"desenho", "lugar",
+## "tamanho", "x", "y", "angulo", "cor", "cor_2", "forca", "espelhar", "sobre"}; só "desenho" é obrigatório. "sorteada":
+## true marca as que o sorteio pôs, e só essas ele troca. Quem as mostra é nucleo/camadas.gd. Cicatriz, sujeira e o que
+## mais muda no jogo são marcas de estado (nucleo/estado_npc.gd), nunca daqui.
 var decalques: Array = []
 var travas: PackedStringArray = []
 var ficha: Dictionary[String, String] = {"nome": "", "profissao": "", "frase": ""}
@@ -134,6 +140,12 @@ func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
 		avisos_da_trava.append("Criança: tirei a expressão \"%s\", que não é de criança" % expressao)
 		expressao = ""
 		expressao_forca = 1.0
+	var de_adulto := decalques.filter(func(c: Variant) -> bool: return not TravaCrianca.serve_a_camada(c))
+	if not de_adulto.is_empty():
+		if de_adulto.any(func(c: Variant) -> bool: return not (c is Dictionary and c.get("sorteada", false) == true)):
+			avisos_da_trava.append("Criança: tirei camadas de adulto (tatuagem, bordado e outras)")
+		levava = true
+		decalques = decalques.filter(TravaCrianca.serve_a_camada)
 	if not etiquetas.is_empty():
 		avisos_da_trava.append("Criança: tirei as etiquetas (%s)" % ", ".join(etiquetas))
 		etiquetas.clear()
@@ -169,6 +181,8 @@ func trazer_lado(lado: String) -> bool:
 	var lida: RefCounted = de_dicionario(d)
 	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose"]:
 		set(campo, lida.get(campo))
+	# As camadas que valem nas duas idades (sardas, por exemplo) e foram postas nesta vêm junto.
+	decalques = lida.decalques + decalques.filter(func(c: Variant) -> bool: return TravaCrianca.serve_a_camada(c) and not lida.decalques.has(c))
 	if lida.cores.has("roupa"):
 		cores["roupa"] = lida.cores["roupa"]
 	else:
@@ -190,7 +204,7 @@ func trazer_lado(lado: String) -> bool:
 func _da_idade() -> Dictionary:
 	var d := para_dicionario()
 	var saida := {}
-	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose", "travas"]:
+	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose", "travas", "decalques"]:
 		if d.has(campo) and not (d[campo] is String and d[campo].is_empty()) and not (
 				(d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty()):
 			saida[campo] = d[campo]
@@ -438,7 +452,7 @@ func _ler(d: Dictionary) -> void:
 	var lida_ficha: Dictionary = _pegar(d, "ficha", TYPE_DICTIONARY, {})
 	for campo: Variant in lida_ficha:
 		ficha[str(campo)] = str(lida_ficha[campo])
-	decalques = _pegar(d, "decalques", TYPE_ARRAY, []).duplicate(true)
+	decalques = Dados.arrumar(_pegar(d, "decalques", TYPE_ARRAY, []))
 	for item: Variant in _pegar(d, "travas", TYPE_ARRAY, []):
 		travas.append(str(item))
 	for item: Variant in _pegar(d, "animacoes", TYPE_ARRAY, []):

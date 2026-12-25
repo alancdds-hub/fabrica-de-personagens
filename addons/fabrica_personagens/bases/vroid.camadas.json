@@ -1,0 +1,41 @@
+{
+	"formato": "fabrica_camadas_da_base",
+	"formato_versao": 1,
+	"materiais": {"pele": ["Body_00_SKIN"], "roupa": ["_CLOTH", "_FIXO"]},
+	"ossos": {"quadril": "Hips", "pescoco": "Neck", "cabeca": "Head", "ombro": "LeftUpperArm", "mao": "LeftHand"},
+	"medidas": {"pescoco_do_padrao": 1.298, "eixo_do_tronco": 0.01, "manga_desce": 0.17, "alem_do_punho": 0.2},
+	"barra_de": ["vestido", "cima"],
+	"punho_de": ["vestido", "conjunto", "cima"],
+	"material": {"textura": "_MainTex", "cor": "_Color"},
+	"shader": {"trocas": [
+		{"antes_de": "void vertex() {", "por": "#include \"camadas.gdshaderinc\""},
+		{"depois_de": "\tUV=UV*_MainTex_ST.xy+_MainTex_ST.zw;", "por": "\tcamada_repouso = CUSTOM0.xyz;"},
+		{"depois_de": "\tlit *= _Color;", "por": "\tvec3 camada_antes = lit.rgb;\n\tlit.rgb = camadas_na_cor(camada_antes, camada_repouso);\n\tshade.rgb = camadas_na_sombra(shade.rgb, camada_antes, lit.rgb);"}
+	]},
+	"lugares": {
+		"braco_e": {"nome": "Braço esquerdo", "parte": "corpo", "regiao": "braco_e", "ao_longo": 0.33, "angulo": -40, "raio": 4.2},
+		"braco_d": {"nome": "Braço direito", "parte": "corpo", "regiao": "braco_d", "ao_longo": 0.33, "angulo": 40, "raio": 4.2},
+		"ombro_e": {"nome": "Ombro esquerdo", "parte": "corpo", "regiao": "braco_e", "ao_longo": 0.12, "angulo": -40, "raio": 4.2},
+		"ombro_d": {"nome": "Ombro direito", "parte": "corpo", "regiao": "braco_d", "ao_longo": 0.12, "angulo": 40, "raio": 4.2},
+		"antebraco_e": {"nome": "Antebraço esquerdo", "parte": "corpo", "regiao": "braco_e", "ao_longo": 0.78, "angulo": -40, "raio": 3.4},
+		"antebraco_d": {"nome": "Antebraço direito", "parte": "corpo", "regiao": "braco_d", "ao_longo": 0.78, "angulo": 40, "raio": 3.4},
+		"mao_e": {"nome": "Mão esquerda", "parte": "corpo", "regiao": "braco_e", "ao_longo": 1.13, "angulo": -40, "raio": 4.2},
+		"mao_d": {"nome": "Mão direita", "parte": "corpo", "regiao": "braco_d", "ao_longo": 1.13, "angulo": 40, "raio": 4.2},
+		"peito": {"nome": "Peito", "parte": "corpo", "regiao": "tronco", "angulo": 0, "altura": 0.8, "raio": 11},
+		"peito_e": {"nome": "Peito esquerdo", "parte": "corpo", "regiao": "tronco", "angulo": 34, "altura": 0.82, "raio": 12},
+		"peito_d": {"nome": "Peito direito", "parte": "corpo", "regiao": "tronco", "angulo": -34, "altura": 0.82, "raio": 12},
+		"costas": {"nome": "Costas", "parte": "corpo", "regiao": "tronco", "angulo": 180, "altura": 0.76, "raio": 11},
+		"pescoco": {"nome": "Pescoço", "parte": "corpo", "regiao": "tronco", "angulo": 68, "altura": 0.99, "raio": 5},
+		"barriga": {"nome": "Barriga", "parte": "corpo", "regiao": "tronco", "angulo": 0, "altura": 0.3, "raio": 11},
+		"coxa_e": {"nome": "Coxa esquerda", "parte": "corpo", "regiao": "tronco", "angulo": 42, "altura": -0.55, "raio": 13},
+		"coxa_d": {"nome": "Coxa direita", "parte": "corpo", "regiao": "tronco", "angulo": -42, "altura": -0.55, "raio": 13},
+		"joelho_e": {"nome": "Joelho esquerdo", "parte": "corpo", "regiao": "tronco", "angulo": 50, "altura": -1.0, "raio": 11},
+		"joelho_d": {"nome": "Joelho direito", "parte": "corpo", "regiao": "tronco", "angulo": -50, "altura": -1.0, "raio": 11},
+		"canela_e": {"nome": "Canela esquerda", "parte": "corpo", "regiao": "tronco", "angulo": 55, "altura": -1.55, "raio": 10},
+		"canela_d": {"nome": "Canela direita", "parte": "corpo", "regiao": "tronco", "angulo": -55, "altura": -1.55, "raio": 10},
+		"barra": {"nome": "Barra da roupa", "parte": "corpo", "volta": "barra"},
+		"punhos": {"nome": "Punhos", "parte": "corpo", "volta": "punhos"},
+		"frente": {"nome": "Faixa na frente", "parte": "corpo", "volta": "frente"},
+		"perto_do_chao": {"nome": "Perto do chão", "parte": "corpo", "volta": "chao"}
+	}
+}

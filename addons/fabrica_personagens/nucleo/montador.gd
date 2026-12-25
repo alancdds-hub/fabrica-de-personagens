@@ -20,6 +20,7 @@ const Itens := preload("itens.gd")
 const Emblemas := preload("emblemas.gd")
 const Formas := preload("formas.gd")
 const Idades := preload("idades.gd")
+const Camadas := preload("camadas.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -136,6 +137,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas, _escala_da_cabeca if cabelo_de_adulto else 1.0)
 		for malha: MeshInstance3D in malhas:
 			malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
+			malha.set_meta(Camadas.META_ENCAIXE, encaixe)
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
 			cabelos = malhas
 		else:
@@ -173,6 +175,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var sem_emblema := emblemas.aplicar(receita, catalogo.perfil, roupas, personagem, mover_ponto)
 	if not sem_emblema.is_empty():
 		avisos.append(sem_emblema)
+	avisos.append_array(Camadas.por(personagem, receita, catalogo.perfil, cores_da(receita)))
 	# Levanta o esqueleto, e não a raiz: quem usa o personagem continua pondo a raiz no chão.
 	esqueleto.position.y += salto_mm / 1000.0
 	personagem.set_meta(&"salto_mm", salto_mm)
@@ -229,10 +232,11 @@ func muda(antes: ReceitaNpc, depois: ReceitaNpc) -> bool:
 		or itens.mostrados(antes, catalogo.perfil) != itens.mostrados(depois, catalogo.perfil)
 
 
-## Só as cores (e o desenho do emblema), num personagem já montado com esta roupa.
+## Só as cores, as camadas e o desenho do emblema, num personagem já montado com esta roupa.
 func repintar(personagem: Node3D, receita: ReceitaNpc) -> void:
 	pintor.pintar(personagem, cores_da(receita))
 	emblemas.pintar(personagem, receita)
+	Camadas.por(personagem, receita, catalogo.perfil, cores_da(receita))
 
 
 ## Lê do disco, no máximo, um modelo que a receita pede e ainda não foi lido. Devolve true se leu: quem
@@ -298,6 +302,10 @@ func _garantir_corpo(crianca: bool = false) -> bool:
 	if esqueleto == null:
 		cena.free()
 		return false
+	if not catalogo.perfil.dados_das_camadas().is_empty():
+		for no: Node in esqueleto.get_children():
+			if no is MeshInstance3D:
+				no.mesh = Camadas.com_repouso(no.mesh, catalogo.perfil)
 	if crianca:
 		_corpo_infantil = cena
 		_escala_da_cabeca = float(dados.get("cabeca", 1.0))
@@ -337,7 +345,7 @@ func _ler_peca(info: CatalogoPecas.Peca) -> PecaLida:
 			})
 	for no: Node in esqueleto.get_children():
 		if no is MeshInstance3D:
-			peca.malhas.append({"nome": str(no.name), "malha": no.mesh, "pele": no.skin})
+			peca.malhas.append({"nome": str(no.name), "malha": Camadas.com_repouso(no.mesh, catalogo.perfil), "pele": no.skin})
 	peca.molas = _molas_de(cena)
 	cena.free()
 	_pecas[info.id] = peca

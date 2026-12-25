@@ -71,3 +71,7 @@ frases = PackedStringArray("A chuva vem aí, meu joelho não mente.", "Quem plan
 formas = {
 "corpo_musculo": [0.0, 0.4]
 }
+camadas = {
+"bordado": 0.18,
+"tatuagem": 0.05
+}

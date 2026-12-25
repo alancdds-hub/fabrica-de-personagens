@@ -62,3 +62,7 @@ frases = PackedStringArray("Pressa e capricho n√£o moram juntos.", "Volte amanh√
 formas = {
 "corpo_musculo": [0.0, 0.4]
 }
+camadas = {
+"bordado": 0.3,
+"tatuagem": 0.08
+}

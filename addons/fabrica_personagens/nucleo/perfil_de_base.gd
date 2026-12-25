@@ -23,6 +23,11 @@ extends Resource
 ## Quanto cada ponto da peça anda em cada forma (ferramentas/blender/formas.py).
 @export var formato_formas: String = "_formas/{nome}.json"
 
+## Tudo o que as camadas e as marcas (tatuagem, bordado, sujeira...) precisam saber desta base, num .json ao lado dos perfis:
+## lugares, medidas, ossos, que material é de que parte e onde o desenho entra no shader. É o que muda quando a base muda;
+## vazio = a base não aceita camadas. Formato em docs/RECEITA_NPC.md.
+@export var arquivo_camadas: String = ""
+
 @export_group("Criança")
 ## Corpo de criança (ferramentas/blender/infantil.py): só cabeça, pescoço, mãos, antebraços e canelas. O resto é a roupa.
 @export var arquivo_corpo_infantil: String = "corpo_infantil.vrm"
@@ -121,6 +126,22 @@ extends Resource
 ## Lugares do emblema de guilda, o primeiro é o de sempre: lugar -> {"nome", "centro" (metros, em repouso),
 ## "olhar" (de onde se vê para o corpo), "acima", "tamanho" (lado, em metros)}.
 @export var lugares_de_emblema: Dictionary = {}
+
+
+static var _camadas: Dictionary[String, Dictionary] = {}
+
+
+## O que está em arquivo_camadas, lido uma vez, ou {}.
+func dados_das_camadas() -> Dictionary:
+	if arquivo_camadas.is_empty():
+		return {}
+	if not _camadas.has(arquivo_camadas):
+		var caminho := (get_script() as Script).resource_path.get_base_dir().path_join("../bases").simplify_path().path_join(arquivo_camadas)
+		var lido: Variant = JSON.parse_string(FileAccess.get_file_as_string(caminho)) if FileAccess.file_exists(caminho) else null
+		_camadas[arquivo_camadas] = lido if lido is Dictionary else {}
+		if not lido is Dictionary:
+			push_warning("Não consegui ler %s" % caminho)
+	return _camadas[arquivo_camadas]
 
 
 ## Os encaixes que faltam para a roupa infantil ficar completa, pela combinação que já tem mais peças vestidas (no empate,

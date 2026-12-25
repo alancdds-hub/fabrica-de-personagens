@@ -11,6 +11,7 @@ const Dados := preload("dados.gd")
 const DefinicaoModulo := preload("definicao_modulo.gd")
 const ReceitaNpc := preload("receita_npc.gd")
 const ValoresModulos := preload("valores_modulos.gd")
+const Desenhos := preload("desenhos.gd")
 
 const FORMATO := "fabrica_estado"
 const VERSAO := 1
@@ -20,6 +21,9 @@ const EXTENSAO := "estado.json"
 var npc: String = ""
 var versao: int = VERSAO
 var modulos: Dictionary = {}
+## O que se vê no corpo e na roupa agora: {"sujeira": {"intensidade": 0.6}, "cicatriz": {"intensidade": 1.0, "lugar":
+## "antebraco_d"}}. Só a intensidade, em número, também vale: {"sujeira": 0.6}. Quem mostra é execucao/marcas_vivas.gd.
+var marcas: Dictionary = {}
 var desconhecidos: Dictionary = {}
 ## Problemas da última leitura. Vazio = tudo certo.
 var avisos: PackedStringArray = []
@@ -37,6 +41,29 @@ func definir(definicao: DefinicaoModulo, campo: String, valor: Variant) -> Strin
 	return ValoresModulos.definir(modulos, definicao, campo, valor, true)
 
 
+## Põe, muda ou (com intensidade 0) tira uma marca. Devolve por que não deu, ou "". Criança só recebe as de criança.
+func marcar(id: String, intensidade: float, lugar: String = "", crianca: bool = false) -> String:
+	var desenhos: Desenhos = Desenhos.do_projeto()
+	var marca := desenhos.marca(id)
+	if marca.is_empty():
+		return "não conheço a marca \"%s\"" % id
+	if not Desenhos.MarcasVivas.serve(marca, crianca):
+		return "a marca \"%s\" não é de criança" % id
+	if not lugar.is_empty() and not lugar in marca.get("lugares", []):
+		return "a marca \"%s\" não vai em \"%s\"" % [id, lugar]
+	if intensidade <= 0.0:
+		marcas.erase(id)
+		return ""
+	if not str(marca.get("grupo", "")).is_empty():
+		for outra: String in marcas.keys():
+			if outra != id and desenhos.marca(outra).get("grupo", "") == marca["grupo"]:
+				marcas.erase(outra)
+	marcas[id] = {"intensidade": clampf(intensidade, 0.0, 1.0)}
+	if not lugar.is_empty():
+		marcas[id]["lugar"] = lugar
+	return ""
+
+
 ## Como o NPC está agora: os módulos da receita com os do estado por cima. Nada muda nos dois.
 func modulos_atuais(receita: ReceitaNpc) -> Dictionary:
 	return ValoresModulos.somar(receita.modulos, modulos)
@@ -44,6 +71,8 @@ func modulos_atuais(receita: ReceitaNpc) -> Dictionary:
 
 func para_dicionario() -> Dictionary:
 	var d := {"formato": FORMATO, "versao": versao, "npc": npc, "modulos": modulos.duplicate(true)}
+	if not marcas.is_empty():
+		d["marcas"] = marcas.duplicate(true)
 	d.merge(desconhecidos.duplicate(true))
 	return d
 
@@ -63,8 +92,19 @@ static func de_dicionario(bruto: Dictionary) -> RefCounted:
 		e.modulos = d.get("modulos", {})
 	else:
 		e.avisos.append("modulos: formato inesperado")
+	if d.get("marcas", {}) is Dictionary:
+		for id: String in d.get("marcas", {}):
+			var v: Variant = d["marcas"][id]
+			var quanto: Variant = v.get("intensidade", 1.0) if v is Dictionary else v
+			if quanto is int or quanto is float:
+				e.marcas[id] = v.duplicate(true) if v is Dictionary else {}
+				e.marcas[id]["intensidade"] = clampf(quanto, 0.0, 1.0)
+			else:
+				e.avisos.append("marcas.%s: esperava um número de 0 a 1" % id)
+	else:
+		e.avisos.append("marcas: formato inesperado")
 	for campo: String in d:
-		if not campo in ["formato", "versao", "npc", "modulos"]:
+		if not campo in ["formato", "versao", "npc", "modulos", "marcas"]:
 			e.desconhecidos[campo] = d[campo]
 	return e
 

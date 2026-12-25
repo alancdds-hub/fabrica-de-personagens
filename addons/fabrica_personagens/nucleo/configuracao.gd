@@ -18,6 +18,8 @@ const PASTA_ETIQUETAS := "fabrica_personagens/pastas/etiquetas"
 const PASTA_IDADES := "fabrica_personagens/pastas/idades"
 const PASTA_EXPRESSOES := "fabrica_personagens/pastas/expressoes"
 const PASTA_POSES := "fabrica_personagens/pastas/poses"
+const PASTA_DESENHOS := "fabrica_personagens/pastas/desenhos"
+const PASTA_MARCAS := "fabrica_personagens/pastas/marcas"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PASTA_REGIOES := "res://addons/fabrica_personagens/regioes"
@@ -28,6 +30,8 @@ const PASTA_ETIQUETAS_DO_PLUGIN := "res://addons/fabrica_personagens/etiquetas"
 const PASTA_IDADES_DO_PLUGIN := "res://addons/fabrica_personagens/idades"
 const PASTA_EXPRESSOES_DO_PLUGIN := "res://addons/fabrica_personagens/expressoes"
 const PASTA_POSES_DO_PLUGIN := "res://addons/fabrica_personagens/poses"
+const PASTA_DESENHOS_DO_PLUGIN := "res://addons/fabrica_personagens/desenhos"
+const PASTA_MARCAS_DO_PLUGIN := "res://addons/fabrica_personagens/marcas"
 const ARQUIVO_BANCO_DE_FICHA := "res://addons/fabrica_personagens/fichas/banco.tres"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
@@ -41,6 +45,8 @@ const PADROES := {
 	PASTA_IDADES: "res://idades",
 	PASTA_EXPRESSOES: "res://expressoes",
 	PASTA_POSES: "res://poses",
+	PASTA_DESENHOS: "res://desenhos",
+	PASTA_MARCAS: "res://marcas",
 }
 
 
@@ -98,6 +104,14 @@ static func pasta_expressoes() -> String:
 
 static func pasta_poses() -> String:
 	return str(ProjectSettings.get_setting(PASTA_POSES, PADROES[PASTA_POSES]))
+
+
+static func pasta_desenhos() -> String:
+	return str(ProjectSettings.get_setting(PASTA_DESENHOS, PADROES[PASTA_DESENHOS]))
+
+
+static func pasta_marcas() -> String:
+	return str(ProjectSettings.get_setting(PASTA_MARCAS, PADROES[PASTA_MARCAS]))
 
 
 static func carregar_bases() -> Array[PerfilDeBase]:

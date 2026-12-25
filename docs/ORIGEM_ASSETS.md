@@ -10,6 +10,8 @@ De onde vem cada arte que o plugin usa. **Nenhuma peça foi baixada nem gerada p
 | Corpo de criança (`corpo_infantil.vrm`) | **Derivado do VRoid** por script (`ferramentas/blender/infantil.py`): do corpo careca ficam só cabeça, pescoço, mãos, antebraços e canelas, encolhidos e alisados; tronco, ombros, coxas e pés não existem | Não: segue a licença do VRoid |
 | Itens da prévia (espada, escudo, foice, galhada, círculo rúnico...) | **Feitos por nós**: formas simples escritas em `addons/fabrica_personagens/itens/*.itens.json` e montadas na hora por `nucleo/itens.gd` | Sim |
 | Emblemas (lua, chama, onda, árvore, torre, estrela, martelo) | **Feitos por nós**: desenho vetorial em `addons/fabrica_personagens/emblemas/basicos.emblemas.json` | Sim |
+| Desenhos das camadas e marcas (tatuagens, bordados, cicatriz, sujeira, remendo, curativo, faixas, guirlanda) | **Feitos por nós**: desenho vetorial escrito por `ferramentas/desenhos/gerar_desenhos.py` (rodar de novo dá o mesmo arquivo), em `addons/fabrica_personagens/desenhos/basicos.desenhos.json`. Os "sinais do clã" são inventados, não são de alfabeto nenhum | Sim |
+| PNG em `res://desenhos` | De quem os põe lá; o plugin não traz nenhum | Só com direito de uso da imagem |
 
 **Ressalva das peças nossas.** A malha é desenhada pelo molde e a textura é pintada por conta: nenhum vértice, triângulo, UV ou imagem do VRoid entra nelas. O corpo do VRoid é usado como manequim, e dele vêm três coisas:
 

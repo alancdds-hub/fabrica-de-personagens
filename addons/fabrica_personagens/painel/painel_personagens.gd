@@ -36,6 +36,10 @@ const Etiquetas := preload("../nucleo/etiquetas.gd")
 const Idades := preload("../nucleo/idades.gd")
 const CorpoPainel := preload("corpo_painel.gd")
 const ExpressaoPainel := preload("expressao_painel.gd")
+const CamadasPainel := preload("camadas_painel.gd")
+const Camadas := preload("../nucleo/camadas.gd")
+const Desenhos := preload("../nucleo/desenhos.gd")
+const MarcasVivas := preload("../execucao/marcas_vivas.gd")
 const Poses := preload("../nucleo/poses.gd")
 const Expressoes := preload("../nucleo/expressoes.gd")
 const Retratos := preload("retratos.gd")
@@ -72,8 +76,12 @@ var modulos_npc: ModulosDoNpc
 var corpo: CorpoPainel
 ## Aba Expressão: expressão, pose, olhar e retratos.
 var expressao_aba: ExpressaoPainel
+## Aba Camadas: tatuagem e bordado (da receita) e as marcas de estado (só na prévia).
+var camadas_aba: CamadasPainel
 ## Só da prévia (não vai para a receita): ver em T, piscar e olhar andando, e para onde ele olha.
 var _previa_em_t := false
+## Marcas de estado à mostra na prévia, no formato do .estado.json. Nunca vão para a receita.
+var _marcas_da_previa: Dictionary = {}
 var _previa_animando := false
 var _olhar_da_previa := "frente"
 var modulos_tela: ModulosPainel
@@ -586,6 +594,45 @@ func mudar_pose(id: String) -> void:
 	_mudar("Mudar a pose: " + poses.nome_de(id, nova.sexo).to_lower(), nova)
 
 
+## Troca a lista de camadas da receita (nucleo/camadas.gd), já na ordem. Criança só aceita as de criança.
+func mudar_camadas(acao: String, lista: Array, juntar: bool = false) -> void:
+	if receita == null:
+		return
+	if receita.e_crianca() and not lista.all(TravaCrianca.serve_a_camada):
+		_dizer("Criança não usa essa camada")
+		_atualizar_controles()
+		return
+	var nova := _copia()
+	nova.decalques = lista.slice(0, Camadas.CAMADAS_MAXIMO)
+	_mudar(acao, nova, _documento, juntar)
+
+
+## Só da prévia: as marcas de estado (sujeira, luto...) que o NPC mostra agora.
+func marcar_na_previa(marcas: Dictionary) -> void:
+	_marcas_da_previa = marcas
+	_compor_previa()
+
+
+## Lê de novo os desenhos e as marcas do projeto (um PNG novo na pasta) e atualiza a aba e a prévia.
+func reler_desenhos() -> void:
+	var desenhos: Desenhos = Desenhos.do_projeto(true)
+	camadas_aba.reler()
+	_atualizar_controles()
+	if previa.personagem() != null:
+		_montador(_perfil).repintar(previa.personagem(), receita)
+		_compor_previa()
+	_dizer("%d desenhos e %d marcas." % [desenhos.dados["desenhos"].size(), desenhos.dados["marcas"].size()] if desenhos.erros.is_empty()
+		else "\n".join(desenhos.erros))
+
+
+func abrir_pasta_de_desenhos() -> void:
+	var pasta := Configuracao.pasta_desenhos()
+	if DirAccess.make_dir_recursive_absolute(pasta) == OK or DirAccess.dir_exists_absolute(pasta):
+		OS.shell_open(ProjectSettings.globalize_path(pasta))
+	else:
+		_dizer("Não consegui criar a pasta %s" % pasta)
+
+
 ## Só da prévia: ver em T, piscar e olhar andando, e para onde olha.
 func ver_em_t(ligado: bool) -> void:
 	_previa_em_t = ligado
@@ -613,6 +660,7 @@ func _compor_previa() -> void:
 	var personagem := previa.personagem()
 	if personagem == null or receita == null:
 		return
+	Camadas.marcar(personagem, _marcas_da_previa, _perfil)
 	_remontar_pose_da_previa()
 
 
@@ -628,8 +676,15 @@ func _remontar_pose_da_previa() -> void:
 		personagem.set_meta(&"pose", "")
 	else:
 		poses.aplicar(personagem, receita, _perfil, _montador(_perfil).itens)
+		if _marcas_na_previa() != null:
+			_marcas_na_previa().deitar_de_novo()
 	_expressao_na_previa()
 	previa.atualizar()
+
+
+func _marcas_na_previa() -> MarcasVivas:
+	var personagem := previa.personagem()
+	return personagem.get_node_or_null(NodePath(MarcasVivas.NOME_DO_NO)) as MarcasVivas if personagem != null else null
 
 
 func _rosto_da_previa() -> Node:
@@ -648,7 +703,13 @@ func _expressao_na_previa() -> void:
 		return
 	rosto.ativo = _previa_animando
 	var id := receita.expressao if expressoes.conhece(receita.expressao) else Expressoes.NEUTRO
-	rosto.expressao(id, receita.expressao_forca, 0.18 if _previa_animando else 0.0)
+	var forca := receita.expressao_forca
+	# A cara que a marca pede (o ferido, o luto) vale só enquanto ela está à mostra.
+	var pedida: Dictionary = _marcas_na_previa().expressao_pedida() if _marcas_na_previa() != null else {}
+	if not pedida.is_empty():
+		id = pedida["id"]
+		forca = pedida["forca"]
+	rosto.expressao(id, forca, 0.18 if _previa_animando else 0.0)
 	match _olhar_da_previa:
 		"camera":
 			rosto.olhar_para(previa.posicao_da_camera())
@@ -1242,6 +1303,7 @@ func _aplicar(estado: Dictionary) -> void:
 	var trocou_de_idade := receita != null and receita.e_crianca() != nova.e_crianca()
 	var remontar := trocou_base or previa.personagem() == null or _montador(perfil).muda(receita, nova)
 	var repintar := not remontar and (nova.cores != receita.cores or nova.emblema != receita.emblema)
+	var so_camadas := not remontar and not repintar and nova.decalques != receita.decalques
 	var antes_da_altura := receita.altura if receita != null else 1.0
 	var rosto_antes: Array = [receita.pose, receita.expressao, receita.expressao_forca] if receita != null else []
 	receita = nova
@@ -1266,6 +1328,9 @@ func _aplicar(estado: Dictionary) -> void:
 		previa.atualizar()
 	elif nova.altura != antes_da_altura:
 		_montadores[perfil.id].ajustar_altura(previa.personagem(), receita)
+		previa.atualizar()
+	if so_camadas:
+		Camadas.trocar(previa.personagem(), receita, perfil)
 		previa.atualizar()
 	if not remontar and rosto_antes != [nova.pose, nova.expressao, nova.expressao_forca]:
 		_compor_previa()
@@ -1394,6 +1459,7 @@ func _usar_base(perfil: PerfilDeBase) -> void:
 	_montar_linhas_do_emblema()
 	corpo.montar(perfil, _marcar_trava)
 	expressao_aba.montar(perfil.sexo, _marcar_trava)
+	camadas_aba.montar(perfil.dados_das_camadas().get("lugares", {}), _marcar_trava)
 
 
 func _remontar() -> void:
@@ -1438,6 +1504,7 @@ func _atualizar_controles() -> void:
 	_atualizar_etiquetas()
 	corpo.atualizar(receita)
 	expressao_aba.atualizar(receita)
+	camadas_aba.atualizar(receita)
 	var sem_infantis := not _catalogo.tem_infantis()
 	_caixa_crianca.set_pressed_no_signal(receita.e_crianca())
 	# Desligada enquanto não houver peça infantil (e a criança que já existe pode voltar a adulto).
@@ -1689,6 +1756,18 @@ func _montar_coluna() -> void:
 	expressao_aba.olhar_pedido.connect(olhar_na_previa)
 	expressao_aba.retrato_pedido.connect(tirar_retrato_de_ficha)
 	expressao_aba.retratos_pedido.connect(func() -> void: tirar_retratos_de_todas())
+
+	var rolagem_camadas := ScrollContainer.new()
+	rolagem_camadas.name = "Camadas"
+	rolagem_camadas.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	abas.add_child(rolagem_camadas)
+	camadas_aba = CamadasPainel.new()
+	rolagem_camadas.add_child(camadas_aba)
+	camadas_aba.camadas_pedidas.connect(mudar_camadas)
+	camadas_aba.trava_pedida.connect(travar)
+	camadas_aba.marcas_mudaram.connect(marcar_na_previa)
+	camadas_aba.reler_pedido.connect(reler_desenhos)
+	camadas_aba.abrir_pasta_pedido.connect(abrir_pasta_de_desenhos)
 
 	var rolagem_ficha := ScrollContainer.new()
 	rolagem_ficha.name = "Ficha"

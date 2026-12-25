@@ -57,7 +57,8 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `guardado` | a mesma pessoa na outra idade: `{"adulto": {...}}` numa criança, `{"crianca": {...}}` num adulto que já foi criança (veja **Criança**). O plugin cuida; não escreva à mão | não: é só dado |
 | `sorteados` | o que o sorteio pôs nos módulos e no emblema, para ele poder trocar depois sem tocar no que foi escrito à mão. O plugin cuida; não escreva à mão | não: é só dado |
 | `formas` (−1 a 1; 0 = o corpo de sempre) | músculos, barriga, nariz... e `peso_geral` (o controle de peso, que move várias formas juntas; veja **Corpo, peso, altura e idade**). Os ids, nomes e limites de cada base estão em `formas` e `conjuntos`, no `bases/*.tres`. A roupa, o cabelo, o emblema e os itens acompanham. Valor além do limite é preso na hora de montar; id que a base não tem fica guardado e não faz nada; criança não usa | sim |
-| `decalques`, `animacoes` | guardados; etapas futuras | não |
+| `decalques` | as camadas da pessoa, na ordem (a última fica por cima): tatuagem, bordado. Veja **Camadas e marcas** | não |
+| `animacoes` | guardado; etapa futura | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
 
@@ -299,6 +300,60 @@ rosto.ativo = false                       # desliga: zero custo
 
 **Custo medido** por NPC e por quadro (GDScript, nos testes; `testes/testes_expressao.gd`): parado, **0,6 µs**; piscando, 8 µs (uma piscada dura uns 11 quadros, a cada 2,4 a 6,8 s); olhando para um ponto, 5 µs; trocando de expressão, 14 µs (só nos poucos quadros da troca). Para o A32 (12 personagens e 120 monstros, 132 no total): parados, **0,08 ms por quadro**; todos olhando ao mesmo tempo, 0,7 ms; na prática bem menos, porque quase ninguém pisca no mesmo quadro. O custo de GPU de mexer em forma de rosto não entra nessa conta: monstro sem rosto do VRoid não usa o rosto vivo, e `passo_a_cada` e `ativo` cortam o resto. Montar e posar na prévia custa a mais: a pose gasta de ~10 ms (corpo normal) até ~60 ms (roupa larga, peso ou item pedindo o afastamento dos braços) por remontagem.
 
+## Camadas e marcas
+
+Desenhos por cima da pele e da roupa. São duas coisas separadas:
+
+- **Camada** é de quem a pessoa é (tatuagem, bordado) e fica na **receita**, em `decalques`.
+- **Marca** é do momento (sujeira, desgaste, cicatriz, ferido, caído, luto, festa), muda durante o jogo e fica no **estado**, nunca na receita.
+
+```json
+"decalques": [
+	{ "desenho": "tatuagem_ramo", "lugar": "antebraco_e", "tamanho": 1.2, "x": 0.5, "y": -1, "angulo": 10, "cor": "#30384a", "forca": 0.9 },
+	{ "desenho": "bordado_flores" }
+]
+```
+
+Só `desenho` é obrigatório. `lugar` vazio usa o primeiro do desenho; `x` e `y` em centímetros (no braço, `y` vai para a mão); `tamanho` 1 = como foi desenhado; `angulo` em graus; `forca` de 0 a 1; `espelhar` vira de lado; `cor` e `cor_2` vazias = a que se lê bem naquela pele ou pano; `sobre` (`"pele"` ou `"roupa"`) troca onde ele fica. `"sorteada": true` marca as que o sorteio pôs, as únicas que ele troca. Até 12 por NPC. Desenho ou lugar que não existe vira aviso e o NPC abre assim mesmo.
+
+**Desenhos do plugin** (`desenhos/basicos.desenhos.json`, feitos por `ferramentas/desenhos/gerar_desenhos.py`):
+
+| Tipo | Ids |
+|---|---|
+| tatuagem | `tatuagem_lua`, `tatuagem_ramo`, `tatuagem_ondas`, `tatuagem_sol`, `tatuagem_sinais`, `tatuagem_bracelete` (só nos braços), `tatuagem_pena` |
+| bordado | `bordado_flores`, `bordado_folhas`, `bordado_grega`, `bordado_losangos` (na barra; os três últimos também em `punhos`; losangos também em `frente`), `bordado_ramalhete`, `bordado_estrela` (no peito) |
+
+**Lugares:** `pescoco`, `peito`, `peito_e`, `peito_d`, `barriga`, `costas`; `ombro_`, `braco_`, `antebraco_`, `mao_`, `coxa_`, `joelho_` e `canela_` com `e` (esquerdo do NPC) ou `d`; e, só para roupa, `barra`, `punhos`, `frente` e `perto_do_chao`, que dão a volta sozinhos. `barra` e `frente` precisam de vestido ou peça de cima (macacão não tem).
+
+**O seu desenho:** ponha um **PNG com fundo transparente** em `res://desenhos` (nome só com letras minúsculas sem acento, números e `_`) e clique em **Reler desenhos** na aba. Limites: 8 a 1024 pontos de lado e 2 MB. O que não serve aparece na aba com o motivo. Só PNG é aberto. Para dizer mais, um `.json` de mesmo nome ao lado: `{"nome": "Brasão da vila", "tipo": "bordado", "tamanho_cm": 6, "lugares": ["costas"], "tingir": true}` (`tipo` é `tatuagem` ou `bordado`; `tingir` deixa a cor da camada pintar o desenho). Desenho do projeto não entra no sorteio nem em criança.
+
+**Marcas** (`marcas/basicas.marcas.json`; as do projeto vão em `res://marcas/*.marcas.json`), no `.estado.json`:
+
+```json
+"marcas": { "sujeira": { "intensidade": 0.6 }, "cicatriz": { "intensidade": 1, "lugar": "antebraco_d" }, "desgaste": 0.4 }
+```
+
+`luto` e `festa` (recolorem a roupa e põem faixa ou guirlanda; uma tira a outra), `cicatriz` e `cicatriz_costurada` (com `lugar`), `desgaste`, `ferido` (faixas e curativos, sem sangue), `sujeira`, `caido` (deita o corpo). A intensidade vai de 0 a 1 e algumas partes só aparecem a partir de certo ponto (os remendos do desgaste, por exemplo). No plugin: `EstadoNpc.marcar(id, intensidade, lugar, crianca)`.
+
+**Criança:** nenhuma tatuagem nem bordado de adulto, e só as marcas que têm o bloco `"crianca"`: luto, festa, ferido (dois curativos) e sujeira leve. A trava vale na receita, no arquivo escrito à mão, no DNA, no sorteio, na família, no estado e também no arquivo que o jogo leva.
+
+**No sorteio**, a partir do **catálogo 9**: no máximo uma tatuagem e um bordado. A chance está em `chances` do arquivo de desenhos (12% e 22%), o perfil pode trocá-la (`camadas = {"tatuagem": 0.4}` no `.tres`) e a idade e as etiquetas pesam (`"camadas": {"tatuagem": 2.2}` na etiqueta). Os números são próprios: nada mais do NPC muda. A trava `"camadas"` segura todas.
+
+**No jogo, sem o plugin:** copie `execucao/marcas_vivas.gd` e `execucao/camadas.gdshaderinc` (na mesma pasta) e o `.json` único que `Desenhos.do_projeto().para_o_jogo(caminho)` escreve (os PNG já vão dentro). O modelo leva os metadados `camadas_mapa` e `camadas`; antes de gravá-lo, chame `Camadas.preparar_para_o_jogo(personagem, perfil)`. As malhas precisam sair com o `CUSTOM0`.
+
+```gdscript
+const MarcasVivas := preload("res://npc/marcas_vivas.gd")
+var marcas = MarcasVivas.para(modelo, MarcasVivas.ler(["res://npc/desenhos_e_marcas.json"]))
+marcas.por_estado(estado.get("marcas", {}))
+marcas.marcar("sujeira", 0.6)
+```
+
+Custo medido (sem janela, neste PC): nada por quadro; trocar uma marca para o jogo por 2 a 3 ms e desenha a textura em uns 15 ms num fio à parte (outro décimo de ms para entregá-la). Nenhuma malha nem material a mais. Memória: cada parte pintada (pele, roupa) usa uma textura de 1024 × 1024 (uns 5,3 MB; com `escala` 0.5, 1,3 MB), dividida entre NPCs com os mesmos desenhos; mais 12 bytes por ponto da malha.
+
+**O que é da base, e não do código:** `arquivo_camadas` no `.tres` da base aponta um `.json` (hoje `bases/vroid.camadas.json`) com os nomes de material de cada parte, os ossos, as medidas, os lugares e onde o desenho entra no shader. Base nova = outro `.json`. Shader próprio: três linhas, escritas no começo do `camadas.gdshaderinc`; shader de fora: a lista `shader.trocas`.
+
+**Ainda não tem (parte 2, com o rosto novo):** rugas, barba, maquiagem, sardas, pintas, lágrima e cicatriz no rosto. **Limite de hoje:** nas pernas o desenho é esticado, porque o tronco e as pernas usam a mesma volta: serve para mancha e remendo pequeno, não para tatuagem fina.
+
 ## Módulos
 
 Por cima da aparência, cada NPC pode ter módulos: listas de campos que você escolhe, importa ou cria. Um módulo é só dado, num `.modulo.json`:
@@ -350,7 +405,7 @@ O que muda durante o jogo não vai na receita. Fica num estado, ligado ao NPC pe
 }
 ```
 
-O valor do estado vale mais que o da receita, e o vazio diz que o NPC perdeu o que tinha. A expressão e o olhar do momento também são estado: o jogo os dá ao `RostoVivo` (veja **Expressões, olhar e poses**) e não precisa gravá-los na receita. No plugin: `nucleo/estado_npc.gd` (`do_npc`, `definir`, `salvar`, `carregar`, `modulos_atuais`). Cicatriz, sujeira e desgaste entram aqui na A20.
+O valor do estado vale mais que o da receita, e o vazio diz que o NPC perdeu o que tinha. A expressão e o olhar do momento também são estado: o jogo os dá ao `RostoVivo` (veja **Expressões, olhar e poses**) e não precisa gravá-los na receita. No plugin: `nucleo/estado_npc.gd` (`do_npc`, `definir`, `salvar`, `carregar`, `modulos_atuais`). Cicatriz, sujeira, desgaste, ferido, caído, luto e festa ficam em `marcas` (veja **Camadas e marcas**).
 
 **No jogo, sem o plugin,** receita, módulos e estado são JSON comum:
 

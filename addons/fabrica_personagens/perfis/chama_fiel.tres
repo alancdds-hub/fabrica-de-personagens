@@ -52,3 +52,7 @@ sobrenomes = PackedStringArray("", "da Brasa", "Vela-Acesa", "do Braseiro", "Cen
 profissoes_f = PackedStringArray("devota da Chama", "acendedora de velas", "noviça da Chama", "guardiã do braseiro", "cantora do templo", "peregrina da Chama", "cozinheira do templo", "fazedora de velas")
 profissoes_m = PackedStringArray("devoto da Chama", "acendedor de velas", "noviço da Chama", "guardião do braseiro", "cantor do templo", "peregrino da Chama", "cozinheiro do templo", "fazedor de velas")
 frases = PackedStringArray("Que nunca lhe falte lume.", "Acendi duas: uma por você.", "A Chama aquece quem chega perto e respeita.", "Sopre com carinho, ela escuta.", "Toda noite passa por uma vela.", "Traga sua sombra, aqui ela descansa.", "O braseiro é de todos; a lenha, também.", "Cinza é só fogo lembrando.", "Hoje a vigília é minha. Fica um pouco?", "Quem divide a chama não perde a sua.", "Pão assado em fogo bom é oração.")
+camadas = {
+"bordado": 0.25,
+"tatuagem": 0.2
+}

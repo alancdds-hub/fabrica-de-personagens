@@ -24,6 +24,7 @@ const EXPLICACAO := "Falta a roupa infantil completa no catálogo (faça com fer
 
 const ARQUIVO_DOS_ITENS := "res://addons/fabrica_personagens/nucleo/itens.gd"
 const ARQUIVO_DAS_POSES := "res://addons/fabrica_personagens/nucleo/poses.gd"
+const ARQUIVO_DOS_DESENHOS := "res://addons/fabrica_personagens/nucleo/desenhos.gd"
 const ARQUIVO_DAS_EXPRESSOES := "res://addons/fabrica_personagens/nucleo/expressoes.gd"
 
 ## base -> {"selo": o catalogo.json, com a data e o tamanho dele, "ids": {id: true}}
@@ -59,6 +60,12 @@ static func serve_a_pose(id: String) -> bool:
 static func serve_a_expressao(id: String) -> bool:
 	var expressoes: RefCounted = (load(ARQUIVO_DAS_EXPRESSOES) as GDScript).call(&"do_projeto")
 	return not expressoes.call(&"conhece", id) or expressoes.call(&"serve_a_crianca", id)
+
+
+## A camada serve a criança? Só as de tipo permitido (sardas e pintas), com desenho do plugin marcado "crianca": true. O que
+## ninguém conhece, o que é do projeto e o que está em formato estranho é tratado como de adulto.
+static func serve_a_camada(camada: Variant) -> bool:
+	return camada is Dictionary and (load(ARQUIVO_DOS_DESENHOS) as GDScript).call(&"do_projeto").call(&"camada_de_crianca", str(camada.get("desenho", "")))
 
 
 ## Os campos de módulo ("modulo/campo") que falam de um item não marcado como infantil: arma, frasco, moedas...

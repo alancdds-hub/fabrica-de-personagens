@@ -25,6 +25,7 @@ const Etiquetas := preload("etiquetas.gd")
 const Postura := preload("postura.gd")
 const Configuracao := preload("configuracao.gd")
 const Idades := preload("idades.gd")
+const SorteioDeCamadas := preload("sorteio_de_camadas.gd")
 
 ## O JSON não guarda inteiros maiores que 2^53; 32 bits sobram.
 const SEMENTE_MAXIMA := 4294967295
@@ -67,6 +68,8 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 	Postura.sortear(nova)
 	if com_corpo and not infantil and nova.catalogo >= CORPO_DESDE_CATALOGO:
 		_sortear_corpo(nova, perfil, perfil_npc)
+	# Depois do corpo: a idade sorteada pesa nas camadas.
+	SorteioDeCamadas.sortear(nova, perfil, perfil_npc)
 	var fichas_travadas := PackedStringArray()
 	for campo: String in Ficha.CAMPOS:
 		if nova.travado(ReceitaNpc.trava_de_ficha(campo)):

@@ -13,6 +13,7 @@
 		{
 			"id": "vaidoso", "nome": "Vaidoso", "nome_f": "Vaidosa", "nomes": [], "tipo": "personalidade",
 			"dica": "roupa fina, cabelo arrumado e cor viva",
+			"camadas": { "bordado": 2.0, "tatuagem": 0.6 },
 			"posturas": { "altivo": 2.5, "firme": 1.5, "relaxado": 0.8, "timido": 0.3, "cansado": 0.4, "recatado": 0.5 },
 			"expressoes": { "feliz": 1.6, "bravo": 0.8, "triste": 0.5, "cansado": 0.5 },
 			"estilos": { "fino": 3.0, "arrumado": 2.5, "simples": 0.35, "desalinhado": 0.3 },
@@ -21,6 +22,7 @@
 		{
 			"id": "desleixado", "nome": "Desleixado", "nome_f": "Desleixada", "nomes": [], "tipo": "personalidade",
 			"dica": "cabelo desalinhado, roupa simples e cor apagada",
+			"camadas": { "bordado": 0.4, "tatuagem": 1.4 },
 			"posturas": { "relaxado": 2.5, "cansado": 2.0, "firme": 0.3, "altivo": 0.3, "recatado": 0.5 },
 			"expressoes": { "cansado": 2.5, "feliz": 0.8 },
 			"estilos": { "desalinhado": 3.5, "simples": 1.5, "arrumado": 0.2, "fino": 0.3 },
@@ -29,6 +31,7 @@
 		{
 			"id": "humilde", "nome": "Humilde", "nomes": [], "tipo": "personalidade",
 			"dica": "roupa simples, cor discreta e poucos itens",
+			"camadas": { "bordado": 0.5, "tatuagem": 0.5 },
 			"posturas": { "timido": 1.8, "recatado": 2.0, "altivo": 0.3, "firme": 0.6 },
 			"expressoes": { "feliz": 1.2, "triste": 1.2, "bravo": 0.4 },
 			"estilos": { "simples": 3.0, "fino": 0.25, "imponente": 0.4, "sem_item": 2.0 },
@@ -37,6 +40,7 @@
 		{
 			"id": "discreto", "nome": "Discreto", "nome_f": "Discreta", "nomes": ["tímido", "tímida"], "tipo": "personalidade",
 			"dica": "nada que chame atenção: cor escura ou apagada, sem coroa nem ombreira",
+			"camadas": { "bordado": 0.5, "tatuagem": 0.4 },
 			"posturas": { "timido": 2.0, "recatado": 2.0, "altivo": 0.2, "relaxado": 0.6 },
 			"expressoes": { "neutro": 1.5, "feliz": 0.6, "rindo": 0.4 },
 			"estilos": { "imponente": 0.25, "fino": 0.6, "simples": 1.6, "sem_item": 2.0 },
@@ -45,6 +49,7 @@
 		{
 			"id": "valente", "nome": "Valente", "nomes": ["corajoso", "corajosa"], "tipo": "personalidade",
 			"dica": "arma na mão e peça de armadura",
+			"camadas": { "tatuagem": 1.6 },
 			"posturas": { "firme": 2.5, "altivo": 1.5, "timido": 0.2, "cansado": 0.5 },
 			"expressoes": { "bravo": 1.5, "feliz": 1.3, "assustado": 0.2, "triste": 0.4 },
 			"estilos": { "arma": 2.5, "imponente": 2.0, "sem_item": 0.4 }
@@ -52,6 +57,7 @@
 		{
 			"id": "temido", "nome": "Temido", "nome_f": "Temida", "nomes": [], "tipo": "fama",
 			"dica": "roupa sombria ou imponente, cor escura e arma à vista",
+			"camadas": { "tatuagem": 2.2, "bordado": 0.7 },
 			"posturas": { "firme": 2.0, "altivo": 1.6, "timido": 0.1, "recatado": 0.2 },
 			"expressoes": { "bravo": 8.0, "neutro": 0.6, "feliz": 0.4, "rindo": 0.3, "assustado": 0.1 },
 			"estilos": { "sombrio": 3.0, "imponente": 2.0, "arma": 2.5, "sem_item": 0.4, "simples": 0.6 },
@@ -60,6 +66,7 @@
 		{
 			"id": "famoso", "nome": "Famoso", "nome_f": "Famosa", "nomes": [], "tipo": "fama",
 			"dica": "roupa que se reconhece de longe, cor viva ou clara",
+			"camadas": { "bordado": 1.8 },
 			"posturas": { "altivo": 2.0, "firme": 1.3, "timido": 0.4 },
 			"expressoes": { "feliz": 2.0, "rindo": 1.5, "triste": 0.5 },
 			"estilos": { "imponente": 2.5, "fino": 1.8, "simples": 0.5, "sem_item": 0.6 },
@@ -68,6 +75,7 @@
 		{
 			"id": "respeitado", "nome": "Respeitado", "nome_f": "Respeitada", "nomes": ["querido", "querida"], "tipo": "fama",
 			"dica": "bem-arrumado, sem exagero",
+			"camadas": { "bordado": 1.4, "tatuagem": 0.6 },
 			"posturas": { "firme": 2.0, "natural": 1.2, "altivo": 1.2, "relaxado": 0.6 },
 			"expressoes": { "neutro": 1.4, "feliz": 1.2, "bravo": 0.5 },
 			"estilos": { "arrumado": 2.5, "desalinhado": 0.3, "sombrio": 0.5 },
@@ -76,6 +84,7 @@
 		{
 			"id": "procurado", "nome": "Procurado", "nome_f": "Procurada", "nomes": [], "tipo": "fama",
 			"dica": "capuz, cor escura e nada que chame atenção",
+			"camadas": { "tatuagem": 1.6, "bordado": 0.4 },
 			"posturas": { "timido": 1.6, "recatado": 1.2, "firme": 0.6, "altivo": 0.2 },
 			"expressoes": { "assustado": 3.0, "bravo": 1.3, "cansado": 1.6, "feliz": 0.4, "rindo": 0.3 },
 			"estilos": { "sombrio": 2.5, "imponente": 0.4, "fino": 0.5 },

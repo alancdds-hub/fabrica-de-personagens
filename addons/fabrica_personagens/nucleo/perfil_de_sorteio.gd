@@ -33,6 +33,9 @@ extends Resource
 ## Que idades este tipo de NPC costuma ter: id da idade -> peso (jovem, adulto, velho). Vazio = o peso padrão de cada
 ## idade (idades/*.idades.json); o que está aqui troca o padrão só desta idade. Só vale para catálogo 6 em diante.
 @export var idades: Dictionary = {}
+## Chance de sair com cada tipo de camada: {"tatuagem": 0.35, "bordado": 0.0}. O tipo que não está aqui usa a chance dos
+## desenhos (desenhos/*.desenhos.json). Só vale para catálogo 9 em diante.
+@export var camadas: Dictionary = {}
 ## alvo -> cores, em PackedColorArray ou em textos: ["#8fa6cc", "#ffffff"]. Alvo fora daqui usa a paleta da base.
 @export var paletas: Dictionary = {}
 ## Sobrenomes e apelidos que vêm depois do nome do banco. Sem marca de gênero: servem para os dois sexos. Um texto
