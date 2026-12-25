@@ -27,6 +27,7 @@ const ModulosPainel := preload("res://addons/fabrica_personagens/painel/modulos_
 const ModulosDoNpc := preload("res://addons/fabrica_personagens/painel/modulos_do_npc.gd")
 const TestesFamilia := preload("res://testes/testes_familia.gd")
 const TestesRoupas := preload("res://testes/testes_roupas.gd")
+const TestesPerfis := preload("res://testes/testes_perfis.gd")
 
 var _falhas := 0
 var _total := 0
@@ -65,6 +66,12 @@ func _initialize() -> void:
 	_total += roupas.total
 	_falhas += roupas.falhas
 	_blocos_terminados += roupas.blocos
+	# Perfis, itens e emblema no sorteio, etiquetas (A18.0, parte 2).
+	var perfis := TestesPerfis.new(root)
+	perfis.rodar(bases)
+	_total += perfis.total
+	_falhas += perfis.falhas
+	_blocos_terminados += perfis.blocos
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -72,7 +79,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 
@@ -579,7 +586,13 @@ func _testar_ficha(bases: Array[PerfilDeBase]) -> void:
 				var r: ReceitaNpc = Sorteador.sortear(vazia, semente, catalogo, perfil_npc)
 				nomes[r.ficha["nome"]] = true
 				for campo: String in Ficha.CAMPOS:
-					if not Ficha.opcoes(campo, perfil.sexo, perfil_npc, banco).has(r.ficha[campo]):
+					var opcoes: Array = Array(Ficha.opcoes(campo, perfil.sexo, perfil_npc, banco))
+					if campo == "nome" and perfil_npc != null and not perfil_npc.sobrenomes.is_empty():
+						opcoes = opcoes.filter(func(nome: String) -> bool: return r.ficha[campo].begins_with(nome) \
+							and perfil_npc.sobrenomes.has(r.ficha[campo].trim_prefix(nome).strip_edges()))
+						if not opcoes.is_empty():
+							continue
+					if not opcoes.has(r.ficha[campo]):
 						erradas.append("%s fora da lista: %s" % [campo, r.ficha])
 				if r.ficha != Sorteador.sortear(vazia, semente, catalogo, perfil_npc).ficha:
 					erradas.append("a ficha não repete")
@@ -2032,7 +2045,7 @@ func _testar_perfis(perfil: PerfilDeBase) -> void:
 		return
 	var montador := Montador.new(catalogo)
 	var perfis := Configuracao.carregar_perfis_de_sorteio()
-	_ok(perfis.size() == 8, "camponês, artesão, nobre, guarda e quatro heróis: %d" % perfis.size())
+	_ok(perfis.size() >= 24, "os perfis do plugin: %d" % perfis.size())
 	var s := perfil.sexo
 	for perfil_npc: PerfilDeSorteio in perfis:
 		var nome := "%s/%s" % [perfil.id, perfil_npc.nome]
@@ -2061,6 +2074,7 @@ func _testar_perfis(perfil: PerfilDeBase) -> void:
 
 		var vazia := ReceitaNpc.new()
 		vazia.usar_base(perfil)
+		vazia.catalogo = catalogo.versoes.atual()
 		var erradas: Array[String] = []
 		var diferentes := {}
 		for semente: int in 300:
@@ -2075,7 +2089,7 @@ func _testar_perfis(perfil: PerfilDeBase) -> void:
 			if not (r.pecas.has("conjunto") or r.pecas.has("vestido") or (r.pecas.has("cima") and r.pecas.has("baixo"))):
 				erradas.append("traje pela metade, " + texto)
 			for alvo: String in ["roupa", "cabelo"]:
-				if not perfil_npc.paletas[alvo].has(r.cores[alvo]):
+				if not perfil_npc.paleta(alvo, PackedColorArray()).has(r.cores[alvo]):
 					erradas.append("cor de %s fora do perfil, %s" % [alvo, texto])
 			if r.cores["sobrancelha"] != r.cores["cabelo"]:
 				erradas.append("sobrancelha, " + texto)

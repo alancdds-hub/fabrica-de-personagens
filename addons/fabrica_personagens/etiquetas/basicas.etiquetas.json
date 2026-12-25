@@ -1,0 +1,72 @@
+{
+	"estilos": {
+		"fino": ["cima_f02", "cima_f06", "cima_f07", "cima_f08", "cima_m06", "cima_m07", "cima_m08", "baixo_f05", "vestido_f02", "vestido_f04", "conjunto_f02", "conjunto_f06", "conjunto_m02", "conjunto_m06", "calcado_f04", "cabelo_f05", "cabelo_f13", "cabelo_f14", "cabelo_m05", "cabelo_m07", "coroa", "resplendor", "bengala", "caixa_de_joias"],
+		"simples": ["cima_f03", "cima_f04", "cima_f05", "cima_f52", "cima_m03", "cima_m04", "cima_m05", "cima_m52", "baixo_f01", "baixo_f02", "baixo_f03", "baixo_f06", "baixo_m01", "baixo_m02", "baixo_m03", "vestido_f05", "calcado_f03", "calcado_m03", "cabeca_f54", "cabeca_m54", "vara", "vela", "jarro"],
+		"desalinhado": ["cabelo_f08", "cabelo_f09", "cabelo_m03", "cabelo_m04", "cima_f05", "cima_m05", "baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"],
+		"arrumado": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m05", "cabelo_m07", "cima_f08", "cima_m08"],
+		"sombrio": ["cabeca_f51", "cabeca_m51", "conjunto_f01", "conjunto_m01", "conjunto_f06", "conjunto_m06", "cima_f07", "cima_m07", "foice", "laminas_cruzadas"],
+		"imponente": ["cima_f51", "cima_m51", "baixo_f51", "baixo_m51", "ombros_f51", "ombros_m51", "cabeca_f53", "cabeca_m53", "conjunto_f06", "conjunto_m06", "coroa", "resplendor", "circulo_runico", "galhada", "tridente"],
+		"arma": ["espada", "adaga", "machado", "martelo", "arco", "lanca", "foice", "clava", "laminas_cruzadas", "tridente"],
+		"sem_item": [""]
+	},
+	"etiquetas": [
+		{
+			"id": "vaidoso", "nome": "Vaidoso", "nome_f": "Vaidosa", "nomes": [], "tipo": "personalidade",
+			"dica": "roupa fina, cabelo arrumado e cor viva",
+			"estilos": { "fino": 3.0, "arrumado": 2.5, "simples": 0.35, "desalinhado": 0.3 },
+			"cores": { "roupa": { "viva": 2.5, "clara": 1.2, "apagada": 0.4 } }
+		},
+		{
+			"id": "desleixado", "nome": "Desleixado", "nome_f": "Desleixada", "nomes": [], "tipo": "personalidade",
+			"dica": "cabelo desalinhado, roupa simples e cor apagada",
+			"estilos": { "desalinhado": 3.5, "simples": 1.5, "arrumado": 0.2, "fino": 0.3 },
+			"cores": { "roupa": { "apagada": 2.5, "clara": 0.5, "viva": 0.7 } }
+		},
+		{
+			"id": "humilde", "nome": "Humilde", "nomes": [], "tipo": "personalidade",
+			"dica": "roupa simples, cor discreta e poucos itens",
+			"estilos": { "simples": 3.0, "fino": 0.25, "imponente": 0.4, "sem_item": 2.0 },
+			"cores": { "roupa": { "apagada": 2.0, "clara": 1.3, "viva": 0.5 } }
+		},
+		{
+			"id": "discreto", "nome": "Discreto", "nome_f": "Discreta", "nomes": ["tímido", "tímida"], "tipo": "personalidade",
+			"dica": "nada que chame atenção: cor escura ou apagada, sem coroa nem ombreira",
+			"estilos": { "imponente": 0.25, "fino": 0.6, "simples": 1.6, "sem_item": 2.0 },
+			"cores": { "roupa": { "viva": 0.3, "escura": 1.8, "apagada": 1.8 } }
+		},
+		{
+			"id": "valente", "nome": "Valente", "nomes": ["corajoso", "corajosa"], "tipo": "personalidade",
+			"dica": "arma na mão e peça de armadura",
+			"estilos": { "arma": 2.5, "imponente": 2.0, "sem_item": 0.4 }
+		},
+		{
+			"id": "temido", "nome": "Temido", "nome_f": "Temida", "nomes": [], "tipo": "fama",
+			"dica": "roupa sombria ou imponente, cor escura e arma à vista",
+			"estilos": { "sombrio": 3.0, "imponente": 2.0, "arma": 2.5, "sem_item": 0.4, "simples": 0.6 },
+			"cores": { "roupa": { "escura": 3.5, "clara": 0.3 } }
+		},
+		{
+			"id": "famoso", "nome": "Famoso", "nome_f": "Famosa", "nomes": [], "tipo": "fama",
+			"dica": "roupa que se reconhece de longe, cor viva ou clara",
+			"estilos": { "imponente": 2.5, "fino": 1.8, "simples": 0.5, "sem_item": 0.6 },
+			"cores": { "roupa": { "viva": 2.0, "clara": 1.8, "apagada": 0.4 } }
+		},
+		{
+			"id": "respeitado", "nome": "Respeitado", "nome_f": "Respeitada", "nomes": ["querido", "querida"], "tipo": "fama",
+			"dica": "bem-arrumado, sem exagero",
+			"estilos": { "arrumado": 2.5, "desalinhado": 0.3, "sombrio": 0.5 },
+			"cores": { "roupa": { "clara": 1.8 } }
+		},
+		{
+			"id": "procurado", "nome": "Procurado", "nome_f": "Procurada", "nomes": [], "tipo": "fama",
+			"dica": "capuz, cor escura e nada que chame atenção",
+			"estilos": { "sombrio": 2.5, "imponente": 0.4, "fino": 0.5 },
+			"cores": { "roupa": { "escura": 2.5, "apagada": 1.5, "viva": 0.4, "clara": 0.4 } }
+		},
+		{
+			"id": "desconhecido", "nome": "Desconhecido", "nome_f": "Desconhecida", "nomes": ["forasteiro", "forasteira"], "tipo": "fama",
+			"dica": "roupa comum",
+			"estilos": { "simples": 1.6, "imponente": 0.5 }
+		}
+	]
+}

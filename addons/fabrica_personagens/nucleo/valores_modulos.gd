@@ -55,6 +55,15 @@ static func definir(modulos: Dictionary, definicao: DefinicaoModulo, campo: Stri
 	return ""
 
 
+## Escreve num campo sem ter a definição do módulo (o sorteio, que só conhece "modulo/campo"). Módulo que o NPC
+## ainda não usa entra na versão 1. Devolve por que não deu, ou "".
+static func escrever(modulos: Dictionary, id: String, campo: String, texto: String) -> String:
+	var erro := _preparar(modulos, id, "campos", 1)
+	if erro.is_empty():
+		modulos[id]["campos"][campo] = texto
+	return erro
+
+
 ## Tira o valor do campo, de qualquer tipo (número e sim/não não têm "vazio"). Não cria o módulo no NPC.
 static func _limpar(modulos: Dictionary, definicao: DefinicaoModulo, campo: String) -> String:
 	if definicao.campo(campo).is_empty():

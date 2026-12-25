@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "chama"
+classe = "fiel"
+nome = "Chama: fiel"
+ordem = 21
+trajes = Array[Dictionary]([{
+"encaixes": ["vestido"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f05", "vestido_f51", "vestido_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f04", "cima_f52", "cima_m04", "cima_m52"],
+"baixo": ["baixo_f02", "baixo_f03", "baixo_f06", "baixo_m02", "baixo_m03"]
+}
+}, {
+"encaixes": ["vestido", "cabeca"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f51", "vestido_m51"],
+"cabeca": ["cabeca_f55", "cabeca_m55"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f04", "cabelo_f06", "cabelo_f08", "cabelo_f10", "cabelo_f11", "cabelo_f13", "cabelo_f15", "cabelo_m02", "cabelo_m03", "cabelo_m04", "cabelo_m05"],
+"calcado": ["calcado_f01", "calcado_f03", "calcado_m01", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"vela": 3.0, "tocha": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"livro": 1.0, "": 3.0}
+}])
+emblemas = Array[Dictionary]([{"desenho": "chama", "lugar": "centro", "peso": 3.0}, {"desenho": "chama", "lugar": "peito", "peso": 1.0}, {"desenho": "", "peso": 1.0}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
+"roupa": ["#d98a5a", "#c9604a", "#e6b06a", "#b5533f", "#e8cfa4"]
+}
+sobrenomes = PackedStringArray("", "da Brasa", "Vela-Acesa", "do Braseiro", "Centelha", "Luz-Guardada", "da Vigília", "Lareira", "Cinza-Morna", "do Lume", "Aurora-Nova", "Pavio")
+profissoes_f = PackedStringArray("devota da Chama", "acendedora de velas", "noviça da Chama", "guardiã do braseiro", "cantora do templo", "peregrina da Chama", "cozinheira do templo", "fazedora de velas")
+profissoes_m = PackedStringArray("devoto da Chama", "acendedor de velas", "noviço da Chama", "guardião do braseiro", "cantor do templo", "peregrino da Chama", "cozinheiro do templo", "fazedor de velas")
+frases = PackedStringArray("Que nunca lhe falte lume.", "Acendi duas: uma por você.", "A Chama aquece quem chega perto e respeita.", "Sopre com carinho, ela escuta.", "Toda noite passa por uma vela.", "Traga sua sombra, aqui ela descansa.", "O braseiro é de todos; a lenha, também.", "Cinza é só fogo lembrando.", "Hoje a vigília é minha. Fica um pouco?", "Quem divide a chama não perde a sua.", "Pão assado em fogo bom é oração.")

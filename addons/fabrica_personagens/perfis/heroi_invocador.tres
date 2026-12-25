@@ -1,0 +1,55 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heroi"
+classe = "invocador"
+nome = "Herói: invocador"
+ordem = 13
+trajes = Array[Dictionary]([{
+"encaixes": ["conjunto"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"conjunto": ["conjunto_f05", "conjunto_f06", "conjunto_m06"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f03", "vestido_f04", "vestido_m52"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f07", "cima_m07"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f05", "cabelo_f12", "cabelo_f13", "cabelo_f14", "cabelo_m03", "cabelo_m04", "cabelo_m07"],
+"calcado": ["calcado_f01", "calcado_f02", "calcado_m01", "calcado_m02"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/capa",
+"pesos": {"circulo_runico": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"livro": 1.0}
+}, {
+"campo": "equipamento/mao_direita",
+"pesos": {"": 3.0, "vela": 1.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5", "#f0ddab"],
+"roupa": ["#a0c8c8", "#8fa6cc", "#b09cc2", "#c7a0b8", "#ffffff"]
+}
+sobrenomes = PackedStringArray("", "do Portal", "Sete-Selos", "Chama-Longe", "da Outra Margem", "Eco", "Estrela-Vaga", "do Círculo", "Nome-Verdadeiro", "Lume", "Astrolábio", "da Terceira Porta", "Pacto-Antigo")
+profissoes_f = PackedStringArray("invocadora", "desenhista de selos", "domadora de espíritos", "tradutora de runas", "guardiã do portal", "estudiosa de pactos", "cartógrafa de outros mundos", "tutora de criaturas")
+profissoes_m = PackedStringArray("invocador", "desenhista de selos", "domador de espíritos", "tradutor de runas", "guardião do portal", "estudioso de pactos", "cartógrafo de outros mundos", "tutor de criaturas")
+frases = PackedStringArray("Não pise no círculo, eu imploro.", "Ele não morde. Aquele ali, sim.", "Todo nome é uma chave.", "Chamei um dragão e veio um sapo falante.", "Pacto se lê até a letra miúda.", "A criatura disse que gostou de você.", "Se o ar cheirar a chuva, afaste-se.", "Do outro lado também é terça-feira.", "Falta um traço, e um traço muda tudo.", "Eles vêm porque eu peço por favor.", "Já devolvi o último. Quase inteiro.")

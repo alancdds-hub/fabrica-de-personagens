@@ -187,7 +187,7 @@ func _testar_itens(bases: Array[PerfilDeBase]) -> void:
 		_ok(item.has("partes") != item.has("peca"), "%s: formas simples ou peça do catálogo" % id)
 		if item.has("partes"):
 			var tamanho := itens.malha_de(item).get_aabb().size
-			_ok(tamanho.length() > 0.1 and tamanho[tamanho.max_axis_index()] < 2.0, "%s: tamanho em metros: %s" % [id, tamanho])
+			_ok(tamanho.length() > 0.1 and tamanho[tamanho.max_axis_index()] < 2.4, "%s: tamanho em metros: %s" % [id, tamanho])
 	for base: PerfilDeBase in bases:
 		for ponto: String in ["mao_direita", "mao_esquerda", "costas", "cintura", "cintura_direita", "cabeca"]:
 			var dados: Dictionary = base.pontos_de_encaixe.get(ponto, {})

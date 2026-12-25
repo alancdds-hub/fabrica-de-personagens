@@ -24,6 +24,9 @@ static func sortear(ficha: Dictionary, travados: PackedStringArray, semente: int
 		var lista := opcoes(campo, sexo, perfil_npc, banco)
 		if not lista.is_empty():
 			ficha[campo] = lista[numero % lista.size()]
+			if campo == "nome" and perfil_npc != null and not perfil_npc.sobrenomes.is_empty():
+				var sobrenome := perfil_npc.sobrenomes[numero / lista.size() % perfil_npc.sobrenomes.size()]
+				ficha[campo] = ("%s %s" % [ficha[campo], sobrenome]).strip_edges()
 
 
 ## O que pode sair num campo. Perfil sem lista própria usa a do banco.

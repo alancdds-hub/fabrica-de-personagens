@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mare"
+classe = "fiel"
+nome = "Maré: fiel"
+ordem = 23
+trajes = Array[Dictionary]([{
+"encaixes": ["vestido"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f05", "vestido_f51", "vestido_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f03", "cima_f04", "cima_f52", "cima_m03", "cima_m04", "cima_m52"],
+"baixo": ["baixo_f01", "baixo_f03", "baixo_f06", "baixo_m01", "baixo_m03"]
+}
+}, {
+"encaixes": ["vestido", "cabeca"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f51", "vestido_m51"],
+"cabeca": ["cabeca_f55", "cabeca_m55"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f04", "cabelo_f06", "cabelo_f08", "cabelo_f10", "cabelo_f11", "cabelo_f13", "cabelo_f15", "cabelo_m02", "cabelo_m03", "cabelo_m04", "cabelo_m05"],
+"calcado": ["calcado_f03", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_esquerda",
+"pesos": {"jarro": 3.0, "lanterna": 1.0}
+}, {
+"campo": "equipamento/mao_direita",
+"pesos": {"": 3.0, "lanterna": 1.0}
+}])
+emblemas = Array[Dictionary]([{"desenho": "onda", "lugar": "centro", "peso": 3.0}, {"desenho": "onda", "lugar": "peito", "peso": 1.0}, {"desenho": "", "peso": 1.0}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
+"roupa": ["#6fa9b8", "#8fc2c9", "#7f9cc4", "#d9eef0", "#9fb8a8"]
+}
+sobrenomes = PackedStringArray("", "da Praia", "Concha", "Vazante", "do Cais", "Água-Clara", "Sal", "Espuma-Branca", "da Enseada", "Gaivota", "Rede-Cheia", "Areia-Fina")
+profissoes_f = PackedStringArray("devota da Maré", "carregadora de água", "noviça da Maré", "coletora de conchas", "cantora de marés", "peregrina do litoral", "remendadora de redes", "zeladora do poço")
+profissoes_m = PackedStringArray("devoto da Maré", "carregador de água", "noviço da Maré", "coletor de conchas", "cantor de marés", "peregrino do litoral", "remendador de redes", "zelador do poço")
+frases = PackedStringArray("O que a Maré leva, ela devolve diferente.", "Beba devagar, veio de longe.", "Hoje a água está de bom humor.", "Lave as mãos e a conversa.", "Toda onda sabe a hora de voltar.", "Contei sete ondas e fiz um pedido.", "O sal conserva até a saudade.", "Nade a favor quando puder.", "Trouxe uma concha para você ouvir.", "Ninguém segura a água; a gente a acompanha.", "Quando a lua cresce, a gente canta mais alto.")

@@ -1,0 +1,60 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mare"
+classe = "lider"
+nome = "Maré: líder"
+ordem = 24
+trajes = Array[Dictionary]([{
+"encaixes": ["vestido"],
+"peso": 4.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f51", "vestido_m51"]
+}
+}, {
+"encaixes": ["vestido", "ombros"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f03", "vestido_f51", "vestido_m51"],
+"ombros": ["ombros_f51", "ombros_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f06", "cima_f08", "cima_m06", "cima_m08"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m04", "cabelo_m05", "cabelo_m07"],
+"calcado": ["calcado_f02", "calcado_f03", "calcado_m02", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/cabeca_topo",
+"pesos": {"coroa": 1.0}
+}, {
+"campo": "equipamento/capa",
+"pesos": {"concha": 1.0}
+}, {
+"campo": "equipamento/mao_direita",
+"pesos": {"tridente": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"jarro": 1.0, "livro": 1.0, "": 2.0}
+}])
+emblemas = Array[Dictionary]([{"desenho": "onda", "lugar": "costas", "peso": 1.0}, {"desenho": "onda", "lugar": "centro", "peso": 2.0}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5", "#f0ddab"],
+"roupa": ["#4f8fa6", "#5aa3a8", "#5a75b0", "#7fb8c4", "#6f8fb8"]
+}
+sobrenomes = PackedStringArray("", "das Sete Ondas", "Lua-Cheia", "do Farol", "Fundo-Azul", "Preamar", "Voz-das-Águas", "da Fossa", "Coral", "Tempestade-Mansa", "Estrela-do-Mar")
+profissoes_f = PackedStringArray("suma sacerdotisa da Maré", "guardiã do farol", "oradora das águas", "mestra dos navegantes", "juíza da Maré", "profetisa da lua cheia", "abadessa do cais")
+profissoes_m = PackedStringArray("sumo sacerdote da Maré", "guardião do farol", "orador das águas", "mestre dos navegantes", "juiz da Maré", "profeta da lua cheia", "abade do cais")
+frases = PackedStringArray("A Maré não obedece. Ela combina.", "Ouçam: até o silêncio tem ondas.", "Barco parado também afunda.", "O mar perdoa quem aprende a remar.", "Deixem na areia o que pesa.", "A lua puxa a água, e a água nos puxa.", "Nenhuma muralha convenceu uma onda.", "Levantem a rede devagar; há dias de pouco peixe.", "Vi a tempestade nascer e a chamei pelo nome.", "Quem bebe do poço cuida do poço.", "A vazante mostra o que a cheia escondeu.")

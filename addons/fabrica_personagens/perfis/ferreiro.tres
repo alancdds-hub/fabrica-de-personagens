@@ -1,0 +1,49 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ferreiro"
+classe = ""
+nome = "Ferreiro"
+ordem = 17
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo"],
+"peso": 4.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_m53"],
+"baixo": ["baixo_f02", "baixo_f03", "baixo_m02", "baixo_m03"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f52", "cima_m52"],
+"baixo": ["baixo_f02", "baixo_f03", "baixo_m02", "baixo_m03"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f04", "cabelo_f08", "cabelo_f10", "cabelo_f12", "cabelo_f13", "cabelo_m02", "cabelo_m03", "cabelo_m04"],
+"calcado": ["calcado_f01", "calcado_f02", "calcado_m01", "calcado_m02"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"martelo": 1.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"martelo": 1.0, "espada": 1.0, "": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"": 3.0, "escudo": 1.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
+"roupa": ["#c9b08a", "#a6a6a6", "#b98f6a", "#9a9088", "#d8c4a4"]
+}
+sobrenomes = PackedStringArray("", "Brasa", "da Forja", "Bigorna", "Ferro-Frio", "Malho", "Fagulha", "Aço-Doce", "do Fole", "Carvão", "Têmpera", "Ferradura", "Limalha", "Cravo")
+profissoes_f = PackedStringArray("ferreira", "mestra da forja", "armeira", "ferradora", "cuteleira", "serralheira", "fundidora", "aprendiz de forja")
+profissoes_m = PackedStringArray("ferreiro", "mestre da forja", "armeiro", "ferrador", "cuteleiro", "serralheiro", "fundidor", "aprendiz de forja")
+frases = PackedStringArray("Ferro se bate quente; conversa, também.", "Espada boa canta. Escute.", "Afaste-se da brasa, a barra da roupa pega.", "Três dias e fica pronto. Quatro, se eu dormir.", "Quem fez isto aqui não gostava de você.", "O segredo é a água. E o resto também.", "Prego torto ainda segura porta.", "Não faço enfeite, faço ferramenta que dura.", "Ouvido ruim, braço bom.", "Traga carvão que eu desconto.", "A forja nunca apaga. Nem no domingo.")

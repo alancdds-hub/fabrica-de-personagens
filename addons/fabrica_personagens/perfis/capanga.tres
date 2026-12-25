@@ -1,0 +1,50 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "capanga"
+classe = ""
+nome = "Capanga"
+ordem = 16
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo", "ombros"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f05", "cima_f52", "cima_m05", "cima_m52"],
+"baixo": ["baixo_f02", "baixo_m02"],
+"ombros": ["ombros_f51", "ombros_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f05", "cima_f52", "cima_m05", "cima_m52"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_f03", "baixo_m01", "baixo_m02", "baixo_m03"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f04", "cabelo_f08", "cabelo_f09", "cabelo_f10", "cabelo_m02", "cabelo_m03", "cabelo_m04"],
+"calcado": ["calcado_f01", "calcado_f02", "calcado_m01", "calcado_m02"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"clava": 1.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"adaga": 1.0, "": 2.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"caneca": 1.0, "broquel": 1.0, "": 3.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
+"roupa": ["#a0785c", "#8a7468", "#8a8290", "#7f8a72", "#a6a6a6"]
+}
+sobrenomes = PackedStringArray("", "Punho", "Quebra-Porta", "Paredão", "Queixo-Duro", "Dois-Metros", "Bigorna", "Cara-Fechada", "Marreta", "Touro", "Calado", "Tranca-Rua", "Nó-dos-Dedos")
+profissoes_f = PackedStringArray("capanga", "segurança de taverna", "cobradora de rua", "guarda-costas", "lutadora de porão", "porteira", "carregadora do cais", "braço direito do chefe")
+profissoes_m = PackedStringArray("capanga", "segurança de taverna", "cobrador de rua", "guarda-costas", "lutador de porão", "porteiro", "carregador do cais", "braço direito do chefe")
+frases = PackedStringArray("O chefe quer falar com você.", "Não gosto de repetir.", "Bonita vitrine. Seria uma pena.", "Entra quem tem nome na lista.", "Eu não penso, eu convenço.", "Minha mãe acha que trabalho com mudanças.", "Vai por bem ou vai no ombro?", "Já fui guarda. Pagavam menos.", "Segura aqui. Isso. Agora corre.", "Só levanto o porrete se precisar. Sempre precisa.", "Gosto de gatos. Conta isso para alguém e já sabe.")

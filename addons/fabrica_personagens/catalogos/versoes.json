@@ -147,6 +147,13 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 5,
+			"data": "2026-12-25",
+			"novas": {},
+			"removidas": {},
+			"nota": "Sem peça nova: a partir daqui os perfis antigos também sorteiam itens."
 		}
 	],
 	"pecas": {

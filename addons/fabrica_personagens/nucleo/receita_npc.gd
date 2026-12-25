@@ -7,8 +7,15 @@ const PerfilDeBase := preload("perfil_de_base.gd")
 const Dados := preload("dados.gd")
 const TravaCrianca := preload("trava_crianca.gd")
 
+const ValoresModulos := preload("valores_modulos.gd")
+
+const TRAVA_DO_EMBLEMA := "emblema"
 const VERSAO := 1
 const EXTENSAO := "npc.json"
+## Só vão para o arquivo quando preenchidos, para receita antiga continuar igual.
+const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "etiquetas", "sorteados"]
+const ETIQUETA_MAXIMA := 60
+const ETIQUETAS_MAXIMO := 20
 const TIPOS: Array[String] = ["personagem", "monstro"]
 
 ## Quem é este NPC, para sempre: editar, sortear de novo ou renomear o arquivo não muda. Vazio até a
@@ -46,6 +53,12 @@ var animacoes: PackedStringArray = []
 var modulos: Dictionary = {}
 ## Emblema na roupa: {"desenho", "lugar", "cor_1", "cor_2"} (nucleo/emblemas.gd). Fora do arquivo enquanto vazio.
 var emblema: Dictionary = {}
+## Personalidade e fama: ids conhecidos (nucleo/etiquetas.gd), que pesam no sorteio, ou texto livre. Fora do arquivo
+## enquanto vazio. A postura (A19) lê daqui.
+var etiquetas: PackedStringArray = []
+## O que o sorteio pôs em módulos e no emblema: "modulo/campo" -> texto, "emblema" -> o emblema. Só isto ele troca ou
+## tira no sorteio seguinte; o que foi escrito à mão fica. Fora do arquivo enquanto vazio.
+var sorteados: Dictionary = {}
 ## Campos que esta versão não conhece: voltam iguais para o arquivo.
 var desconhecidos: Dictionary = {}
 ## Problemas da última leitura. Vazio = tudo certo.
@@ -57,7 +70,8 @@ func e_crianca() -> bool:
 	return idade == TravaCrianca.IDADE
 
 
-## Aplica a trava de criança: tira da receita o que criança não pode ter. "infantis" são os ids de peça
+## Aplica a trava de criança: tira da receita o que criança não pode ter: peça de adulto, perfil, etiquetas, formas,
+## o que o perfil sorteou e arma escrita à mão. "infantis" são os ids de peça
 ## que o catálogo marca como infantis (id -> true). Devolve o que tirou, em avisos para mostrar; vazio se
 ## nada saiu ou se a receita não é de criança.
 func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
@@ -75,7 +89,48 @@ func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
 	if not formas.is_empty():
 		avisos_da_trava.append("Criança: tirei as formas, que são de adulto")
 		formas.clear()
+	if not etiquetas.is_empty():
+		avisos_da_trava.append("Criança: tirei as etiquetas (%s)" % ", ".join(etiquetas))
+		etiquetas.clear()
+	for campo: String in sorteados.keys():
+		tirar_sorteado(campo)
+	sorteados.clear()
+	for campo: String in TravaCrianca.itens_de_adulto(modulos):
+		avisos_da_trava.append("Criança: tirei %s, que é item de adulto" % ValoresModulos.valor(modulos, campo.get_slice("/", 0), campo.get_slice("/", 1)))
+		ValoresModulos.tirar_valor(modulos, campo.get_slice("/", 0), campo.get_slice("/", 1))
 	return avisos_da_trava
+
+
+## O que está agora num campo que o sorteio pode preencher: "modulo/campo" ou "emblema". Null se vazio.
+func valor_sorteavel(campo: String) -> Variant:
+	if campo == TRAVA_DO_EMBLEMA:
+		return null if emblema.is_empty() else emblema
+	var valor: Variant = ValoresModulos.valor(modulos, campo.get_slice("/", 0), campo.get_slice("/", 1))
+	return null if valor is String and valor.is_empty() else valor
+
+
+## Tira o que o sorteio tinha posto no campo; se alguém já escreveu outra coisa ali, ela fica. O módulo que ficar
+## sem nada sai também.
+func tirar_sorteado(campo: String) -> void:
+	var agora: Variant = valor_sorteavel(campo)
+	if agora != null and typeof(agora) == typeof(sorteados.get(campo)) and agora == sorteados[campo]:
+		if campo == TRAVA_DO_EMBLEMA:
+			emblema = {}
+		else:
+			var modulo := campo.get_slice("/", 0)
+			ValoresModulos.tirar_valor(modulos, modulo, campo.get_slice("/", 1))
+			if modulos[modulo]["campos"].is_empty() and ValoresModulos.livres(modulos, modulo).is_empty():
+				modulos.erase(modulo)
+	sorteados.erase(campo)
+
+
+## Põe num campo vazio o que o sorteio tirou, e anota que foi ele.
+func por_sorteado(campo: String, valor: Variant) -> void:
+	if campo == TRAVA_DO_EMBLEMA:
+		emblema = valor.duplicate(true)
+	elif not ValoresModulos.escrever(modulos, campo.get_slice("/", 0), campo.get_slice("/", 1), valor).is_empty():
+		return
+	sorteados[campo] = valor.duplicate(true) if valor is Dictionary else valor
 
 
 func usar_base(perfil_base: PerfilDeBase) -> void:
@@ -106,6 +161,11 @@ static func trava_de_ficha(campo: String) -> String:
 	return "ficha:" + campo
 
 
+## Nome da trava de um item: "item:equipamento/mao_direita".
+static func trava_de_item(campo: String) -> String:
+	return campo if campo == TRAVA_DO_EMBLEMA else "item:" + campo
+
+
 func travado(chave: String) -> bool:
 	return travas.has(chave)
 
@@ -116,6 +176,13 @@ func travar(chave: String, ligada: bool) -> void:
 		travas.append(chave)
 	elif not ligada and i >= 0:
 		travas.remove_at(i)
+
+
+## Acrescenta uma etiqueta, conhecida ou livre, sem repetir.
+func por_etiqueta(texto: String) -> void:
+	texto = texto.strip_edges().replace("\n", " ").left(ETIQUETA_MAXIMA)
+	if not texto.is_empty() and not etiquetas.has(texto) and etiquetas.size() < ETIQUETAS_MAXIMO:
+		etiquetas.append(texto)
 
 
 ## Um id que ninguém tem. Não usa a semente: dois NPCs iguais são dois NPCs.
@@ -168,6 +235,10 @@ func para_dicionario() -> Dictionary:
 		d["modulos"] = modulos.duplicate(true)
 	if not emblema.is_empty():
 		d["emblema"] = emblema.duplicate(true)
+	if not etiquetas.is_empty():
+		d["etiquetas"] = Array(etiquetas)
+	if not sorteados.is_empty():
+		d["sorteados"] = sorteados.duplicate(true)
 	d.merge(desconhecidos.duplicate(true))
 	return d
 
@@ -239,13 +310,19 @@ func _ler(d: Dictionary) -> void:
 		animacoes.append(str(item))
 	modulos = Dados.arrumar(_pegar(d, "modulos", TYPE_DICTIONARY, {}))
 	emblema = Dados.arrumar(_pegar(d, "emblema", TYPE_DICTIONARY, {}))
+	for item: Variant in _pegar(d, "etiquetas", TYPE_ARRAY, []):
+		if item is String:
+			por_etiqueta(item)
+		else:
+			avisos.append("etiquetas: esperava textos")
+	sorteados = Dados.arrumar(_pegar(d, "sorteados", TYPE_DICTIONARY, {}))
 	_ler_parentesco(_pegar(d, "parentesco", TYPE_DICTIONARY, {}))
 	if e_crianca():
 		avisos.append_array(aplicar_trava_de_crianca(TravaCrianca.infantis_da_base(base)))
 
 	var conhecidos := para_dicionario()
 	for campo: Variant in d:
-		var vazio_conhecido: bool = campo in ["modulos", "parentesco", "emblema"] and d[campo] in [null, {}]
+		var vazio_conhecido: bool = campo in CAMPOS_QUE_SOMEM and (d[campo] == null or (d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty())
 		if not conhecidos.has(campo) and campo not in ["id", "idade"] and not vazio_conhecido:
 			desconhecidos[campo] = d[campo]
 

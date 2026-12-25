@@ -38,34 +38,59 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `cores` | alvo → cor: `pele`, `cabelo`, `olhos`, `sobrancelha`, `roupa`; sem o alvo, fica a cor da textura | sim |
 | `semente` | 0 a 4294967295; é o último sorteio usado | só ao sortear |
 | `catalogo` | versão do catálogo em que a semente vale; sem o campo, 1 (veja **Versões do catálogo**) | só ao sortear |
-| `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`), `cor:` + alvo (`"cor:cabelo"`) ou `ficha:` + campo (`"ficha:nome"`, `"ficha:profissao"`, `"ficha:frase"`) | só ao sortear |
-| `perfil`, `classe` | perfil de sorteio: `campones`, `artesao`, `nobre`, `guarda` ou `heroi` com classe `guerreiro`, `arqueiro`, `mago` ou `sacerdote`; vazio = livre | só ao sortear |
+| `travas` | o que o sorteio não muda: nome do encaixe (`"cabelo"`), `cor:` + alvo (`"cor:cabelo"`) `ficha:` + campo (`"ficha:nome"`, `"ficha:profissao"`, `"ficha:frase"`), `item:` + módulo e campo (`"item:equipamento/mao_direita"`) ou `"emblema"` | só ao sortear |
+| `perfil`, `classe` | perfil de sorteio (veja a lista em **Perfis de sorteio**); `classe` só quando o perfil tem mais de uma (`heroi`, `chama`, `mare`); vazio = livre | só ao sortear |
 | `regiao` | `floresta`, `litoral` ou `montanha`; vazio = sem região. Muda as cores do sorteio | só ao sortear |
 | `idade` | vazio ou `adulto` = adulto; `crianca` liga a trava de criança (veja **Criança**). Só aparece no arquivo quando preenchido | sim: só peça infantil |
 | `parentesco` | `{"pais": [ids], "filhos": [ids]}`, pelo `id` dos NPCs (veja **Famílias**). Só aparece quando preenchido | não: é só dado |
 | `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | só os itens conhecidos (veja **Itens na prévia**) |
 | `emblema` | `{"desenho": "lua", "lugar": "peito", "cor_1": "#2c3a6b", "cor_2": "#e8d27a"}` (veja **Emblema**). Só aparece quando preenchido; só `desenho` é obrigatório | sim |
+| `etiquetas` | lista de personalidade e fama: `["vaidosa", "Rainha do Queijo"]` (veja **Etiquetas**). Só aparece quando preenchida | só ao sortear |
+| `sorteados` | o que o sorteio pôs nos módulos e no emblema, para ele poder trocar depois sem tocar no que foi escrito à mão. O plugin cuida; não escreva à mão | não: é só dado |
 | `formas` (−1 a 1), `decalques`, `animacoes` | guardados; etapas futuras | não |
 
 **Neutra de base:** a receita não supõe nada sobre o VRoid. Encaixes, conflitos (vestido tira cima e baixo; conjunto tira tudo menos o cabelo), pastas e nome do esqueleto ficam no `PerfilDeBase`. Base nova = um `.tres` novo na pasta `bases/`.
 
-**Sorteio:** mesma semente + mesmo perfil + mesma região + mesmas travas (com o que está travado) + mesma versão do catálogo = mesma receita. Peça nova não muda o que uma semente antiga dá. Travar o que saiu e sortear a mesma semente não mexe no resto; se a peça travada briga com o traje, a trava vence. Trajes, pesos, peças fora do sorteio (`fora_do_sorteio`), paletas e a tabela de materiais que recebem cor ficam no `PerfilDeBase`.
+**Sorteio:** mesma semente + mesmo perfil + mesma região + mesmas etiquetas + mesmas travas (com o que está travado) + mesma versão do catálogo = mesma receita. Peça nova não muda o que uma semente antiga dá. Travar o que saiu e sortear a mesma semente não mexe no resto; se a peça travada briga com o traje, a trava vence. Trajes, pesos, peças fora do sorteio (`fora_do_sorteio`), paletas e a tabela de materiais que recebem cor ficam no `PerfilDeBase`.
 
 **Id fixo:** a receita ganha o `id` na primeira vez que é salva. Editar, sortear de novo, renomear o arquivo e reabrir não mudam o id, e desfazer não o tira. Receita antiga abre sem id e ganha um ao salvar. **Salvar com outro nome**, com o arquivo antigo ainda lá, faz outro NPC, com outro id; salvar por cima de um NPC que já existe continua sendo aquele NPC. O que vem do histórico, dos favoritos, do DNA, do lote ou das variações também é outro NPC. Quem copiar o arquivo à mão apaga a linha `"id"` da cópia. Pode ser escrito à mão: de 8 a 64 letras minúsculas sem acento, números, `_` ou `-`.
 
 **Versões do catálogo** (`nucleo/versoes_catalogo.gd`): `catalogos/versoes.json` anota que peças existiam em cada versão, com ids e medidas e nenhuma arte. **Sortear** usa o catálogo de hoje; **semente digitada** vale no catálogo daquele NPC, que aparece na dica do campo; o DNA leva a versão junto. Peças que entram ou saem viram uma versão nova quando a aba abre no editor, ou sem ele com `godot --headless --path . --script ferramentas/godot/registrar_catalogo.gd`. Antes disso, a peça nova já pode ser escolhida à mão, mas não sai no sorteio. Faça isso neste projeto e mande o `versoes.json` para o git: a numeração tem de ser a mesma nos jogos. O que ainda muda uma semente antiga é mexer em paleta, peso, `fora_do_sorteio` ou lista de peças antigas de um perfil.
 
-**Emblema** (`nucleo/emblemas.gd`): desenho de guilda, ordem ou templo aplicado na roupa, que dobra com ela. Desenhos: `lua`, `chama`, `onda`, `arvore`, `torre`, `estrela`, `martelo`, em `addons/fabrica_personagens/emblemas/basicos.emblemas.json`; um arquivo `*.emblemas.json` em `res://emblemas` acrescenta outros. Cada um tem `id`, `nome`, as cores de sempre e `svg` (miolo de um SVG de 100 x 100, só com `fill` ou `stroke` iguais a `"cor_1"` e `"cor_2"`). Lugares, no `PerfilDeBase` (`lugares_de_emblema`): `peito`, `centro`, `ombro` e `costas`. O sorteio não mexe no emblema: preencha uma vez e sorteie a guilda inteira. Sem roupa no lugar, a aba avisa.
+**Emblema** (`nucleo/emblemas.gd`): desenho de guilda, ordem ou templo aplicado na roupa, que dobra com ela. Desenhos: `lua`, `chama`, `onda`, `arvore`, `torre`, `estrela`, `martelo`, em `addons/fabrica_personagens/emblemas/basicos.emblemas.json`; um arquivo `*.emblemas.json` em `res://emblemas` acrescenta outros. Cada um tem `id`, `nome`, as cores de sempre e `svg` (miolo de um SVG de 100 x 100, só com `fill` ou `stroke` iguais a `"cor_1"` e `"cor_2"`). Lugares, no `PerfilDeBase` (`lugares_de_emblema`): `peito`, `centro`, `ombro` e `costas`. O sorteio só põe emblema quando o perfil pede (Chama e Maré) e nunca troca o que você preencheu: preencha uma vez e sorteie a guilda inteira. Sem roupa no lugar, a aba avisa.
 
 **Peça que saiu do catálogo:** no lugar vai a mais parecida do mesmo encaixe e da mesma base (salto, molas, pele coberta, malha, materiais e perfis em que aparece), e a aba avisa. A receita continua guardando o id original: se a peça voltar, ela volta. A substituta é escolhida uma vez, quando a peça sai, e fica em `removidas` no `versoes.json`; para trocar, mude ali. Id que nunca existiu não ganha substituta: fica de fora, com aviso.
 
-**Perfis de sorteio:** um `.tres` por perfil em `addons/fabrica_personagens/perfis/` (`nucleo/perfil_de_sorteio.gd`), com os trajes, as peças de cada encaixe (ids de todas as bases juntos) e as paletas de roupa e cabelo. A trava vence o perfil, e o `fora_do_sorteio` da base continua valendo.
+**Perfis de sorteio:** um `.tres` por perfil (`nucleo/perfil_de_sorteio.gd`), com os trajes, as peças de cada encaixe (ids de todas as bases juntos), as paletas, os itens que carrega, o emblema e a ficha. A trava vence o perfil, e o `fora_do_sorteio` da base continua valendo. Perfil novo é só um arquivo: veja **Criar um perfil**. Os que vêm no plugin:
+
+| `perfil` | `classe` |
+|---|---|
+| `campones`, `artesao`, `nobre`, `guarda`, `ladrao`, `agiota`, `capanga`, `ferreiro`, `alquimista`, `joalheiro`, `taverneiro` | (vazia) |
+| `heroi` | `guerreiro`, `arqueiro`, `mago`, `sacerdote`, `necromante`, `druida`, `assassino`, `monge`, `invocador` |
+| `chama`, `mare` (exemplos de religião) | `fiel`, `lider` |
+
+**Itens e emblema no sorteio:** o perfil pode pedir um item por campo do módulo Equipamento e um emblema. O id escolhido vai para a receita (`modulos.equipamento.campos` e `emblema`) e é anotado em `sorteados`. Cada campo tem um número próprio: travar um, ou o perfil ganhar outro, não muda peças, cores, ficha nem os outros itens. O que você escreve à mão o sorteio não toca, mesmo sem trava; o que ele pôs sai quando o perfil muda. Os 8 perfis mais antigos só dão itens do catálogo 5 em diante: semente de antes continua igual.
 
 **Ficha sorteada:** o sorteio também dá nome, profissão e frase, em português e conforme o sexo e o perfil. Os nomes ficam em `fichas/banco.tres` (com as profissões e frases do "Livre") e cada perfil tem as suas profissões e frases no próprio `.tres`. A ficha usa um gerador separado (`nucleo/ficha.gd`): semente antiga dá a mesma aparência de antes, e travar o nome não muda a profissão nem a frase. Escrever num campo da aba já o trava; apagar tudo destrava. Receita antiga sem profissão e frase continua sem elas até sortear ou apertar **Preencher o que falta**. Acrescentar item numa lista muda a ficha que uma semente dá; a receita salva guarda o texto.
 
+**Etiquetas** (`nucleo/etiquetas.gd`): personalidade e fama. As conhecidas (`vaidoso`, `desleixado`, `humilde`, `discreto`, `valente`, `temido`, `famoso`, `respeitado`, `procurado`, `desconhecido`, também no feminino) mudam as **chances** de roupa, cor e item no sorteio, sem obrigar nada nem sair do perfil; qualquer outro texto fica só anotado. Na aba **Ficha**: escreva separado por vírgula ou use o menu **Ideias**. A postura usará a mesma lista na A19. Até 20 por NPC, 60 letras cada. São dado: um `*.etiquetas.json` em `res://etiquetas` acrescenta outras ou troca uma pelo mesmo `id`:
+
+```json
+{
+	"estilos": { "de_mar": ["cima_f04", "cima_m04", "lanterna"] },
+	"etiquetas": [
+		{ "id": "marujo", "nome": "Marujo", "nome_f": "Maruja", "nomes": ["marinheiro"], "tipo": "personalidade",
+			"dica": "roupa de mar e cor clara",
+			"estilos": { "de_mar": 3.0, "fino": 0.4 }, "cores": { "roupa": { "clara": 2.0, "escura": 0.5 } } }
+	]
+}
+```
+
+Estilo é um nome para uma lista de ids de peças e itens (`""` é ficar sem item) e pode ser usado por qualquer etiqueta; os do plugin estão em `addons/fabrica_personagens/etiquetas/basicas.etiquetas.json`. O peso multiplica a chance (1 = igual, 3 = três vezes, 0.3 = bem menos). Jeitos de cor: `viva`, `clara`, `apagada` e `escura`. Várias etiquetas juntas se multiplicam, entre 0.1 e 8.
+
 **Regiões:** um `.tres` por região em `addons/fabrica_personagens/regioes/` (`nucleo/regiao.gd`), só com `id`, `nome`, `ordem` e `paletas`. A paleta da região vale mais que a do perfil, e a do perfil mais que a da base; o alvo que a região não define segue o perfil. Peças e ficha não mudam, e a trava vence. Região nova = um arquivo novo na pasta.
 
-**Lote e variações** (`nucleo/lote.gd`, aba **Lote**; filhos de dois pais: veja **Famílias**): gera muitos NPCs sem repetir no mesmo lote (mesmas peças e mesmas cores de pele, cabelo e roupa contam como repetido) e, enquanto houver, sem repetir nome. Mesma semente de lote + mesmas opções + mesma versão do catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10. Cada NPC guarda a própria semente, que o recria na aba. Com "Manter o travado", as cores travadas valem para todos e as peças, para o mesmo sexo; nome e frase travados não se copiam. **Variações** mudam uma ou duas coisas do NPC da tela (cabelo, uma peça, cor do cabelo ou da roupa), nunca pele, olhos, ficha nem o que está travado. **Salvar marcados** grava `<nome>.npc.json` na pasta de receitas, com `_2`, `_3` se já houver. O núcleo não depende da aba: `Lote.new().gerar({"quantidade": 12, "perfil": "guarda", "semente": 7})`.
+**Lote e variações** (`nucleo/lote.gd`, aba **Lote**; filhos de dois pais: veja **Famílias**): gera muitos NPCs sem repetir no mesmo lote (mesmas peças e mesmas cores de pele, cabelo e roupa contam como repetido) e, enquanto houver, sem repetir nome. Mesma semente de lote + mesmas opções + mesma versão do catálogo = mesmo lote, e os 10 primeiros de um lote de 100 são o lote de 10. Cada NPC guarda a própria semente, que o recria na aba. Com "Manter o travado", as cores, os itens e o emblema travados valem para todos e as peças, para o mesmo sexo; nome e frase travados não se copiam. **Variações** mudam uma ou duas coisas do NPC da tela (cabelo, uma peça, cor do cabelo ou da roupa), nunca pele, olhos, ficha nem o que está travado. **Salvar marcados** grava `<nome>.npc.json` na pasta de receitas, com `_2`, `_3` se já houver. O núcleo não depende da aba: `Lote.new().gerar({"quantidade": 12, "perfil": "guarda", "etiquetas": ["temido"], "semente": 7})`.
 
 **Código DNA:** a receita num texto curto (`DNA1-...`, umas 80 letras, ou perto de 200 com a ficha), em `nucleo/dna.gd`. Leva tudo, módulos também (o código fica maior), menos as travas e o id, e não depende do catálogo. Na aba: copie pelo botão, ou cole no campo DNA e aperte Enter. Código cortado ou alterado é recusado.
 
@@ -78,6 +103,57 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 **Fotos:** **Retrato** salva o busto do NPC da tela; **Folha de 20** sorteia 20 NPCs com a base, o perfil, a região e as travas da tela (cada um com seu nome), sem mexer no NPC atual, e grava ao lado um `.txt` com o DNA de cada um. A pasta padrão é `res://fotos_npcs` (muda nos ajustes do projeto) e leva um `.gdignore`, para as fotos não entrarem na exportação do jogo.
 
 **Editada à mão ou por IA:** campo que falta fica no padrão, valor errado vira aviso no painel e o resto carrega. Campo que o plugin não conhece volta igual ao salvar. O arquivo é gravado em `.novo` e só depois trocado, para nunca ficar pela metade.
+
+## Criar um perfil
+
+Perfil e classe são só dado: criar um **não mexe em código**. Ele aparece sozinho na lista da aba, no sorteio, no lote, na folha e na ficha.
+
+1. Copie um `.tres` de `addons/fabrica_personagens/perfis/` que seja parecido para `res://perfis/` do seu projeto (a pasta muda nos ajustes do projeto). Os do plugin ficam no plugin; os do jogo, no jogo.
+2. Abra no editor (Inspetor) ou num editor de texto e mude os campos abaixo.
+3. Reabra o projeto (ou desligue e ligue o plugin): o perfil está na lista.
+
+No jogo pronto, `perfis/` e `etiquetas/` não fazem falta: deixe as duas pastas fora da exportação.
+
+```
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "faroleiro"
+classe = ""
+nome = "Faroleiro"
+ordem = 100
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 3.0,
+"pecas": { "cima": ["cima_f04", "cima_m04"], "baixo": ["baixo_f02", "baixo_m02"], "cabeca": ["cabeca_f54", "cabeca_m54"] }
+}])
+pecas = { "cabelo": ["cabelo_f08", "cabelo_m03"], "calcado": ["calcado_f01", "calcado_m01"] }
+itens = Array[Dictionary]([{ "campo": "equipamento/mao_direita", "pesos": { "lanterna": 3.0, "": 1.0 } }])
+emblemas = Array[Dictionary]([{ "desenho": "onda", "lugar": "peito", "peso": 1.0 }, { "desenho": "", "peso": 2.0 }])
+paletas = { "roupa": ["#8fa6cc", "#ffffff"], "cabelo": ["#3d2a22", "#aaa6a5"] }
+sobrenomes = PackedStringArray("", "do Farol", "Maresia")
+profissoes_f = PackedStringArray("faroleira")
+profissoes_m = PackedStringArray("faroleiro")
+frases = PackedStringArray("A luz não dorme.")
+```
+
+| Campo | O que é |
+|---|---|
+| `id`, `classe` | vão para `perfil` e `classe` da receita. Use `classe` para agrupar (uma religião: `id` da religião e classes `fiel` e `lider`). Repetir os dois de um perfil do plugin troca o do plugin |
+| `nome`, `ordem` | o que aparece na lista e em que lugar |
+| `trajes` | cada um com os `encaixes` que veste, o `peso` (3 sai três vezes mais que 1) e as `pecas` de cada encaixe, das duas bases juntas. Tenha ao menos um traje com `cima` e `baixo` por sexo |
+| `pecas` | o que não está no traje: `cabelo` e `calcado`. Sem o encaixe, usa todas |
+| `itens` | um pedido por campo de item (`equipamento/mao_direita`, `mao_esquerda`, `capa`, `cabeca_topo`, `acessorio_1`, `acessorio_2`), com o peso de cada id de item; `""` é nada |
+| `emblemas` | opções de emblema, com `peso`; `desenho` vazio é ficar sem |
+| `paletas` | cores de `roupa`, `cabelo`, `pele`, `olhos`; sem o alvo, as da base |
+| `sobrenomes`, `profissoes_f`, `profissoes_m`, `frases` | a ficha; vazio usa o banco. Sobrenomes e frases servem aos dois sexos |
+
+- **Silhueta:** um perfil se reconhece de longe pelo item na mão, pelo que tem nas costas e pela cabeça, mais do que pela roupa. Dê a ele uma marca que saia sempre. Confira com `godot --path . --script testes/foto_silhuetas.gd -- <saida.png> f todos`, que mostra todos lado a lado, em cor e em preto, e lista os que mais se parecem.
+- **Mudar um perfil já usado:** acrescentar traje ou item muda o que as sementes antigas dão. Para não mudar, ponha `"desde_catalogo": N` no que entra e `"ate_catalogo": N - 1` no que sai, com N maior que a versão de hoje em `catalogos/versoes.json`.
+- **Bom gosto:** roupa discreta; no masculino vale a lista `fora_do_sorteio` da base. Criança não usa perfil.
 
 ## Famílias
 
@@ -99,7 +175,7 @@ Cruzar duas receitas: o filho herda a aparência dos pais (`nucleo/familia.gd`, 
 Regra do dono: criança usa só roupa infantil comum e discreta, e fica fora dos perfis e das formas de adulto. A trava está no núcleo (`nucleo/trava_crianca.gd`) e vale em todos os caminhos:
 
 - A receita é de criança quando `"idade": "crianca"`. O catálogo marca as peças infantis com `"infantil": true` no `catalogo.json` (o `separar.py` ainda não faz isso: chega com o corpo e as roupas infantis, na A16).
-- Criança **só aceita peça marcada como infantil**, não aceita perfil nem classe, nem `formas` de adulto. Peça de adulto nunca vira quebra-galho: sem peça infantil, a criança fica sem roupa. Adulto também não usa peça infantil no sorteio.
+- Criança **só aceita peça marcada como infantil**, não aceita perfil, classe nem etiqueta de personalidade e fama, nem `formas` de adulto, nem item sorteado; arma ou outro item que não seja `"infantil": true` sai mesmo escrito à mão. Peça de adulto nunca vira quebra-galho: sem peça infantil, a criança fica sem roupa. Adulto também não usa peça infantil no sorteio.
 - Vale ao **sortear**, no **lote** (`"idade": "crianca"` no pedido; recusa perfil), nas **variações**, no **DNA colado**, no **arquivo editado à mão** e no **modo conversa** (o que for de adulto sai ao ler, com aviso), no **histórico e nos favoritos**, ao **montar** o modelo e na **edição na tela** (vestir à mão e escolher perfil são recusados).
 - **Hoje o catálogo não tem peça infantil**, então a opção **Criança** (aba NPC e aba Família) aparece desligada, com a explicação. Os filhos gerados são adultos até a A16.
 - Criança não é pai nem mãe, e a profissão do sorteio fica vazia.
@@ -131,11 +207,11 @@ Por cima da aparência, cada NPC pode ter módulos: listas de campos que você e
 	- **No jogo:** `Itens.no_osso(base, esqueleto, ponto)` dá o lugar do ponto visto do osso, para prender o modelo do jogo num `BoneAttachment3D`; ou copie os números da base.
 - **Importar:** o arquivo é lido como texto JSON, nunca com `load()`, e nada nele é executado. Limites: 256 KB, 200 campos, 500 opções por campo. Fora do formato, ele é recusado com o motivo. Módulo com `id` repetido só entra se você mandar substituir.
 - **Nada se perde:** módulo que não está instalado, de versão mais nova ou num formato estranho fica na receita como veio. Trocar ou apagar a definição não apaga o que os NPCs têm. A `versao` sobe sozinha quando um módulo muda. Número com mais de 15 algarismos: guarde como texto.
-- **Sorteio:** não mexe nos módulos, e eles não mexem no sorteio.
+- **Sorteio:** só preenche os campos de item que o perfil pede (veja **Itens e emblema no sorteio**), e nunca por cima do que você escreveu. Na aba **Módulos** esses campos têm um cadeado cada.
 
 **Na aba Personagens:**
 
-- **Escolher os módulos do NPC** (aba **Módulos**, à esquerda): em "Acrescentar módulo..." escolha um e aperte **Usar**; cada módulo vira uma seção com os campos dele. Escreva o que quiser: "Ideias" só preenche a caixa, e qualquer outro texto vale. Todo módulo tem **campos livres** ("novo campo livre" + texto + Acrescentar). **Tirar** o módulo pergunta antes se houver valores, avisa quantos saíram da receita, e Ctrl+Z traz tudo de volta. Módulos não instalados, de versão mais nova ou em formato estranho aparecem como tais, só para leitura, e ficam como estão ao salvar. Isto não muda aparência, semente, travas nem DNA de aparência (o código DNA só fica maior).
+- **Escolher os módulos do NPC** (aba **Módulos**, à esquerda): em "Acrescentar módulo..." escolha um e aperte **Usar**; cada módulo vira uma seção com os campos dele. Escreva o que quiser: "Ideias" só preenche a caixa, e qualquer outro texto vale. Todo módulo tem **campos livres** ("novo campo livre" + texto + Acrescentar). **Tirar** o módulo pergunta antes se houver valores, avisa quantos saíram da receita, e Ctrl+Z traz tudo de volta. Módulos não instalados, de versão mais nova ou em formato estranho aparecem como tais, só para leitura, e ficam como estão ao salvar. Fora os itens da prévia, isto não muda aparência, semente nem travas (o código DNA só fica maior).
 - **Criar, copiar, importar e apagar módulos** (aba **Criar módulos**, à direita): **Novo** começa em branco; **Copiar** faz uma cópia do aberto para mudar (os de exemplo só abrem para leitura: copie e mude a cópia); em cada campo mude nome, tipo, dica, sugestões (uma por linha), mínimo e máximo (número), ▲ ▼ para reordenar e ✕ para tirar; **Adicionar campo** põe no fim. Tudo vai para o Ctrl+Z da aba, e **Salvar módulo** grava o arquivo em `res://modulos` (o id sai do nome na primeira vez e não muda mais; a versão sobe sozinha). **Importar...** lê um `.modulo.json`: se o id já existe, a tela pergunta antes de substituir, e erro de arquivo aparece em texto claro. **Exportar...** grava o módulo salvo. **Apagar** pergunta antes e só apaga o arquivo do módulo.
 - **O que fica guardado:** tirar um campo de um módulo não apaga o que os NPCs já escreveram nele: o valor continua na receita, e a aba Módulos mostra "o módulo não tem mais estes campos" com um botão **Tirar do NPC** (Ctrl+Z traz de volta). Mudar o tipo de um campo também não mexe nos valores; o que não servir ao tipo novo é avisado.
 - Os textos dos módulos (nome, dica, sugestões) são de terceiros: aparecem sempre como texto simples, nunca como formatação.

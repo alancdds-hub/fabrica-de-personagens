@@ -1,0 +1,59 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heroi"
+classe = "necromante"
+nome = "Herói: necromante"
+ordem = 9
+trajes = Array[Dictionary]([{
+"encaixes": ["vestido", "cabeca"],
+"peso": 4.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f51", "vestido_m51", "vestido_m52"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}, {
+"encaixes": ["vestido", "cabeca", "ombros"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f51", "vestido_m51"],
+"cabeca": ["cabeca_f51", "cabeca_m51"],
+"ombros": ["ombros_f51", "ombros_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f07", "cima_m07"],
+"baixo": ["baixo_f02", "baixo_m02"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f14", "cabelo_m04", "cabelo_m05", "cabelo_m07"],
+"calcado": ["calcado_f01", "calcado_f02", "calcado_m01", "calcado_m02"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"foice": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"livro": 1.0, "vela": 1.0, "": 2.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"livro": 1.0, "frasco": 1.0, "": 2.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#aaa6a5", "#f0ddab"],
+"roupa": ["#5a5266", "#6a4f7a", "#4d5a57", "#6e4652", "#7a7488"]
+}
+sobrenomes = PackedStringArray("", "das Cinzas", "Corvo", "da Cripta", "Noitefria", "Sepulcro", "Meia-Lua", "do Véu", "Ossobranco", "Vésper", "Sombrio-Vale", "da Última Hora", "Teixo", "Brumal")
+profissoes_f = PackedStringArray("coveira", "necromante", "leitora de lápides", "guardiã da cripta", "médium", "embalsamadora", "estudiosa dos mortos", "acendedora de velas", "escrivã de epitáfios")
+profissoes_m = PackedStringArray("coveiro", "necromante", "leitor de lápides", "guardião da cripta", "médium", "embalsamador", "estudioso dos mortos", "acendedor de velas", "escrivão de epitáfios")
+frases = PackedStringArray("Os mortos são ótimos ouvintes.", "Fale baixo, eles acabaram de dormir.", "Ninguém reclama do meu trabalho. Não mais.", "Isto é um osso de galinha. Provavelmente.", "A lua cheia atrasa tudo.", "Todo mundo volta para casa, cedo ou tarde.", "Seu bisavô manda lembranças.", "O frio aqui é de propósito.", "Não é maldição, é contrato.", "Trago flores todo domingo. Eles merecem.", "Só acordo quem deixou dívida.")

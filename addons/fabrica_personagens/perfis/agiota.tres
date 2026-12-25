@@ -1,0 +1,56 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "agiota"
+classe = ""
+nome = "Agiota"
+ordem = 15
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f08", "cima_m08"],
+"baixo": ["baixo_f02", "baixo_f03", "baixo_f06", "baixo_m02", "baixo_m03"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f06", "cima_m06"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
+}
+}, {
+"encaixes": ["conjunto"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"conjunto": ["conjunto_f02", "conjunto_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f06", "cabelo_f11", "cabelo_f13", "cabelo_m02", "cabelo_m05", "cabelo_m07"],
+"calcado": ["calcado_f02", "calcado_f03", "calcado_m02", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"bengala": 3.0, "balanca": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"bolsa_de_moedas": 3.0, "livro": 1.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"bolsa_de_moedas": 1.0, "": 2.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#aaa6a5"],
+"roupa": ["#8a8290", "#a08f6a", "#8a5a62", "#6f8272", "#a6a6a6"]
+}
+sobrenomes = PackedStringArray("", "Juros-Altos", "Moedinha", "da Conta", "Conta-Certa", "Penhor", "Dobro", "Cofre-Fechado", "Vintém", "Letra-Miúda", "Troco-Curto", "Meia-Pataca")
+profissoes_f = PackedStringArray("agiota", "penhorista", "cobradora de dívidas", "cambista", "contadora de moedas", "dona da casa de penhores", "avaliadora", "emprestadora")
+profissoes_m = PackedStringArray("agiota", "penhorista", "cobrador de dívidas", "cambista", "contador de moedas", "dono da casa de penhores", "avaliador", "emprestador")
+frases = PackedStringArray("Dinheiro emprestado tem boa memória.", "Claro que empresto. Assine aqui, aqui e aqui.", "O prazo era ontem.", "Isso não é ameaça, é aritmética.", "Aceito o anel como garantia.", "Juro pequeno também cresce.", "Amizade é amizade, dívida é dívida.", "Conte de novo. Eu espero.", "Todo mundo me procura, ninguém me cumprimenta.", "Um aperto de mão vale nada. Papel, por favor.", "Que belo relógio. É seu ainda?")

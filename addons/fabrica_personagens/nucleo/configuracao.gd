@@ -13,12 +13,15 @@ const PASTA_FOTOS := "fabrica_personagens/pastas/fotos"
 const PASTA_MODULOS := "fabrica_personagens/pastas/modulos"
 const PASTA_ITENS := "fabrica_personagens/pastas/itens"
 const PASTA_EMBLEMAS := "fabrica_personagens/pastas/emblemas"
+const PASTA_PERFIS_DO_PROJETO := "fabrica_personagens/pastas/perfis"
+const PASTA_ETIQUETAS := "fabrica_personagens/pastas/etiquetas"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PASTA_REGIOES := "res://addons/fabrica_personagens/regioes"
 const PASTA_MODULOS_DE_EXEMPLO := "res://addons/fabrica_personagens/modulos"
 const PASTA_ITENS_DO_PLUGIN := "res://addons/fabrica_personagens/itens"
 const PASTA_EMBLEMAS_DO_PLUGIN := "res://addons/fabrica_personagens/emblemas"
+const PASTA_ETIQUETAS_DO_PLUGIN := "res://addons/fabrica_personagens/etiquetas"
 const ARQUIVO_BANCO_DE_FICHA := "res://addons/fabrica_personagens/fichas/banco.tres"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
@@ -27,6 +30,8 @@ const PADROES := {
 	PASTA_MODULOS: "res://modulos",
 	PASTA_ITENS: "res://itens",
 	PASTA_EMBLEMAS: "res://emblemas",
+	PASTA_PERFIS_DO_PROJETO: "res://perfis",
+	PASTA_ETIQUETAS: "res://etiquetas",
 }
 
 
@@ -66,6 +71,14 @@ static func pasta_emblemas() -> String:
 	return str(ProjectSettings.get_setting(PASTA_EMBLEMAS, PADROES[PASTA_EMBLEMAS]))
 
 
+static func pasta_perfis() -> String:
+	return str(ProjectSettings.get_setting(PASTA_PERFIS_DO_PROJETO, PADROES[PASTA_PERFIS_DO_PROJETO]))
+
+
+static func pasta_etiquetas() -> String:
+	return str(ProjectSettings.get_setting(PASTA_ETIQUETAS, PADROES[PASTA_ETIQUETAS]))
+
+
 static func carregar_bases() -> Array[PerfilDeBase]:
 	var lista: Array[PerfilDeBase] = []
 	for arquivo: String in ResourceLoader.list_directory(PASTA_BASES):
@@ -76,15 +89,22 @@ static func carregar_bases() -> Array[PerfilDeBase]:
 	return lista
 
 
-## Os perfis de sorteio, na ordem do painel.
+## Os perfis de sorteio, na ordem do painel: os do plugin e os da pasta do projeto. Um arquivo novo numa das duas
+## basta para o perfil existir na lista, no sorteio, no lote e na ficha. Com o mesmo id e classe, vale o do projeto.
 static func carregar_perfis_de_sorteio() -> Array[PerfilDeSorteio]:
+	var por_nome: Dictionary[String, PerfilDeSorteio] = {}
+	for pasta: String in [PASTA_PERFIS, pasta_perfis()]:
+		if not DirAccess.dir_exists_absolute(pasta):
+			continue
+		for arquivo: String in ResourceLoader.list_directory(pasta):
+			if arquivo.get_extension() == "tres":
+				var perfil := load(pasta.path_join(arquivo)) as PerfilDeSorteio
+				if perfil != null:
+					por_nome["%s/%s" % [perfil.id, perfil.classe]] = perfil
 	var lista: Array[PerfilDeSorteio] = []
-	for arquivo: String in ResourceLoader.list_directory(PASTA_PERFIS):
-		if arquivo.get_extension() == "tres":
-			var perfil := load(PASTA_PERFIS.path_join(arquivo)) as PerfilDeSorteio
-			if perfil != null:
-				lista.append(perfil)
-	lista.sort_custom(func(a: PerfilDeSorteio, b: PerfilDeSorteio) -> bool: return a.ordem < b.ordem)
+	lista.assign(por_nome.values())
+	lista.sort_custom(func(a: PerfilDeSorteio, b: PerfilDeSorteio) -> bool:
+		return a.ordem < b.ordem if a.ordem != b.ordem else a.nome < b.nome)
 	return lista
 
 

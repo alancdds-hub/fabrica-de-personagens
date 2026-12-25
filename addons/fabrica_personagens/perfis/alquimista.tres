@@ -1,0 +1,66 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "alquimista"
+classe = ""
+nome = "Alquimista"
+ordem = 18
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f08", "cima_m08"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_f03", "baixo_f06", "baixo_m01", "baixo_m02", "baixo_m03"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f03"]
+}
+}, {
+"encaixes": ["conjunto"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"conjunto": ["conjunto_m03"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f04", "cima_m04", "cima_m53"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f04", "cabelo_f06", "cabelo_f08", "cabelo_f10", "cabelo_f11", "cabelo_f13", "cabelo_f15", "cabelo_m02", "cabelo_m03", "cabelo_m04", "cabelo_m05", "cabelo_m07"],
+"calcado": ["calcado_f01", "calcado_f02", "calcado_f03", "calcado_m01", "calcado_m02", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"frasco": 1.0}
+}, {
+"campo": "equipamento/capa",
+"pesos": {"mochila": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"livro": 1.0, "frasco": 1.0, "": 1.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"frasco": 1.0, "": 1.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
+"roupa": ["#a3b583", "#9fc7b5", "#d8c08a", "#ffffff", "#b7a9c9"]
+}
+sobrenomes = PackedStringArray("", "Mercúrio", "Meia-Dose", "Enxofre", "do Alambique", "Bolha", "Vidro-Azul", "Fumaça", "Três-Gotas", "Destilado", "Salitre", "da Botica", "Cadinho")
+profissoes_f = PackedStringArray("alquimista", "boticária", "destiladora", "perfumista", "fabricante de tintas", "provadora de poções", "vidreira de laboratório", "pesquisadora de sais")
+profissoes_m = PackedStringArray("alquimista", "boticário", "destilador", "perfumista", "fabricante de tintas", "provador de poções", "vidreiro de laboratório", "pesquisador de sais")
+frases = PackedStringArray("Uma gota cura, duas dão soluço.", "Verde é bom sinal. Verde-claro, não.", "Quase ouro. Era para ser sopa.", "Agite antes. Nunca durante.", "Minhas sobrancelhas voltam a crescer.", "O rótulo caiu, mas eu lembro. Acho.", "Ciência é errar com anotações.", "Não cheire de perto.", "Troco poção por frasco vazio.", "Isso borbulha porque está feliz.", "Amanhã eu acerto a dose.")

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "joalheiro"
+classe = ""
+nome = "Joalheiro"
+ordem = 19
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f06", "cima_f08", "cima_m06", "cima_m08"],
+"baixo": ["baixo_f02", "baixo_f03", "baixo_f06", "baixo_m02", "baixo_m03"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 1.5,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f02"]
+}
+}, {
+"encaixes": ["conjunto"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"conjunto": ["conjunto_f02", "conjunto_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f05", "cabelo_f06", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m04", "cabelo_m05", "cabelo_m07"],
+"calcado": ["calcado_f02", "calcado_f03", "calcado_f04", "calcado_m02", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"lupa": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"caixa_de_joias": 1.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"bolsa_de_moedas": 1.0, "": 2.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5", "#f0ddab"],
+"roupa": ["#b09cc2", "#8fa6cc", "#d8bd72", "#b8736c", "#ffffff"]
+}
+sobrenomes = PackedStringArray("", "Topázio", "Ourives", "Quilate", "da Pérola", "Granada", "Filigrana", "Lapidado", "Meia-Pedra", "do Camafeu", "Prata-Fina", "Ametista", "Turmalina")
+profissoes_f = PackedStringArray("joalheira", "ourives", "lapidária", "avaliadora de pedras", "gravadora de alianças", "cravadora", "vendedora de pérolas", "restauradora de coroas")
+profissoes_m = PackedStringArray("joalheiro", "ourives", "lapidário", "avaliador de pedras", "gravador de alianças", "cravador", "vendedor de pérolas", "restaurador de coroas")
+frases = PackedStringArray("Vidro. Bonito, mas vidro.", "Toda pedra guarda uma mentira.", "Aliança se aperta, casamento é que são elas.", "Segure contra a luz. Viu?", "Diamante não perdoa mão trêmula.", "Esta aqui já foi de uma rainha. Ou de duas.", "Não toque. Olhe com os olhos.", "Meio quilate separa o bom do inesquecível.", "Compro ouro, não compro história.", "O fecho está gasto; o amor, não sei.", "Brilho qualquer um tem. Fogo é outra coisa.")

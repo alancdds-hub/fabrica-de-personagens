@@ -11,18 +11,21 @@ ordem = 7
 trajes = Array[Dictionary]([{
 "encaixes": ["conjunto"],
 "peso": 2.0,
+"ate_catalogo": 4,
 "pecas": {
 "conjunto": ["conjunto_f05", "conjunto_f06", "conjunto_m06"]
 }
 }, {
 "encaixes": ["vestido"],
 "peso": 1.0,
+"ate_catalogo": 4,
 "pecas": {
 "vestido": ["vestido_f04"]
 }
 }, {
 "encaixes": ["cima", "baixo"],
 "peso": 1.0,
+"ate_catalogo": 4,
 "pecas": {
 "cima": ["cima_f07", "cima_m07"],
 "baixo": ["baixo_f01", "baixo_f06", "baixo_m01", "baixo_m02"]
@@ -38,6 +41,7 @@ trajes = Array[Dictionary]([{
 }, {
 "encaixes": ["vestido"],
 "peso": 1.0,
+"ate_catalogo": 4,
 "desde_catalogo": 4,
 "pecas": {
 "vestido": ["vestido_m52"]
@@ -50,11 +54,29 @@ trajes = Array[Dictionary]([{
 "conjunto": ["conjunto_f05", "conjunto_f06", "conjunto_m06"],
 "cabeca": ["cabeca_f52", "cabeca_m52"]
 }
+}, {
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 1.0,
+"desde_catalogo": 5,
+"pecas": {
+"cima": ["cima_f07", "cima_m07"],
+"baixo": ["baixo_f02", "baixo_f06", "baixo_m01", "baixo_m02"],
+"cabeca": ["cabeca_f52", "cabeca_m52"]
+}
 }])
 pecas = {
 "cabelo": ["cabelo_f05", "cabelo_f11", "cabelo_f13", "cabelo_f14", "cabelo_m04", "cabelo_m05", "cabelo_m07"],
 "calcado": ["calcado_f01", "calcado_f02", "calcado_m01", "calcado_m02"]
 }
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"desde_catalogo": 5,
+"pesos": {"cajado": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"desde_catalogo": 5,
+"pesos": {"livro": 1.0, "": 1.0}
+}])
 paletas = {
 "cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.9412, 0.8667, 0.6706, 1, 0.6667, 0.651, 0.6471, 1),
 "roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.6902, 0.6118, 0.7608, 1, 0.5608, 0.651, 0.8, 1, 0.4667, 0.4431, 0.4941, 1)

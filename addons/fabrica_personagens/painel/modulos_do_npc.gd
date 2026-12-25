@@ -18,6 +18,8 @@ signal valor_pedido(id: String, campo: String, valor: Variant)
 signal livre_pedido(id: String, nome: String, texto: String)
 ## Tirar do NPC um valor de campo que o módulo não tem mais.
 signal orfao_pedido(id: String, campo: String)
+## Travar (ou soltar) um campo que o sorteio preenche: "modulo/campo".
+signal trava_pedida(campo: String, ligada: bool)
 ## Quer ir para a tela que cria e importa módulos.
 signal biblioteca_pedida
 
@@ -33,6 +35,9 @@ const TEXTO_ESCOLHA := "Acrescentar..."
 
 var _modulos: Dictionary = {}
 var _definicoes: Array[DefinicaoModulo] = []
+## Os campos que o sorteio pode preencher ("modulo/campo") e quais deles estão travados.
+var _sorteaveis: PackedStringArray = []
+var _travados: PackedStringArray = []
 var _assinatura := ""
 ## id do módulo -> aberto? Sem registro, aberto.
 var _abertos: Dictionary[String, bool] = {}
@@ -56,7 +61,7 @@ func _init() -> void:
 	tudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rolagem.add_child(tudo)
 
-	var explicacao := _rotulo("Listas de campos para o NPC. Escreva o que quiser. Não mudam a aparência.")
+	var explicacao := _rotulo("Listas de campos para o NPC. Escreva o que quiser. O que ele carrega (campos com cadeado) aparece na prévia, e o perfil sorteia; o que você escreve fica.")
 	explicacao.modulate = Color(1, 1, 1, 0.7)
 	tudo.add_child(explicacao)
 	_avisos = _rotulo("")
@@ -88,9 +93,13 @@ func _init() -> void:
 
 ## Mostra o que o NPC tem. "definicoes" são os módulos instalados. Quando só os valores mudam, os
 ## controles são só atualizados (quem digita não perde o cursor); mudou a lista, refaz.
-func atualizar(modulos: Dictionary, definicoes: Array[DefinicaoModulo]) -> void:
+## "sorteaveis" e "travados" são os campos ("modulo/campo") que ganham cadeado e os que estão travados.
+func atualizar(modulos: Dictionary, definicoes: Array[DefinicaoModulo], sorteaveis: PackedStringArray = [],
+		travados: PackedStringArray = []) -> void:
 	_modulos = modulos
 	_definicoes = definicoes
+	_sorteaveis = sorteaveis
+	_travados = travados
 	var nova := _assinar()
 	if nova != _assinatura:
 		_assinatura = nova
@@ -114,7 +123,7 @@ func total() -> int:
 func abrir_modulo(id: String, aberto: bool) -> void:
 	_abertos[id] = aberto
 	_assinatura = ""
-	atualizar(_modulos, _definicoes)
+	atualizar(_modulos, _definicoes, _sorteaveis, _travados)
 
 
 ## O que cada controle mostra. Só para teste.
@@ -151,6 +160,7 @@ func _assinar() -> String:
 			definicao.nome if definicao != null else "", definicao.versao if definicao != null else 0,
 			definicao.descricao if definicao != null else "", campos, livres, orfaos,
 			JSON.stringify(_modulos[id]) if situacao != "ok" else ""])
+	partes.append([Array(_sorteaveis), Array(_travados)])
 	partes.append(_definicoes.map(func(d: DefinicaoModulo) -> String: return d.id))
 	return JSON.stringify(partes)
 
@@ -239,6 +249,9 @@ func _montar_campo(id: String, campo: Dictionary) -> Control:
 	var tipo: String = campo["tipo"]
 	var controle: Control
 	var linha := HBoxContainer.new()
+	var chave := "%s/%s" % [id, campo["id"]]
+	if _sorteaveis.has(chave):
+		linha.add_child(_botao_de_trava(chave))
 	var opcoes: Array = campo.get("opcoes", [])
 	match tipo:
 		"sim_nao":
@@ -286,6 +299,21 @@ func _montar_campo(id: String, campo: Dictionary) -> Control:
 	caixa.add_child(erro)
 	_linhas.append({"id": id, "campo": campo["id"], "tipo": tipo, "controle": controle, "erro": erro})
 	return caixa
+
+
+func _botao_de_trava(chave: String) -> Button:
+	var botao := Button.new()
+	var ligada := _travados.has(chave)
+	botao.toggle_mode = true
+	botao.button_pressed = ligada
+	botao.tooltip_text = "Travar: o sorteio não muda"
+	if Engine.is_editor_hint():
+		var tema: Theme = Engine.get_singleton(&"EditorInterface").get_editor_theme()
+		botao.icon = tema.get_icon(&"Lock" if ligada else &"Unlock", &"EditorIcons")
+	else:
+		botao.text = "🔒" if ligada else "🔓"
+	botao.toggled.connect(func(sim: bool) -> void: trava_pedida.emit(chave, sim))
+	return botao
 
 
 func _montar_livres(id: String) -> Control:

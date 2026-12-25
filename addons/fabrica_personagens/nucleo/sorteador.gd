@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
-## Sorteia peças, cores e ficha pela semente: mesma semente + mesmo perfil de sorteio + mesma região +
-## mesmas travas (com o que está travado) + mesma versão do catálogo = mesma receita. O que não está
+## Sorteia peças, cores, ficha, itens e emblema pela semente: mesma semente + mesmo perfil de sorteio + mesma região +
+## mesmas etiquetas + mesmas travas (com o que está travado) + mesma versão do catálogo = mesma receita. O que não está
 ## travado não influi no resultado.
 ## A versão é a que a receita guarda em "catalogo": peça que entrou depois dela não sai no sorteio, e
 ## peça que já foi removida continua saindo (o montador põe a substituta).
@@ -10,6 +10,10 @@ extends RefCounted
 ## Cada encaixe e cada cor tira sempre um número do gerador, travado ou não. Assim, travar o cabelo
 ## de um NPC e sortear a mesma semente de novo não muda o resto. Encaixe que não existia na versão da
 ## receita não tira número: encaixe novo também não muda semente antiga.
+##
+## Itens e emblema só saem quando o perfil pede, cada campo com um número próprio, e só trocam o que o próprio
+## sorteio tinha posto (ReceitaNpc.sorteados): o que foi escrito à mão fica. Etiquetas conhecidas mudam os pesos;
+## sem elas a escolha é a de sempre.
 
 const PerfilDeBase := preload("perfil_de_base.gd")
 const CatalogoPecas := preload("catalogo_pecas.gd")
@@ -17,6 +21,7 @@ const ReceitaNpc := preload("receita_npc.gd")
 const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
 const Regiao := preload("regiao.gd")
 const Ficha := preload("ficha.gd")
+const Etiquetas := preload("etiquetas.gd")
 const Configuracao := preload("configuracao.gd")
 
 ## O JSON não guarda inteiros maiores que 2^53; 32 bits sobram.
@@ -40,8 +45,10 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 		nova.aplicar_trava_de_crianca(catalogo.infantis())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = nova.semente
-	_sortear_pecas(nova, rng, catalogo, perfil_npc, infantil)
-	_sortear_cores(nova, rng, perfil, perfil_npc, regiao)
+	var pesos := Pesos.new(nova.etiquetas)
+	_sortear_pecas(nova, rng, catalogo, perfil_npc, infantil, pesos)
+	_sortear_cores(nova, rng, perfil, perfil_npc, regiao, pesos)
+	_sortear_itens(nova, perfil_npc, catalogo, pesos)
 	var fichas_travadas := PackedStringArray()
 	for campo: String in Ficha.CAMPOS:
 		if nova.travado(ReceitaNpc.trava_de_ficha(campo)):
@@ -56,22 +63,66 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 	return nova
 
 
+## O que as etiquetas da receita mudam nas chances. Sem etiqueta conhecida, nada.
+class Pesos:
+	extends RefCounted
+	var lista: Array[Dictionary] = []
+
+	func _init(textos: PackedStringArray) -> void:
+		if not textos.is_empty():
+			lista = Etiquetas.do_projeto().conhecidas(textos)
+
+	func do_id(id: String) -> float:
+		return 1.0 if lista.is_empty() else Etiquetas.do_projeto().peso_do_id(lista, id)
+
+	## O id que o número (de 0 a 2^32) aponta.
+	func escolher(ids: PackedStringArray, numero: int) -> String:
+		return ids[numero % ids.size()] if lista.is_empty() else ids[pela_fracao(numero, Array(ids).map(do_id))]
+
+	func escolher_cor(alvo: String, paleta: PackedColorArray, numero: int) -> Color:
+		if lista.is_empty():
+			return paleta[numero % paleta.size()]
+		return paleta[pela_fracao(numero, Array(paleta).map(func(cor: Color) -> float:
+			return Etiquetas.do_projeto().peso_da_cor(lista, alvo, cor)))]
+
+	## Quanto o traje inteiro agrada: a média das peças de cada encaixe, multiplicadas.
+	func do_traje(traje: Dictionary) -> float:
+		var peso := float(traje.get("peso", 1.0))
+		if not lista.is_empty():
+			for ids: PackedStringArray in traje["ids"].values():
+				var soma := 0.0
+				for id: String in ids:
+					soma += do_id(id)
+				peso *= soma / maxf(ids.size(), 1)
+		return peso
+
+	static func pela_fracao(numero: int, pesos: Array) -> int:
+		var ponto: float = numero / 4294967296.0 * pesos.reduce(func(a: float, b: float) -> float: return a + b, 0.0)
+		for i: int in pesos.size():
+			ponto -= pesos[i]
+			if ponto < 0.0:
+				return i
+		return pesos.size() - 1
+
+
 ## A paleta de onde o alvo é sorteado: a da região, senão a do perfil, senão a da base.
 static func paleta_de(alvo: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSorteio,
 		regiao: Regiao) -> PackedColorArray:
 	var paleta: PackedColorArray = perfil.paletas.get(alvo, PackedColorArray())
 	if perfil_npc != null:
-		paleta = perfil_npc.paletas.get(alvo, paleta)
+		paleta = perfil_npc.paleta(alvo, paleta)
 	if regiao != null:
 		paleta = regiao.paletas.get(alvo, paleta)
 	return paleta
 
 
 static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: CatalogoPecas,
-		perfil_npc: PerfilDeSorteio, infantil: bool = false) -> void:
+		perfil_npc: PerfilDeSorteio, infantil: bool, pesos: Pesos) -> void:
 	var perfil := catalogo.perfil
-	var traje := _escolher_traje(r, [rng.randf(), rng.randf()],
-		_trajes(catalogo, perfil_npc, r.catalogo, infantil), catalogo)
+	var trajes := _trajes(catalogo, perfil_npc, r.catalogo, infantil)
+	for t: Dictionary in trajes:
+		t["peso"] = pesos.do_traje(t)
+	var traje := _escolher_traje(r, [rng.randf(), rng.randf()], trajes, catalogo)
 	var encaixes_do_traje: Array = traje.get("encaixes", [])
 	for encaixe: String in perfil.encaixes:
 		if not r.travado(encaixe):
@@ -90,7 +141,7 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 		else:
 			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {}, r.catalogo, infantil)
 		if not ids.is_empty():
-			r.pecas[encaixe] = ids[numero % ids.size()]
+			r.pecas[encaixe] = pesos.escolher(ids, numero)
 
 
 ## Os trajes que podem sair, já com os ids de cada encaixe: {"encaixes", "peso", "ids"}. Com perfil de
@@ -125,9 +176,12 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 ## quando chega roupa melhor, e "desde_catalogo" faz o contrário: assim o perfil muda sem mexer nas sementes
 ## antigas.
 static func _trajes_da_epoca(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao: int) -> Array[Dictionary]:
-	var epoca := versao if versao > 0 else catalogo.versoes.atual()
-	return perfil_npc.trajes.filter(func(t: Dictionary) -> bool:
-		return epoca >= int(t.get("desde_catalogo", 0)) and epoca <= int(t.get("ate_catalogo", epoca)))
+	return perfil_npc.trajes.filter(_vale_na_epoca.bind(versao if versao > 0 else catalogo.versoes.atual()))
+
+
+## Vale para traje, item e emblema do perfil.
+static func _vale_na_epoca(d: Dictionary, epoca: int) -> bool:
+	return epoca >= int(d.get("desde_catalogo", 0)) and epoca <= int(d.get("ate_catalogo", epoca))
 
 
 ## O traje sorteado. O primeiro número escolhe entre todos; só se o escolhido brigar com uma trava é que
@@ -174,7 +228,7 @@ static func _serve(r: ReceitaNpc, traje: Dictionary, catalogo: CatalogoPecas) ->
 
 
 static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: PerfilDeBase,
-		perfil_npc: PerfilDeSorteio, regiao: Regiao) -> void:
+		perfil_npc: PerfilDeSorteio, regiao: Regiao, pesos: Pesos) -> void:
 	for alvo: String in perfil.alvos_de_cor:
 		var numero := rng.randi()
 		if r.travado(ReceitaNpc.trava_de_cor(alvo)):
@@ -183,13 +237,54 @@ static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: Pe
 		if paleta.is_empty():
 			r.cores.erase(alvo)
 		else:
-			r.cores[alvo] = paleta[numero % paleta.size()]
+			r.cores[alvo] = pesos.escolher_cor(alvo, paleta, numero)
 	# Guarda de bom gosto: sobrancelha acompanha o cabelo.
 	if perfil.alvos_de_cor.has("sobrancelha") and not r.travado(ReceitaNpc.trava_de_cor("sobrancelha")):
 		if r.cores.has("cabelo"):
 			r.cores["sobrancelha"] = r.cores["cabelo"]
 		else:
 			r.cores.erase("sobrancelha")
+
+
+## Itens e emblema que o perfil pede. Tira primeiro o que um sorteio anterior pôs, para o herói que virou camponês
+## não continuar de espada.
+static func _sortear_itens(r: ReceitaNpc, perfil_npc: PerfilDeSorteio, catalogo: CatalogoPecas, pesos: Pesos) -> void:
+	for campo: String in r.sorteados.keys():
+		if not r.travado(ReceitaNpc.trava_de_item(campo)):
+			r.tirar_sorteado(campo)
+	if perfil_npc == null:
+		return
+	var epoca := r.catalogo if r.catalogo > 0 else catalogo.versoes.atual()
+	for pedido: Dictionary in perfil_npc.itens:
+		var campo := str(pedido.get("campo", ""))
+		if campo.get_slice_count("/") != 2 or not _vale_na_epoca(pedido, epoca) or not _campo_livre(r, campo):
+			continue
+		var chances: Dictionary = pedido.get("pesos", {})
+		if chances.is_empty():
+			continue
+		var ids := chances.keys()
+		var escolhido := str(ids[Pesos.pela_fracao(_numero_do_campo(r.semente, campo),
+			ids.map(func(id: Variant) -> float: return float(chances[id]) * pesos.do_id(str(id))))])
+		if not escolhido.is_empty():
+			r.por_sorteado(campo, escolhido)
+	var emblemas := perfil_npc.emblemas.filter(_vale_na_epoca.bind(epoca))
+	if emblemas.is_empty() or not _campo_livre(r, ReceitaNpc.TRAVA_DO_EMBLEMA):
+		return
+	var escolhido: Dictionary = emblemas[Pesos.pela_fracao(_numero_do_campo(r.semente, ReceitaNpc.TRAVA_DO_EMBLEMA),
+		emblemas.map(func(e: Dictionary) -> float: return float(e.get("peso", 1.0))))].duplicate()
+	for so_do_perfil: String in ["peso", "desde_catalogo", "ate_catalogo"]:
+		escolhido.erase(so_do_perfil)
+	if not str(escolhido.get("desenho", "")).is_empty():
+		r.por_sorteado(ReceitaNpc.TRAVA_DO_EMBLEMA, escolhido)
+
+
+static func _campo_livre(r: ReceitaNpc, campo: String) -> bool:
+	return not r.travado(ReceitaNpc.trava_de_item(campo)) and r.valor_sorteavel(campo) == null
+
+
+## Cada campo tem o seu número: travar um, ou o perfil ganhar outro, não muda o resto.
+static func _numero_do_campo(semente: int, campo: String) -> int:
+	return ("%d %s" % [semente, campo]).md5_buffer().decode_u32(0)
 
 
 static func _briga(perfil: PerfilDeBase, encaixe: String, outros: Array) -> bool:

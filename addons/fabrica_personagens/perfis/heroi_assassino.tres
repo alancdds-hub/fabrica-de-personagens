@@ -1,0 +1,59 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heroi"
+classe = "assassino"
+nome = "Herói: assassino"
+ordem = 11
+trajes = Array[Dictionary]([{
+"encaixes": ["conjunto", "cabeca"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"conjunto": ["conjunto_f01", "conjunto_m01"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f54", "cima_m54"],
+"baixo": ["baixo_f02", "baixo_m02"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f04", "cima_f05", "cima_m04", "cima_m05"],
+"baixo": ["baixo_f02", "baixo_m02"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f07", "cabelo_f08", "cabelo_f09", "cabelo_f10", "cabelo_f12", "cabelo_m02", "cabelo_m03", "cabelo_m04"],
+"calcado": ["calcado_f01", "calcado_f02", "calcado_m01", "calcado_m02"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/capa",
+"pesos": {"laminas_cruzadas": 1.0}
+}, {
+"campo": "equipamento/mao_direita",
+"pesos": {"adaga": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"pesos": {"adaga": 3.0, "": 1.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#aaa6a5"],
+"roupa": ["#5a5560", "#6b4a50", "#4a5866", "#77717e", "#575f55"]
+}
+sobrenomes = PackedStringArray("", "Sem-Rosto", "Passo-Leve", "da Névoa", "Navalha", "Sussurro", "Treze", "do Telhado", "Fio-de-Seda", "Sombra", "Gato-Pardo", "Ninguém", "da Viela", "Silêncio")
+profissoes_f = PackedStringArray("assassina de aluguel", "espiã", "sombra da corte", "cobradora silenciosa", "mensageira noturna", "lâmina da guilda", "caçadora de nomes", "especialista em venenos")
+profissoes_m = PackedStringArray("assassino de aluguel", "espião", "sombra da corte", "cobrador silencioso", "mensageiro noturno", "lâmina da guilda", "caçador de nomes", "especialista em venenos")
+frases = PackedStringArray("Você não me viu.", "Janela aberta é convite.", "Nunca me pergunte o segundo nome.", "Trabalho limpo não vira história.", "Gosto de telhados. Têm boa vista.", "Metade agora, metade quando ninguém notar.", "Eu já estava aqui quando você entrou.", "Não é pessoal. Nunca é.", "O silêncio cobra caro.", "Confira as sombras duas vezes.", "Seu chá estava bom. Só o chá.")

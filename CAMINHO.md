@@ -8,7 +8,7 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 |---|---|---|
 | 1 | A aba que cria o NPC (A0 a A9), separação das peças (A14) e pele sob a roupa (A17) | **Feito** — falta aprovar as folhas de fotos |
 | 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Feito** — A10 a A13 feitas |
-| 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | **Agora** — a próxima é a A18.0. Fila em espera a pedido do dono: [docs/FILA.md](docs/FILA.md) |
+| 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | **Agora** — A18.0 feita; a próxima é a A15. Fila: [docs/FILA.md](docs/FILA.md) |
 | 4 | Decalques e encaixe de roupa (A20, A21) | |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
 | 6 | Qualidade gráfica, do máximo ao baixo (A31, A32) | |
@@ -141,13 +141,13 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
-| A18.0 | **Roupas que faltam** (hábito e túnica longa masculinos, armadura de placas, capuz, chapéu; tabela abaixo). Começa por **uma peça de teste**. Perfis novos: **Necromante, Druida, Assassino, Monge e Invocador**; **emblema de guilda**; silhueta de cada perfil **legível de longe**. Mais perfis: ladrão, agiota, capanga, ferreiro, alquimista, joalheiro, taverneiro, e fiéis e líderes de duas religiões (**Chama** e **Maré**); o guarda já existe. **Perfil e classe são só dado**: criar um novo não mexe em código. **Etiquetas de personalidade e fama** pesam no sorteio de roupa e cor (a postura entra na A19). **Pontos fixos de encaixe** para arma, escudo e chapéu | nova | Claude Code VS Code | **Opus alto** |
+| A18.0 ☑ | **Roupas, encaixes, emblema, perfis e etiquetas.** *Parte 1:* 24 peças feitas por script (hábito, túnica, armadura, linho com colete, avental, arqueiro, capuz, chapéu, elmo...), pontos fixos de encaixe com itens de formas simples na prévia, e emblema de guilda. *Parte 2:* 16 perfis novos (necromante, druida, assassino, monge, invocador, ladrão, agiota, capanga, ferreiro, alquimista, joalheiro, taverneiro, e fiel e líder da Chama e da Maré), cada um com trajes, paletas, sobrenomes, profissões e frases; o **sorteio dá itens e emblema** que o perfil pede, com trava por campo e sem tocar no que foi escrito à mão; 25 itens novos; **perfil é só dado** (um `.tres` em `res://perfis`, sem código: [docs/RECEITA_NPC.md](docs/RECEITA_NPC.md#criar-um-perfil)); **etiquetas de personalidade e fama** com texto livre, que pesam em roupa, cor e item sem obrigar (postura na A19). Cada classe de combate tem uma marca só dela no contorno, com teste; conferência em `testes/foto_silhuetas.gd`. Sementes dos catálogos 1 a 4 idênticas (8640 receitas); os perfis antigos só dão item do catálogo 5 em diante. Editor real (cópia isolada): 24 conferências com Ctrl+Z, 0 falhas; suíte: 11781 verificações, 0 falhas. ☐ **Alan confere** as folhas `fotos_npcs/a18_0_*.png` e as dúvidas 5 e 6 | nova | Claude Code VS Code | **Opus alto** |
 | A15 | Formas de corpo e rosto. ☑ Script `formas.py criar` (10 formas de corpo + 6 de rosto, de -1 a 1, feitas por conta, em `pecas/corpo_formas.blend` e `.vrm`, com `previas_formas.png`) e roteiro [docs/F2_ROTEIRO_FORMAS.md](docs/F2_ROTEIRO_FORMAS.md). ☐ **Alan** esculpe por cima no Blender (opcional: o resto funciona com as do script) | F2.3 | **Alan** no Blender, roteiro do Claude | — |
 | A18 | Copiar formas do corpo para as roupas e exportar. ☑ Script `formas.py copiar` pronto e testado (roupa e cabelo acompanham peso, quadril, busto, músculo). ☐ Rodar em todas as peças depois que o Alan esculpir (A15) | F2.4 | Alan roda o script | — |
 | A16 | Sliders de corpo e rosto no plugin + peso e idades **jovem, adulto e velho**. **Criança, adulto e idoso saem da mesma receita**; a versão criança segue a regra da A13 (só roupa infantil comum e discreta, sem perfis nem formas de adulto) | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A19 | Expressões (feliz, triste, cansado, assustado, chorando, rindo, bravo, neutro), **piscar**, **olhar para** um ponto, e poses e **retratos com expressão**. **Retrato automático** para ficha e diálogos. As etiquetas de personalidade e fama (A18.0) também pesam na postura | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 
-**Peças que faltam para os perfis** (a parte 1 da A18.0 fez as da coluna "Feito", com script; peça nova se acrescenta no `.tres` do perfil, em traje com `desde_catalogo`):
+**Peças que faltam para os perfis** (a parte 1 da A18.0 fez as da coluna "Feito", com script; peça nova se acrescenta no `.tres` do perfil, em traje com `desde_catalogo`). Nenhum perfil da parte 2 precisou de peça nova para se distinguir; o que falta é acabamento:
 
 | Perfil | Feito na A18.0 | Ainda falta |
 |---|---|---|
@@ -157,9 +157,16 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | Guarda | elmo (`cabeca_53`), couraça (`cima_51`), ombreiras avulsas (`ombros_51`) | uniforme de pano, cota de malha |
 | Guerreiro | armadura de placas (`cima_51` + `baixo_51`), masculina e feminina | manoplas e bota de aço |
 | Arqueiro | traje de arqueiro (`cima_54`), capuz (`cabeca_51`), aljava (equipamento) | bota baixa que não atravesse a calça (A21) |
-| Mago | chapéu (`cabeca_52`), túnica longa (`vestido_m52`) | túnica longa feminina |
+| Mago | chapéu (`cabeca_52`, sempre, do catálogo 5 em diante), túnica longa (`vestido_m52`) | túnica longa feminina |
 | Sacerdote | hábito longo (`vestido_51`), capuz claro (`cabeca_55`) | nada |
-| Todos | emblema de guilda (7 desenhos, 4 lugares); pontos de encaixe; armas, escudos, mochila, livro, lanterna e coroa em formas simples | modelos bonitos de arma |
+| Necromante, Invocador | item: foice; círculo rúnico nas costas | túnica própria, mais escura e rasgada; hoje dividem o hábito com sacerdote e druida |
+| Druida | itens: galhada, cajado retorcido | manto de folhas ou pele |
+| Assassino, Ladrão | itens: lâminas cruzadas; saco | máscara ou lenço no rosto |
+| Monge | itens: vara, chapéu de palha | túnica curta com faixa: sem ela, de forcado na mão, o camponês fica parecido |
+| Capanga, Ferreiro, Taverneiro | itens: clava; martelo; bandeja e canecas | avental feminino (`cima_f53`): ferreira e taverneira usam o colete |
+| Agiota, Joalheiro, Alquimista | itens: bengala, moedas, balança; lupa, caixa de joias; frascos | roupa própria: agiota, joalheiro e nobre dividem o casaco `cima_06` |
+| Chama e Maré | emblema; itens: resplendor, cajado de fogo, vela; concha, tridente, jarro | veste própria; o fiel de camisa e calça só se reconhece pelo emblema e pela vela |
+| Todos | emblema de guilda (7 desenhos, 4 lugares); pontos de encaixe; 43 itens em formas simples | modelos bonitos de arma |
 
 ## Andar 4 — Decalques e encaixe de roupa ☐
 

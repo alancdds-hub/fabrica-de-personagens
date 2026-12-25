@@ -4,8 +4,8 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** A18.0, parte 1 (roupas, encaixes e emblema); a parte 2 (perfis, etiquetas e silhueta) vem em outro subagente
-- **A18.0 parte 1, onde parou:** **parte 1 completa**: roupas no catálogo 4 e nos trajes dos perfis, pontos de encaixe, itens simples do módulo Equipamento na prévia e emblema de guilda (receita, painel, DNA). Fotos em `fotos_npcs/a18_0_*.png`. Sobra para depois: modelos bonitos de arma, manoplas, bota de aço, bota baixa do arqueiro, túnica de mago feminina, avental feminino, vestido de festa, uniforme de pano do guarda (tabela do CAMINHO); a prévia da aba é em T, então espada e escudo aparecem de braços abertos até a A19. Para a parte 2: perfil novo com `ordem` maior que 8 (o teste dos perfis conta 8: ajustar), traje com `desde_catalogo: 4`, encaixes `cabeca` e `ombros` no traje para saírem no sorteio, sem `ombros_51` com `cima_51`; o sorteio não dá itens nem emblema; Chama e Maré têm os desenhos `chama` e `onda`
+- **Fazendo agora:** nada; a A18.0 terminou (partes 1 e 2)
+- **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba é em T, então item de mão aparece de braços abertos até a A19 (a folha de silhuetas usa uma pose própria, em `testes/foto_silhuetas.gd`)
 - **Próxima:** A15
 
 ## Ordem
@@ -13,7 +13,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [x] **A12.1** receita base + módulos (Opus alto)
 - [x] **A12.2** tela de módulos (Sonnet alto)
 - [x] **A13** famílias (Sonnet alto)
-- [ ] **A18.0** roupas que faltam e perfis novos (Opus alto)
+- [x] **A18.0** roupas que faltam e perfis novos (Opus alto)
 - [ ] **A15** formas de corpo e rosto (a escultura do Alan é opcional; seguir com as do script)
 - [ ] **A18** copiar formas para as roupas
 - [ ] **A16** sliders, peso e idades (Sonnet alto)
@@ -63,3 +63,4 @@ Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosq
 | A12.1 | 24/12/2026 | Módulos, id fixo, estado e versões do catálogo com peça substituta. 7736 verificações, 0 falhas. Para a A12.2: `nucleo/biblioteca_modulos.gd` e `nucleo/valores_modulos.gd`. Para a A18.0: registrar as peças novas (`registrar_catalogo.gd`) |
 | A12.2 | 24/12/2026 | Aba Módulos do NPC e aba Criar módulos, com desfazer; núcleo completado (tirar, mover, renomear e copiar campo; versão não baixa ao importar). Testes sem janela: 7862 verificações, 0 falhas. Num editor com janela (cópia isolada, plugin de teste): Ctrl+Z real do editor, registro automático de peças e as duas telas, 0 falhas. Para a A13: módulos vão na receita e no DNA, então o filho pode herdá-los pelo mesmo caminho |
 | A13 | 24/12/2026 | Núcleo das famílias (filho herda pele, cabelo, olhos, sobrancelha, penteado e formas; roupa e ficha novas), parentesco por id, campo `familia` do módulo Vida, aba Família e trava de criança em todos os caminhos (opção Criança desligada até haver peça `infantil`). Sem janela: 7994 verificações, 0 falhas; 1660 NPCs antigos idênticos. Editor com janela (cópia isolada): 21 conferências, 0 falhas. Folha de pais e filhos: `fotos_npcs/familia_1_20261224_224326.png` e `familia_2_...` (fora do git). Para a A18.0 e a A16: peça infantil se marca com `"infantil": true` no `catalogo.json`; receita de criança usa `idade: "crianca"` (`nucleo/trava_crianca.gd`). Fila em espera a pedido do dono |
+| A18.0 | 25/12/2026 | Parte 1: 24 peças por script, pontos de encaixe, itens e emblema. Parte 2: 16 perfis novos, itens e emblema no sorteio com trava por campo, etiquetas, perfis do projeto em `res://perfis`. Sem janela: 11781 verificações, 0 falhas; catálogos 1 a 4 idênticos. Editor real (cópia isolada): 24 conferências, 0 falhas. Folhas: `fotos_npcs/a18_0_combate_f.png`, `a18_0_combate_m.png`, `a18_0_perfis_f.png`, `a18_0_perfis_m.png` (fora do git). Para a A19: `receita.etiquetas` (`nucleo/etiquetas.gd`) já guarda personalidade e fama para a postura. Para a A16: item de criança se marca com `"infantil": true` |

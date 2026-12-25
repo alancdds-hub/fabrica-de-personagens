@@ -1,0 +1,48 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heroi"
+classe = "monge"
+nome = "Herói: monge"
+ordem = 12
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f52", "cima_m52"],
+"baixo": ["baixo_f01", "baixo_f03", "baixo_m01", "baixo_m03"],
+"cabeca": ["cabeca_f54", "cabeca_m54"]
+}
+}, {
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f05", "cima_m05"],
+"baixo": ["baixo_f01", "baixo_f03", "baixo_m01", "baixo_m03"],
+"cabeca": ["cabeca_f54", "cabeca_m54"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f04", "cabelo_f10", "cabelo_f13", "cabelo_f15", "cabelo_m02", "cabelo_m05"],
+"calcado": ["calcado_f01", "calcado_f03", "calcado_m01", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"pesos": {"vara": 1.0}
+}, {
+"campo": "equipamento/capa",
+"pesos": {"mochila": 1.0, "": 2.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#aaa6a5"],
+"roupa": ["#d99a4a", "#c9783a", "#e2b56a", "#b5653a", "#d8b48a"]
+}
+sobrenomes = PackedStringArray("", "Passo-Manso", "da Montanha", "Sino-Quieto", "Pedra-Lisa", "dos Mil Degraus", "Vento-Parado", "Bambu", "Mão-Aberta", "da Ponte", "Arroz-Doce", "Garça", "Nuvem-Baixa")
+profissoes_f = PackedStringArray("monja andarilha", "mestra de vara", "discípula do mosteiro", "guardiã dos degraus", "professora de luta", "copista do mosteiro", "carregadora de água", "guia da montanha")
+profissoes_m = PackedStringArray("monge andarilho", "mestre de vara", "discípulo do mosteiro", "guardião dos degraus", "professor de luta", "copista do mosteiro", "carregador de água", "guia da montanha")
+frases = PackedStringArray("Respire. De novo. Agora fale.", "A pressa tropeça sozinha.", "Varri o pátio três vezes. Está quase bom.", "Força é saber quando não bater.", "O caminho sobe, mas a vista paga.", "Tigela vazia, cabeça leve.", "Meu mestre dorme em pé. Eu ainda caio.", "Quem se irrita já perdeu metade.", "A vara é só para atravessar o rio. Quase sempre.", "Mil degraus se sobem um por um.", "Ouça o sino até ele acabar.")

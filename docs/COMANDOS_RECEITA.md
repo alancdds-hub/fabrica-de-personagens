@@ -22,7 +22,9 @@ Dicionário para o Claude Code mudar um `.npc.json` a partir de um pedido em por
 | Como a peça é | `previas_pecas.png` na mesma pasta (todas, com o id embaixo) ou `_previas/<id>.png`. **Olhe a figura antes de escolher**: o id não descreve a peça |
 | Encaixes, conflitos e `fora_do_sorteio` | `addons/fabrica_personagens/bases/<base>.tres` |
 | Paletas de cor | `paletas` e `paletas_extras` em `addons/fabrica_personagens/nucleo/perfil_de_base.gd`; o `.tres` da base pode trocar |
-| Peças e cores de cada tipo de NPC | `addons/fabrica_personagens/perfis/*.tres` (cores em números de 0 a 1: converta para `#rrggbb`) |
+| Peças, cores, itens e emblema de cada tipo de NPC | `addons/fabrica_personagens/perfis/*.tres` e `perfis/*.tres` do projeto (nos mais antigos, as cores estão em números de 0 a 1: converta para `#rrggbb`) |
+| Itens que a prévia desenha | `addons/fabrica_personagens/itens/*.itens.json`: busque só as linhas `"id"` |
+| Etiquetas que pesam no sorteio | `addons/fabrica_personagens/etiquetas/*.etiquetas.json` e `etiquetas/` do projeto |
 | Cores de cada região | `addons/fabrica_personagens/regioes/*.tres` |
 | Pais e filhos | `parentesco` na receita; os filhos de um NPC são as receitas da pasta cujo `parentesco.pais` tem o id dele |
 | Módulos e seus campos | `modulos/*.modulo.json` (do projeto) e `addons/fabrica_personagens/modulos/*.modulo.json` (exemplos: `vida` e `equipamento`) |
@@ -44,24 +46,26 @@ As paletas são sugestões: qualquer `#rrggbb` vale. As peças `_f` são da base
 | "põe um vestido" | `pecas.vestido`, e apague `cima`, `baixo` e `conjunto` |
 | "põe calça e camisa" | `pecas.cima` e `pecas.baixo`, e apague `vestido` e `conjunto` |
 | "põe o conjunto de..." | `pecas.conjunto`, e apague tudo menos `cabelo` |
-| "deixa mais nobre", "cara de guarda" | peças **e** cores tiradas do `.tres` do perfil, mais `perfil` (herói: `perfil` = `heroi` e `classe`). Mudar só `perfil` não muda a aparência |
+| "deixa mais nobre", "cara de guarda" | peças **e** cores tiradas do `.tres` do perfil, mais `perfil` (e `classe`, em `heroi`, `chama` e `mare`), e os itens em `modulos.equipamento.campos`. Mudar só `perfil` não muda a aparência |
 | "o nome dela é Ana, padeira" | `ficha.nome` e `ficha.profissao`, e em `travas`: `"ficha:nome"`, `"ficha:profissao"` |
 | "dá um nome e uma frase pra ela" | `ficha.nome`, `ficha.frase` (combinando com sexo e perfil), com as travas |
 | "ela é do litoral", "cores de montanha" | `regiao` **e** as cores tiradas do `.tres` da região. Mudar só `regiao` não muda a aparência |
 | "o sonho dela é ver o mar", "ele tem medo de altura" | `modulos.vida.campos`: `familia`, `sonho`, `medo`, `perda`, `segredo` (textos), `fala` (lista de textos). Módulo que ainda não está no NPC: `"vida": { "versao": 1, "campos": { ... } }`, com a `versao` da definição |
-| "põe um escudo na mão esquerda", "dá uma espada pra ele" | `modulos.equipamento.campos`: `cabeca_topo`, `cabeca_meio`, `cabeca_baixo`, `armadura`, `botas`, `capa`, `mao_direita`, `mao_esquerda`, `acessorio_1`, `acessorio_2`. A prévia mostra os itens de `addons/fabrica_personagens/itens/*.itens.json` (procura o nome no texto): nas mãos, nas costas (`capa`), na cintura (`acessorio_1` e `2`) e na cabeça (`cabeca_topo`). O resto fica só anotado: avise |
+| "põe um escudo na mão esquerda", "dá uma espada pra ele" | `modulos.equipamento.campos`: `cabeca_topo`, `cabeca_meio`, `cabeca_baixo`, `armadura`, `botas`, `capa`, `mao_direita`, `mao_esquerda`, `acessorio_1`, `acessorio_2`. A prévia mostra os itens de `addons/fabrica_personagens/itens/*.itens.json` (procura o nome no texto): nas mãos, nas costas (`capa`), na cintura (`acessorio_1` e `2`) e na cabeça (`cabeca_topo`). O resto fica só anotado: avise. Não mexa em `sorteados`: o que você escreve o sorteio respeita |
 | "põe o emblema da lua nas costas", "a guilda dela é a Chama" | `emblema`: `desenho` (`lua`, `chama`, `onda`, `arvore`, `torre`, `estrela`, `martelo`), `lugar` (`peito`, `centro`, `ombro`, `costas`) e, se pedirem, `cor_1` (fundo) e `cor_2` (desenho). Tirar: apague o campo |
+| "ela é vaidosa", "ele é temido na cidade" | `etiquetas`: `["vaidosa"]`. Conhecidas: vaidoso, desleixado, humilde, discreto, valente, temido, famoso, respeitado, procurado, desconhecido (no feminino também); outro texto fica só anotado. Só pesa no **próximo sorteio**: para mudar já, troque também peças e cores |
+| "cria um perfil de pescador" | arquivo novo em `perfis/` do projeto, a partir de um parecido: [RECEITA_NPC.md](RECEITA_NPC.md#criar-um-perfil) |
 | "anota que ela gosta de pão" | não há campo para isso: `modulos.vida.livres`, `"Comida preferida": "pão"` |
 | "cria um módulo de fama" | arquivo novo `modulos/fama.modulo.json`, no formato de [RECEITA_NPC.md](RECEITA_NPC.md#módulos). Mudou um que já existe: suba a `versao` |
 | "ele perdeu a espada", "está ferido" (durante o jogo) | é **estado**, não receita: fica no `.estado.json` ou no save do jogo |
-| "não mexe mais no cabelo" | `travas`: `"cabelo"` trava a peça e `"cor:cabelo"`, a cor |
+| "não mexe mais no cabelo" | `travas`: `"cabelo"` trava a peça e `"cor:cabelo"`, a cor; `"item:equipamento/mao_direita"`, um item; `"emblema"`, o emblema |
 | "faz um filho da Ana com o Beto", "o filho dos dois" | arquivo novo, **sem a linha `"id"`**, com `base`, `sexo` e as peças de uma base só. Aparência: pele, olhos e cabelo (e `cores.sobrancelha` igual ao cabelo) de uma das receitas, da outra ou um meio-termo (média das cores `#rrggbb`, mexida só um pouco); o penteado de um dos pais, ou o mais parecido da base do filho se for de outro sexo (confira na figura); roupa **não** herda: tire do `.tres` do perfil, como num adulto; `ficha` nova com o sobrenome de um dos pais; e `parentesco`: `{"pais": ["<id da Ana>", "<id do Beto>"]}` com os ids que estão nas receitas deles (se um não tiver `id`, peça para salvar na aba antes). Não mude a receita dos pais. Para vários irmãos, a aba **Família** faz na hora |
 | "faz uma versão homem" | arquivo novo, sem a linha `"id"`: `base`, `sexo` e **todas** as peças trocadas pelas da outra base, conferidas na figura |
 | "faz 5 variações" | veja abaixo |
 
 **Variações:** crie `<nome>_v1.npc.json` a `<nome>_v5.npc.json`, sem mexer no original nem sobrescrever arquivo que já exista, e **sem a linha `"id"`**. Em cada uma, mude 2 ou 3 coisas (cabelo, uma peça, cor da roupa ou do cabelo) e mantenha `base`, `perfil`, pele e travas, salvo pedido. Peças e cores saem do `.tres` do perfil, se houver, e nunca do `fora_do_sorteio`. A aba só acompanha o arquivo aberto: o Alan abre cada variação para ver. Mudar só a `semente` **não** cria variação. Se o Alan só quer ver opções, o botão **Variações do NPC da tela** (aba Lote) faz na hora. Para muitos NPCs de uma vez ("20 guardas"), é a aba **Lote**: perfil, região, sexo, quantidade, marcar os bons e **Salvar marcados**.
 
-**Criança:** `"idade": "crianca"` só vale com peças que o `catalogo.json` marca como `"infantil": true`, sem `perfil`, `classe` nem `formas`. Hoje não há peça infantil: diga que não dá e ofereça um adulto. Nunca vista criança com peça de adulto, nem como quebra-galho, e não ponha criança como pai ou mãe.
+**Criança:** `"idade": "crianca"` só vale com peças que o `catalogo.json` marca como `"infantil": true`, sem `perfil`, `classe`, `etiquetas` nem `formas`, e sem arma ou outro item que não seja `"infantil": true`. Hoje não há peça infantil: diga que não dá e ofereça um adulto. Nunca vista criança com peça de adulto, nem como quebra-galho, e não ponha criança como pai ou mãe.
 
 ## O que ainda não dá
 

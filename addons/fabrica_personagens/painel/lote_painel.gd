@@ -19,6 +19,7 @@ const Montador := preload("../nucleo/montador.gd")
 const CatalogoPecas := preload("../nucleo/catalogo_pecas.gd")
 const Sorteador := preload("../nucleo/sorteador.gd")
 const Lote := preload("../nucleo/lote.gd")
+const Etiquetas := preload("../nucleo/etiquetas.gd")
 const EstudioFotos := preload("estudio_fotos.gd")
 
 const QUANTIDADE_PADRAO := 20
@@ -55,6 +56,7 @@ var _quantidade: SpinBox
 var _sexo: OptionButton
 var _perfil: OptionButton
 var _regiao: OptionButton
+var _etiquetas: LineEdit
 var _semente: LineEdit
 var _manter_travas: CheckBox
 var _botao_gerar: Button
@@ -127,6 +129,7 @@ func gerar() -> void:
 			"perfil": "" if perfil_npc == null else perfil_npc.id,
 			"classe": "" if perfil_npc == null else perfil_npc.classe,
 			"regiao": "" if _regiao.selected <= 0 else _regioes[_regiao.selected - 1].id,
+			"etiquetas": Array(Etiquetas.separar(_etiquetas.text)),
 		}
 		if _manter_travas.button_pressed:
 			pedido["modelo"] = _obter_receita.call()
@@ -426,6 +429,12 @@ func _montar_tela() -> void:
 	_perfil.tooltip_text = "Perfil dos NPCs do lote"
 	_regiao = _opcoes(controles, [])
 	_regiao.tooltip_text = "Região do lote: as cores"
+	_etiquetas = LineEdit.new()
+	_etiquetas.placeholder_text = "etiquetas"
+	_etiquetas.tooltip_text = "Personalidade e fama de todos do lote, separadas por vírgula: humilde, procurado... " \
+		+ "As da aba Ficha pesam no sorteio; outras ficam só anotadas"
+	_etiquetas.custom_minimum_size.x = 120
+	controles.add_child(_etiquetas)
 	_semente = LineEdit.new()
 	_semente.placeholder_text = "semente"
 	_semente.tooltip_text = "Vazia: um lote novo. Com um número: repete o mesmo lote"
@@ -434,7 +443,7 @@ func _montar_tela() -> void:
 	_manter_travas = CheckBox.new()
 	_manter_travas.text = "Manter o travado"
 	_manter_travas.button_pressed = true
-	_manter_travas.tooltip_text = "As cores travadas no NPC da tela valem para todos; as peças, para o mesmo sexo"
+	_manter_travas.tooltip_text = "As cores, os itens e o emblema travados no NPC da tela valem para todos; as peças, para o mesmo sexo"
 	controles.add_child(_manter_travas)
 	_botao_gerar = _botao(controles, "Gerar lote", "Gera NPCs novos com as opções acima", gerar)
 	_botao_variar = _botao(controles, "Variações do NPC da tela",

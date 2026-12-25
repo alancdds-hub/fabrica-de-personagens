@@ -69,8 +69,8 @@ func gerar(pedido: Dictionary) -> Array[ReceitaNpc]:
 ## Pedido: {"quantidade", "semente", "sexo" ("f", "m" ou "" = os dois, alternados), "perfil" e
 ## "classe" (vazios = livre), "regiao" (vazio = sem), "modelo" (receita cujas travas valem: as de cor
 ## para todos, as de peça só para a mesma base), "catalogo" (versão do catálogo; sem ele, a de hoje),
-## "idade" ("crianca" liga a trava de criança: sem perfil, só peça infantil; sem peça infantil no catálogo o
-## pedido é recusado), "pais" (duas receitas: em vez de sortear do zero, cada NPC é um filho deles, como em
+## "etiquetas" (lista de personalidade e fama, para todos: nucleo/etiquetas.gd), "idade" ("crianca" liga a trava de
+## criança: sem perfil, só peça infantil; sem peça infantil no catálogo o pedido é recusado), "pais" (duas receitas: em vez de sortear do zero, cada NPC é um filho deles, como em
 ## nucleo/familia.gd; só a roupa, o perfil, a região, a ficha e as travas saem do sorteio normal),
 ## "definicoes" (os módulos que o projeto tem, para o laço de família; sem eles, os da pasta de módulos)}.
 ## Só "quantidade" é obrigatório.
@@ -124,7 +124,8 @@ func iniciar(pedido: Dictionary) -> bool:
 	if not pais.is_empty() and not pedido.has("definicoes"):
 		definicoes = BibliotecaModulos.new().modulos()
 	_trabalho = {"sexos": sexos.values(), "perfil": perfil_npc, "regiao": regiao, "modelo": modelo,
-		"idade": idade, "pais": pais, "definicoes": definicoes, "catalogo": versao if versao > 0 else catalogo(sexos.values()[0]).versoes.atual()}
+		"idade": idade, "etiquetas": pedido.get("etiquetas", []), "pais": pais, "definicoes": definicoes,
+		"catalogo": versao if versao > 0 else catalogo(sexos.values()[0]).versoes.atual()}
 	return true
 
 
@@ -291,7 +292,7 @@ func _sortear_um(base: PerfilDeBase) -> ReceitaNpc:
 	var perfil_npc: PerfilDeSorteio = _trabalho["perfil"]
 	var regiao: Regiao = _trabalho["regiao"]
 	var vazia := _vazia(base, perfil_npc, regiao, _trabalho["modelo"])
-	var ha_nome_livre := _nomes_usados(base.sexo) < _quantos_nomes(base.sexo)
+	var ha_nome_livre := _nomes_usados(base.sexo) < _quantos_nomes(base.sexo, perfil_npc)
 	for tentativa: int in TENTATIVAS:
 		var npc: ReceitaNpc
 		if _trabalho["pais"].is_empty():
@@ -314,6 +315,8 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 	r.usar_base(base)
 	r.catalogo = _trabalho["catalogo"]
 	r.idade = _trabalho.get("idade", "")
+	for etiqueta: String in _trabalho.get("etiquetas", []):
+		r.por_etiqueta(etiqueta)
 	if perfil_npc != null:
 		r.perfil = perfil_npc.id
 		r.classe = perfil_npc.classe
@@ -329,6 +332,12 @@ func _vazia(base: PerfilDeBase, perfil_npc: PerfilDeSorteio, regiao: Regiao, mod
 			r.travar(chave, true)
 		elif chave == ReceitaNpc.trava_de_ficha("profissao"):
 			r.ficha["profissao"] = modelo.ficha.get("profissao", "")
+			r.travar(chave, true)
+		elif chave == ReceitaNpc.TRAVA_DO_EMBLEMA or chave.begins_with("item:"):
+			var campo := chave.trim_prefix("item:")
+			var valor: Variant = modelo.valor_sorteavel(campo)
+			if valor != null:
+				r.por_sorteado(campo, valor)
 			r.travar(chave, true)
 		elif not chave.begins_with("ficha:") and modelo.base == base.id:
 			# Nome e frase travados ficam de fora: num lote, cada um tem os seus.
@@ -400,6 +409,7 @@ func _nomes_usados(sexo: String) -> int:
 	return quantos
 
 
-func _quantos_nomes(sexo: String) -> int:
+func _quantos_nomes(sexo: String, perfil_npc: PerfilDeSorteio) -> int:
 	var banco := Configuracao.carregar_banco_de_ficha()
-	return (banco.nomes_m if sexo == "m" else banco.nomes_f).size()
+	var sobrenomes := 1 if perfil_npc == null else maxi(perfil_npc.sobrenomes.size(), 1)
+	return (banco.nomes_m if sexo == "m" else banco.nomes_f).size() * sobrenomes

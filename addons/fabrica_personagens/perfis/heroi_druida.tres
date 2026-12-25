@@ -1,0 +1,55 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "heroi"
+classe = "druida"
+nome = "Herói: druida"
+ordem = 10
+trajes = Array[Dictionary]([{
+"encaixes": ["vestido"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f51", "vestido_m51"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"vestido": ["vestido_f05"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.5,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f52", "cima_m52"],
+"baixo": ["baixo_f03", "baixo_f06", "baixo_m01", "baixo_m03"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f05", "cabelo_f08", "cabelo_f12", "cabelo_f14", "cabelo_m03", "cabelo_m04", "cabelo_m07"],
+"calcado": ["calcado_f01", "calcado_f03", "calcado_m01", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/cabeca_topo",
+"pesos": {"galhada": 1.0}
+}, {
+"campo": "equipamento/mao_direita",
+"pesos": {"cajado_de_druida": 1.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"frasco": 1.0, "": 3.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
+"roupa": ["#a3b583", "#8a9a5b", "#b9966a", "#cdbb8a", "#8fae94"]
+}
+sobrenomes = PackedStringArray("", "da Mata", "Musgo", "Raiz-Funda", "do Carvalho", "Folhaverde", "Samambaia", "da Nascente", "Cervo-Manso", "Orvalho", "da Clareira", "Seiva", "Pedra-Coberta", "Sabugueiro")
+profissoes_f = PackedStringArray("druida", "guardiã do bosque", "curandeira de bichos", "leitora das estações", "semeadora", "zeladora da nascente", "conselheira das árvores", "colhedora de ervas", "guardiã das abelhas")
+profissoes_m = PackedStringArray("druida", "guardião do bosque", "curandeiro de bichos", "leitor das estações", "semeador", "zelador da nascente", "conselheiro das árvores", "colhedor de ervas", "guardião das abelhas")
+frases = PackedStringArray("Peça licença antes de pisar aí.", "O carvalho discorda de você.", "A primavera chega quando quer.", "Esse cogumelo não. O outro.", "Os chifres são emprestados.", "Plante um, colha sombra para três.", "O rio contou que você viria.", "Lobo bem alimentado é vizinho educado.", "Tudo o que cai vira chão.", "Não arranque, converse primeiro.", "Estou ouvindo as raízes. Um momento.")

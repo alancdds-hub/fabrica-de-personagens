@@ -54,6 +54,15 @@ pecas = {
 "cabelo": ["cabelo_f05", "cabelo_f08", "cabelo_f09", "cabelo_f10", "cabelo_f12", "cabelo_m03", "cabelo_m04", "cabelo_m07"],
 "calcado": ["calcado_f01", "calcado_f02", "calcado_m01", "calcado_m02"]
 }
+itens = Array[Dictionary]([{
+"campo": "equipamento/mao_direita",
+"desde_catalogo": 5,
+"pesos": {"espada": 4.0, "machado": 1.0, "martelo": 1.0}
+}, {
+"campo": "equipamento/mao_esquerda",
+"desde_catalogo": 5,
+"pesos": {"escudo": 4.0, "broquel": 1.0}
+}])
 paletas = {
 "cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.6588, 0.2706, 0.1647, 1, 0.7882, 0.4706, 0.2275, 1, 0.851, 0.702, 0.4235, 1),
 "roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.8118, 0.5137, 0.4706, 1, 0.651, 0.651, 0.651, 1, 0.8235, 0.6706, 0.5216, 1)

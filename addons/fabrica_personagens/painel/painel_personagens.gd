@@ -31,6 +31,7 @@ const BibliotecaModulos := preload("../nucleo/biblioteca_modulos.gd")
 const DefinicaoModulo := preload("../nucleo/definicao_modulo.gd")
 const ValoresModulos := preload("../nucleo/valores_modulos.gd")
 const TravaCrianca := preload("../nucleo/trava_crianca.gd")
+const Etiquetas := preload("../nucleo/etiquetas.gd")
 
 const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
@@ -108,6 +109,9 @@ var _aviso_crianca: Label
 var _campo_nome: LineEdit
 ## campo da ficha -> {texto, trava}
 var _linhas_ficha: Dictionary[String, Dictionary] = {}
+var _campo_etiquetas: LineEdit
+var _menu_etiquetas: MenuButton
+var _texto_etiquetas: Label
 var _campo_semente: LineEdit
 var _caixa_pecas: VBoxContainer
 var _caixa_cores: VBoxContainer
@@ -125,6 +129,7 @@ var _linhas_cores: Dictionary[String, Dictionary] = {}
 var _caixa_emblema: VBoxContainer
 var _lista_emblemas: OptionButton
 var _lista_lugares: OptionButton
+var _trava_emblema: Button
 ## "cor_1" (fundo) e "cor_2" (desenho) do emblema.
 var _cores_do_emblema: Dictionary[String, ColorPickerButton] = {}
 var _aviso_queda: Button
@@ -193,6 +198,8 @@ func ao_abrir() -> void:
 	_historico = Colecao.new(arquivo_historico, LIMITE_DO_HISTORICO)
 	_favoritos = Colecao.new(arquivo_favoritos)
 	_perfis_de_sorteio = Configuracao.carregar_perfis_de_sorteio()
+	Etiquetas.do_projeto(true)
+	_encher_menu_de_etiquetas()
 	_lista_perfis.add_item(TEXTO_LIVRE)
 	for perfil_npc: PerfilDeSorteio in _perfis_de_sorteio:
 		_lista_perfis.add_item(perfil_npc.nome)
@@ -510,6 +517,34 @@ func escrever_ficha(campo: String, texto: String) -> void:
 	_mudar("Mudar a ficha: " + campo, nova, _documento, true)
 
 
+## Personalidade e fama, separadas por vírgula. As conhecidas pesam nos próximos sorteios, sem obrigar; as outras só
+## ficam anotadas. O NPC da tela não muda.
+func escrever_etiquetas(texto: String) -> void:
+	if receita == null:
+		return
+	if receita.e_crianca():
+		_dizer("Criança não usa etiquetas de personalidade e fama")
+		_atualizar_controles()
+		return
+	var nova := _copia()
+	nova.etiquetas.clear()
+	for etiqueta: String in Etiquetas.separar(texto):
+		nova.por_etiqueta(etiqueta)
+	_mudar("Mudar as etiquetas", nova, _documento, true)
+
+
+## Põe ou tira uma etiqueta conhecida, pelo id.
+func alternar_etiqueta(id: String) -> void:
+	if receita == null:
+		return
+	var conhecidas := Etiquetas.do_projeto()
+	var textos := Array(receita.etiquetas)
+	var ficam := textos.filter(func(texto: String) -> bool: return str(conhecidas.achar(texto).get("id", "")) != id)
+	if ficam.size() == textos.size():
+		ficam.append(Etiquetas.nome_de(conhecidas.achar(id), _perfil.sexo))
+	escrever_etiquetas(", ".join(ficam))
+
+
 ## Preenche só os campos vazios, com o que a semente do NPC dá.
 func preencher_ficha() -> void:
 	if receita == null:
@@ -608,7 +643,10 @@ func _definicao_do_modulo(id: String) -> DefinicaoModulo:
 
 func _atualizar_modulos() -> void:
 	if biblioteca != null and receita != null:
-		modulos_npc.atualizar(receita.modulos, biblioteca.modulos())
+		var travados := Array(_perfil.campos_com_item.keys()).filter(func(campo: String) -> bool:
+			return receita.travado(ReceitaNpc.trava_de_item(campo)))
+		modulos_npc.atualizar(receita.modulos, biblioteca.modulos(), PackedStringArray(_perfil.campos_com_item.keys()),
+			PackedStringArray(travados))
 
 
 ## A lista de módulos mudou (criou, importou, apagou): a aba do NPC mostra a lista nova.
@@ -1053,6 +1091,7 @@ func _atualizar_controles() -> void:
 			caixa.text = texto
 		caixa.tooltip_text = texto
 		_marcar_trava(_linhas_ficha[campo]["trava"], receita.travado(ReceitaNpc.trava_de_ficha(campo)))
+	_atualizar_etiquetas()
 	var sem_infantis := not _catalogo.tem_infantis()
 	_caixa_crianca.set_pressed_no_signal(receita.e_crianca())
 	# Desligada enquanto não houver peça infantil (e a criança que já existe pode voltar a adulto).
@@ -1084,7 +1123,52 @@ func _atualizar_controles() -> void:
 			_pintar_amostra(amostra, escolhida)
 
 
+func _encher_menu_de_etiquetas() -> void:
+	var popup := _menu_etiquetas.get_popup()
+	popup.clear()
+	var conhecidas: Dictionary = Etiquetas.do_projeto().etiquetas
+	var tipo := ""
+	for id: String in conhecidas:
+		var e: Dictionary = conhecidas[id]
+		if str(e.get("tipo", "")) != tipo:
+			tipo = str(e.get("tipo", ""))
+			popup.add_separator(tipo.capitalize())
+		popup.add_check_item("")
+		popup.set_item_metadata(-1, id)
+		popup.set_item_tooltip(-1, str(e.get("dica", "")))
+
+
+func _atualizar_etiquetas() -> void:
+	var conhecidas := Etiquetas.do_projeto()
+	# Só quando a lista muda: repor o texto tiraria a vírgula que se acabou de digitar.
+	if Etiquetas.separar(_campo_etiquetas.text) != receita.etiquetas:
+		_campo_etiquetas.text = ", ".join(receita.etiquetas)
+	_campo_etiquetas.editable = not receita.e_crianca()
+	_menu_etiquetas.disabled = receita.e_crianca()
+	var linhas := PackedStringArray()
+	var livres := PackedStringArray()
+	var ids: Array[String] = []
+	for texto: String in receita.etiquetas:
+		var e: Dictionary = conhecidas.achar(texto)
+		if e.is_empty():
+			livres.append(texto)
+		else:
+			ids.append(str(e["id"]))
+			linhas.append("%s: %s." % [texto, e.get("dica", "pesa no sorteio")])
+	if not livres.is_empty():
+		linhas.append("Só anotado: %s." % ", ".join(livres))
+	_texto_etiquetas.text = "\n".join(linhas) if not linhas.is_empty() \
+		else "Etiqueta conhecida (menu Ideias) pesa no próximo sorteio, sem obrigar. Outro texto fica só anotado."
+	var popup := _menu_etiquetas.get_popup()
+	for i: int in popup.item_count:
+		if popup.get_item_metadata(i) != null:
+			var id: String = popup.get_item_metadata(i)
+			popup.set_item_text(i, Etiquetas.nome_de(conhecidas.achar(id), _perfil.sexo))
+			popup.set_item_checked(i, ids.has(id))
+
+
 func _atualizar_emblema() -> void:
+	_marcar_trava(_trava_emblema, receita.travado(ReceitaNpc.TRAVA_DO_EMBLEMA))
 	var emblemas := _montador(_perfil).emblemas
 	var tem := not receita.emblema.is_empty()
 	_marcar(_lista_emblemas, str(emblemas.achar(str(receita.emblema.get("desenho", ""))).get("id", "")))
@@ -1229,9 +1313,13 @@ func _montar_coluna() -> void:
 	conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rolagem.add_child(conteudo)
 
+	var rolagem_ficha := ScrollContainer.new()
+	rolagem_ficha.name = "Ficha"
+	rolagem_ficha.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	abas.add_child(rolagem_ficha)
 	var aba_ficha := VBoxContainer.new()
-	aba_ficha.name = "Ficha"
-	abas.add_child(aba_ficha)
+	aba_ficha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolagem_ficha.add_child(aba_ficha)
 	_linha_de_ficha(aba_ficha, "profissao", "Profissão")
 	_linha_de_ficha(aba_ficha, "frase", "Frase curta")
 	var preencher := Button.new()
@@ -1243,6 +1331,26 @@ func _montar_coluna() -> void:
 	explicacao.text = "Sortear troca a ficha, menos o que estiver travado. O que você escreve fica travado."
 	explicacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	aba_ficha.add_child(explicacao)
+	aba_ficha.add_child(HSeparator.new())
+	var linha_etiquetas := HBoxContainer.new()
+	aba_ficha.add_child(linha_etiquetas)
+	_campo_etiquetas = LineEdit.new()
+	_campo_etiquetas.placeholder_text = "Personalidade e fama"
+	_campo_etiquetas.tooltip_text = "Etiquetas separadas por vírgula: vaidosa, temida, Rainha do Queijo..."
+	_campo_etiquetas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_campo_etiquetas.text_changed.connect(escrever_etiquetas)
+	linha_etiquetas.add_child(_campo_etiquetas)
+	_menu_etiquetas = MenuButton.new()
+	_menu_etiquetas.text = "Ideias"
+	_menu_etiquetas.tooltip_text = "As etiquetas que pesam no sorteio. Você pode escrever qualquer outra coisa"
+	var popup := _menu_etiquetas.get_popup()
+	popup.hide_on_checkable_item_selection = false
+	popup.index_pressed.connect(func(i: int) -> void: alternar_etiqueta(popup.get_item_metadata(i)))
+	linha_etiquetas.add_child(_menu_etiquetas)
+	_texto_etiquetas = Label.new()
+	_texto_etiquetas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texto_etiquetas.modulate = Color(1, 1, 1, 0.7)
+	aba_ficha.add_child(_texto_etiquetas)
 
 	modulos_npc = ModulosDoNpc.new()
 	abas.add_child(modulos_npc)
@@ -1253,6 +1361,8 @@ func _montar_coluna() -> void:
 	modulos_npc.livre_pedido.connect(func(id: String, nome: String, texto: String) -> void:
 		escrever_livre(id, nome, texto))
 	modulos_npc.orfao_pedido.connect(tirar_valor_orfao)
+	modulos_npc.trava_pedida.connect(func(campo: String, ligada: bool) -> void:
+		travar(ReceitaNpc.trava_de_item(campo), ligada))
 	modulos_npc.biblioteca_pedida.connect(func() -> void: _abas_direita.current_tab = modulos_tela.get_index())
 
 	_lista_historico = _criar_lista_de_npcs("Voltar a este sorteio")
@@ -1439,6 +1549,7 @@ func _montar_linhas_do_emblema() -> void:
 	_cores_do_emblema.clear()
 	var linha := HBoxContainer.new()
 	_caixa_emblema.add_child(linha)
+	_trava_emblema = _botao_de_trava(linha, ReceitaNpc.TRAVA_DO_EMBLEMA)
 	var rotulo := Label.new()
 	rotulo.text = "Emblema"
 	rotulo.custom_minimum_size.x = 96

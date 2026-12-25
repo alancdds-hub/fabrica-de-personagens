@@ -1,0 +1,62 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ladrao"
+classe = ""
+nome = "Ladrão"
+ordem = 14
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 3.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f04", "cima_f54", "cima_m04", "cima_m54"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo", "cabeca"],
+"peso": 2.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f05", "cima_f52", "cima_m05", "cima_m52"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 4,
+"pecas": {
+"cima": ["cima_f05", "cima_f52", "cima_m05", "cima_m52"],
+"baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
+}
+}])
+pecas = {
+"cabelo": ["cabelo_f07", "cabelo_f08", "cabelo_f09", "cabelo_f12", "cabelo_m02", "cabelo_m03", "cabelo_m04"],
+"calcado": ["calcado_f01", "calcado_f03", "calcado_m01", "calcado_m03"]
+}
+itens = Array[Dictionary]([{
+"campo": "equipamento/capa",
+"pesos": {"saco": 4.0, "mochila": 1.0}
+}, {
+"campo": "equipamento/acessorio_1",
+"pesos": {"adaga": 3.0, "": 1.0}
+}, {
+"campo": "equipamento/acessorio_2",
+"pesos": {"bolsa_de_moedas": 1.0, "": 2.0}
+}, {
+"campo": "equipamento/mao_direita",
+"pesos": {"lanterna": 1.0, "": 3.0}
+}])
+paletas = {
+"cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
+"roupa": ["#8a7f6a", "#77717e", "#7a8a74", "#a08a72", "#a6a6a6"]
+}
+sobrenomes = PackedStringArray("", "Mão-Leve", "Meia-Volta", "Gazua", "do Beco", "Bolso-Fundo", "Pé-de-Lã", "Rasga-Bolso", "Lábia", "Fuinha", "Vira-Esquina", "Dedos-Finos", "Sai-de-Fininho", "Pega-e-Corre")
+profissoes_f = PackedStringArray("batedora de carteiras", "arrombadora", "contrabandista", "receptadora", "ladra de telhado", "trapaceira de cartas", "vigia da quadrilha", "falsificadora")
+profissoes_m = PackedStringArray("batedor de carteiras", "arrombador", "contrabandista", "receptador", "ladrão de telhado", "trapaceiro de cartas", "vigia da quadrilha", "falsificador")
+frases = PackedStringArray("Achei isso no chão. Do seu bolso.", "Fechadura boa é desafio, não aviso.", "Eu? Estava em outro lugar. Qualquer um.", "Bela bolsa. Pesada?", "Não é roubo se ninguém sente falta.", "Conheço um comprador que não pergunta.", "Corra primeiro, explique depois.", "Este saco? Roupa suja.", "O guarda da noite dorme às três.", "Só levo o que cabe nas mãos. São mãos grandes.", "Honra entre ladrões custa dez moedas.")
