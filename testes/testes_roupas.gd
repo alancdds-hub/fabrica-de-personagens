@@ -10,8 +10,9 @@ const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc
 const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
 const CarregadorModelo := preload("res://addons/fabrica_personagens/nucleo/carregador_modelo.gd")
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
+const AjusteCabelo := preload("res://addons/fabrica_personagens/nucleo/ajuste_cabelo.gd")
 
-const BLOCOS := 2
+const BLOCOS := 3
 ## O que o catálogo 1 dava antes da A18.0 (200 sementes, livre + os 8 perfis de então), por base. Se isto
 ## mudar, o NPC salvo só com a semente vira outro: não troque o número, ache o que mudou.
 const RESUMO_DO_CATALOGO_1 := {
@@ -29,6 +30,7 @@ var blocos := 0
 func rodar(bases: Array[PerfilDeBase]) -> void:
 	_testar_sementes_antigas(bases)
 	_testar_pecas_proprias(bases)
+	_testar_cabelo_no_chapeu(bases)
 
 
 func _ok(condicao: bool, texto: String) -> void:
@@ -98,3 +100,62 @@ func _testar_pecas_proprias(bases: Array[PerfilDeBase]) -> void:
 				_ok(tinta != null and tinta.next_pass != null, "%s: recebe a cor da roupa, com contorno MToon" % id)
 			npc.free()
 	blocos += 1
+
+
+## Chapéu, capuz e elmo não brigam com o cabelo: todo penteado cabe dentro da peça, a malha original não muda e
+## o que está fora do alcance dela (as pontas do cabelo comprido) fica igual.
+func _testar_cabelo_no_chapeu(bases: Array[PerfilDeBase]) -> void:
+	for base: PerfilDeBase in bases:
+		var catalogo := CatalogoPecas.new(base, Configuracao.pasta_personagens())
+		if not catalogo.erro.is_empty() or not CarregadorModelo.falta_importador().is_empty():
+			continue
+		var montador := Montador.new(catalogo)
+		var chapeus := catalogo.do_encaixe("cabeca")
+		_ok(chapeus.size() >= 4, "%s: chapéus no catálogo: %d" % [base.id, chapeus.size()])
+		for i: int in chapeus.size():
+			var chapeu: CatalogoPecas.Peca = chapeus[i]
+			_ok(AjusteCabelo.serve(chapeu.cabelo), "%s: diz o espaço do cabelo" % chapeu.id)
+			_ok(not chapeu.rotulo.is_empty(), "%s: tem nome para mostrar" % chapeu.id)
+			for cabelo: CatalogoPecas.Peca in catalogo.do_encaixe("cabelo"):
+				var antes := _cabelo_vestido(montador, base, [cabelo.id])
+				var depois := _cabelo_vestido(montador, base, [cabelo.id, chapeu.id])
+				# Na passagem macia junto da borda, uns poucos fios ficam no meio do caminho.
+				var sobras := _sobras(depois, chapeu.cabelo)
+				_ok(sobras <= depois.size() * 0.01, "%s com %s: %d de %d pontos do cabelo para fora" % [
+					chapeu.id, cabelo.id, sobras, depois.size()])
+				var de_novo := _cabelo_vestido(montador, base, [cabelo.id])
+				_ok(antes == de_novo, "%s com %s: o cabelo sem chapéu mudou" % [chapeu.id, cabelo.id])
+	blocos += 1
+
+
+## Pontos visíveis do cabelo do NPC montado com estas peças.
+func _cabelo_vestido(montador: Montador, base: PerfilDeBase, ids: Array[String]) -> PackedVector3Array:
+	var r := ReceitaNpc.new()
+	r.usar_base(base)
+	for id: String in ids:
+		r.vestir(montador.catalogo.peca(id).encaixe, id, base)
+	var npc := montador.montar(r)
+	var pontos := PackedVector3Array()
+	for malha: MeshInstance3D in npc.find_children("*", "MeshInstance3D", true, false):
+		if not str(malha.name).to_lower().contains("hair") and not str(malha.name).begins_with(ids[0]):
+			continue
+		for s: int in malha.mesh.get_surface_count():
+			var partes := malha.mesh.surface_get_arrays(s)
+			for i: int in partes[Mesh.ARRAY_INDEX]:
+				pontos.append(partes[Mesh.ARRAY_VERTEX][i])
+	npc.free()
+	return pontos
+
+
+static func _sobras(pontos: PackedVector3Array, ajuste: Dictionary) -> int:
+	var fora := 0
+	var centro := AjusteCabelo._vetor(ajuste["centro"])
+	var raios := AjusteCabelo._vetor(ajuste["raios"])
+	var ponto := AjusteCabelo._vetor(ajuste["plano"][0])
+	var normal := AjusteCabelo._vetor(ajuste["plano"][1]).normalized()
+	# Abaixo da borda da peça o cabelo já saiu dela: ali ele cai solto.
+	var borda: float = ajuste["some"][0][1] if ajuste.has("some") else -INF
+	for p: Vector3 in pontos:
+		if p.y > borda and (p - ponto).dot(normal) > 0.02 and ((p - centro) / raios).length() > 1.02:
+			fora += 1
+	return fora

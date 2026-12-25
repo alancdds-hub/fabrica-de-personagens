@@ -22,6 +22,10 @@ class Peca:
 	## O catálogo marca a peça como infantil ("infantil": true no catalogo.json). Só peça marcada veste
 	## criança (nucleo/trava_crianca.gd).
 	var infantil: bool = false
+	## Chapéu, capuz e elmo: o espaço que sobra para o cabelo por dentro (nucleo/ajuste_cabelo.gd).
+	var cabelo: Dictionary = {}
+	## Nome para mostrar. Vazio = o id.
+	var rotulo: String = ""
 
 
 var perfil: PerfilDeBase
@@ -71,6 +75,9 @@ func recarregar() -> void:
 		peca.salto_mm = float(item.get("salto_mm", 0.0))
 		peca.avisos = PackedStringArray(item.get("avisos", []))
 		peca.medidas = _medidas(item)
+		if item.get("cabelo") is Dictionary:
+			peca.cabelo = item["cabelo"]
+		peca.rotulo = str(item.get("rotulo", ""))
 		peca.infantil = item.get("infantil", false) == true
 		if peca.infantil:
 			_infantis[nome] = true

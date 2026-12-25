@@ -24,8 +24,8 @@ const ANDANDO := {
 }
 ## pose, giro, altura do alvo (fração da altura), distância
 const VISTAS: Array[Array] = [
-	[SOLTO, 0.0, 0.5, 3.75], [SOLTO, 38.0, 0.5, 3.75], [SOLTO, 180.0, 0.5, 3.75],
-	[ANDANDO, 25.0, 0.5, 3.75], [ANDANDO, 90.0, 0.5, 3.75], [SOLTO, 18.0, 0.86, 1.15],
+	[SOLTO, 0.0, 0.55, 4.1], [SOLTO, 38.0, 0.55, 4.1], [SOLTO, 180.0, 0.55, 4.1],
+	[ANDANDO, 25.0, 0.55, 4.1], [ANDANDO, 90.0, 0.55, 4.1], [SOLTO, 18.0, 0.93, 1.45],
 ]
 
 var _janela: SubViewport

@@ -100,6 +100,7 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
     gola = np.stack([eixo + (anel - eixo) * [f, f, 1] + [0, 0, alto * h] for f, h in linhas])
     frente = np.exp(-(ang / 0.22) ** 2)  # abre um pouco na frente
     gola[1:, :, 2] -= (np.array([h for _, h in linhas])[1:, None].clip(0) * alto * 0.55) * frente
+    gola[:3] = m.afastar(gola[:3], 0.005 * k)
     gg = Grade("gola", tubo(gola), ret=(0, 1768, 1400, 120))
     gg.W = alisar_pesos(m.pesos_perto(gg.P, sem=SEM_MAO), 4)
     gg.W[0] = corpo.W[-1]

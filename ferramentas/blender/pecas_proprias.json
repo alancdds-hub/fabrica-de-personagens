@@ -1,5 +1,13 @@
 {
  "pecas": [
-  { "nome": "vestido_m51", "rotulo": "Hábito de sacerdote", "molde": "tunica.habito", "opcoes": {}, "folga_mascara": 0.30 }
+  {"nome": "vestido_m51", "rotulo": "Hábito de sacerdote", "molde": "tunica.habito", "opcoes": {}, "folga_mascara": 0.3},
+  {"nome": "cabeca_m51", "rotulo": "Capuz com manto", "molde": "cabeca.capuz", "opcoes": {}},
+  {"nome": "cabeca_f51", "rotulo": "Capuz com manto", "molde": "cabeca.capuz", "opcoes": {}},
+  {"nome": "cabeca_m52", "rotulo": "Chapéu de mago", "molde": "cabeca.chapeu_de_mago", "opcoes": {}},
+  {"nome": "cabeca_f52", "rotulo": "Chapéu de mago", "molde": "cabeca.chapeu_de_mago", "opcoes": {}},
+  {"nome": "cabeca_m53", "rotulo": "Elmo de guarda", "molde": "cabeca.elmo", "opcoes": {}},
+  {"nome": "cabeca_f53", "rotulo": "Elmo de guarda", "molde": "cabeca.elmo", "opcoes": {}},
+  {"nome": "cabeca_m54", "rotulo": "Chapéu de palha", "molde": "cabeca.chapeu_de_palha", "opcoes": {}},
+  {"nome": "cabeca_f54", "rotulo": "Chapéu de palha", "molde": "cabeca.chapeu_de_palha", "opcoes": {}}
  ]
 }

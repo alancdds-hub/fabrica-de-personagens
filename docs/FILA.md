@@ -5,7 +5,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 ## Onde estamos
 
 - **Fazendo agora:** A18.0, parte 1 (roupas, encaixes e emblema); a parte 2 (perfis, etiquetas e silhueta) vem em outro subagente
-- **A18.0 parte 1, onde parou:** peça de teste (hábito masculino `vestido_m51`) aprovada e no catálogo 2. Método: `ferramentas/blender/costura.py`. A seguir: peças de cabeça, armadura, roupas de camponês, artesão e arqueiro, encaixes e emblema
+- **A18.0 parte 1, onde parou:** prontos e no catálogo 3: hábito masculino (`vestido_m51`), capuz, chapéu de mago, elmo e chapéu de palha para os dois corpos (`cabeca_51` a `54`), com o cabelo se ajeitando por baixo (`nucleo/ajuste_cabelo.gd`). Método: `ferramentas/blender/costura.py`. A seguir: armadura, roupas de camponês, artesão e arqueiro, trajes dos perfis, encaixes e emblema
 - **Próxima:** A15
 
 ## Ordem

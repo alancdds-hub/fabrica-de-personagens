@@ -10,9 +10,10 @@ fonte = "vroid"
 estilo = "anime"
 sexo = "f"
 pasta = "female/pecas"
-encaixes = PackedStringArray("cabelo", "conjunto", "vestido", "cima", "baixo", "calcado")
+encaixes = PackedStringArray("cabelo", "conjunto", "vestido", "cima", "baixo", "calcado", "cabeca")
 rotulos = {
 "baixo": "Parte de baixo",
+"cabeca": "Chapéu ou capuz",
 "cabelo": "Cabelo",
 "calcado": "Calçado",
 "cima": "Parte de cima",
@@ -25,6 +26,7 @@ conflitos = {
 }
 recortes_miniatura = {
 "baixo": Rect2i(120, 135, 160, 160),
+"cabeca": Rect2i(130, 0, 140, 140),
 "cabelo": Rect2i(145, 5, 110, 110),
 "calcado": Rect2i(150, 270, 100, 100),
 "cima": Rect2i(125, 60, 150, 150),

@@ -102,6 +102,25 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 3,
+			"data": "2026-12-25",
+			"novas": {
+				"vroid_feminino": [
+					"cabeca_f51",
+					"cabeca_f52",
+					"cabeca_f53",
+					"cabeca_f54"
+				],
+				"vroid_masculino": [
+					"cabeca_m51",
+					"cabeca_m52",
+					"cabeca_m53",
+					"cabeca_m54"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -784,6 +803,50 @@
 					"campones",
 					"heroi sacerdote"
 				]
+			},
+			"cabeca_f51": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1716,
+				"materiais": [
+					"Fabrica_cabeca_f51_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabeca_f52": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2520,
+				"materiais": [
+					"Fabrica_cabeca_f52_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabeca_f53": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2156,
+				"materiais": [
+					"Fabrica_cabeca_f53_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabeca_f54": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2088,
+				"materiais": [
+					"Fabrica_cabeca_f54_CLOTH"
+				],
+				"perfis": []
 			}
 		},
 		"vroid_masculino": {
@@ -1403,6 +1466,50 @@
 				"perfis": [
 					"heroi sacerdote"
 				]
+			},
+			"cabeca_m51": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1716,
+				"materiais": [
+					"Fabrica_cabeca_m51_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabeca_m52": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2520,
+				"materiais": [
+					"Fabrica_cabeca_m52_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabeca_m53": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2156,
+				"materiais": [
+					"Fabrica_cabeca_m53_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabeca_m54": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2088,
+				"materiais": [
+					"Fabrica_cabeca_m54_CLOTH"
+				],
+				"perfis": []
 			}
 		}
 	}

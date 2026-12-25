@@ -50,7 +50,7 @@ def costurar(t: dict, corpo: Path, sexo: str) -> dict:
     c.limpar_expressoes(m.arm)
     c.ext(m.arm).vrm1.meta.vrm_name = t["nome"]
     resultado = {
-        "versao": VERSAO, "nome": t["nome"], "tipo": t["tipo"], "sexo": sexo, "origem": "propria",
+        "versao": VERSAO, "nome": t["nome"], "rotulo": t.get("rotulo", ""), "tipo": t["tipo"], "sexo": sexo, "origem": "propria",
         "molde": t["molde"], "opcoes": t.get("opcoes", {}), "base": corpo.name, "malhas": c.resumo_cena(),
         "ossos_extras": [], "molas": 0, "salto_mm": 0.0, "pele_coberta_pct": 0.0, "avisos": [],
         "notas": ["peça feita por nós (ver docs/ORIGEM_ASSETS.md)"],

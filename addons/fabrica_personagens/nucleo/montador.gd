@@ -11,6 +11,7 @@ const ReceitaNpc := preload("receita_npc.gd")
 const CarregadorModelo := preload("carregador_modelo.gd")
 const Pintor := preload("pintor.gd")
 const MascaraPele := preload("mascara_pele.gd")
+const AjusteCabelo := preload("ajuste_cabelo.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -28,6 +29,7 @@ class PecaLida:
 var catalogo: CatalogoPecas
 var pintor: Pintor
 var mascara: MascaraPele
+var ajuste_cabelo: AjusteCabelo
 ## Acima de zero, as peças são lidas com as texturas reduzidas a este tamanho (para miniaturas). Vale
 ## para o que ainda não foi lido.
 var lado_maximo_textura := 0
@@ -44,6 +46,7 @@ func _init(catalogo_: CatalogoPecas) -> void:
 	catalogo = catalogo_
 	pintor = Pintor.new(catalogo.perfil)
 	mascara = MascaraPele.new()
+	ajuste_cabelo = AjusteCabelo.new()
 
 
 func _notification(o_que: int) -> void:
@@ -67,6 +70,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var salto_mm := 0.0
 	var vestidos: Array[String] = []
 	var mascaras: Array[String] = []
+	var cabelos: Array[MeshInstance3D] = []
+	var chapeus: Array[Dictionary] = []
 
 	for encaixe: String in catalogo.perfil.encaixes:
 		if not receita.pecas.has(encaixe):
@@ -91,7 +96,11 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		if peca == null:
 			avisos.append("%s: não consegui abrir %s" % [encaixe, info.id])
 			continue
-		_vestir(peca, encaixe, esqueleto, personagem, molas)
+		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas)
+		if encaixe == catalogo.perfil.encaixe_do_cabelo:
+			cabelos = malhas
+		if AjusteCabelo.serve(info.cabelo):
+			chapeus.append(info.cabelo)
 		if info.id != id:
 			avisos.append("%s: a peça %s saiu do catálogo; no lugar vai %s (a receita continua guardando %s)" % [
 				encaixe, id, info.id, id])
@@ -103,6 +112,9 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		if not catalogo.perfil.encaixes.has(encaixe):
 			avisos.append("%s: encaixe desconhecido nesta base" % encaixe)
 
+	for cabelo: MeshInstance3D in cabelos:
+		for chapeu: Dictionary in chapeus:
+			cabelo.mesh = ajuste_cabelo.aplicar(cabelo.mesh, chapeu, _na_pele(cabelo.skin, catalogo.perfil.osso_cabeca))
 	if usar_mascaras:
 		_esconder_pele(esqueleto, mascaras)
 	_por_molas(personagem, molas)
@@ -184,7 +196,7 @@ func _ler_peca(info: CatalogoPecas.Peca) -> PecaLida:
 
 
 func _vestir(peca: PecaLida, encaixe: String, esqueleto: Skeleton3D, personagem: Node3D,
-		molas: Array[Resource]) -> void:
+		molas: Array[Resource]) -> Array[MeshInstance3D]:
 	# O VRoid repete os nomes dos ossos de saia e casaco entre as peças. O encaixe na frente do nome
 	# impede que uma peça mexa no osso da outra.
 	var nomes: Dictionary[String, String] = {}
@@ -198,6 +210,7 @@ func _vestir(peca: PecaLida, encaixe: String, esqueleto: Skeleton3D, personagem:
 		esqueleto.set_bone_rest(i, osso["repouso"])
 		esqueleto.reset_bone_pose(i)
 
+	var malhas: Array[MeshInstance3D] = []
 	for dados: Dictionary in peca.malhas:
 		var malha := MeshInstance3D.new()
 		malha.name = dados["nome"]
@@ -206,6 +219,7 @@ func _vestir(peca: PecaLida, encaixe: String, esqueleto: Skeleton3D, personagem:
 		esqueleto.add_child(malha, true)
 		malha.owner = personagem
 		malha.skeleton = malha.get_path_to(esqueleto)
+		malhas.append(malha)
 
 	for mola: Resource in peca.molas:
 		var copia := mola.duplicate()
@@ -215,6 +229,15 @@ func _vestir(peca: PecaLida, encaixe: String, esqueleto: Skeleton3D, personagem:
 		copia.joint_nodes = juntas
 		copia.center_bone = nomes.get(copia.center_bone, copia.center_bone)
 		molas.append(copia)
+	return malhas
+
+
+## Número do osso dentro da pele (Skin), ou -1.
+static func _na_pele(pele: Skin, osso: String) -> int:
+	for i: int in pele.get_bind_count() if pele != null else 0:
+		if str(pele.get_bind_name(i)) == osso:
+			return i
+	return -1
 
 
 func _renomear_pele(pele: Skin, nomes: Dictionary[String, String]) -> Skin:

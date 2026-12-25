@@ -27,6 +27,8 @@ extends Resource
 @export var rotulos: Dictionary = {}
 ## Encaixes que não podem ser usados juntos: encaixe -> lista de encaixes.
 @export var conflitos: Dictionary = {}
+## Encaixe do penteado: é ele que se ajeita por baixo de chapéu e capuz.
+@export var encaixe_do_cabelo: String = "cabelo"
 
 ## Parte da prévia (400x400) que vira miniatura no painel: encaixe -> Rect2i. Sem entrada, a prévia toda.
 @export var recortes_miniatura: Dictionary = {}

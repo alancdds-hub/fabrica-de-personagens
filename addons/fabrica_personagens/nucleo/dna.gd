@@ -16,7 +16,7 @@ const ReceitaNpc := preload("receita_npc.gd")
 const PREFIXO := "DNA1-"
 const VERSAO := 1
 ## A posição é gravada no código: só se acrescenta no fim.
-const ENCAIXES: Array[String] = ["cabelo", "conjunto", "vestido", "cima", "baixo", "calcado"]
+const ENCAIXES: Array[String] = ["cabelo", "conjunto", "vestido", "cima", "baixo", "calcado", "cabeca"]
 const ALVOS: Array[String] = ["pele", "cabelo", "olhos", "sobrancelha", "roupa"]
 const SEMENTE_MAXIMA := 4294967295
 

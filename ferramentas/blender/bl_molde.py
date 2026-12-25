@@ -288,6 +288,7 @@ class Tronco:
         frente = (np.cos(ang) + 1) / 2
         gola = np.stack([gola_raio[0] * np.sin(ang), gy - gola_raio[1] * np.cos(ang),
                          gz[1] + (gz[0] - gz[1]) * frente], 1)
+        gola = m.afastar(gola, folga_ombro * 0.5, 2)
         toco = np.abs(m.P[:, 0]) < m.x_ombro + 0.03
         f = m.F[toco[m.F].all(1)]
         bvh = BVHTree.FromPolygons(m.P.tolist(), f.tolist())
@@ -303,7 +304,8 @@ class Tronco:
                 q = _ultimo_toque(bvh, pivo, d)
                 base = chao if q is None else q + folga_ombro
                 mist = suave(0.75, 1.0, t)  # perto do pescoço, vale o anel da gola
-                P[n_baixo + j, k] = pivo + d * (base * (1 - mist) + chao * mist)
+                fim = chao if q is None else max(chao, q + folga_ombro * 0.5)
+                P[n_baixo + j, k] = pivo + d * (base * (1 - mist) + fim * mist)
             if j == loft:
                 P[n_baixo + j] = gola
         esp = (nc - np.arange(nc)) % nc
