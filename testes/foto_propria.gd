@@ -6,6 +6,7 @@ extends SceneTree
 
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 const Carregador := preload("res://addons/fabrica_personagens/nucleo/carregador_modelo.gd")
+const RostoVivo := preload("res://addons/fabrica_personagens/execucao/rosto_vivo.gd")
 const PASTA := "res://personagens/propria/"
 const PASTAS := {"f": "feminino/", "m": "masculino/"}
 const CABELOS := {"f": "cabelo_f101", "m": "cabelo_m101"}
@@ -190,4 +191,116 @@ func _sombra(sexos: Array) -> Image:
 				_luz(l)
 				for g: float in [0.0, 40.0]:
 					fotos.append(await _foto(p, Vector2i(300, 340), g, 0.0, 0.30, l if g == 0.0 else ""))
+	return _juntar(fotos, 6)
+
+
+func _dado(arquivo: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://ferramentas/blender/propria/" + arquivo))
+
+
+## Cinco ângulos nas três luzes (a do lado com sombra projetada), e de cima.
+func _rostos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var p := _pessoa(sexo)
+		for l: String in LUZES:
+			_luz(l, l != "estudio")
+			for g: Vector2 in [Vector2(0, 0), Vector2(-40, 0), Vector2(40, 0), Vector2(90, 0), Vector2(180, 0), Vector2(20, 45)]:
+				fotos.append(await _foto(p, Vector2i(400, 420), g.x, g.y, 0.36, {"estudio": "luz do estúdio", "lado": "luz de lado", "alto": "luz do alto"}[l] if g == Vector2.ZERO else ""))
+	return _juntar(fotos, 6)
+
+
+## Os três cabelos em oito ângulos.
+func _cabelos(_sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for c: Array in [["f", "cabelo_f101"], ["f", "cabelo_f102"], ["m", "cabelo_m101"]]:
+		var p := _pessoa(c[0], {}, {}, true, c[1])
+		for i: int in 8:
+			var comprido: bool = c[1] == "cabelo_f102"
+			fotos.append(await _foto(p, Vector2i(300, 340), i * 45.0, 12.0 if i % 2 == 1 else 0.0, 0.52 if comprido else 0.36, c[1] if i == 0 else "", 0.0 if comprido else 0.075))
+	return _juntar(fotos, 8)
+
+
+## As oito expressões, de frente e três quartos.
+func _expressoes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for sexo: String in sexos:
+		var p := _pessoa(sexo)
+		for g: float in [0.0, 35.0]:
+			for e: Dictionary in _dado("expressoes.json")["expressoes"]:
+				_expressao(p, e["formas"])
+				var olhar: Array = e.get("olhar", [0.0, 0.0])
+				_olhos(p, olhar[0], olhar[1])
+				var gotas := _lagrimas(p) if e.has("lagrima") else null
+				fotos.append(await _foto(p, Vector2i(300, 330), g, 0.0, 0.30, e["nome"] if g == 0.0 else "", 0.07))
+				if gotas != null:
+					gotas.free()
+	return _juntar(fotos, 8)
+
+
+## Gotas como as do plugin (execucao/rosto_vivo.gd), sob cada olho.
+func _lagrimas(pessoa: Node3D) -> Node3D:
+	var rosto := pessoa.find_child("Face", true, false) as MeshInstance3D
+	var esqueleto := pessoa.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var no := Node3D.new()
+	esqueleto.add_child(no)
+	for nome: String in ["LeftEye", "RightEye"]:
+		var olho := esqueleto.get_bone_global_rest(esqueleto.find_bone(nome)).origin
+		var frente := 0.0
+		for p: Vector3 in rosto.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if absf(p.x - olho.x) < 0.012 and absf(p.y - olho.y + 0.034) < 0.012:
+				frente = maxf(frente, p.z)
+		var gota := MeshInstance3D.new()
+		gota.mesh = RostoVivo._malha_da_lagrima()
+		gota.position = Vector3(olho.x * 1.04, olho.y - 0.034, frente + 0.002)
+		no.add_child(gota)
+	return no
+
+
+## Seis rostos por sexo, do bonito ao feio: frente, três quartos, e piscando (prova das correções).
+func _variacoes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for sexo: String in sexos:
+		var pessoas: Array[Node3D] = []
+		var dados: Array = _dado("rostos.json")[sexo]
+		for r: Dictionary in dados:
+			pessoas.append(_pessoa(sexo, r["tracos"], {"pele": r["pele"], "olhos": r["olhos"], "cabelo": r["cabelo"], "sobrancelha": Color(r["cabelo"]).darkened(0.25).to_html(false)}, true, r["penteado"]))
+		for g: float in [0.0, 40.0]:
+			for i: int in dados.size():
+				fotos.append(await _foto(pessoas[i], Vector2i(380, 400), g, 0.0, 0.34, dados[i]["nome"] if g == 0.0 else ""))
+	return _juntar(fotos, 6)
+
+
+## Cada traço em -1 e +1, e o piscar por cima.
+func _tracos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for sexo: String in sexos:
+		for t: String in JSON.parse_string(FileAccess.get_file_as_string(PASTA + PASTAS[sexo] + "cabeca_formas.json"))["tracos"]:
+			for v: float in [-1.0, 1.0]:
+				var p := _pessoa(sexo, {t: v}, {}, false)
+				fotos.append(await _foto(p, Vector2i(220, 250), 0.0 if t != "rosto_macas" else 35.0, 0.0, 0.27, "%s %+d" % [t.trim_prefix("rosto_"), v], 0.065))
+				_expressao(p, {"olho_piscar_e": 1.0, "olho_piscar_d": 1.0})
+				fotos.append(await _foto(p, Vector2i(220, 250), 0.0, 0.0, 0.27, "", 0.065))
+	return _juntar(fotos, 8)
+
+
+## Os olhos: no limite do olhar, piscando e a 3 m.
+func _olhar(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for sexo: String in sexos:
+		var p := _pessoa(sexo)
+		for o: Vector2 in [Vector2.ZERO, Vector2(13, 0), Vector2(-13, 0), Vector2(0, 8), Vector2(0, -8), Vector2(13, 8), Vector2(-13, -8)]:
+			_olhos(p, o.x, o.y)
+			for g: float in [0.0, 40.0]:
+				fotos.append(await _foto(p, Vector2i(400, 220), g, 0.0, 0.16, "%d, %d" % [o.x, o.y] if g == 0.0 else "", 0.09))
+		_olhos(p, 0, 0)
+		for q: float in [0.5, 1.0]:
+			_expressao(p, {"olho_piscar_e": q, "olho_piscar_d": q})
+			for g: float in [0.0, 40.0]:
+				fotos.append(await _foto(p, Vector2i(400, 220), g, 0.0, 0.16, "piscar %d%%" % (q * 100) if g == 0.0 else "", 0.09))
 	return _juntar(fotos, 6)

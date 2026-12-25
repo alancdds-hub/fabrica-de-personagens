@@ -1,0 +1,13 @@
+{
+ "leia": "As 8 expressões com as formas da base própria. A BP1.3 leva para o plugin (mesmos ids de basicas.expressoes.json).",
+ "expressoes": [
+  {"id": "neutro", "nome": "Neutro", "formas": {}},
+  {"id": "feliz", "nome": "Feliz", "formas": {"boca_sorriso": 1, "olho_semicerrado": 0.22, "sobrancelha_sobe": 0.25}},
+  {"id": "triste", "nome": "Triste", "formas": {"sobrancelha_triste": 1, "olho_triste": 0.85, "boca_triste": 0.9}, "olhar": [0, 5]},
+  {"id": "cansado", "nome": "Cansado", "formas": {"olho_semicerrado": 1, "sobrancelha_triste": 0.4, "sobrancelha_desce": 0.3, "boca_triste": 0.3}, "olhar": [0, 6]},
+  {"id": "assustado", "nome": "Assustado", "formas": {"olho_arregalado": 1, "sobrancelha_sobe": 0.9, "sobrancelha_triste": 0.55, "boca_o": 0.5}},
+  {"id": "chorando", "nome": "Chorando", "formas": {"sobrancelha_triste": 1, "olho_triste": 1, "olho_semicerrado": 0.4, "boca_triste": 0.8, "boca_a": 0.35}, "olhar": [0, 4], "lagrima": 1},
+  {"id": "rindo", "nome": "Rindo", "formas": {"olho_sorrindo": 1, "boca_rindo": 1, "sobrancelha_sobe": 0.45}},
+  {"id": "bravo", "nome": "Bravo", "formas": {"olho_bravo": 1, "sobrancelha_brava": 1, "sobrancelha_desce": 0.25, "boca_cerrada": 0.85}}
+ ]
+}
