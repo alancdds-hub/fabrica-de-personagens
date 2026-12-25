@@ -321,6 +321,8 @@ class Rosto:
     def _parte(self, p, nome, v, f, u, celula, a, t, mat=DETALHE):
         if celula:
             c = CELULAS[celula]
+            if celula not in ("branco", "dente"):       # cor lisa: um ponto só. Fita fina lia o quadradinho vizinho na beirada
+                u = np.full_like(np.asarray(u, float), .5)
             u = np.stack([c[0] + (c[2] - c[0]) * (.08 + .84 * u[:, 0]), c[1] + (c[3] - c[1]) * (.08 + .84 * u[:, 1])], 1)
         return dict(nome=nome, v=v, f=np.asarray(f), uv=u, mat=mat, n=normal_da_casca(p["aneis"], a, t))
 

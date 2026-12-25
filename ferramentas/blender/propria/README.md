@@ -1,0 +1,53 @@
+# Base própria: rosto, olhos e cabelo (BP1.1)
+
+Tudo nosso, por script. Nada é baixado e nenhum arquivo do VRoid é aberto: um vigia para o gerador se alguém tentar.
+
+## Gerar
+
+```powershell
+python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 2 minutos e meio
+python ferramentas\blender\propria\gerar.py --sexo f     # só a mulher
+python ferramentas\blender\propria\gerar.py --saida C:\tmp\prova   # outra pasta, para comparar
+python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
+```
+
+Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
+
+| Arquivo | O que é |
+|---|---|
+| `cabeca.vrm` | rosto, olhos e as 20 formas de expressão, com um **busto provisório**, que some na BP1.2 |
+| `cabeca_formas.vrm` | a mesma cabeça com os 13 traços e as correções `expressão@traço` |
+| `cabelo_*.vrm` | um cabelo por arquivo; o comprido leva 12 ossos que balançam |
+| `*.json` | triângulos, materiais, formas e ossos de cada arquivo |
+
+## Mudar medidas
+
+| Quero mudar | Onde |
+|---|---|
+| Olho, sobrancelha, nariz, boca, orelha, cores de fábrica | `medidas.py`, blocos `FEMININO` e `MASCULINO` (em cm; queixo em z = 0) |
+| Contorno da cabeça e do pescoço | `medidas.py`, `ANEIS_F` e `ANEIS_M`: anéis do topo (0) à base do pescoço (20) |
+| Força de um traço do bonito ao feio | `medidas.py`, `TRACOS` (valor da forma em 1; em -1 é o contrário) |
+| Uma forma de expressão | `medidas.py`, `FORMAS_DE_EXPRESSAO` |
+| As 8 expressões, montadas com as formas | `expressoes.json` |
+| Rostos de exemplo da folha de variações | `rostos.json` |
+| Penteado | `penteados.py`: `vira` curva a ponta, `ginga` e `ondas` dão movimento, `franjado` quebra a linha da testa |
+
+A malha é montada **uma vez**, no rosto neutro, e as formas só movem pontos; mudar uma medida refaz a malha e as formas juntas. Depois de mudar, gere e olhe a folha: olho fechado, boca aberta e os traços em 1 e em -1.
+
+## Fotografar no Godot
+
+```powershell
+godot --path . --script testes/foto_propria.gd -- C:\tmp\a.png rostos
+```
+
+Comandos: `rostos`, `cabelos`, `folha`, `expressoes`, `variacoes`, `tracos`, `olhar`, `sombra` e `antes_depois` (este compara com uma cópia antiga em `personagens/propria_antes`). `expressoes`, `variacoes` e `antes_depois` aceitam `f` ou `m` no fim. As medidas de referência estão em [docs/PROPORCOES_ROSTO.md](../../../docs/PROPORCOES_ROSTO.md).
+
+## Arquivos
+
+| Arquivo | Faz |
+|---|---|
+| `gerar.py` | comando único (Python normal) |
+| `bl_propria.py`, `bl_exportar.py` | montagem, busto provisório e exportação (Blender) |
+| `superficie.py`, `rosto.py` | a superfície da cabeça e a malha do rosto |
+| `cabelo.py`, `penteados.py` | touca e mechas; os três penteados |
+| `pintura.py` | texturas, pintadas por conta |
