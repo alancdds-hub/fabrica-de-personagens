@@ -16,10 +16,12 @@ func _initialize() -> void:
 		for arquivo: String in arquivos:
 			var r := Conferencia.new().conferir_arquivo(arquivo)
 			reprovados += 0 if r.passa else 1
-			var rosto := 0.0
+			var maior := {"rosto": 0.0, "peso_perto": 0.0}
 			for m: Dictionary in r.medidas:
-				rosto = maxf(rosto, m["valor"] if m["conta"] == "rosto" else 0.0)
-			print("%s: %s (rosto sobre o do VRoid: %d%% dos pontos)" % [arquivo, r.texto(), roundi(rosto * 100.0)])
+				if maior.has(m["conta"]):
+					maior[m["conta"]] = maxf(maior[m["conta"]], m["valor"])
+			print("%s: %s (rosto sobre o do VRoid: %d%% dos pontos; pesos parecidos com os da pele dele: %.1f%%)" % [
+				arquivo, r.texto(), roundi(maior["rosto"] * 100.0), maior["peso_perto"] * 100.0])
 		quit(1 if reprovados > 0 else 0)
 		return
 	var t := TestesOrigem.new()

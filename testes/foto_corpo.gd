@@ -349,3 +349,32 @@ func _rosto(sexos: Array) -> Image:
 		fotos.append_array(linhas[0])
 		fotos.append_array(linhas[1])
 	return _juntar(fotos, 4)
+
+
+## As correções da BP1.3 (pescoço da mulher, botas, gibão): o corpo aprovado (propria_corpo_v1) à esquerda e o de agora à direita.
+func _correcoes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	_luz("estudio")
+	for sexo: String in sexos:
+		for perto: Array in [[1.94, 0.90], [0.62, 1.40 if sexo == "f" else 1.50], [0.50, 0.16]]:
+			for vez: int in 2:
+				PASTA = "res://personagens/propria_corpo_v1/" if vez == 0 else "res://personagens/propria/"
+				_poses = {}
+				var p := _vestida(sexo, "vila")
+				for g: float in [0.0, 38.0, 90.0, 180.0]:
+					fotos.append(await _foto_corpo(p, Vector2i(400, 780) if perto[0] > 1.0 else Vector2i(400, 400), g, perto[0], Vector3(0, perto[1], 0),
+						("antes" if vez == 0 else "depois") if g == 0.0 and perto[0] > 1.0 else ""))
+	# as linhas têm alturas diferentes: junta cada tipo e empilha
+	var linhas: Array[Image] = []
+	for i: int in range(0, fotos.size(), 8):
+		linhas.append(_juntar(fotos.slice(i, i + 8), 8))
+	var alto := 0
+	for l: Image in linhas:
+		alto += l.get_height()
+	var folha := Image.create_empty(linhas[0].get_width(), alto, false, Image.FORMAT_RGB8)
+	var y := 0
+	for l: Image in linhas:
+		l.convert(Image.FORMAT_RGB8)
+		folha.blit_rect(l, Rect2i(Vector2i.ZERO, l.get_size()), Vector2i(0, y))
+		y += l.get_height()
+	return folha

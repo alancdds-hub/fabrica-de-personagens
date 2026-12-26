@@ -21,6 +21,7 @@ Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 | `corpo.vrm` | corpo liso com mãos e pés; começa na beira do pescoço do rosto. **Só aparece vestido** |
 | `cima_*`, `baixo_*`, `calcado_*` | a roupa de vila: blusa, corpete e saia, ou camisa e gibão; calça; bota |
 | `treino_*` | camiseta, calça e tênis simples, só para conferir as formas; não é para o jogo |
+| `catalogo.json` | as peças com nome, encaixe, origem e os pedaços de cor da roupa (`zonas`), no formato que o plugin lê; o rosto é uma peça (`rosto_f101`, `rosto_m101`) |
 | `_formas/*.json` | as formas de cada peça, no formato que `nucleo/formas.gd` já lê |
 | `_mascaras/*.json` | a pele que cada peça esconde, no formato de `nucleo/mascara_pele.gd` |
 | `*.json` | triângulos, materiais, formas e ossos de cada arquivo; no `corpo.json`, as regiões por perna e por braço |
@@ -111,6 +112,7 @@ Comandos: `rostos`, `cabelos`, `folha`, `expressoes`, `variacoes`, `tracos`, `ol
 | `corpo.py`, `medidas_corpo.py`, `pesos.py` | a superfície e a malha do corpo, os números e os pesos |
 | `formas_corpo.py` | as 11 formas de adulto de cada sexo |
 | `roupa.py`, `pintura_roupa.py` | corte e pintura das peças |
+| `catalogo.py` | escreve o `catalogo.json` e as formas do rosto que o plugin lê (Python puro; roda sozinho no fim do `gerar.py`) |
 | `poses.py` | poses de conferência |
 | `pintura.py` | texturas, pintadas por conta |
 | `medir_molde.py` | mede a cabeça de um modelo e escreve só números |

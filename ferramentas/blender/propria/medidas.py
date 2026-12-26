@@ -29,10 +29,10 @@ ANEIS_F = [
     [4.90, -0.05, 4.62, -1.10, 3.45, -5.25, 1.85, 2.00, 1.85],   # 14
     [3.30, 0.12, 3.95, -1.35, 2.35, -4.98, 0.75, 2.00, 1.50],   # 15
     [2.15, -0.25, 3.45, -1.50, 0.75, -4.80, -0.45, 2.00, 1.30],   # 16
-    [1.75, -1.35, 3.22, -1.55, -0.95, -4.74, -1.75, 2.00, 1.00],   # 17
-    [1.62, -2.95, 3.18, -1.60, -2.75, -4.80, -3.20, 2.00, 1.00],   # 18
-    [1.66, -4.80, 3.38, -1.75, -4.60, -5.10, -4.85, 2.00, 1.00],   # 19
-    [1.95, -6.50, 3.90, -1.90, -6.25, -5.70, -6.50, 2.00, 1.00],   # 20
+    [1.75, -1.20, 3.22, -1.55, -0.85, -4.76, -1.45, 2.00, 1.00],   # 17
+    [1.62, -2.35, 3.18, -1.60, -2.20, -4.82, -2.60, 2.00, 1.00],   # 18
+    [1.66, -3.65, 3.38, -1.75, -3.45, -5.10, -3.75, 2.00, 1.00],   # 19
+    [1.95, -5.10, 3.90, -1.90, -4.85, -5.70, -5.10, 2.00, 1.00],   # 20
 ]
 
 ANEIS_M = [
@@ -61,7 +61,8 @@ ANEIS_M = [
 
 FEMININO = dict(
     sexo="f", nome="feminino", aneis=ANEIS_F,
-    altura_do_queixo=141.1,          # pessoa de 1,62 m: 7,7 cabeças
+    altura_do_queixo=139.7,          # pessoa de 1,61 m; o pescoço encurtou 1,4 cm (BP1.3) e a emenda ficou no mesmo lugar
+    osso_do_pescoco=-4.0,
     # olho: centro, meia-largura, altura para cima e para baixo, inclinação, íris; vira = quanto a íris olha para o lado da pele (0 a 1)
     olho=dict(x=3.30, z=9.30, l=2.22, cima=1.90, baixo=1.34, inclina=0.13, iris=1.70, iris_alto=1.18, iris_z=0.16, iris_x=-0.22, vira=.95),
     cilio=dict(fino=0.08, grosso=0.42, rabo=(0.62, 0.40), fios=2, baixo=0.05, vinco=0.42),
@@ -78,6 +79,7 @@ FEMININO = dict(
 MASCULINO = dict(
     sexo="m", nome="masculino", aneis=ANEIS_M,
     altura_do_queixo=154.0,          # pessoa de 1,76 m: 8 cabeças
+    osso_do_pescoco=-5.4,
     olho=dict(x=3.38, z=10.35, l=2.12, cima=1.54, baixo=1.00, inclina=0.13, iris=1.50, iris_alto=1.14, iris_z=0.12, iris_x=-0.20, vira=.95),
     cilio=dict(fino=0.08, grosso=0.30, rabo=(0.42, 0.12), fios=0, baixo=0.035, vinco=0.36),
     sobrancelha=dict(x0=1.35, comp=4.45, z=11.90, arco=0.46, sobe=0.66, grossura=0.37, ponta=0.62),

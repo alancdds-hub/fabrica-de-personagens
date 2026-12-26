@@ -48,6 +48,9 @@ def main() -> int:
         sys.path.insert(0, str(AQUI))
         import poses
         (Path(a.saida) / "poses.json").write_text(json.dumps({n: poses.ossos(n) for n in poses.POSES}), encoding="utf-8")
+        if not falhas:
+            import catalogo                 # o catálogo do plugin e os traços do rosto
+            catalogo.tudo(Path(a.saida), [a.sexo] if a.sexo else ["f", "m"])
     return 1 if falhas else 0
 
 

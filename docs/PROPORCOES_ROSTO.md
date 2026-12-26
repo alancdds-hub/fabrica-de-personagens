@@ -29,7 +29,7 @@ Os nossos números foram calculados de `medidas.py` por conta. Nossa largura F �
 | Nariz abaixo do olho, sobre E | 0,29 a 0,45 (0,36) | 0,34 | **0,32** |
 | Boca abaixo do olho, sobre E | 0,61 a 0,75 (0,71) | 0,59 | **0,58** |
 | Pescoço, sobre F | 0,45 a 0,56 | 0,41 | **0,47** |
-| Altura do corpo | | 7,1 cabeças | **7,7** (1,62 m; cabeça de adulta) |
+| Altura do corpo | | 7,1 cabeças | **7,7** (1,61 m; cabeça de adulta) |
 
 ### Homem
 

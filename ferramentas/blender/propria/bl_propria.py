@@ -154,7 +154,7 @@ def esqueleto(p, r, extras=()):
     import bl_corpo
     lugares = {     # osso: (pai, cabeça, ponta) no espaço da cabeça (cm)
         **{k: (pai, a - [0, p["avanco"], p["altura_do_queixo"]], b - [0, p["avanco"], p["altura_do_queixo"]]) for k, (pai, a, b) in bl_corpo.juntas(p, r).items()},
-        "Neck": ("UpperChest", (0, -1.9, -5.4), (0, -1.5, 1.6)), "Head": ("Neck", (0, -1.5, 1.6), (0, -1.5, 12)),
+        "Neck": ("UpperChest", (0, -1.9, p["osso_do_pescoco"]), (0, -1.5, 1.6)), "Head": ("Neck", (0, -1.5, 1.6), (0, -1.5, 12)),
     }
     for g, s in (("Left", 1), ("Right", -1)):
         o, n = r.centro_da_iris(rosto.com_tracos(p, None), s)
