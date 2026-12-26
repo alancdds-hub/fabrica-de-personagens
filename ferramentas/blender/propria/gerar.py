@@ -5,7 +5,7 @@
     python ferramentas/blender/propria/gerar.py --previa a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
                                                                  só uma foto rápida, sem gravar modelo
 
-Sai em personagens/propria/feminino/ e masculino/ (fora do git). Os números estão em medidas.py.
+Sai em personagens/propria/feminino/ e masculino/ (fora do git). Os números estão em medidas.py e medidas_corpo.py.
 """
 from __future__ import annotations
 

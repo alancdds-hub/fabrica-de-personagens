@@ -10,6 +10,7 @@ import numpy as np
 
 import bl_comum as c
 import medidas
+import medidas_corpo
 import rosto
 
 
@@ -101,7 +102,7 @@ def limpar_vrm(caminho: Path) -> dict:
 
 
 def ficha(caminho: Path, p, objs, **mais):
-    dados = dict(nome=caminho.stem, origem="propria", procedencia="propria_base", feito_por="ferramentas/blender/propria/gerar.py", versao=medidas.VERSAO, sexo=p["sexo"],
+    dados = dict(nome=caminho.stem, origem="propria", procedencia="propria_base", feito_por="ferramentas/blender/propria/gerar.py", versao=medidas.VERSAO if caminho.stem.startswith(("cabeca", "cabelo")) else medidas_corpo.VERSAO, sexo=p["sexo"],
                  triangulos={o.name: sum(len(q.vertices) - 2 for q in o.data.polygons) for o in objs},
                  materiais=[s.material.name for o in objs for s in o.material_slots], **mais)
     c.salvar_json(caminho.with_suffix(".json"), dados)

@@ -10,7 +10,7 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 | 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Feito** — A10 a A13 feitas |
 | 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | **Feito** — A18.0, A15, A18, A16 e A19 feitas. Fila: [docs/FILA.md](docs/FILA.md) |
 | 4 | Decalques e encaixe de roupa (A20, A21) | A20 só na parte que não depende do rosto nem do UV do VRoid; o resto dela e a A21 esperam a base própria |
-| — | **Base própria e beta no Bosque** (BP0 a BP2, A22 a A22.4): passa na frente, por decisão do dono em 25/12 | **Agora** — plano (BP0), A22.0 e rosto (BP1.1) feitos, e o **rosto versão 2 aprovado pelo dono em 25/12**. A22 (assar) e A22.1 (pedido por comando) feitas; a próxima é a BP1.2. [Decisão](#decisão-do-dono-em-2512-base-própria), [plano](docs/PLANO_BASE_PROPRIA.md) e [ordem até o beta](#ordem-até-o-beta) |
+| — | **Base própria e beta no Bosque** (BP0 a BP2, A22 a A22.4): passa na frente, por decisão do dono em 25/12 | **Agora** — plano (BP0), A22.0 e rosto (BP1.1) feitos, e o **rosto versão 2 aprovado pelo dono em 25/12**. A22 (assar) e A22.1 (pedido por comando) feitas. **BP1.2 (corpo) feita, esperando a aprovação do corpo**; a próxima é a BP1.3. [Decisão](#decisão-do-dono-em-2512-base-própria), [plano](docs/PLANO_BASE_PROPRIA.md) e [ordem até o beta](#ordem-até-o-beta) |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
 | 6 | Qualidade gráfica, do máximo ao baixo (A31, A32) | |
 | 7 | Monstros (Bloco B) | |
@@ -194,7 +194,7 @@ Corpo feminino e masculino, rosto, olhos, cabelos, roupas e corpo infantil **nos
 |---|---|---|---|---|
 | BP0 ☑ | **Plano da base própria:** [docs/PLANO_BASE_PROPRIA.md](docs/PLANO_BASE_PROPRIA.md). Caminho: **tudo nosso, do zero, por script no Blender**, sem baixar nem instalar nada; testado em rascunho (`fotos_npcs/bp0_*.png`). Plano B, só para corpo e mãos: modelo CC0 da Quaternius, já no PC, depois de 3 rodadas sem passar nos critérios de foto | nova | Claude Code VS Code | **Opus extra alto** |
 | BP1.1 ☑ **versão 2 aprovada em 25/12** | **Rosto, olhos e cabelo** de uma mulher e um homem: malha fixa, sombra limpa conferida no Godot antes de tudo, 20 formas de expressão, traços do bonito ao feio, 3 cabelos. Critérios e fotos na [seção 5 do plano](docs/PLANO_BASE_PROPRIA.md#5-bp1-a-menor-entrega-que-prova-tudo). Como usar e mudar medidas: [README](ferramentas/blender/propria/README.md); [proporções](docs/PROPORCOES_ROSTO.md). ☑ **Alan aprovou** pelas folhas de `fotos_npcs/rosto_v2/` ("Gostei dessa nova melhorou mto"; a versão 1 está em `rosto_v1/`) | BP0 | Claude Code VS Code | **Opus alto** |
-| BP1.2 | **Corpo, mãos, esqueleto, pesos, formas de adulto** (busto, bumbum, quadril, pernas, cintura, peso, músculos, altura) e uma roupa de vila de cada, com as formas pela mesma conta do corpo. Sempre vestidos. Aqui fica o ponto de troca para o plano B. VRoid de molde só em medidas, como no rosto. **Parar e esperar a aprovação do corpo**, com fotos de frente, 3/4, lado e costas da mulher e do homem | BP1.1 | Claude Code VS Code | **Opus alto** |
+| BP1.2 ☑ **feita em 26/12, esperando a aprovação do corpo** | **Corpo, mãos, esqueleto, pesos, formas de adulto** (busto, bumbum, quadril, pernas, cintura, peso, músculos, altura) e uma roupa de vila de cada, com as formas pela mesma conta do corpo. Sempre vestidos. Aqui fica o ponto de troca para o plano B. VRoid de molde só em medidas, como no rosto. **Parar e esperar a aprovação do corpo**, com fotos de frente, 3/4, lado e costas da mulher e do homem: `fotos_npcs/corpo_v1/` (a principal é `bp1_2_corpo.png`). Não foi preciso o plano B. [Medidas](docs/PROPORCOES_CORPO.md), [como gerar](ferramentas/blender/propria/README.md) | BP1.1 | Claude Code VS Code | **Opus alto** |
 | BP1.3 | **Ligar no plugin:** bases `propria_feminino` e `propria_masculino`, expressões escritas com as nossas formas, sombra pela cor da pele, camadas com uma região por perna, catálogo 10; folha de entrega com a comparação que mostra que não é cópia; gerar tudo de novo sem a pasta do VRoid. **Avisar o Alan e esperar a aprovação do visual** | BP1.2 | Claude Code VS Code + **Alan aprova** | **Opus alto** |
 | BP2.1 | O que o Alan pedir nas fotos; 5 feições e 4 olhos por sexo; rosto do homem de frente menos simples e olho menos estreito de longe no 3/4 | **aprovação** | Claude Code VS Code | **Opus alto** |
 | BP2.2 | Cabelos: chegar a 6 por sexo, que aceitem capuz e chapéu. Corrigir da versão 2: degraus no topo do cabelo do homem, e comprido com colunas retas e pontas serrilhadas nas costas | BP2.1 | Claude Code VS Code | **Opus alto** |
@@ -210,7 +210,7 @@ Corpo feminino e masculino, rosto, olhos, cabelos, roupas e corpo infantil **nos
 Ordem até a **primeira liberação**, aprovada pelo Alan em 25/12 ("Sim, pode ser essa ordem então"):
 
 1. **A22** (assar) e **A22.1** (pedido em uma linha e por descrição).
-2. **BP1.2** (corpo). **Parar e esperar a aprovação do corpo.**
+2. **BP1.2** (corpo), feita em 26/12. **Parado, esperando a aprovação do corpo.**
 3. **BP1.3** (ligar no plugin) e **A22.4** (prova com a base própria e 60 cópias).
 4. **Guia mínimo de uso** (parte da A22.2), curto, para quem vai pedir os NPCs.
 5. **Parar e pedir o ok do Alan para a A24.** Com ele: 2 ou 3 NPCs numa vila do Bosque, e depois a cidade.

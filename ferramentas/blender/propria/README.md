@@ -1,11 +1,11 @@
-# Base própria: rosto, olhos e cabelo (BP1.1)
+# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1 e BP1.2)
 
-Tudo nosso, por script. Nada é baixado e **o gerador** não abre nenhum arquivo do VRoid: um vigia o para se alguém tentar. O VRoid serve de molde só em números, medidos à parte por `medir_molde.py`.
+Tudo nosso, por script. Nada é baixado e **o gerador** não abre nenhum arquivo do VRoid: um vigia o para se alguém tentar. O VRoid serve de molde só em números, medidos à parte por `medir_molde.py` (rosto) e `medir_corpo.py` (corpo).
 
 ## Gerar
 
 ```powershell
-python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 2 minutos e meio
+python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 6 minutos e meio
 python ferramentas\blender\propria\gerar.py --sexo f     # só a mulher
 python ferramentas\blender\propria\gerar.py --saida C:\tmp\prova   # outra pasta, para comparar
 python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
@@ -15,10 +15,17 @@ Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 
 | Arquivo | O que é |
 |---|---|
-| `cabeca.vrm` | rosto, olhos e as 20 formas de expressão, com um **busto provisório**, que some na BP1.2 |
+| `cabeca.vrm` | rosto, olhos e as 20 formas de expressão, no esqueleto definitivo de 54 ossos |
 | `cabeca_formas.vrm` | a mesma cabeça com os 13 traços e as correções `expressão@traço` |
 | `cabelo_*.vrm` | um cabelo por arquivo; o comprido leva 12 ossos que balançam |
-| `*.json` | triângulos, materiais, formas e ossos de cada arquivo |
+| `corpo.vrm` | corpo liso com mãos e pés; começa na beira do pescoço do rosto. **Só aparece vestido** |
+| `cima_*`, `baixo_*`, `calcado_*` | a roupa de vila: blusa, corpete e saia, ou camisa e gibão; calça; bota |
+| `treino_*` | camiseta, calça e tênis simples, só para conferir as formas; não é para o jogo |
+| `_formas/*.json` | as formas de cada peça, no formato que `nucleo/formas.gd` já lê |
+| `_mascaras/*.json` | a pele que cada peça esconde, no formato de `nucleo/mascara_pele.gd` |
+| `*.json` | triângulos, materiais, formas e ossos de cada arquivo; no `corpo.json`, as regiões por perna e por braço |
+
+Na raiz sai `poses.json`, com as poses de conferência usadas nas fotos.
 
 ## Mudar medidas
 
@@ -34,7 +41,42 @@ Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 | Quanto a íris olha para o lado da pele (olho visível de perfil) | `medidas.py`, `olho.vira`: 0 olha reto para a frente, 1 segue o rosto |
 | Até onde o olhar vai | `rosto.py`, `LIMITE_DO_OLHAR`: 17° para os lados, 11° para cima e para baixo; vai também para o `cabeca.json` |
 
+| Corpo: tronco, pernas, braços, mãos, pés, busto, bumbum e juntas | `medidas_corpo.py`: contornos por altura, em cm a partir do chão |
+| O que cada forma do corpo faz, e os limites | `formas_corpo.py`, `FORMAS` e `andar` |
+| Corte da roupa, folga, comprimento da saia, cano da bota | `roupa.py`: `vila_mulher`, `vila_homem`, `calca`, `bota` |
+| Cor e pintura da roupa | `pintura_roupa.py`, `CORES` |
+| Onde cada osso manda | `pesos.py`, `do_lugar`: contas por lugar, iguais na pele e na roupa |
+
 A malha é montada **uma vez**, no rosto neutro, e as formas só movem pontos; mudar uma medida refaz a malha e as formas juntas. Depois de mudar, gere e olhe a folha: olho fechado, boca aberta e os traços em 1 e em -1.
+
+## Corpo e roupa
+
+A malha do corpo e a da roupa saem das **mesmas linhas e colunas**: a roupa é a superfície do corpo com uma folga. As formas são contas no espaço, aplicadas igual nas duas. Por isso a pele não atravessa o pano, e peça nova feita por este caminho já nasce com formas, pesos e máscara.
+
+Prévia rápida, sem exportar:
+
+```powershell
+python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo f --corpo --roupa vila --poses natural,sentado --formas "busto:1+quadril:-1" --vistas 0,38,90,180
+```
+
+`--roupa` é `vila` ou `treino`; `--poses` são os nomes de `poses.py`. Foto para mostrar a alguém é sempre com roupa.
+
+Conferir de novo depois de mudar medida, peso ou roupa:
+
+```powershell
+godot --headless --path . --script testes/testar_origem.gd -- personagens/propria/feminino/corpo.vrm personagens/propria/feminino/cima_f101.vrm
+blender -b --python ferramentas\blender\propria\medir_distancia.py -- C:\tmp\d.json personagens\propria\feminino\corpo.vrm personagens\female\pecas\corpo_careca.vrm
+```
+
+A segunda mede quanto da nossa pele cai em cima da de outro corpo ([números de hoje](../../../docs/PROPORCOES_CORPO.md#prova-de-que-não-é-cópia)).
+
+Fotos no Godot, com as formas e as máscaras lidas pelo código do plugin:
+
+```powershell
+godot --path . --script testes/foto_corpo.gd -- C:\tmp\a.png corpo
+```
+
+Comandos: `corpo`, `molde`, `formas_vila`, `formas_treino`, `pessoas`, `posicoes`, `maos`, `pescoco` e `rosto` (antes e depois, com a contagem de pontos diferentes). `formas_*` e `posicoes` aceitam `f` ou `m` no fim. `molde` precisa da pasta do VRoid.
 
 ## Medir o molde
 
@@ -63,8 +105,13 @@ Comandos: `rostos`, `cabelos`, `folha`, `expressoes`, `variacoes`, `tracos`, `ol
 | Arquivo | Faz |
 |---|---|
 | `gerar.py` | comando único (Python normal) |
-| `bl_propria.py`, `bl_exportar.py` | montagem, busto provisório e exportação (Blender) |
+| `bl_propria.py`, `bl_corpo.py`, `bl_exportar.py` | montagem do rosto, do corpo e da roupa, e exportação (Blender) |
 | `superficie.py`, `rosto.py` | a superfície da cabeça e a malha do rosto |
 | `cabelo.py`, `penteados.py` | touca e mechas; os três penteados |
+| `corpo.py`, `medidas_corpo.py`, `pesos.py` | a superfície e a malha do corpo, os números e os pesos |
+| `formas_corpo.py` | as 11 formas de adulto de cada sexo |
+| `roupa.py`, `pintura_roupa.py` | corte e pintura das peças |
+| `poses.py` | poses de conferência |
 | `pintura.py` | texturas, pintadas por conta |
-| `medir_molde.py` | mede a forma de um modelo e escreve só números; é o único que abre arquivo do VRoid, e o gerador não o usa |
+| `medir_molde.py` | mede a cabeça de um modelo e escreve só números |
+| `medir_corpo.py`, `medir_distancia.py` | idem, para o corpo. Só os três `medir_*` abrem arquivo do VRoid, e o gerador não usa nenhum |

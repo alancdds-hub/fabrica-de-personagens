@@ -114,6 +114,8 @@ class Costura:
                 tri, ts, ws, i = (a[i], a[i + 1], b[j]), (ta[i], ta[i + 1], tb[j]), (w0, w0, w1), i + 1
             else:
                 tri, ts, ws, j = (a[i], b[j + 1], b[j]), (ta[i], tb[j + 1], tb[j]), (w0, w1, w1), j + 1
+            if any(np.linalg.norm(self.v[tri[x]] - self.v[tri[y]]) < 1e-4 for x, y in ((0, 1), (1, 2), (0, 2))):
+                continue                                   # a volta do rosto repete um ponto na abertura da textura
             us = [(t + .5) % 1.0 for t in ts]
             if max(us) - min(us) > .5:
                 us = [q + 1 if q < .5 else q for q in us]

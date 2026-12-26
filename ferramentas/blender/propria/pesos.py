@@ -46,7 +46,7 @@ def do_lugar(p, m, saia=False) -> dict[str, np.ndarray]:
     if saia:                                   # de cima do gavião para baixo, a divisa entre as pernas vai se abrindo
         meio = meio + (6.5 - meio) * (1 - suave(m["marcos"][8] - 8, m["marcos"][8] + 6, z))
     esq = suave(-meio, meio, x)
-    joe, tor = 1 - suave(j["joelho"][2] - 5.4, j["joelho"][2] + 3.4, z), 1 - suave(j["tornozelo"][2] - 2.0, j["tornozelo"][2] + 4.6, z)
+    joe, tor = 1 - suave(j["joelho"][2] - 3.6, j["joelho"][2] + 3.6, z), 1 - suave(j["tornozelo"][2] - 2.0, j["tornozelo"][2] + 4.6, z)
     if saia:                                   # a barra cai pelo joelho, com a dobra bem larga
         joe, tor = 1 - suave(j["joelho"][2] + 2, j["joelho"][2] + 20, z), 0 * z
     ponta = suave(j["dedos_do_pe"][1] - 3.2, j["dedos_do_pe"][1] + 1.4, y) * tor
