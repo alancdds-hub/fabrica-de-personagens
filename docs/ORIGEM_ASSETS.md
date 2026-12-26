@@ -49,3 +49,15 @@ Nenhum NPC sai para entrega sem passar por ela (`nucleo/conferencia_de_origem.gd
 3. o **esqueleto** do `.vrm` (nomes, posições e a ficha VRM), para vestir no mesmo personagem.
 
 Para a versão vendável: gerar de novo com um corpo de outra origem (o `costura.py` só precisa trocar o corpo). O `.vrm` pronto de hoje, feito sobre o corpo do VRoid, não deve ser vendido.
+
+## Skills de terceiros
+
+Textos e scripts de apoio para o Claude Code. Não são arte, não entram no plugin nem no jogo, e ficam **só no PC do dono** (`.gitignore`), copiados sem mudança, com `LICENSE` e `ORIGEM.txt` em cada pasta.
+
+| Pastas em `.claude/skills/` | Origem | Commit conferido em 26/12/2026 | Licença |
+|---|---|---|---|
+| `blender-core`, `blender-character-rigging`, `blender-clothing`, `blender-facial-shapekeys`, `blender-asset-qa` | https://github.com/EL4CTEO/blender-skills (2.1.2) | `04fbfe6f4e93a9c9df623144e4ba64e43645a58b` | MIT, EL4CTEO |
+| `gdscript-advanced`, `shader-basics`, `particles-vfx`, `animation-system`, `ability-system` | https://github.com/jame581/GodotPrompter (1.18.1) | `d791c0eb50ef973d4d5645ac42dbe08b2a663694` | MIT, GodotPrompter Contributors |
+
+- **Desfazer:** apagar essas dez pastas. Nada mais foi mudado no Claude Code: nem configuração, nem permissão, nem hook.
+- **Refazer ou atualizar:** clonar, usar o commit acima e copiar as pastas de `skills/`. Commit novo precisa de conferência nova antes.

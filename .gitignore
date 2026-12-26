@@ -79,3 +79,7 @@ __pycache__/
 # --- Importador VRM (instalar com ferramentas/godot/instalar_importador.ps1) ---
 addons/vrm/
 addons/Godot-MToon-Shader/
+
+# --- Skills do Claude Code: só a nossa vai para o git; as de terceiros ficam no PC (docs/ORIGEM_ASSETS.md) ---
+.claude/skills/*
+!.claude/skills/fabrica-personagens/
