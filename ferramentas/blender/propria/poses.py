@@ -1,7 +1,7 @@
 """Poses de conferência, só para as fotos: ângulos nos eixos da pessoa (x = esquerda, y = cima, z = frente), como os de
 addons/fabrica_personagens/poses/basicas.poses.json. "*" vale para os dois lados; o direito é o espelho."""
 
-NATURAL = {"*UpperArm": (-6, 0, -76), "*LowerArm": (0, -20, 0), "*Hand": (0, 0, 4), "*UpperLeg": (0, 0, 1.5), "dedos": .35}
+NATURAL = {"*UpperArm": (-6, 0, -76), "*LowerArm": (0, -20, 0), "*Hand": (0, 0, 4), "dedos": .35}
 POSES = {
     "t": {},
     "natural": NATURAL,

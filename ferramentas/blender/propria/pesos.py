@@ -117,7 +117,7 @@ def do_corpo(k) -> dict[str, np.ndarray]:
             por(i, {l + "Hand": .5, l + DEDOS[v] + "Proximal": .25, l + DEDOS[v + 1] + "Proximal": .25})
         mt, pr, di = [l + "Thumb" + q for q in ("Metacarpal", "Proximal", "Distal")]
         for r, linha in enumerate(k.Z[s]):
-            a, b, c_, e = [(.65, .35, 0, 0), (.08, .92, 0, 0), (0, .8, .2, 0), (0, .5, .5, 0), (0, .18, .82, 0), (0, 0, 1, 0), (0, 0, .8, .2), (0, 0, .5, .5), (0, 0, .15, .85)][r] if r < 9 else (0, 0, 0, 1)
+            a, b, c_, e = [(.65, .35, 0, 0), (.32, .68, 0, 0), (.06, .94, 0, 0), (0, .8, .2, 0), (0, .5, .5, 0), (0, .18, .82, 0), (0, 0, 1, 0), (0, 0, .8, .2), (0, 0, .5, .5), (0, 0, .15, .85)][r] if r < 10 else (0, 0, 0, 1)
             for i in linha:
                 por(i, {l + "Hand": a, mt: b, pr: c_, di: e})
         for r, c, q in ((1, 1, .15), (2, 1, .2), (3, 1, .1), (1, 17, .2), (2, 17, .25), (3, 17, .12)):

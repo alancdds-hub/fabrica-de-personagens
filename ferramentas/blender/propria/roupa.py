@@ -163,6 +163,13 @@ class Peca(Costura):
         novo[usados] = np.arange(len(usados))
         self.v, self.tri = v[usados], novo[self.tri]
         self.eh_saia = np.isin(usados, self.saia)
+        self.quadril = np.full(len(usados), -1)               # de cada ponto de saia, o da mesma coluna na altura do quadril
+        s = np.nonzero(self.eh_saia)[0]
+        if len(s):
+            ang = np.arctan2(self.v[s, 0], self.v[s, 1])
+            alto = s[np.abs(self.v[s, 2] - self.k.m["juntas"]["quadril"][2]) < 2.5]
+            dif = np.abs((ang[:, None] - np.arctan2(self.v[alto, 0], self.v[alto, 1])[None] + PI) % (2 * PI) - PI)
+            self.quadril[s] = alto[dif.argmin(1)]
         self.n = normais_da_malha(self.v, self.tri, 2)
         self.w = self.pesar()
         for m in self.mapas:                                  # para a pintura saber como o pano está virado
@@ -187,17 +194,19 @@ def saia(q: Peca, topo, z0, z1, meia, frente, tras, linhas=7, onda=.8, folga=1.0
     cy = q.k.m["juntas"]["quadril"][1] - .3
     # reparte as colunas pelo comprimento da barra, e não pelo ângulo
     barra = np.stack([meia * np.sin(ANG), cy + np.where(np.cos(ANG) > 0, frente - cy, cy - tras) * np.cos(ANG)], 1)
+    antes = p0[:, :2]
     for i in range(1, linhas + 1):
         u = i / linhas
         z = p0[:, 2] + (z1 - p0[:, 2]) * u
-        a = u ** forma
-        xy = p0[:, :2] + (barra - p0[:, :2]) * a
+        # da linha de cima, reto para a barra: o que o quadril empurrou para fora o pano não desfaz, e não abre dobra embaixo
+        xy = antes + (barra - antes) * (1 - (1 - u) ** forma if i == 1 else 1 / (linhas - i + 1))
         o = np.stack([np.sin(ANG), np.cos(ANG)], 1) * (onda * np.cos(ANG * 8) * suave(.15, 1, u))[:, None]
         p = np.concatenate([xy + o, z[:, None]], 1)
         for _ in range(6):                                   # nunca por dentro da coxa nem do quadril
             f = q.k.campo(p)
             d = q.k.rumo(p) * [1, 1, 0]
             p += normalizar(d) * np.clip(folga - f, 0, 2)[:, None]
+        antes = p[:, :2] - o
         g.append(q.novos(p, folga))
     q.saia += [int(i) for linha in g[1:] for i in linha]
     return np.array(g)
@@ -353,24 +362,23 @@ def vila_homem(k):
     m = dict(mangas(q, S, linhas, voltas, folga, [(volta(43.0), .8), (volta(42.8), 1.55), (volta(44.6), 1.75), (volta(46.3), 1.6), (volta(46.7), 1.1), (volta(46.5), .25)], .15))
     q.esticar(np.unique(np.concatenate([g[:4].ravel() for g in m.values()])), [(S, True), *[(g, True) for g in m.values()]], 3, .4)
     # gola deitada, aberta na frente
-    abre = [c for c in range(1, N)]
     p0, desce = q.linha(k.T, V, 0.0)[0], q.linha(k.T, V + .5, 0.0)[0]
     desce = normalizar(desce - p0)
-    largo = 2.2 + 1.5 * suave(7, 1, COLUNA)                  # mais larga na ponta da frente
+    largo = 2.2 + .9 * suave(6, 1, COLUNA)
     G = []
     for d, f in ((.1, .45), (-.35, .8), (-.25, 1.35), (.45, 1.7), (1.0, 1.8), (1.0, 1.35)):
         d = d if d < .5 else largo * d
-        G.append(q.novos(k.assentar(p0 + desce * np.broadcast_to(d, N)[:, None], 8, np.full(N, f)))[abre])
-    q._grade(np.array(G), "tronco", RET["gola"], 0, fecha=False, nome="gola")
+        G.append(q.novos(k.assentar(p0 + desce * np.broadcast_to(d, N)[:, None], 8, np.full(N, f))))
+    q._grade(np.array(G), "tronco", RET["gola"], 16, nome="gola")
     # gibão sem manga, em V, com cinto e aba
     Vg = np.maximum(2.35, 9.4 - COLUNA * 1.75)
     lg = [2.35, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
-    C = q.tronco(lg, lambda r, c: np.interp(r, [2, 9, 16, 19], [1.10, 1.15, 1.10, 1.5]) + .45 * suave(4, 6, c) * suave(12, 10, c) * suave(3, 5, r) * suave(11, 9, r), gola=Vg)
+    C = q.tronco(lg, lambda r, c: np.interp(r, [2, 5, 6.5, 9, 16, 19], [.95, .85, 1.10, 1.15, 1.10, 1.5]) + .45 * suave(4, 6, c) * suave(12, 10, c) * suave(5, 6.2, r) * suave(11, 9, r), gola=Vg)
     q.esticar(np.unique(C[6:14][C[6:14] >= 0]), [(C, True)], 4, .4)
     q._grade(np.concatenate([[q.beira(C[0], (0, 0, -.3), .55)], C]), "tronco", RET["sobre"], 16, lambda r, c: r > 0 and q.furo(lg)(r - 1, c), nome="gibao")
     for s in (1, -1):                                        # a cava, com a beira sobre o ombro
         b = q.beira_do_furo(C, lg, s)
-        p, _ = q.linha(k.B[s], .22, 1.55)
+        p, _ = q.linha(k.B[s], .22, np.array([1.2, .9, .8, .9, 1.2] + [1.55] * 11))
         p2, _ = q.linha(k.B[s], .20, .45)
         q._grade(np.array([b, q.novos(p), q.novos(p2)]), "tronco", (.63, .14, .80, .22) if s == 1 else (.82, .14, .99, .22), 10, nome="cava")
     A = saia(q, C[-1], None, 84.0, 18.3, 12.6, -12.6, 5, .35, 1.25, 1.0)

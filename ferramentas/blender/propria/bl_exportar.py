@@ -115,11 +115,6 @@ def tudo(bl, p, r, saida: Path, cabelos=()):
         ob, partes = bl.montar_rosto(p, r, arm)
         bl.formas_no_rosto(ob, p, r, partes, com_tracos)
         objs = [ob]
-        if not com_tracos:
-            pb, mb = bl.busto(p, p["cores_do_busto"])
-            b = bl.objeto("Busto_provisorio", pb, mb, p, arm)
-            bl.pesar(b, pb, lambda q: "UpperChest")
-            objs.append(b)
         c.exportar_vrm(saida / f"{nome}.vrm", arm)
         limpar_vrm(saida / f"{nome}.vrm")
         d = ficha(saida / f"{nome}.vrm", p, objs, formas=[k.name for k in ob.data.shape_keys.key_blocks[1:]], limite_do_olhar=rosto.LIMITE_DO_OLHAR,
@@ -140,3 +135,5 @@ def tudo(bl, p, r, saida: Path, cabelos=()):
         limpar_vrm(saida / f"{nome}.vrm")
         d = ficha(saida / f"{nome}.vrm", p, [ob], ossos_de_balanco=[x[0] for x in ossos["extras"]])
         print("RESULTADO_ARQUIVO", nome, d["triangulos"], len(ossos["extras"]), "ossos", (saida / f"{nome}.vrm").stat().st_size)
+    import bl_corpo
+    bl_corpo.exportar(bl, p, r, saida)

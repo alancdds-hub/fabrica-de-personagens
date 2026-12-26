@@ -123,11 +123,7 @@ def pele_do_corpo(lado: int = 1024) -> np.ndarray:
             dentro = no & (c > -.05) & (c < 1.05) & (d > -.02)
             cor = _mistura(cor, (1.0, .90, .87), suave(.42, .05, d) * dentro * .55)
             # a unha: uma ovalzinha rosada com a beira clara
-            q = np.hypot((c - UNHA[k][0]) / .125, (d - .125) / .088)
+            q = np.hypot((c - .5) / .105, (d - .155) / .085)
             cor = _mistura(cor, (1.0, .83, .80), suave(1.08, .90, q) * dentro)
             cor = _mistura(cor, (.80, .58, .54), suave(.20, .06, np.abs(q - 1.06)) * dentro * .35)
     return np.concatenate([np.clip(cor, 0, 1), np.ones((lado, lado, 1))], 2)
-
-
-# onde fica o meio das costas do dedo em volta (0 a 1): do indicador ao mínimo, e o polegar
-UNHA = [(.5,), (.5,), (.5,), (.5,), (.5,)]

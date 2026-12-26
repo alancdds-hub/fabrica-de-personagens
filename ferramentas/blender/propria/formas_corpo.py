@@ -94,7 +94,7 @@ def andar(nome: str, p, k) -> np.ndarray:
         q = ((l.ax - cx) / 6.9) ** 2 + ((l.z - cz) / np.where(l.z > cz, 8.2, 6.6)) ** 2
         g = np.clip(1 - q, 0, 1) ** 1.35 * suave(1.0, 7.5, l.y)
         sai = np.clip((l.y - 7.0) / 6.5, .35, 1.25)
-        return np.stack([l.s * (l.ax - cx) * .24 * g + l.s * .35 * g, 3.7 * g * sai, (l.z - cz) * .20 * g - .55 * g], 1)
+        return np.stack([l.s * (l.ax - cx) * .24 * g + l.s * .35 * g, 4.4 * g * sai, (l.z - cz) * .20 * g - .55 * g], 1)
     if nome == "corpo_peito":
         cx, cz = 7.2, k.m["volumes"]["peito"][0][2] - .4
         q = ((l.ax - cx) / 9.2) ** 2 + ((l.z - cz) / np.where(l.z > cz, 9.5, 7.0)) ** 2
@@ -106,16 +106,16 @@ def andar(nome: str, p, k) -> np.ndarray:
         g = np.clip(1 - q, 0, 1) ** 1.15 * suave(.5, -5.5, l.y)
         return np.stack([l.s * .55 * g, -3.4 * g, (.9 - .10 * (l.z - c[2])) * g], 1)
     if nome == "corpo_quadril":
-        lado = 2.35 * e ** .5 * _sino(l.h, 86.0, 13, 8.5)
+        lado = 2.7 * e ** .5 * _sino(l.h, 86.0, 13, 8.5)
         d = l.tronco(1.0, .10, .12) * lado[:, None]
         return d
     if nome == "corpo_coxas":
-        return l.perna(.23 * _altura(l, (50, 0), (56, .30), (64, .88), (70, 1), (78, .9), (86, .45), (94, 0)))
+        return l.perna(.25 * _altura(l, (50, 0), (56, .30), (64, .88), (70, 1), (78, .9), (86, .45), (94, 0)))
     if nome == "corpo_panturrilhas":
-        return l.perna(.25 * _altura(l, (12, 0), (20, .25), (29, .85), (35, 1), (40, .85), (47, .15), (50, 0)), .35)
+        return l.perna(.34 * _altura(l, (12, 0), (20, .25), (29, .85), (35, 1), (40, .85), (47, .15), (50, 0)), .35)
     if nome == "corpo_cintura":
         q = _sino(l.h, 106.5, 6.5, 7.0)
-        return l.tronco(-1.55 * e * q, -.65 * q, -.35 * q)
+        return l.tronco(-2.2 * e * q, -.8 * q, -.5 * q)
     if nome == "corpo_barriga":
         q = _sino(l.h, 99.5, 7.5, 10.0)
         return l.tronco(1.3 * q, 5.6 * q, .2 * q)
@@ -125,18 +125,18 @@ def andar(nome: str, p, k) -> np.ndarray:
         topo = np.clip((l.z - l.zo + 2.6 * e) / (5.2 * e), 0, 1.2) * _sino(l.ax, l.xo + 2.5 * e, 7.5 * e, 11 * e) * l.livre
         lado = suave(2.5, l.xo - 1, l.ax) * (1 - l.no_braco) * suave(l.zo - 26 * e, l.zo - 7 * e, l.z) * l.livre
         meio = (l.y - l.ys) * .10 * l.no_braco * _sino(l.ax, l.xo + 2.5 * e, 6 * e, 9 * e)
-        return np.stack([l.s * (1.0 if f else 1.3) * lado, meio, (1.5 if f else 2.0) * topo], 1)
+        return np.stack([l.s * (1.4 if f else 1.6) * lado, meio, (2.0 if f else 2.4) * topo], 1)
     if nome == "corpo_bracos":
-        return l.braco(.26 * suave(l.xo - 1, l.xo + 5, l.ax))
+        return l.braco(.34 * suave(l.xo - 1, l.xo + 5, l.ax))
     if nome == "corpo_peso":
         lado = _altura(l, (80, 2.1), (88, 2.6), (97, 3.6), (106, 3.7), (117, 2.2), (124, 1.5), (130, .8), (133, .3))
         frente = _altura(l, (80, .8), (90, 2.6), (99, 4.8), (106, 4.5), (117, 2.4), (124, .9), (131, .3))
         tras = _altura(l, (80, 1.3), (88, 2.0), (97, 1.8), (106, 1.8), (117, 1.7), (124, 1.2), (131, .7))
-        d = l.tronco(lado * e ** .5, frente, tras)
+        d = l.tronco(1.2 * lado * e ** .5, 1.15 * frente, 1.1 * tras)
         d += l.braco(.25 * suave(l.xo - 2, l.xo + 4, l.ax))
-        return d + l.perna(_altura(l, (6, 0), (14, .10), (35, .16), (48, .12), (66, .17), (78, .13), (88, .05), (94, 0)), .15)
+        return d + l.perna(_altura(l, (6, 0), (14, .10), (35, .16), (48, .12), (66, .20), (78, .15), (88, .05), (94, 0)), .15)
     if nome == "corpo_musculo":
-        q = 1.0 if not f else .72
+        q = 1.0 if not f else .85
         u = l.ax
         delt = _sino(u, l.xo + 3.5 * e, 6 * e, 5 * e) * .30 + _sino(u, l.xo + 12 * e, 6 * e, 6 * e) * .26 + _sino(u, l.xc + 7 * e, 5 * e, 8 * e) * .22
         d = l.braco(delt * q)
@@ -149,17 +149,30 @@ def andar(nome: str, p, k) -> np.ndarray:
     raise KeyError(nome)
 
 
-def aplicar(valores: dict, p, k):
+def andar_a_saia(nome, v, k, quadril):
+    """O pano solto: além da conta do lugar, a barra acompanha o que o quadril de cima dela andou, senão a saia vira balão.
+    `quadril`: de cada ponto da peça, o ponto dela que fica na altura do quadril, na mesma coluna (-1 = não é saia)."""
+    d = andar(nome, v, k)
+    i = np.nonzero(quadril >= 0)[0]
+    if len(i):
+        zq = k.m["juntas"]["quadril"][2]
+        cai = suave(zq - 3, max(v[i, 2].min(), zq - 32), v[i, 2])[:, None]
+        d[i] += andar(nome, v[quadril[i]], k) * [1, 1, 0] * cai * .8
+    return d
+
+
+def aplicar(valores: dict, p, k, quadril=None):
     """Pontos já com as formas."""
     p = np.asarray(p, float)
-    return p + sum((andar(n, p, k) * v for n, v in valores.items() if abs(v) > 1e-6), np.zeros_like(p))
+    quadril = np.full(len(p), -1) if quadril is None else quadril
+    return p + sum((andar_a_saia(n, p, k, quadril) * v for n, v in valores.items() if abs(v) > 1e-6), np.zeros_like(p))
 
 
-def virar(nome: str, v, tri, k):
+def virar(nome: str, v, tri, k, quadril=None):
     """Quanto a normal de cada ponto muda com a forma em 1: a malha empurrada menos a malha parada, com a mesma alisada."""
     chave = (nome, len(v), len(tri))
     if chave not in k.__dict__.setdefault("viradas", {}):
-        k.viradas[chave] = normais_da_malha(v + andar(nome, v, k), tri, 5) - normais_da_malha(v, tri, 5)
+        k.viradas[chave] = normais_da_malha(v + andar_a_saia(nome, v, k, np.full(len(v), -1) if quadril is None else quadril), tri, 5) - normais_da_malha(v, tri, 5)
     return k.viradas[chave]
 
 

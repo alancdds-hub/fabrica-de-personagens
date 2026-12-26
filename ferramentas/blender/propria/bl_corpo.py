@@ -1,8 +1,10 @@
 """Corpo e roupa dentro do Blender: monta, posa, fotografa a prévia e exporta. Quem chama é bl_propria.py (--corpo)."""
 from __future__ import annotations
 
+import base64
 import json
 import math
+import zlib
 from pathlib import Path
 
 import bpy
@@ -145,13 +147,13 @@ def pecas(p, k, qual):
     return _pecas[p["sexo"], qual]
 
 
-def mover(v, n, tri, valores, k):
+def mover(v, n, tri, valores, k, quadril=None):
     """Pontos e normais com as formas ligadas."""
     novo = n.copy()
     for nome, x in valores.items():
         if abs(x) > 1e-6:
-            novo = novo + formas_corpo.virar(nome, v, tri, k) * x
-    return formas_corpo.aplicar(valores, v, k), novo / np.maximum(np.linalg.norm(novo, axis=1, keepdims=True), 1e-9)
+            novo = novo + formas_corpo.virar(nome, v, tri, k, quadril) * x
+    return formas_corpo.aplicar(valores, v, k, quadril), novo / np.maximum(np.linalg.norm(novo, axis=1, keepdims=True), 1e-9)
 
 
 def material_da_pele(bl, p):
@@ -171,7 +173,7 @@ def vestir(bl, p, k, arm, qual, valores=None):
     pesar(corpo, pesos.do_corpo(k))
     objs = [corpo]
     for q in ps:
-        v, n = mover(q.v, q.n, q.tri, valores, k)
+        v, n = mover(q.v, q.n, q.tri, valores, k, q.quadril)
         ob = objeto(q.nome, v, q.tri, q.uvt, np.zeros(len(q.tri), int), n, [material_do_pano(bl, q)], arm)
         pesar(ob, q.w)
         objs.append(ob)
@@ -234,3 +236,116 @@ def cabelo_na_cabeca(bl, p, r, nome, arm):
     ob, partes, _ = bl.montar_cabelo(p, r, nome, arm)
     bl.pesar(ob, partes, lambda q: "Head")
     return ob
+
+
+# ---------------------------------------------------------------- exportar
+def _pontos(caminho: Path):
+    """Por superfície do .vrm pronto: (material, posições em cm no nosso eixo). O exportador reparte e reordena os pontos."""
+    from bl_mascara import Glb
+    g = Glb(caminho)
+    for malha in g.json["meshes"]:
+        for q in malha["primitives"]:
+            v = g.acessor(q["attributes"]["POSITION"]).astype(float) * 100
+            yield g.json["materials"][q["material"]]["name"], v[:, [0, 2, 1]]
+
+
+def _de_quem(p, v):
+    """De que ponto nosso veio cada ponto do arquivo."""
+    from mathutils.kdtree import KDTree
+    t = KDTree(len(v))
+    for i, q in enumerate(v):
+        t.insert(q, i)
+    t.balance()
+    achado = [t.find(q) for q in p]
+    if max(d for _, _, d in achado) > .01:
+        raise RuntimeError("o arquivo exportado não bate com a malha")
+    return np.array([i for _, i, _ in achado])
+
+
+def _empacotar(d, giro):
+    """O formato de _formas do plugin (nucleo/formas.gd): quais pontos andam, quanto, e quanto a normal muda. Em metros, eixos do Godot."""
+    d, giro = d[:, [0, 2, 1]] * .01, giro[:, [0, 2, 1]]
+    quais = np.nonzero((np.abs(d).max(1) >= 2e-5) | (np.abs(giro).max(1) > .004))[0]
+    cru = quais.astype("<i4").tobytes()
+    cru += (np.round(d[quais] * 2 ** 17) / 2 ** 17).astype("<f4").tobytes()
+    cru += (np.round(giro[quais] * 2 ** 9) / 2 ** 9).astype("<f4").tobytes()
+    return [len(quais), base64.b64encode(zlib.compress(cru, 9)).decode("ascii")]
+
+
+def _gravar(caminho: Path, dados):
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+
+
+def formas_da_peca(caminho: Path, sexo, k, v=None, tri=None, quadril=None):
+    """_formas/<peça>.json. Sem malha (cabelo), só a posição anda."""
+    superficies = {}
+    for material, p in _pontos(caminho):
+        i = _de_quem(p, v) if v is not None else None
+        if v is None and sum(len(x) for x in superficies.values()):
+            continue
+        guardadas = {}
+        for nome, (sexos, *_) in formas_corpo.FORMAS.items():
+            if sexo not in sexos:
+                continue
+            d = formas_corpo.andar(nome, p, k) if v is None else formas_corpo.andar_a_saia(nome, v, k, np.full(len(v), -1) if quadril is None else quadril)[i]
+            if np.abs(d).max() > 2e-3:
+                guardadas[nome] = _empacotar(d, formas_corpo.virar(nome, v, tri, k, quadril)[i] if v is not None else np.zeros_like(d))
+        superficies[f"{material}|{len(p)}"] = guardadas
+    if any(superficies.values()):
+        _gravar(caminho.parent / "_formas" / f"{caminho.stem}.json", dict(versao=1, nome=caminho.stem, superficies=superficies))
+    return sorted({n for x in superficies.values() for n in x})
+
+
+def mascara_da_peca(caminho: Path, q, corpo_vrm: Path, k):
+    """_mascaras/<peça>.json: a pele que a peça tapa, no formato de nucleo/mascara_pele.gd."""
+    _, p = next(_pontos(corpo_vrm))
+    tapado = np.where(q.esconde[_de_quem(p, k.v)], -1, 0).astype("<i8")
+    _gravar(caminho.parent / "_mascaras" / f"{caminho.stem}.json",
+            dict(versao=1, nome=caminho.stem, tapado=base64.b64encode(tapado.tobytes()).decode("ascii"), movidos="", posicoes="", normais=""))
+
+
+def exportar(bl, p, r, saida: Path):
+    """corpo.vrm, as peças da vila e as de treino, com ficha, formas e máscara de cada uma."""
+    import bl_comum as c
+    from bl_exportar import ficha, limpar_vrm
+    k = novo_corpo(p, r)
+
+    def gravar(nome, fazer, **mais):
+        c.cena_vazia()
+        arm = bl.esqueleto(p, r)
+        ob = fazer(arm)
+        caminho = saida / f"{nome}.vrm"
+        c.exportar_vrm(caminho, arm)
+        limpar_vrm(caminho)
+        d = ficha(caminho, p, [ob], ossos=len(arm.data.bones), **mais)
+        print("RESULTADO_ARQUIVO", nome, d["triangulos"], caminho.stat().st_size)
+        return caminho
+
+    def fazer_corpo(arm):
+        ob = objeto("Corpo", k.v, k.tri, k.uvt, np.zeros(len(k.tri), int), k.normais(), [material_da_pele(bl, p)], arm)
+        pesar(ob, pesos.do_corpo(k))
+        return ob
+
+    formas = {n: dict(nome=x[3], minimo=x[1], maximo=x[2], menos=x[4], mais=x[5]) for n, x in formas_corpo.FORMAS.items() if p["sexo"] in x[0]}
+    corpo_vrm = gravar("corpo", fazer_corpo, formas=formas, altura=[.88, 1.12], regioes={n: [round(x, 4) for x in u] for n, u in corpo_.UV.items()},
+                       partes={n: int((k.parte == n).sum()) for n in sorted(set(k.parte))}, cores=dict(pele=p["cores"]["pele"]))
+    formas_da_peca(corpo_vrm, p["sexo"], k, k.v, k.tri)
+    for qual in ("vila", "treino"):
+        for q in pecas(p, k, qual):
+            def fazer_peca(arm, q=q):
+                ob = objeto(q.nome, q.v, q.tri, q.uvt, np.zeros(len(q.tri), int), q.n, [material_do_pano(bl, q)], arm)
+                pesar(ob, q.w)
+                return ob
+            caminho = gravar(q.nome, fazer_peca, encaixe=q.encaixe, uso="vila" if qual == "vila" else "só conferência das formas", cores=pintura_roupa.CORES[q.nome],
+                             regioes=sorted(set(q.parte.tolist())), retangulos=[dict(nome=m["nome"], uv=[round(x, 4) for x in m["ret"]]) for m in q.mapas])
+            formas_da_peca(caminho, p["sexo"], k, q.v, q.tri, q.quadril)
+            mascara_da_peca(caminho, q, corpo_vrm, k)
+    for caminho in sorted(saida.glob("cabelo_*.vrm")):
+        formas_da_peca(caminho, p["sexo"], k)
+    # a pessoa inteira num .blend, para abrir e olhar (não é usado por nada)
+    c.cena_vazia()
+    arm = bl.esqueleto(p, r)
+    bl.montar_rosto(p, r, arm)
+    vestir(bl, p, k, arm, "vila")
+    bpy.ops.wm.save_as_mainfile(filepath=str(saida / "corpo.blend"), check_existing=False)

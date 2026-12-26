@@ -43,6 +43,11 @@ def main() -> int:
             if linha.startswith(("RESULTADO_", "Traceback", "  File", "RuntimeError", "Error")) or (p.returncode and "Error" in linha):
                 print("   ", linha.rstrip())
         falhas += p.returncode != 0
+    if not a.previa:                # as poses de conferência, para as fotos do Godot usarem as mesmas
+        import json
+        sys.path.insert(0, str(AQUI))
+        import poses
+        (Path(a.saida) / "poses.json").write_text(json.dumps({n: poses.ossos(n) for n in poses.POSES}), encoding="utf-8")
     return 1 if falhas else 0
 
 

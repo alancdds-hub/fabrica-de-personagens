@@ -283,7 +283,7 @@ class Corpo(Costura):
         lat = np.concatenate([np.linspace(1, -1, 9), [-1.0], np.linspace(-1, 1, 9), [1.0]])
         alt = np.concatenate([np.ones(9), [0], -np.ones(9), [0]])
         # palma: onde | largura | grossura | quanto anda para o polegar
-        palma = [(.05, .60, .93, .02), (.27, .84, 1.03, .10), (.50, .97, 1.06, .08), (.74, 1.0, .98, .02), (1.0, 1.0, .86, 0)]
+        palma = [(.05, .61, 1.17, .02), (.27, .84, 1.09, .10), (.50, .97, 1.06, .08), (.74, 1.0, .98, .02), (1.0, 1.0, .86, 0)]
         for s in (1, -1):
             linhas = []
             for u, w, g, desl in palma:
@@ -322,11 +322,13 @@ class Corpo(Costura):
             L = np.cumsum((0,) + t["ossos"])
             juntas["Thumb"] = [o + rumo * d for d in L]
             ra, rb, rc = t["raio"]
+            volta = lambda d, r: [o + rumo * d - lado * np.cos(q) * r + np.array([0, 0, 1]) * np.sin(q) * r * .94 for q in np.radians([135, 90, 45, 0, 315, 270, 225, 180])]
             aneis = [[R[1][0], R[2][0], R[3][0], R[3][19], R[3][18], R[2][18], R[1][18], R[1][19]]]
+            # entre a palma e o polegar, uma volta de passagem: sem ela a dobra da base fica funda e a linha do contorno a tapa
+            aneis.append([self._novo(self.v[i] * .5 + q * .5) for i, q in zip(aneis[0], volta(L[1] * .50, ra * 1.12))])
             for d, r in ((L[1] * .72, ra * 1.02), (L[1] - .30, ra * .95), (L[1], rb * 1.10), (L[1] + .35, rb * 1.02), (L[1] + t["ossos"][1] * .55, rb * .93), (L[2] - .30, rb * .95),
                          (L[2], rb * .97), (L[2] + .32, rb * .90), (L[2] + t["ossos"][2] * .55, rb * .90), (L[3] - .22, rc * .98), (L[3], rc * .45)):
-                aneis.append([self._novo(o + rumo * d - lado * np.cos(q) * r + np.array([0, 0, 1]) * np.sin(q) * r * .94)
-                              for q in np.radians([135, 90, 45, 0, 315, 270, 225, 180])])           # 0 = lado dos dedos, 90 = cima
+                aneis.append([self._novo(q) for q in volta(d, r)])           # 0 = lado dos dedos, 90 = cima
             self.Z[s] = np.array(aneis)
             self.juntas_da_mao[s] = juntas
 
