@@ -482,6 +482,8 @@ def main():
     a.add_argument("--corpo", action="store_true", help="trabalha no corpo e na roupa (bl_corpo.py), e não no rosto e no cabelo")
     a.add_argument("--poses", default="natural", help="corpo: nomes de poses.py, separados por vírgula")
     a.add_argument("--ponto", default="", help="corpo: para onde a câmera olha, em metros, [x, y, z] do Blender")
+    a.add_argument("--roupa", default="", help="corpo: vila ou treino; vazio = manequim pintado")
+    a.add_argument("--formas", default="", help="corpo: busto:1+quadril:-1, separadas por vírgula")
     a = a.parse_args(c.argumentos())
     p = medidas.pessoa(a.sexo)
     saida = Path(a.saida)

@@ -99,4 +99,21 @@ MASCULINO = dict(
     marcos=(153, 147.8, 146.38, 142.7, 135.9, 131.39, 114.64, 96, 88, 52.5, 39, 11, 0),
     marcos_x=(0, 15.6, 41.6, 66.6, 90),
 )
+
+
+def _juntar_os_pes(m, quanto):
+    """As pernas descem chegando para dentro, `quanto` cm no tornozelo: em pé fica mais elegante do que duas colunas."""
+    z0, z1 = m["marcos"][8], m["juntas"]["tornozelo"][2]
+    anda = lambda z: quanto * min(max((z0 - z) / (z0 - z1), 0), 1)
+    for linha in m["perna"]:
+        linha[1], linha[2] = linha[1] - anda(linha[0]), linha[2] - anda(linha[0])
+    for linha in m["pe"]:
+        linha[4], linha[5] = linha[4] - quanto, linha[5] - quanto
+    for j in ("joelho", "tornozelo", "dedos_do_pe"):
+        x, y, z = m["juntas"][j]
+        m["juntas"][j] = (round(x - anda(z), 4), y, z)
+
+
+_juntar_os_pes(FEMININO, 1.7)
+_juntar_os_pes(MASCULINO, 1.2)
 CORPOS = {"f": FEMININO, "m": MASCULINO}

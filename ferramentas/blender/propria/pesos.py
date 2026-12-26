@@ -43,12 +43,12 @@ def do_lugar(p, m, saia=False) -> dict[str, np.ndarray]:
     zq = j["quadril"][2]
     perna = 1 - suave(zq - 6.5, zq + 4.8, z + .34 * (j["quadril"][0] - np.minimum(ax, 15)))
     meio = 3.2 * suave(m["marcos"][8] - 2.5, m["marcos"][8] + 2.5, z) + 1e-3
-    if saia:
-        meio = 6.0
+    if saia:                                   # de cima do gavião para baixo, a divisa entre as pernas vai se abrindo
+        meio = meio + (6.5 - meio) * (1 - suave(m["marcos"][8] - 8, m["marcos"][8] + 6, z))
     esq = suave(-meio, meio, x)
     joe, tor = 1 - suave(j["joelho"][2] - 3.6, j["joelho"][2] + 3.6, z), 1 - suave(j["tornozelo"][2] - 2.4, j["tornozelo"][2] + 2.6, z)
-    if saia:
-        joe = tor = 0 * z
+    if saia:                                   # a barra cai pelo joelho, com a dobra bem larga
+        joe, tor = 1 - suave(j["joelho"][2] + 2, j["joelho"][2] + 20, z), 0 * z
     ponta = suave(j["dedos_do_pe"][1] - 1.8, j["dedos_do_pe"][1] + 1.6, y) * tor
     for k in tronco:
         w[k] = tronco[k] * (1 - perna)

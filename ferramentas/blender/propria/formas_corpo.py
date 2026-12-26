@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from superficie import curva, normalizar, suave
+from superficie import curva, suave
 
 # id: (sexos, mínimo, máximo, nome, como se diz no -1, como se diz no +1)
 FORMAS = {
@@ -51,7 +51,7 @@ class Lugar:
         self.no_braco = suave(self.xo - 1.5, self.xo + 4.5, self.ax) * alto
         self.no_tronco = (1 - self.no_braco) * pescoco
         self.na_perna = 1 - suave(self.zq - 7, self.zq + 3, self.z)
-        w, ys, yf, yb, _ = k.tabela("tronco", self.z)
+        w, ys, yf, yb, _ = k.tabela("tronco", np.maximum(self.z, m["marcos"][7]))      # embaixo do quadril a tabela se fecha
         self.w, self.ys, self.frente, self.tras = w, ys, np.maximum(yf - ys, 2), np.maximum(ys - yb, 2)
         self.mao = 1 - suave(self.xp - 7, self.xp - 1.5, self.ax)     # punho e mão não mudam
 
@@ -76,7 +76,7 @@ class Lugar:
         dentro = suave(0, 2.5, self.ax)
         # onde as coxas se encostam, a sobra vai para fora
         perto = suave(self.zj + 6, self.zq - 4, self.z)
-        dx = np.where(dx < 0, dx * (1 - .92 * perto), dx * (1 + .30 * perto))
+        dx = np.where(dx < 0, dx * (1 - .92 * perto), dx * (1 + .12 * perto))
         return np.stack([self.s * dx * dentro, dy * (1 + atras * (dy < 0)), 0 * self.x], 1) * (q * self.na_perna)[:, None]
 
 
@@ -106,11 +106,11 @@ def andar(nome: str, p, k) -> np.ndarray:
         g = np.clip(1 - q, 0, 1) ** 1.15 * suave(.5, -5.5, l.y)
         return np.stack([l.s * .55 * g, -3.4 * g, (.9 - .10 * (l.z - c[2])) * g], 1)
     if nome == "corpo_quadril":
-        lado = 2.7 * e ** .5 * _sino(l.h, 86.5, 15, 7.5)
+        lado = 2.35 * e ** .5 * _sino(l.h, 86.0, 13, 8.5)
         d = l.tronco(1.0, .10, .12) * lado[:, None]
         return d
     if nome == "corpo_coxas":
-        return l.perna(.25 * _altura(l, (50, 0), (56, .28), (64, .85), (71, 1), (80, 1), (87, .55), (95, 0)))
+        return l.perna(.23 * _altura(l, (50, 0), (56, .30), (64, .88), (70, 1), (78, .9), (86, .45), (94, 0)))
     if nome == "corpo_panturrilhas":
         return l.perna(.25 * _altura(l, (12, 0), (20, .25), (29, .85), (35, 1), (40, .85), (47, .15), (50, 0)), .35)
     if nome == "corpo_cintura":
@@ -120,17 +120,21 @@ def andar(nome: str, p, k) -> np.ndarray:
         q = _sino(l.h, 99.5, 7.5, 10.0)
         return l.tronco(1.3 * q, 5.6 * q, .2 * q)
     if nome == "corpo_ombros":
-        vai = suave(2.5, l.xo, l.ax) * (1 - suave(l.xo + 4, l.xc - 2, l.ax)) * suave(l.zo - 26 * e, l.zo - 6 * e, l.z) * l.livre
-        return np.stack([l.s * (2.5 if f else 3.1) * vai, 0 * l.x, .35 * vai * l.no_braco], 1)
+        # com o braço abaixado, a largura do ombro é a parte de cima do braço em T: é ela que cresce, e a junta fica onde está
+        e = l.xo / 12.2
+        topo = np.clip((l.z - l.zo + 2.6 * e) / (5.2 * e), 0, 1.2) * _sino(l.ax, l.xo + 2.5 * e, 7.5 * e, 11 * e) * l.livre
+        lado = suave(2.5, l.xo - 1, l.ax) * (1 - l.no_braco) * suave(l.zo - 26 * e, l.zo - 7 * e, l.z) * l.livre
+        meio = (l.y - l.ys) * .10 * l.no_braco * _sino(l.ax, l.xo + 2.5 * e, 6 * e, 9 * e)
+        return np.stack([l.s * (1.0 if f else 1.3) * lado, meio, (1.5 if f else 2.0) * topo], 1)
     if nome == "corpo_bracos":
         return l.braco(.26 * suave(l.xo - 1, l.xo + 5, l.ax))
     if nome == "corpo_peso":
-        lado = _altura(l, (80, 2.0), (88, 2.5), (97, 3.5), (106, 3.7), (117, 2.2), (124, 1.5), (130, .8), (133, .3))
+        lado = _altura(l, (80, 2.1), (88, 2.6), (97, 3.6), (106, 3.7), (117, 2.2), (124, 1.5), (130, .8), (133, .3))
         frente = _altura(l, (80, .8), (90, 2.6), (99, 4.8), (106, 4.5), (117, 2.4), (124, .9), (131, .3))
         tras = _altura(l, (80, 1.3), (88, 2.0), (97, 1.8), (106, 1.8), (117, 1.7), (124, 1.2), (131, .7))
         d = l.tronco(lado * e ** .5, frente, tras)
         d += l.braco(.25 * suave(l.xo - 2, l.xo + 4, l.ax))
-        return d + l.perna(_altura(l, (6, 0), (14, .10), (35, .16), (48, .12), (66, .22), (78, .22), (88, .10), (94, 0)), .2)
+        return d + l.perna(_altura(l, (6, 0), (14, .10), (35, .16), (48, .12), (66, .17), (78, .13), (88, .05), (94, 0)), .15)
     if nome == "corpo_musculo":
         q = 1.0 if not f else .72
         u = l.ax
@@ -139,8 +143,8 @@ def andar(nome: str, p, k) -> np.ndarray:
         lado = _altura(l, (100, 0), (108, .2), (117, 1.5), (124, 2.2), (129, 1.9), (133, .4))
         d += l.tronco(lado * q * e, _altura(l, (105, 0), (113, .6), (120, 1.5 if not f else .7), (126, 1.1), (132, .3)) * q, _altura(l, (100, 0), (113, .7), (123, 1.4), (130, 1.5), (133.4, .5)) * q)
         abre = suave(5, l.xo, u) * (1 - suave(l.xo + 5, l.xc - 2, u)) * suave(l.zo - 20 * e, l.zo - 5 * e, l.z) * l.livre
-        d[:, 0] += l.s * 1.5 * q * e * abre
-        d[:, 2] += (1.0 * q * _sino(u, 7.5 * e, 4 * e, 5 * e) * suave(l.zo - 1, l.zo + 2.5, l.z)) * l.livre
+        d[:, 0] += l.s * .9 * q * e * abre * (1 - l.no_braco)
+        d[:, 2] += (.6 * q * _sino(u, 7.5 * e, 4 * e, 5 * e) * suave(l.zo - 1, l.zo + 2.5, l.z)) * l.livre
         return d + l.perna(q * _altura(l, (12, 0), (24, .08), (35, .19), (45, .05), (56, .09), (70, .17), (80, .14), (90, 0)), .3)
     raise KeyError(nome)
 
@@ -151,11 +155,13 @@ def aplicar(valores: dict, p, k):
     return p + sum((andar(n, p, k) * v for n, v in valores.items() if abs(v) > 1e-6), np.zeros_like(p))
 
 
-def virar(nome: str, p, n, k, h=.05):
-    """Quanto a normal muda com a forma em 1: a inclinação da conta, aplicada à normal."""
-    jac = np.stack([(andar(nome, p + e, k) - andar(nome, p - e, k)) / (2 * h) for e in np.eye(3) * h], -1) + np.eye(3)
-    novo = np.linalg.solve(np.swapaxes(jac, 1, 2), n[..., None])[..., 0]
-    return normalizar(novo) - n
+def virar(nome: str, v, tri, k):
+    """Quanto a normal de cada ponto muda com a forma em 1: a malha empurrada menos a malha parada, com a mesma alisada."""
+    chave = (nome, len(v), len(tri))
+    if chave not in k.__dict__.setdefault("viradas", {}):
+        k.viradas[chave] = normais_da_malha(v + andar(nome, v, k), tri, 5) - normais_da_malha(v, tri, 5)
+    return k.viradas[chave]
 
 
+from corpo import normais_da_malha  # noqa: E402
 from medidas_corpo import FEMININO as REF, MASCULINO as REF_M  # noqa: E402

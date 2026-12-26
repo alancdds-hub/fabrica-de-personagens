@@ -26,7 +26,7 @@ LINHAS = [(134.1, 134.2, 134.1), (133.6, 133.7, 133.7), (131.8, 133.4, 133.2), (
           (99.3, 100.3, 100.5), (96.6, 97.6, 97.9), (94.0, 94.9, 95.2),
           (91.5, 92.3, 92.5), (89.0, 89.7, 89.8), (86.3, 87.0, 86.9), (83.6, 84.3, 83.8)]
 X_OMBRO = {3: 5.9, 4: 8.1, 5: 10.4}          # em cima do ombro, o lugar da linha é dito pelo x
-BRACO_X = [12.4, 14.3, 16.6, 19.6, 23.4, 27.2, 30.6, 33.4, 35.7, 38.0, 41.0, 44.6, 48.4, 52.0, 55.4, 58.2]
+BRACO_X = [12.4, 13.5, 14.9, 16.6, 18.8, 21.6, 25.0, 28.4, 31.2, 33.7, 35.7, 37.7, 40.4, 44.2, 48.4, 52.0, 55.4, 58.2]
 PERNA_Z = [(81.4, 78.4), (77.8, 75.6), (73.8, 72.6), (69.4, 69.0), (64.9, 64.9), (60.4, 60.4), (56.2, 56.2), (52.8, 52.8), (50.4, 50.4), (48.2, 48.2), (45.8, 45.8),
            (42.6, 42.6), (39.0, 39.0), (35.0, 35.0), (30.6, 30.6), (26.0, 26.0), (21.4, 21.4), (16.8, 16.8), (12.8, 12.8), (10.2, 10.2)]
 # Lugar de cada região na textura (u0, v0, u1, v1): uma perna e um braço de cada lado, cada um com o seu
@@ -93,7 +93,7 @@ class Costura:
         for r in range(1, len(g)):
             d.append(d[-1] + np.mean([np.linalg.norm(v[g[r, c]] - v[g[r - 1, c]]) for c in range(n) if g[r, c] >= 0 and g[r - 1, c] >= 0]))
         m = n if fecha else n - 1
-        self.mapas.append(dict(nome=nome or parte, ret=ret, corte=corte, n=n, m=m, d=np.array(d)))
+        self.mapas.append(dict(nome=nome or parte, ret=ret, corte=corte, n_col=n, m=m, d=np.array(d), g=np.array(g)))
         d = np.array(d) / d[-1]
         for r in range(len(g) - 1):
             for c in range(m):
@@ -196,7 +196,9 @@ class Corpo(Costura):
                 w, ys, yf, yb, _ = self.tabela("tronco", z)
                 if r in X_OMBRO:
                     w = max(w, self.leva_x(X_OMBRO[r]))
-                T[r, c] = self._novo([w * si, ys + (yf - ys if co > 0 else ys - yb) * co, z], .5 if r > 0 else .2)
+                # os pontos descem de fora para a pele: partindo de dentro, eles se abririam em leque no busto
+                longe = 7.0 * co * abs(co) if 5 <= r <= 22 else 0.0
+                T[r, c] = self._novo([w * si, ys + (yf - ys if co > 0 else ys - yb) * co + longe, z], .5 if r > 0 else .2)
         self.T = T
         # braços: a volta 0 é a beira do furo, do canto de cima da frente, por cima, para trás
         r0, r1, c0, c1 = FURO
@@ -207,7 +209,7 @@ class Corpo(Costura):
             for i, x in enumerate(BRACO_X):
                 x = float(self.leva_x(x))
                 ci, ba, yf, yb = self.tabela("braco", x)
-                linhas.append([self._novo([s * x, (yf + yb) / 2 - np.sin(t) * (yf - yb) / 2, (ci + ba) / 2 + np.cos(t) * (ci - ba) / 2], (.5, .4, .3, .15)[i] if i < 4 else 0)
+                linhas.append([self._novo([s * x, (yf + yb) / 2 - np.sin(t) * (yf - yb) / 2, (ci + ba) / 2 + np.cos(t) * (ci - ba) / 2], (.5, .45, .4, .3, .15)[i] if i < 5 else 0)
                                for t in -PI / 4 + 2 * PI * np.arange(NB) / NB])
             self.B[s] = np.array(linhas)
         # virilha (três pontos divididos pelas duas pernas) e pernas
@@ -244,9 +246,9 @@ class Corpo(Costura):
                             viz[g[rr, cc]].add(g[r, c])
         viz = [sorted(k) for k in viz]
         f = np.arange(len(self.i_anel), len(v))
-        v[f] = self.assentar(v[f])
+        v[f] = self.assentar(v[f], 12)
         anda = np.array([i for i in f if solto[i] > 0 and len(viz[i]) >= 3])
-        for _ in range(24):
+        for _ in range(40):
             media = np.array([v[viz[i]].mean(0) for i in anda])
             v[anda] += (media - v[anda]) * solto[anda][:, None] * .5
             v[f] = self.assentar(v[f], 2)
@@ -344,7 +346,7 @@ class Corpo(Costura):
             # sola: pares espelhados em volta da ponta (coluna 3) e do calcanhar (13)
             base, ret = self.P[s][-1], UV["perna_" + l]
             self.n_remendo += 1
-            plano = lambda i: self._no(ret, .5 + (v[i][0] * s - 7.7) * .02, .012 + .0004 * v[i][1])
+            plano = lambda i: self._no(ret, .5 + (v[i][0] * s - self.m["juntas"]["tornozelo"][0]) * .02, .012 + .0004 * v[i][1])
             for k in range(10):
                 q = (base[(3 + k) % NP], base[(3 + k + 1) % NP], base[(3 - k - 1) % NP], base[(3 - k) % NP])
                 unicos = list(dict.fromkeys(q))

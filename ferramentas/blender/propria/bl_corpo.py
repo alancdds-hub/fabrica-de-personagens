@@ -12,9 +12,12 @@ from mathutils import Quaternion, Vector
 import corpo as corpo_
 import medidas
 import medidas_corpo
+import formas_corpo
 import pesos
 import pintura
+import pintura_roupa
 import poses
+import roupa
 
 FRENTE_NO_BLENDER = np.array([1, -1, 1])
 
@@ -110,7 +113,7 @@ def cor_lisa(bl, nome, h, contorno=(.20, .13, .16), dois=False):
     return bl.material(nome, im, cor, tuple(x * y for x, y in zip(cor, (.74, .72, .80))), contorno, dois_lados=dois, grosso=.0006)
 
 
-def manequim(bl, p, k, arm=None):
+def manequim(bl, p, k, arm=None, valores=None):
     """O corpo pintado de camiseta, calça e sapatilha fechadas: é assim que a silhueta se confere."""
     pele = medidas.srgb(p["cores"]["pele"])
     mats = [bl.material("pele", bpy.data.images.get("branca") or bl.imagem("branca", pintura.branca()), pele, medidas.sombra_da_pele(pele), (.36, .19, .17), grosso=.00055),
@@ -128,7 +131,56 @@ def manequim(bl, p, k, arm=None):
             mat[i] = 1
         elif parte.startswith("perna"):
             mat[i] = 2 if c[i, 2] > j["tornozelo"][2] + 1 else 3
-    return objeto("Corpo", k.v, k.tri, k.uvt, mat, k.normais(), mats, arm)
+    v, n = mover(k.v, k.normais(), k.tri, valores or {}, k)
+    return objeto("Corpo", v, k.tri, k.uvt, mat, n, mats, arm)
+
+
+_pecas = {}
+
+
+def pecas(p, k, qual):
+    """As peças prontas de "vila" ou de "treino", feitas uma vez só."""
+    if (p["sexo"], qual) not in _pecas:
+        _pecas[p["sexo"], qual] = [q.pronta() for q in (roupa.VILA[p["sexo"]] if qual == "vila" else roupa.treino)(k)]
+    return _pecas[p["sexo"], qual]
+
+
+def mover(v, n, tri, valores, k):
+    """Pontos e normais com as formas ligadas."""
+    novo = n.copy()
+    for nome, x in valores.items():
+        if abs(x) > 1e-6:
+            novo = novo + formas_corpo.virar(nome, v, tri, k) * x
+    return formas_corpo.aplicar(valores, v, k), novo / np.maximum(np.linalg.norm(novo, axis=1, keepdims=True), 1e-9)
+
+
+def material_da_pele(bl, p):
+    pele = medidas.srgb(p["cores"]["pele"])
+    im = bpy.data.images.get("propria_corpo") or bl.imagem("propria_corpo", pintura.pele_do_corpo())
+    return bl.material("Propria_Corpo_PELE", im, pele, medidas.sombra_da_pele(pele), (.36, .19, .17), grosso=.00055)
+
+
+def vestir(bl, p, k, arm, qual, valores=None):
+    """O corpo, sem os triângulos que a roupa tapa, e as peças."""
+    valores = valores or {}
+    ps = pecas(p, k, qual)
+    tapado = np.any([q.esconde for q in ps], 0)
+    fica = ~tapado[k.tri].all(1)
+    v, n = mover(k.v, k.normais(), k.tri, valores, k)
+    corpo = objeto("Corpo", v, k.tri[fica], k.uvt[fica], np.zeros(int(fica.sum()), int), n, [material_da_pele(bl, p)], arm)
+    pesar(corpo, pesos.do_corpo(k))
+    objs = [corpo]
+    for q in ps:
+        v, n = mover(q.v, q.n, q.tri, valores, k)
+        ob = objeto(q.nome, v, q.tri, q.uvt, np.zeros(len(q.tri), int), n, [material_do_pano(bl, q)], arm)
+        pesar(ob, q.w)
+        objs.append(ob)
+    return objs
+
+
+def material_do_pano(bl, q):
+    im = bl.imagem("propria_" + q.nome, pintura_roupa.pintar(q))
+    return bl.material(f"Propria_{q.nome}_CLOTH", im, (1, 1, 1), (.72, .70, .80), (.20, .13, .16), dois_lados=q.encaixe == "cima", grosso=.0007)
 
 
 def camera(co, p, arquivo, giro, bl, alto=0.0, campo=1.86, alvo=None, tamanho=(520, 940), luz="estudio", silhueta=False):
@@ -152,12 +204,18 @@ def main(bl, a, p, r, saida: Path):
     print("RESULTADO_TRI corpo", len(k.tri), "pontos", len(k.v), {q: int((k.parte == q).sum()) for q in sorted(set(k.parte))})
     if a.previa:
         fotos = []
-        for pose in a.poses.split(","):
+        ler = lambda s: {(q.split(":")[0] if q.startswith("corpo_") else "corpo_" + q.split(":")[0]): float(q.split(":")[1]) for q in s.split("+") if q}
+        for pose, forma in [(x, y) for y in a.formas.split(",") for x in a.poses.split(",")]:
             c.cena_vazia()
             arm = bl.esqueleto(p, r)
-            corpo = manequim(bl, p, k, arm)
-            pesar(corpo, pesos.do_corpo(k))
-            objs = [bl.montar_rosto(p, r, arm)[0], corpo]
+            objs = [bl.montar_rosto(p, r, arm)[0]]
+            if a.roupa:
+                objs += vestir(bl, p, k, arm, a.roupa, ler(forma))
+            else:
+                corpo = manequim(bl, p, k, arm, ler(forma))
+                pesar(corpo, pesos.do_corpo(k))
+                objs.append(corpo)
+            print("RESULTADO_TRI", {o.name: bl.triangulos(o) for o in objs})
             if a.cabelo:
                 objs.append(cabelo_na_cabeca(bl, p, r, a.cabelo, arm))
             posar(arm, pose)
