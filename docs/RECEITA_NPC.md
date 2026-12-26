@@ -482,7 +482,7 @@ ana.usar_animador($AnimationPlayer)
 | `esqueleto()`, `usar_animador(mixer)` | o Skeleton3D, com ossos no nome do humanoide do Godot (o nó é o mesmo depois de trocar de roupa); quem toca as animações do corpo, para o NPC as poupar de longe. As trilhas apontam para `Modelo/GeneralSkeleton:<osso>`, a partir do NPC |
 | `poupar_de_longe` | `false` = faz tudo em qualquer distância (cena de conversa) |
 
-**Longe da câmera** ele para o balanço e o piscar e anima menos vezes por segundo. As faixas são dado: `execucao/distancias.json` (12, 25 e 45 m), ou `Npc.distancias` em jogo.
+**Longe da câmera** o NPC gasta menos: a partir de 12 m, animação, rosto e balanço andam juntos, 30 vezes por segundo; de 25 m, sem balanço nem piscar, 15 vezes; de 45 m, 6. As faixas são dado: `execucao/distancias.json`, ou `Npc.distancias` em jogo. Sem `usar_animador`, a animação do corpo não é poupada.
 
 **NPC novo durante a partida** sai do estoque já assado, carregado em segundo plano:
 

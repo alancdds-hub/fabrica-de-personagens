@@ -83,7 +83,7 @@ static func resumo(feitos: Array, pedidos: int, pasta: String) -> String:
 	var problemas := feitos.filter(func(r: RefCounted) -> bool: return not r.get(&"passa") and not r.get(&"cancelou"))
 	var texto := "%d %s em %s" % [prontos.size(), "NPC assado" if prontos.size() == 1 else "NPCs assados", ProjectSettings.globalize_path(pasta)]
 	if not de_teste.is_empty():
-		texto += ". %s boneco de teste: a base é de rascunho e não pode ir num jogo (os arquivos dizem .teste)" % ("É" if prontos.size() == 1 else "%d são" % de_teste.size())
+		texto += ". %s boneco de teste: a base não serve para entrega e ele não pode ir num jogo (os arquivos dizem .teste)" % ("É" if prontos.size() == 1 else "%d são" % de_teste.size())
 	if not problemas.is_empty():
 		texto += ". %d não %s" % [problemas.size(), "passou" if problemas.size() == 1 else "passaram"]
 	return texto + (" (cancelado)" if cancelou else "")

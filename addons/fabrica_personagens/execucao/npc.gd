@@ -61,7 +61,10 @@ var _da_marca := false
 var _animador: AnimationMixer
 var _faixa := -1
 var _passo := 0.0
+## Longe, mas ainda com balanço: rosto e molas andam junto com a animação, para o esqueleto só ser refeito uma vez por passo.
+var _tudo_no_passo := false
 var _acumulado := 0.0
+var _falta_o_passo := 0.0
 var _falta_conferir := 0.0
 
 
@@ -94,11 +97,17 @@ func _ready() -> void:
 func _process(passou: float) -> void:
 	if not _arquivo_pedido.is_empty():
 		_ver_se_o_traje_chegou()
-	if _animador != null and _animador.active:
-		_acumulado += passou
-		if _acumulado >= _passo:
+	_acumulado += passou
+	_falta_o_passo -= passou
+	if _falta_o_passo <= 0.0001:
+		_falta_o_passo = maxf(_falta_o_passo + _passo, 0.0)
+		if _animador != null and _animador.active:
 			_animador.advance(_acumulado)
-			_acumulado = 0.0
+		if _tudo_no_passo:
+			if _rosto != null:
+				_rosto._process(_acumulado)
+			esqueleto().advance(_acumulado)
+		_acumulado = 0.0
 	_falta_conferir -= passou
 	if _falta_conferir <= 0.0:
 		_conferir_distancia()
@@ -332,7 +341,20 @@ func carregar_estado(pasta: String) -> String:
 	if not FileAccess.file_exists(caminho):
 		return ""
 	var lido: Variant = JSON.parse_string(FileAccess.get_file_as_string(caminho))
-	return por_estado(lido) if lido is Dictionary else "não consegui ler %s" % caminho
+	return por_estado(_inteiros(lido)) if lido is Dictionary else "não consegui ler %s" % caminho
+
+
+## O JSON só tem número com vírgula: 3.0 volta a ser 3, como estava ao gravar.
+static func _inteiros(valor: Variant) -> Variant:
+	if valor is float and valor == floorf(valor) and absf(valor) < 1e15:
+		return int(valor)
+	if valor is Dictionary:
+		for chave: Variant in valor:
+			valor[chave] = _inteiros(valor[chave])
+	elif valor is Array:
+		for i: int in valor.size():
+			valor[i] = _inteiros(valor[i])
+	return valor
 
 
 # --- Corpo ---
@@ -540,10 +562,15 @@ func _usar_faixa(faixa: int) -> void:
 	var regra: Dictionary = _ler_distancias()["faixas"][faixa] if faixa >= 0 else {}
 	var por_segundo := float(regra.get("animacoes_por_segundo", 0.0))
 	_passo = 1.0 / por_segundo if por_segundo > 0.0 else 0.0
+	# Cada um dá o passo num quadro diferente, para não pesar tudo no mesmo.
+	_falta_o_passo = _passo * fposmod(get_instance_id() * 0.618034, 1.0)
 	var molas := esqueleto().get_node_or_null(NodePath(NOME_DAS_MOLAS)) as SkeletonModifier3D
 	var caido: bool = _marcas != null and not _marcas.get(&"_ossos_antes").is_empty()
 	if molas != null:
 		molas.active = regra.get("balanco", true) and not caido
+	_tudo_no_passo = _passo > 0.0 and molas != null and molas.active
+	esqueleto().modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL if _tudo_no_passo else Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
 	if _rosto != null:
 		_rosto.pisca_sozinho = regra.get("piscar", true)
-		_rosto.passo_a_cada = 1 if por_segundo <= 0.0 else maxi(int(60.0 / por_segundo), 1)
+		_rosto.passo_a_cada = 1 if por_segundo <= 0.0 or _tudo_no_passo else maxi(int(60.0 / por_segundo), 1)
+		_rosto.set_process(not _tudo_no_passo)

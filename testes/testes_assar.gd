@@ -491,10 +491,13 @@ func _testar_longe() -> void:
 	ana.set_process(false)
 	var perto: int = andou.call(2.0)
 	_ok(perto == 60 and molas.active and ana._rosto.pisca_sozinho, "perto: todo quadro, com balanço (%d)" % perto)
+	var meio: int = andou.call(float(faixas[1]["ate"]) - 2.0)
+	_ok(absi(meio - int(faixas[1]["animacoes_por_segundo"])) <= 1 and molas.active and not ana._rosto.is_processing() and ana.esqueleto().modifier_callback_mode_process == Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL,
+		"no meio: %d por segundo, com o balanço e o rosto no mesmo passo" % meio)
 	var longe: int = andou.call(float(faixas[2]["ate"]) - 2.0)
 	_ok(absi(longe - int(faixas[2]["animacoes_por_segundo"])) <= 1 and not molas.active and not ana._rosto.pisca_sozinho, "longe: %d animações por segundo, sem balanço nem piscar" % longe)
 	ana.poupar_de_longe = false
-	_ok(andou.call(100.0) == 60 and molas.active, "poupar_de_longe desligado: faz tudo em qualquer distância")
+	_ok(andou.call(100.0) == 60 and molas.active and ana._rosto.is_processing() and ana.esqueleto().modifier_callback_mode_process == Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE, "poupar_de_longe desligado: faz tudo em qualquer distância")
 	ana.poupar_de_longe = true
 	andou.call(100.0)
 	_ok(not molas.active, "e volta a poupar")

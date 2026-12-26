@@ -63,6 +63,8 @@ func _rodar(pedido: PackedStringArray) -> int:
 			ids.append(r.id)
 		else:
 			falharam += 1
+			if not teste and Array(r.motivos).any(func(m: String) -> bool: return m.contains("VRoid")):
+				print("  (para um boneco de teste, que não pode ir num jogo, peça com --teste)")
 	if limpar:
 		print("Sobras apagadas: %d" % assador.limpar_sobras())
 	if not pacote.is_empty() and not ids.is_empty():
