@@ -36,6 +36,7 @@ const TestesCamadas := preload("res://testes/testes_camadas.gd")
 const TestesOrigem := preload("res://testes/testes_origem.gd")
 const TestesAssar := preload("res://testes/testes_assar.gd")
 const TestesPedido := preload("res://testes/testes_pedido.gd")
+const TestesPropria := preload("res://testes/testes_propria.gd")
 
 var _falhas := 0
 var _total := 0
@@ -134,6 +135,13 @@ func _initialize() -> void:
 	_falhas += pedido.falhas
 	_blocos_terminados += pedido.blocos
 	print("A22.1: ", "; ".join(pedido.medidas))
+	# A base própria no plugin (BP1.3).
+	var propria := TestesPropria.new(root)
+	await propria.rodar()
+	_total += propria.total
+	_falhas += propria.falhas
+	_blocos_terminados += propria.blocos
+	print("BP1.3: ", "; ".join(propria.medidas))
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -141,7 +149,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + TestesCrianca.BLOCOS + TestesExpressao.BLOCOS + TestesCamadas.BLOCOS + TestesOrigem.BLOCOS + TestesAssar.BLOCOS + TestesPedido.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + TestesCrianca.BLOCOS + TestesExpressao.BLOCOS + TestesCamadas.BLOCOS + TestesOrigem.BLOCOS + TestesAssar.BLOCOS + TestesPedido.BLOCOS + TestesPropria.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 

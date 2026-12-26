@@ -10,12 +10,17 @@ extends RefCounted
 ##   corpo         nenhuma forma de corpo (ou peso) difere mais que 0,30, a altura difere menos que 0,04 e a idade é a mesma
 ##   rosto         nenhuma forma de rosto difere mais que 0,30
 ##
+## Na base própria, que tem umas vinte e cinco formas, corpo e rosto quase nunca saem iguais por essa conta, e ainda há uma roupa e
+## poucos cabelos. Nela valem também os quatro primeiros grupos, que são o que se vê de longe: os quatro iguais já é parecido.
+##
 ## NPCs de bases diferentes (homem e mulher) nunca são parecidos. O limite (5) é um número que quem chama pode mudar.
 
 const ReceitaNpc := preload("receita_npc.gd")
 
 const GRUPOS: Array[String] = ["cabelo", "cor do cabelo", "pele", "roupa", "corpo", "rosto"]
 const LIMITE_PADRAO := 5
+const A_VISTA := 4
+const BASE_PROPRIA := "propria_"
 const DISTANCIA_COR_CABELO := 0.16
 const DISTANCIA_COR_PELE := 0.09
 const DISTANCIA_COR_ROUPA := 0.18
@@ -64,12 +69,13 @@ static func comparar(a: Dictionary, b: Dictionary) -> Dictionary:
 		quais.append(GRUPOS[2])
 	if str(a.get("roupa", "")) == str(b.get("roupa", "")) and _cor_igual(str(a.get("cor_roupa", "")), str(b.get("cor_roupa", "")), DISTANCIA_COR_ROUPA):
 		quais.append(GRUPOS[3])
+	var a_vista := quais.size() == A_VISTA and str(a.get("base", "")).begins_with(BASE_PROPRIA)
 	if str(a.get("idade", "")) == str(b.get("idade", "")) and absf(float(a.get("altura", 1.0)) - float(b.get("altura", 1.0))) < DIFERENCA_DE_ALTURA \
 			and _formas_iguais(a.get("corpo", {}), b.get("corpo", {})):
 		quais.append(GRUPOS[4])
 	if _formas_iguais(a.get("rosto", {}), b.get("rosto", {})):
 		quais.append(GRUPOS[5])
-	return {"iguais": quais.size(), "quais": quais}
+	return {"iguais": maxi(quais.size(), LIMITE_PADRAO) if a_vista else quais.size(), "quais": quais}
 
 
 ## O mais parecido da lista: {"iguais", "quais", "com": o nome dele}. Lista vazia: nada igual.
