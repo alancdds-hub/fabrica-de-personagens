@@ -17,6 +17,8 @@ Jogos que vão usar: **Bosque Errante** e **Lumeria**. Em cada jogo, basta copia
 
 Reserva: se o caminho VRoid travar, usar os pacotes **CC0 da Quaternius** (esqueleto de 65 ossos).
 
+**Para pedir NPCs e levá-los a um jogo:** [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md) (serve para qualquer IA que rode comandos).
+
 O plano completo, com etapas e quem faz cada uma, está em [CAMINHO.md](CAMINHO.md).
 
 ## Licença e distribuição (importante)
@@ -30,6 +32,7 @@ O plano completo, com etapas e quem faz cada uma, está em [CAMINHO.md](CAMINHO.
   - o jogo **não monta personagens em tempo de execução** a partir de peças do VRoid;
   - os arquivos de arte do VRoid (`.vroid`, `.vrm`, peças, prévias) **não entram neste repositório**
     (ver `.gitignore`); eles ficam só no computador do Alan.
-- Antes de exportar um jogo, conferir que `addons/fabrica_personagens/` está **excluída** da exportação.
+- Antes de exportar um jogo, conferir que de `addons/fabrica_personagens/` **só vai a pasta `execucao/`** (os NPCs
+  prontos precisam dela); o resto do plugin fica **excluído** da exportação.
 
 Todos os direitos reservados. Repositório privado, sem licença de uso para terceiros.

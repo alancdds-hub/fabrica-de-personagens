@@ -244,6 +244,9 @@ func _testar_json() -> void:
 		cf.sort()
 		cj.sort()
 		_ok(cf == cj, "os mesmos controles de corpo: %s x %s" % [cf, cj])
+	var cores := _json('{"npcs":[{"sexo":"f","cores":{"olhos":"verde","pele":"clara"}}]}')
+	_ok(cores["ok"] and cores["grupos"][0]["nao_entendi"].is_empty() and cores["grupos"][0]["cores"] == _frase("uma mulher de pele clara e olhos verdes")["grupos"][0]["cores"],
+		"várias cores no JSON não se misturam: %s %s" % [cores["grupos"][0]["cores"], cores["grupos"][0]["nao_entendi"]])
 	_ok(not _json("{ isto não é json")["ok"], "JSON quebrado: erro claro")
 	_ok(not _json('{"npcs":[]}')["ok"] and not _json('{"npcs":[]}')["erro"].is_empty(), "lista vazia: erro")
 	_ok(not _json('{"x":1}')["ok"], "sem npcs: erro")

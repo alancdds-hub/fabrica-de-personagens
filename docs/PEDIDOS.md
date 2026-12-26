@@ -116,7 +116,7 @@ O resultado em JSON (`--saida=json`) traz `ok`, `codigo`, `semente`, `cidade`, `
 ## O que ainda não existe
 
 - Peça nova da base própria precisa das tags dela em `cabelos.pecas` ou `roupas.pecas` do dicionário (as de número 101 em diante); sem tag, ninguém a pede pelo nome.
-- Criança na base própria (vem na BP2.6): `3 crianças` só sai com `--teste`.
+- Criança na base própria (vem na BP2.6): `3 crianças` só assa com `--teste`. Sem ele, o comando grava as receitas do boneco do VRoid e o assar as recusa (código 1).
 - Barba, óculos, luva, armadura e avental: não há no catálogo.
 - Peso em quilos e "sem X" (tirar algo) não se entendem: o resultado diz.
 - Busto e bumbum se pedem como `busto`, `peito` e `bumbum`. Na base própria o bumbum e as panturrilhas têm forma só deles, e dá para pedir boca, orelhas e sobrancelhas; no VRoid o bumbum mexe no quadril.

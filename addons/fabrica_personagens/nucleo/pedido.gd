@@ -828,10 +828,11 @@ static func _de_json_do_npc(d: Dictionary, i: int, voc: Vocabulario) -> Dictiona
 		if not d["cores"] is Dictionary:
 			return {"erro": "%s.cores tem de ser um objeto: {\"cabelo\": \"ruivo\", \"roupa\": \"#8fa6cc\"}" % rotulo}
 		for alvo: Variant in d["cores"]:
-			frase.append("%s %s" % [alvo, d["cores"][alvo]])
+			# A vírgula separa: sem ela, "olhos verde pele clara" lê "verde pele" e a pele fica sem a cor dela.
+			frase.append("%s %s," % [alvo, d["cores"][alvo]])
 	if d.has("descricao"):
 		frase.append(str(d["descricao"]))
-	var tokens := Vocabulario.tokenizar(" ".join(frase).replace("_", " "))
+	var tokens := Vocabulario.tokenizar(" ".join(frase).trim_suffix(",").replace("_", " "))
 	var g := _analisar(tokens, voc)
 	g["origem"] = "json"
 	g["descritivo"] = true
