@@ -4,9 +4,11 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Mudança do dono (26/12):** a coordenação das etapas acabou na **BP1.3**. Agora cada etapa é uma sessão nova e curta nesta pasta, no modelo e esforço do CAMINHO, iniciada por um cartão do dono. Ninguém começa a A22.4 nem o guia mínimo por conta própria
+- **Mudança do dono (26/12):** a coordenação das etapas acabou na **BP1.3**. Agora cada etapa é uma sessão nova e curta nesta pasta, no modelo e esforço do CAMINHO, iniciada por um cartão do dono. Ninguém começa o guia mínimo nem outra etapa por conta própria
 - **Feita: BP1.3** (26/12). A base própria está no plugin e é o padrão para NPC adulto novo. Fotos para o dono ver: `fotos_npcs/base_propria/`
-- **Próxima: A22.4**, numa sessão nova ([tudo o que ela precisa](#para-a-a224)); depois o [guia mínimo](#para-o-guia-mínimo-de-uso) e **parar e pedir o ok do dono para a A24**
+- **Feita: A22.4** (26/12). 60 cópias andando de perto a 115 (mulher) e 118 FPS (homem) na RTX 2060; a A31 não sobe ([prova](#prova-no-jogo-a224))
+- **Próxima: o [guia mínimo](#para-o-guia-mínimo-de-uso)**, numa sessão nova; depois **parar e pedir o ok do dono para a A24**
+- **Sobrou da A22.4, para o dono apagar** (a checagem de segurança não deixou a sessão): `D:\prova_a22_4` e `%APPDATA%\Godot\app_userdata\Prova A22.4`
 - **Corpo aprovado (26/12, 07:40):** o dono respondeu "Sim, aprovo o corpo", com essas três correções. Versão guardada em `personagens/propria_corpo_v1/`
 - **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). A BP1.2 não o mudou (foto de antes e depois, igual ponto a ponto)
 - **Rumo novo (25/12):** nada do VRoid será usado; base própria e beta no Bosque passam na frente. Ver "Decisão do dono em 25/12" no CAMINHO
@@ -35,7 +37,7 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [x] **Skills de apoio** (curto, Opus médio): blender-skills e GodotPrompter conferidas, 5 skills de cada copiadas só neste projeto e a skill `fabrica-personagens` criada. As do Blender ajudaram pouco na BP1.2 (ver diário)
 - [x] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto), feita e **aprovada pelo dono** em 26/12
 - [x] **BP1.3** ligar no plugin e folha de fotos (Opus alto)
-- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (**Sonnet alto**: a medição está em `ferramentas/godot/medir_copias.gd` e a receita em [Para a A22.4](#para-a-a224); se algo falhar, o conserto é em Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
+- [x] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (26/12, [prova](#prova-no-jogo-a224)): 115 FPS de perto, a A31 não sobe
 - [ ] **Guia mínimo de uso**, parte da A22.2 (Sonnet alto)
 - **AQUI SAI A PRIMEIRA LIBERAÇÃO: pedir ao dono o ok da A24.** Sem o ok, seguir com as de baixo, que entram como atualizações
 - [ ] **BP2.1** feições e olhos, com o que o dono pedir (Opus alto)
@@ -57,35 +59,56 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [ ] **A23** ajustes depois da aprovação (Opus médio)
 - **PARAR antes da A24** (só com o ok do dono): ela mexe nos repositórios dos jogos.
 
-## Para a A22.4
+## Prova no jogo (A22.4)
 
-**O que provar:** um NPC assado, só com a base própria, roda e anda num projeto vazio, fora dos jogos; e quanto custam 60 cópias na RTX 2060. O projeto vazio e o medidor da A22 eram temporários; o medidor foi refeito em `ferramentas/godot/medir_copias.gd`, e o projeto se monta assim (Git Bash, na pasta da Fábrica):
+Feita em 26/12, só com a base própria: uma mulher de cabelo comprido (7 molas) e um homem (nenhuma), pacote de 6,8 MB num projeto vazio.
+
+**Passou nos dois:** abrir sem o plugin, andar (com a animação `andar` do Bosque, lida sem mudar nada lá: o pé de apoio fica a 2 cm ou menos do chão, e os ossos do NPC estão a menos de 8° do perfil humanoide do Godot), as 8 expressões, piscar, olhar para um ponto, sujeira, pôr e trocar item, estado salvo e lido num NPC novo, e a foto igual à da aba a olho (de 2 a 16 pontos em 540 mil diferem em 1 ou 2 níveis de 255; a A22, com o VRoid, deu ponto a ponto). Fotos: `fotos_npcs/a22_4/`.
+
+**60 cópias** (RTX 2060, janela 1152 x 648, sem trava de FPS, Blender aberto mas parado e nenhum outro Godot; entre uma medição e outra os números variam até uns 10%):
+
+| | mulher | homem | boneco do VRoid (A22) |
+|---|---|---|---|
+| Perto, andando com o `andar` do Bosque | **115 FPS** | **118 FPS** | |
+| A 20 m, andando com o `andar` do Bosque | **286** | **265** | |
+| Perto, andando (balanço artificial, como na A22) | 120 | 129 | 54 |
+| Perto, parados (com balanço) | 130 | 270 | |
+| Perto, parados (sem balanço) | 265 | 249 | |
+| A 20 m, andando (artificial) | 295 | 292 | 217 |
+| A 35 m, andando (artificial; com o do Bosque, 309 e 320) | 315 | 296 | |
+| Memória de vídeo, a cena toda | 124 MB | 115 MB | 43 a 50 MB por NPC |
+
+Por NPC e por quadro, de perto andando com o `andar` do Bosque: 0,131 ms (mulher) e 0,128 ms (homem). O balanço das 7 molas ainda é o que mais pesa na mulher parada (0,11 contra 0,05 ms).
+
+**Limites da prova:** a Fábrica não tem animação própria (C1); a do Bosque foi só copiada para o projeto de prova, fora do git. 60 cópias de um NPC só, sem cenário de jogo. Trocar de roupa não entrou (estes NPCs não têm traje; a suíte cobre).
+
+**Repetir** (A31; Git Bash, na pasta da Fábrica, sem outro Godot nem jogo aberto):
 
 ```bash
 GODOT="/d/Desenvolvedor/Executavel do godot/Godot_v4.7.2-stable_win64_console.exe"
-VAZIO=/d/prova_a22_4            # pasta nova, fora dos jogos; apagar no fim
+VAZIO=/d/prova_npc              # pasta nova, fora dos jogos; apagar no fim
+FOTOS=D:/prova_npc_fotos
 mkdir -p "$VAZIO"
-printf 'config_version=5\n[application]\nconfig/name="Prova A22.4"\nconfig/features=PackedStringArray("4.7", "Forward Plus")\n' > "$VAZIO/project.godot"
-# gera, assa, confere a origem e copia para lá só o que o jogo recebe (com janela, por causa dos retratos)
-"$GODOT" --path . --script ferramentas/godot/pedir.gd -- "1 mulher de cabelo comprido e 1 homem" --cidade=prova_a22_4 --semente=5 --pacote=D:/prova_a22_4
-cp ferramentas/godot/medir_copias.gd "$VAZIO/"
-"$GODOT" --headless --path "$VAZIO" --import        # uma vez
-find "$VAZIO/npcs" -name "*.scn" -not -path "*_comum*" -not -path "*trajes*"   # as cenas
-"$GODOT" --path "$VAZIO" --script medir_copias.gd -- res://npcs/<pasta>/<nome>.scn 60 D:/prova_a22_4
+printf 'config_version=5\n[application]\nconfig/name="Prova"\nconfig/features=PackedStringArray("4.7", "Forward Plus")\n' > "$VAZIO/project.godot"
+"$GODOT" --path . --script ferramentas/godot/pedir.gd -- "1 mulher de cabelo comprido e 1 homem" --cidade=prova --semente=5 --pacote=D:/prova_npc
+cp ferramentas/godot/medir_copias.gd ferramentas/godot/provar_no_jogo.gd "$VAZIO/"
+"$GODOT" --headless --path "$VAZIO" --import
+# <npc> = npcs/<pasta>/<nome>
+"$GODOT" --path . --script ferramentas/godot/provar_no_jogo.gd -- aba res://<npc>.npc.json $FOTOS
+"$GODOT" --path "$VAZIO" --script provar_no_jogo.gd -- jogo res://<npc>.scn $FOTOS            # e, se quiser, res://andar.res
+"$GODOT" --headless --path "$VAZIO" --script provar_no_jogo.gd -- comparar $FOTOS
+"$GODOT" --path "$VAZIO" --script medir_copias.gd -- res://<npc>.scn 60 $FOTOS                # idem
 ```
 
-- **Meça a mulher de cabelo comprido** (`cabelo_f102`, 7 molas; é o pior caso) e o homem (nenhuma mola). O medidor dá ms e FPS sem trava: de perto parados, sem balanço e andando; a 20 m e a 35 m, com e sem poupar; e a memória de vídeo.
-- **Regra:** 60 cópias andando de perto **abaixo de 60 FPS → a A31 sobe para antes da A24** (escrever no CAMINHO e aqui).
-- **Para comparar** (A22, boneco do VRoid, 189 ossos e 38 molas): 60 andando de perto **54 FPS**, a 20 m **217 FPS**; por NPC e por quadro, parado 0,27 ms, andando 0,30 ms, sem balanço 0,03 e 0,13, a 20 m 0,07, além de 25 m 0,05; vídeo 43 a 50 MB por NPC. O nosso assado tem 23 a 24 mil triângulos, 9 materiais, 74 ossos e 7 molas (homem: 55 e 0).
-- **Cuidados:** só medir FPS sem outro Godot, Blender ou jogo pesado aberto. O Bosque costuma ter Godots de teste rodando: ver com `Get-CimInstance Win32_Process`, esperar eles acabarem e **nunca fechá-los**. Fechar só o que você abriu, pelo número do processo.
-- **Também conferir ali:** expressão, piscar, olhar, marca (`marcar("sujeira", 1.0)`), trocar item, estado salvo e lido, e uma foto igual à da aba.
-- **No fim:** apagar o projeto vazio, os NPCs e receitas gerados e `cidades/prova_a22_4.cidade.json`.
-- **Ler:** a linha da A22.4 no CAMINHO, [NPC assado](RECEITA_NPC.md#npc-assado) e [Base própria](RECEITA_NPC.md#base-própria). Só se precisar de conserto: `nucleo/assador.gd` e `execucao/npc.gd`.
-- **Fraco que já se sabe:** a camisa aparece um pouco entre o gibão e a manga; de lado, com o braço baixo, a beira do gibão sobra atrás do ombro; sentado, a barra da frente do gibão some na coxa; em "tímido" e "recatado" as mãos não se encontram.
+A animação do Bosque é o arquivo importado `BosqueErrante-projeto-godot/.godot/imported/andar.fbx-*.res` (copiar, nunca mexer lá).
+
+No fim, apagar o projeto vazio, as fotos, os NPCs e receitas gerados e `cidades/prova.cidade.json`.
+
+**Fraco que já se sabe** (da BP1.3): a camisa aparece um pouco entre o gibão e a manga; de lado, com o braço baixo, a beira do gibão sobra atrás do ombro; sentado, a barra da frente do gibão some na coxa; em "tímido" e "recatado" as mãos não se encontram.
 
 ## Para o guia mínimo de uso
 
-Parte da A22.2, Sonnet alto, depois da A22.4. Um arquivo curto (`docs/GUIA_DE_USO.md`), que o dono ou outra IA siga sem conhecer o projeto: pedir NPCs (`pedir.gd`, com `--cidade` e `--pacote`), ver e mudar um na aba, assar de novo com o mesmo id, levar para o jogo e pôr na cena (`Npc.por`, `estoque.gd`, `expressao`, `marcar`, `vestir`, `por_item`, estado). Os exemplos têm de ser rodados, não só escritos. Tirar de: [PEDIDOS](PEDIDOS.md), [RECEITA_NPC](RECEITA_NPC.md#npc-assado) e [COMANDOS_RECEITA](COMANDOS_RECEITA.md). Dizer o que ainda não há: uma roupa por sexo, dois cabelos de mulher e um de homem, sem criança na base própria, sem barba e sem armadura.
+Parte da A22.2, Sonnet alto, depois da A22.4. Um arquivo curto (`docs/GUIA_DE_USO.md`), que o dono ou outra IA siga sem conhecer o projeto: pedir NPCs (`pedir.gd`, com `--cidade` e `--pacote`), ver e mudar um na aba, assar de novo com o mesmo id, levar para o jogo e pôr na cena (`Npc.por`, `estoque.gd`, `expressao`, `marcar`, `vestir`, `por_item`, estado). Os exemplos têm de ser rodados, não só escritos: o projeto vazio se monta como em [Prova no jogo](#prova-no-jogo-a224), e `ferramentas/godot/provar_no_jogo.gd` já chama quase todas essas funções e pode servir de modelo. Tirar de: [PEDIDOS](PEDIDOS.md), [RECEITA_NPC](RECEITA_NPC.md#npc-assado) e [COMANDOS_RECEITA](COMANDOS_RECEITA.md). Dizer o que ainda não há: uma roupa por sexo, dois cabelos de mulher e um de homem, sem criança na base própria, sem barba e sem armadura.
 
 ## Regras de cada etapa
 
@@ -126,3 +149,4 @@ Parte da A22.2, Sonnet alto, depois da A22.4. Um arquivo curto (`docs/GUIA_DE_US
 | Skills de apoio | 26/12/2026 | **Blender:** os scripts do projeto usam o 4.5.18 de `%LOCALAPPDATA%\Programs\Blender` (existe, tem o add-on VRM); em Arquivos de Programas há também o 5.3.1, sem o add-on. **Descompasso:** as skills do Blender pedem 5.2 ou 5.3 e escolhem o 5.3 sozinhas; fixar `BLENDER_EXE` no 4.5.18 (na skill do projeto). Assim, num cilindro de teste, as 9 ferramentas experimentadas rodaram no 4.5.18. **Conferidas, sem nada suspeito** (sem rede, telemetria, código escondido nem ordem de ignorar regras; licença MIT): blender-skills 2.1.2, commit `04fbfe6f`, e GodotPrompter 1.18.1, commit `d791c0eb` (Godot 4.3 ou mais novo). **Copiadas para `.claude/skills`, fora do git** ([lista e como desfazer](ORIGEM_ASSETS.md#skills-de-terceiros)): `blender-core`, `blender-character-rigging`, `blender-clothing`, `blender-facial-shapekeys`, `blender-asset-qa`; `gdscript-advanced`, `shader-basics`, `particles-vfx`, `animation-system`, `ability-system`. **Não instalado:** o hook de início de sessão da GodotPrompter (inofensivo, mas gasta contexto a cada sessão e oferece mudar o `CLAUDE.md`), os agentes dela, a `godot-optimization` (já há outra do mesmo assunto no PC) e as outras skills das duas, que não servem à BP1.2. **Skill nossa:** `.claude/skills/fabrica-personagens/SKILL.md`. **Para a BP1.2:** testar as do Blender, dizer aqui se ajudaram e, depois da aprovação, preencher "Corpo" na nossa skill |
 | BP1.2 | 26/12/2026 | **Corpo próprio da mulher e do homem, mãos, esqueleto de 54 ossos, 11 formas de adulto por sexo e uma roupa de vila de cada** ([como gerar](../ferramentas/blender/propria/README.md), [medidas](PROPORCOES_CORPO.md)). VRoid de molde só em números; não foi preciso o plano B. **Números:** corpo 7.048 (f) e 7.054 (m) triângulos, vestido com máscara uns 2.500; roupa 7.942 e 8.098; pessoa vestida e com cabelo, uns 24 mil (meta 25, teto 32); 9 materiais (no teto); 54 ossos, mais 19 no cabelo comprido. Gera em uns 6 min e meio; outra pasta dá os 71 arquivos idênticos. **Origem:** os 21 arquivos passam; o mais perto do limite é a calça, com 13,1% (f) e 11,8% (m) de pesos parecidos, limite 15%. Distância do corpo ao do VRoid: 5,1% e 5,6% dos pontos a menos de 0,5 mm. **Conferido no Godot, com MToon e com o código de formas e de máscara do plugin:** corpo em 4 ângulos, cada forma no mínimo, meio e máximo, 12 pessoas, 6 poses, mãos, pescoço em 4 tons, rosto antes e depois. Andando com 5 misturas extremas por sexo, nada atravessa, e sentada com os corpos magro e gordo a saia cobre bem (prévia no Blender); calça e saia não se cruzam em 60 misturas por sexo, paradas. **Não testado:** animação de verdade, montagem pela aba, FPS. **Fraco:** tudo em 1 ao mesmo tempo fica exagerado; numa miniatura de 256 pontos todas as formas mudam o contorno, mas busto e ombros da mulher e bumbum do homem são as que menos aparecem; a saia segue as pernas e levanta atrás no passo; sentado ou agachado, a barra da frente do gibão some dentro das coxas; joelho dobrado um pouco quadrado; pescoço da mulher um pouco comprido. **Para a BP1.3:** `_formas/` e `_mascaras/` já saem no formato do plugin; `corpo.json` traz `regioes` (UV por perna, braço e mão), `formas` com limites e nomes, e `altura` de 0,88 a 1,12; ids novos `corpo_gluteo` e `corpo_panturrilhas` (a palavra "bumbum" dos pedidos deve apontar para o primeiro); materiais da pele terminam em `_PELE` e os da roupa em `_CLOTH`; `_ReceiveShadowRate` 0 também na pele do corpo; pôr no sorteio os limites de soma de PROPORCOES_CORPO; `treino_*` é só para conferir, não entra no catálogo; as molas do importador (nó `secondary`) jogam o cabelo comprido para cima em pessoa com altura diferente de 1: usar as nossas; `testes/foto_corpo.gd` mostra a montagem inteira. Quem mudar `pesos.py` roda a conferência de origem de novo: rampa mais larga no joelho reprova a calça. **Skills do Blender ajudaram pouco:** rodaram no 4.5.18; o `rig_check` confirmou esqueleto e pesos sem erro e o `qa_check` achou um triângulo sem área na nuca, que consertei. Já o teste de furo da `blender-clothing` deu alarme falso (conta como furo os pontos soltos da pele escondida) e o resto não servia ao nosso caminho por contas |
 | BP1.3 | 26/12/2026 | **Base própria ligada no plugin** e padrão para NPC adulto novo, na aba e no `pedir.gd` ([campos da base](RECEITA_NPC.md#base-própria)); o VRoid é só boneco de teste (`--teste`). Antes, as três correções do dono no corpo (versão em `personagens/propria_corpo_v2/`). Catálogo **10**, com 11 peças; sorteios 1 a 9 idênticos. Expressões, piscar, olhar, lágrima, correção `expressão@traço`, formas, altura, limites de soma só no sorteio, cor por peça de roupa, camadas e marcas por perna, molas nossas, pontos de encaixe, poses, perfis, lote, família, pedido e assar. **Criança** desligada nela, com aviso; filho criança de pais dela é recusado. Suíte inteira sem janela: 39595 verificações, 0 falhas (2347 só da base própria). **Pelo comando, sem `--teste`:** `"6 camponeses e 2 guardas" --cidade=...` 8 de 8 e `"mulher alta e forte de cabelo ruivo"` 1 de 1, assados, aceitos e com código 0. **Editor real** (cópia isolada): sorteio por clique, corpo, expressão, pose, camadas, item, cores, Ctrl+Z e refazer, criança recusada, salvar e assar (10 s com 8 retratos); achou e corrigiu um defeito antigo: depois de remontar, a prévia ficava de braços abertos até a mudança seguinte. **Custo do assado:** 23.466 (f) e 23.794 (m) triângulos, 9 materiais, 74 e 55 ossos, 7 e 0 molas; boneco do VRoid: 37 a 57 mil, 15 a 16, 189 e 38. **Não é cópia:** [tabela](ORIGEM_ASSETS.md#a-base-própria-não-é-cópia-bp13); gerada de novo sem a pasta do VRoid, igual byte a byte. **Variedade:** com o sorteio evitando parecidos (é o que o pedido faz), 200 mulheres e 200 homens sem um par; sem evitar, o primeiro par que se confunde de longe aparece entre a 16ª e a 26ª pessoa. Mas todos usam a mesma roupa em outras cores. Fotos: `fotos_npcs/base_propria/`. **Para a A22.4 e o guia:** blocos acima |
+| A22.4 | 26/12/2026 | **Prova no jogo** com a base própria, num projeto vazio: tudo passou nos dois NPCs, e 60 cópias andando de perto ficam em 115 e 118 FPS ([números e como repetir](#prova-no-jogo-a224)). Novo: `ferramentas/godot/provar_no_jogo.gd`; o `medir_copias.gd` aceita uma animação pronta. Nada do plugin mudou; suíte inteira sem janela: 39595 verificações, 0 falhas |

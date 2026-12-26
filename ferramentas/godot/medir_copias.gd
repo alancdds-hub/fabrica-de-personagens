@@ -1,7 +1,8 @@
 extends SceneTree
 ## Mede o custo de muitas cópias de um NPC assado, num projeto vazio que só tem o pacote do jogo (A22.4; receita completa em
-## docs/FILA.md, "Para a A22.4"). Copie este arquivo para o projeto vazio e rode lá, com janela:
-##   godot --path <projeto vazio> --script medir_copias.gd -- <res://.../npc.scn> [cópias] [pasta das fotos]
+## docs/FILA.md, "Prova no jogo (A22.4)"). Copie este arquivo para o projeto vazio e rode lá, com janela:
+##   godot --path <projeto vazio> --script medir_copias.gd -- <res://.../npc.scn> [cópias] [pasta das fotos] [andar.res]
+## Com andar.res (uma AnimationLibrary no humanoide do Godot), os NPCs andam com ela; sem, cada osso só balança um pouco.
 ## Escreve ms por quadro e FPS sem trava: parados, sem balanço, andando, e andando de longe (com e sem poupar).
 
 const Npc := preload("res://addons/fabrica_personagens/execucao/npc.gd")
@@ -48,12 +49,12 @@ func _initialize() -> void:
 	_molas(todos, false)
 	await _medir("perto, parados, sem balanço", vazio)
 	_molas(todos, true)
-	var andar := _andar(todos[0].esqueleto())
+	var andar := _andar(todos[0].esqueleto()) if args.size() < 4 else _pronta(load(args[3]) as AnimationLibrary)
 	for n: Node in todos:
 		var p := AnimationPlayer.new()
 		p.add_animation_library(&"", andar)
 		n.add_child(p)
-		p.play(&"andar")
+		p.play(andar.get_animation_list()[0])
 		n.usar_animador(p)
 	await _medir("perto, andando", vazio)
 	for longe: float in [20.0, 35.0]:
@@ -81,6 +82,18 @@ static func _andar(esqueleto: Skeleton3D) -> AnimationLibrary:
 			a.rotation_track_insert_key(trilha, k * 0.25, parado * Quaternion(Vector3.RIGHT, 0.15 * sin(k * PI / 2.0)))
 	var saida := AnimationLibrary.new()
 	saida.add_animation(&"andar", a)
+	return saida
+
+
+## Uma animação pronta: as trilhas passam a apontar para o esqueleto, a partir do NPC.
+static func _pronta(biblioteca: AnimationLibrary) -> AnimationLibrary:
+	var nome := biblioteca.get_animation_list()[0]
+	var a := biblioteca.get_animation(nome).duplicate(true) as Animation
+	a.loop_mode = Animation.LOOP_LINEAR
+	for t: int in a.get_track_count():
+		a.track_set_path(t, NodePath("Modelo/GeneralSkeleton:" + str(a.track_get_path(t).get_concatenated_subnames())))
+	var saida := AnimationLibrary.new()
+	saida.add_animation(nome, a)
 	return saida
 
 

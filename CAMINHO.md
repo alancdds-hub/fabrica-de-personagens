@@ -10,7 +10,7 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 | 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Feito** — A10 a A13 feitas |
 | 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | **Feito** — A18.0, A15, A18, A16 e A19 feitas. Fila: [docs/FILA.md](docs/FILA.md) |
 | 4 | Decalques e encaixe de roupa (A20, A21) | A20 só na parte que não depende do rosto nem do UV do VRoid; o resto dela e a A21 esperam a base própria |
-| — | **Base própria e beta no Bosque** (BP0 a BP2, A22 a A22.4): passa na frente, por decisão do dono em 25/12 | **Agora** — plano (BP0), A22.0 e rosto (BP1.1) feitos, e o **rosto versão 2 aprovado pelo dono em 25/12**. A22 (assar) e A22.1 (pedido por comando) feitas. **Corpo (BP1.2) feito e aprovado em 26/12, e base própria ligada no plugin (BP1.3) em 26/12.** Próxima: A22.4. [Decisão](#decisão-do-dono-em-2512-base-própria), [plano](docs/PLANO_BASE_PROPRIA.md) e [ordem até o beta](#ordem-até-o-beta) |
+| — | **Base própria e beta no Bosque** (BP0 a BP2, A22 a A22.4): passa na frente, por decisão do dono em 25/12 | **Agora** — plano (BP0), A22.0 e rosto (BP1.1) feitos, e o **rosto versão 2 aprovado pelo dono em 25/12**. A22 (assar) e A22.1 (pedido por comando) feitas. **Corpo (BP1.2) feito e aprovado em 26/12, base própria ligada no plugin (BP1.3) e prova no jogo (A22.4) em 26/12.** Próximo: o guia mínimo e parar para o ok da A24. [Decisão](#decisão-do-dono-em-2512-base-própria), [plano](docs/PLANO_BASE_PROPRIA.md) e [ordem até o beta](#ordem-até-o-beta) |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
 | 6 | Qualidade gráfica, do máximo ao baixo (A31, A32) | |
 | 7 | Monstros (Bloco B) | |
@@ -211,7 +211,7 @@ Ordem até a **primeira liberação**, aprovada pelo Alan em 25/12 ("Sim, pode s
 
 1. **A22** (assar) e **A22.1** (pedido em uma linha e por descrição).
 2. **BP1.2** (corpo), feita em 26/12. **Parado, esperando a aprovação do corpo.**
-3. **BP1.3** ☑ (ligar no plugin) e **A22.4** (prova com a base própria e 60 cópias).
+3. **BP1.3** ☑ (ligar no plugin) e **A22.4** ☑ (prova com a base própria e 60 cópias).
 4. **Guia mínimo de uso** (parte da A22.2), curto, para quem vai pedir os NPCs.
 5. **Parar e pedir o ok do Alan para a A24.** Com ele: 2 ou 3 NPCs numa vila do Bosque, e depois a cidade.
 
@@ -228,7 +228,7 @@ O pedido de NPC e o guia **não dependem do Claude**: comando comum de terminal,
 | A22.1 ☑ | **Feito em 26/12: [docs/PEDIDOS.md](docs/PEDIDOS.md), `ferramentas/godot/pedir.gd`.** Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade**. **Pedido por descrição:** o Claude, ou outra IA que rode comandos, pede cada NPC **adulto** descrevendo a aparência (busto, bumbum e pernas grandes, pequenos, grossos ou finos; altura, peso, bonito ou feio), a roupa e a personalidade. Criança fica fora disso: só o corpo infantil próprio | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.2 | Guia curto de uso para os jogos. Um **guia mínimo**, que qualquer IA siga, sai antes da primeira liberação; o resto vem depois | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.3 | Conferência automática de cada NPC assado, com foto e aviso de peça atravessando | nova | Claude Code VS Code | **Opus alto** |
-| A22.4 | **Prova:** 1 NPC assado, só com a base própria, rodando e andando num projeto vazio de teste, fora dos jogos; e a medição de 60 cópias na RTX 2060 | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A22.4 ☑ | **Feita em 26/12.** **Prova:** 1 NPC assado, só com a base própria, rodando e andando num projeto vazio de teste, fora dos jogos; e a medição de 60 cópias na RTX 2060. **Resultado**, andando com a animação `andar` do Bosque: 60 mulheres de cabelo comprido de perto a **115 FPS** e a 20 m a 286; 60 homens, **118** e 265. A regra dos 60 FPS passou: **a A31 não sobe** ([números](docs/FILA.md#prova-no-jogo-a224)) | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 
 ## Andar 6 — Qualidade gráfica ☐
 O original fica sempre guardado na maior qualidade, e os outros níveis saem dele. Assim o jogo roda em 4K numa placa forte e, com gráficos bem reduzidos, numa GTX 660.
