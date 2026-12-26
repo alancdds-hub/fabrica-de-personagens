@@ -111,7 +111,7 @@ func configurar(obter_receita: Callable, bases: Array[PerfilDeBase], perfis: Arr
 		_regiao.add_item(regiao.nome)
 	var ha_infantis := bases.any(func(base: PerfilDeBase) -> bool: return _montador(base).catalogo.tem_infantis())
 	_crianca.disabled = not ha_infantis
-	_crianca.tooltip_text = "Um lote só de crianças, com roupa infantil completa, sem perfil nem etiquetas" if ha_infantis \
+	_crianca.tooltip_text = "Um lote só de crianças, com roupa infantil completa, sem perfil nem etiquetas. Por enquanto elas são da base do VRoid, só para teste" if ha_infantis \
 		else TravaCrianca.EXPLICACAO
 
 

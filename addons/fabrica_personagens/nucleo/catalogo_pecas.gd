@@ -29,6 +29,8 @@ class Peca:
 	var cabelo: Dictionary = {}
 	## De onde a peça veio (nucleo/procedencia.gd). Vazio = o catálogo não diz, e aí não serve para entrega.
 	var procedencia: String = ""
+	## Pedaços da textura com cor própria: [{"alvo", "de" (a cor pintada, em hex), "uv": [x0, y0, x1, y1]}].
+	var zonas: Array = []
 	## Nome para mostrar. Vazio = o id.
 	var rotulo: String = ""
 
@@ -79,7 +81,8 @@ func recarregar() -> void:
 		var peca := Peca.new()
 		peca.id = nome
 		peca.encaixe = tipo
-		peca.caminho = pasta.path_join(perfil.formato_peca.format(campos))
+		# "arquivo" é para a peça que divide o arquivo ou tem outro nome (o rosto da base própria está em cabeca.vrm).
+		peca.caminho = pasta.path_join(str(item.get("arquivo", perfil.formato_peca.format(campos))))
 		peca.caminho_previa = pasta.path_join(perfil.formato_previa.format(campos))
 		peca.caminho_mascara = pasta.path_join(perfil.formato_mascara.format(campos))
 		peca.caminho_formas = pasta.path_join(perfil.formato_formas.format(campos))
@@ -88,6 +91,8 @@ func recarregar() -> void:
 		peca.medidas = _medidas(item)
 		if item.get("cabelo") is Dictionary:
 			peca.cabelo = item["cabelo"]
+		if item.get("zonas") is Array:
+			peca.zonas = item["zonas"]
 		peca.rotulo = str(item.get("rotulo", ""))
 		peca.corpo = str(item.get("base", ""))
 		peca.procedencia = str(item.get("procedencia", ""))
@@ -160,6 +165,12 @@ func ids_da_versao(encaixe: String, versao: int) -> PackedStringArray:
 		ids.append(p.id)
 	ids.sort()
 	return ids
+
+
+## Esta base já tinha peças naquela versão do catálogo? Base sem registro, sim.
+func existia_na_versao(versao: int) -> bool:
+	return versao <= 0 or not versoes.conhece_base(perfil.id) or Array(perfil.encaixes).any(
+		func(encaixe: String) -> bool: return not versoes.ids(perfil.id, encaixe, versao).is_empty())
 
 
 ## Encaixe que ainda não tinha peça nenhuma naquela versão não existia para o sorteio.

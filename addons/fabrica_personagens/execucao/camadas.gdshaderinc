@@ -18,10 +18,40 @@ uniform vec4 camada_braco = vec4(0.0);
 // Cor de luto ou de festa (a = quanto) e o brilho medio do tecido.
 uniform vec4 camada_tecido : source_color = vec4(0.0);
 uniform float camada_brilho = 0.4;
+// Uma area por perna, para as pecas que vestem cada perna separada (pele, calca, bota): x da perna no quadril, z do eixo,
+// x no tornozelo, 1 = ligado. Desligado (a saia, e as bases antigas), a perna usa a area que da a volta nas duas.
+uniform vec4 camada_perna = vec4(0.0);
+// Altura do papel: 1024, ou 1536 quando ha desenho nas areas das pernas.
+uniform float camada_alto = 1024.0;
+// Pano que troca de cor por pedaco: onde ele esta na textura (x0, y0, x1, y1), a cor pintada e a cor nova.
+const int PANO_MAXIMO = 6;
+uniform int pano_quantas = 0;
+uniform vec4 pano_onde[PANO_MAXIMO];
+uniform vec4 pano_de[PANO_MAXIMO] : source_color;
+uniform vec4 pano_para[PANO_MAXIMO] : source_color;
 varying vec3 camada_repouso;
 
 vec2 camada_na_area(vec2 uv, vec4 area) {
-	return (area.xy + clamp(uv, vec2(0.0), vec2(1.0)) * area.zw) / 1024.0;
+	return (area.xy + clamp(uv, vec2(0.0), vec2(1.0)) * area.zw) / vec2(1024.0, camada_alto);
+}
+
+// Troca a cor do pano e guarda a pintura: a dobra e a trama sao a mesma cor mais clara ou mais escura. O que tem outra cor
+// (linha, botao, fivela) fica como esta.
+vec3 pano_na_cor(vec3 cor, vec2 uv) {
+	vec3 saida = cor;
+	vec3 s = sqrt(max(cor, vec3(0.0)));
+	for (int i = 0; i < pano_quantas; i++) {
+		vec4 onde = pano_onde[i];
+		if (uv.x < onde.x || uv.y < onde.y || uv.x > onde.z || uv.y > onde.w) {
+			continue;
+		}
+		vec3 d = sqrt(pano_de[i].rgb);
+		float k = dot(s, d) / max(dot(d, d), 0.001);
+		float resto = length(s - k * d) / max(length(s), 0.02);
+		float quanto = (1.0 - smoothstep(0.09, 0.16, resto)) * (1.0 - smoothstep(1.75, 2.3, k));
+		saida = mix(saida, pano_para[i].rgb * k * k, quanto);
+	}
+	return saida;
 }
 
 // A cor dos desenhos neste ponto, ja multiplicada pela transparencia. As areas sao as mesmas de marcas_vivas.gd.
@@ -47,6 +77,17 @@ vec4 camada_no_ponto(vec3 p, float passo) {
 	} else {
 		if (p.y > camada_onde.y || p.y < 0.0) {
 			return vec4(0.0);
+		}
+		if (camada_perna.w > 0.5 && p.y <= camada_onde.z) {
+			if (camada_alto < 1100.0) {
+				return vec4(0.0);
+			}
+			float sobe = p.y / camada_onde.z;
+			float dela = sign(p.x) * mix(camada_perna.z, camada_perna.x, sobe);
+			float volta = fract(atan(p.x - dela, p.z - camada_perna.y) / VOLTA + 0.5);
+			uv = camada_na_area(vec2(volta, 1.0 - sobe), vec4(p.x > 0.0 ? 0.0 : 512.0, 1024.0, 512.0, 512.0));
+			vec2 borda = 0.5 / vec2(textureSize(camada_textura, 0));
+			return textureLod(camada_textura, clamp(uv, borda, 1.0 - borda), clamp(log2(max(passo * pontos, 1.0)), 0.0, 4.0));
 		}
 		float a = fract(atan(p.x, p.z - camada_onde.x) / VOLTA + 0.25);
 		if (p.y > camada_onde.z) {

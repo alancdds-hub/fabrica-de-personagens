@@ -17,6 +17,8 @@ const NEUTRO := "neutro"
 ## Sem expressão na receita, o NPC fica neutro.
 const PADRAO := NEUTRO
 const FORMA_MAXIMA := 1.0
+## No personagem montado, as `regras` do rosto da base dele (PerfilDeBase.rosto). Sem isto, o rosto é o do VRoid.
+const META_REGRAS := &"regras_do_rosto"
 
 static var _do_projeto: RefCounted
 
@@ -131,6 +133,8 @@ func conferir(id: String, nomes_das_formas: PackedStringArray) -> PackedStringAr
 ## Os nomes das formas do rosto de um personagem montado.
 static func formas_do_modelo(personagem: Node, regras: Dictionary = {}) -> PackedStringArray:
 	var nomes := PackedStringArray()
+	if regras.is_empty():
+		regras = personagem.get_meta(META_REGRAS, {})
 	var rosto := RostoVivo.achar_rosto(personagem, regras)
 	if rosto != null:
 		for i: int in rosto.mesh.get_blend_shape_count():
@@ -142,13 +146,15 @@ static func formas_do_modelo(personagem: Node, regras: Dictionary = {}) -> Packe
 func rosto_de(personagem: Node3D, semente: int = 0) -> Node:
 	var rosto := personagem.get_node_or_null(^"RostoVivo")
 	if rosto == null:
-		rosto = RostoVivo.para(personagem, para_o_rosto(), semente)
+		var regras: Dictionary = personagem.get_meta(META_REGRAS, {})
+		var delas := para_o_rosto() if regras.is_empty() else para_a_base(regras, formas_do_modelo(personagem, regras))
+		rosto = RostoVivo.para(personagem, delas, semente, regras)
 		if rosto != null:
 			rosto.ativo = false
 	return rosto
 
 
-## Põe a expressão no modelo, na hora e parada. Devolve false se o modelo não tem rosto do VRoid.
+## Põe a expressão no modelo, na hora e parada. Devolve false se o modelo não tem rosto com expressões.
 func aplicar(personagem: Node3D, id: String, intensidade: float = 1.0) -> bool:
 	var rosto := rosto_de(personagem)
 	if rosto == null:

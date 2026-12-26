@@ -10,7 +10,8 @@ const NOME_DO_NO := "Molas"
 static func converter(personagem: Node3D, esqueleto: Skeleton3D) -> SpringBoneSimulator3D:
 	var antigas: Array = []
 	for no: Node in personagem.find_children("*", "", true, false):
-		if &"spring_bones" in no:
+		# O nó do Godot diz que tem qualquer propriedade: as molas já trocadas (a prévia da base própria) ficam como estão.
+		if not no is SpringBoneSimulator3D and &"spring_bones" in no:
 			for mola: Resource in no.get(&"spring_bones"):
 				if mola.joint_nodes.size() >= 2 and Array(mola.joint_nodes).all(func(j: String) -> bool: return j.is_empty() or esqueleto.find_bone(j) >= 0):
 					antigas.append(mola)
@@ -21,7 +22,7 @@ static func converter(personagem: Node3D, esqueleto: Skeleton3D) -> SpringBoneSi
 		if no.name.begins_with("VRM_internal"):
 			no.free()
 	if antigas.is_empty():
-		return null
+		return esqueleto.get_node_or_null(NodePath(NOME_DO_NO)) as SpringBoneSimulator3D
 	var molas := SpringBoneSimulator3D.new()
 	molas.name = NOME_DO_NO
 	esqueleto.add_child(molas)

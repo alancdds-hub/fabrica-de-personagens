@@ -34,6 +34,10 @@ const TRONCO := Rect2(0, 0, 768, 512)
 const PERNAS := Rect2(0, 512, 768, 512)
 const BRACO_E := Rect2(768, 0, 256, 512)
 const BRACO_D := Rect2(768, 512, 256, 512)
+## Uma área por perna, abaixo das outras: o papel só cresce quando algum desenho as usa (base que diz "pernas" no mapa).
+const PERNA_E := Rect2(0, 1024, 512, 512)
+const PERNA_D := Rect2(512, 1024, 512, 512)
+const PAPEL_COM_PERNAS := 1536
 ## Sobra nas beiras das áreas, para uma não manchar a outra vista de longe.
 const SOBRA := 3.0
 
@@ -310,6 +314,12 @@ func _carimbar(c: Dictionary, papeis: Dictionary) -> String:
 	var s := float(_mapa.get("escala", 1.0))
 	var cm := tamanho * s / 100.0
 	var r := float(lugar["raio"]) * s / 100.0
+	if lugar.get("perna") is Dictionary and _mapa.has("perna"):
+		var perna: Dictionary = lugar["perna"]
+		var r_da_perna := float(perna["raio"]) * s / 100.0
+		_na_perna(papel, str(perna["qual"]), deg_to_rad(perna["angulo"]) + x * s / 100.0 / r_da_perna,
+			float(_mapa["onde"][2]) * (1.0 - float(perna["ao_longo"])) - y * s / 100.0, Vector2(cm / r_da_perna, cm), espelho, giro, forca,
+			miolo, _raio_do_desenho(d) * cm)
 	if str(lugar["regiao"]) == "tronco":
 		_no_tronco(papel, deg_to_rad(lugar["angulo"]) + x * s / 100.0 / r, _altura_no_tronco(lugar["altura"]) - y * s / 100.0,
 			Vector2(cm / r, cm), espelho, giro, forca, miolo, _raio_do_desenho(d) * cm)
@@ -373,6 +383,21 @@ func _no_tronco(papel: Dictionary, angulo: float, alto: float, por_cm: Vector2, 
 			_por(papel, "pernas", Vector2(px + salto, PERNAS.position.y + (meio - alto) * k), Vector2(k_x, por_cm.y * k), espelho, giro, forca, miolo)
 
 
+## Um desenho numa perna só ("e" ou "d"), que dá a volta nela. `angulo` 0 = a frente; `alto` = metros a partir do chão.
+func _na_perna(papel: Dictionary, qual: String, angulo: float, alto: float, por_cm: Vector2, espelho: float, giro: float, forca: float,
+		miolo: String, raio: float) -> void:
+	var area := PERNA_E if qual == "e" else PERNA_D
+	var meio := float(_mapa["onde"][2])
+	var px := fposmod(angulo / TAU + 0.5, 1.0) * area.size.x
+	var k_x := por_cm.x / TAU * area.size.x
+	var k := area.size.y / meio
+	var largura := raio / maxf(por_cm.y, 0.00001) * k_x
+	for salto: float in [0.0, -area.size.x, area.size.x]:
+		if px + salto + largura >= 0.0 and px + salto - largura <= area.size.x:
+			_por(papel, "perna_" + qual, area.position + Vector2(px + salto, (meio - alto) * k), Vector2(k_x, por_cm.y * k), espelho, giro,
+				forca, miolo)
+
+
 ## Desenho repetido em volta da roupa: na barra (que segue o pano), nos punhos, na frente ou perto do chão.
 func _em_volta(volta: String, d: Dictionary, miolo: String, papel: Dictionary, forca: float, tamanho: float, y: float) -> String:
 	var s := float(_mapa.get("escala", 1.0))
@@ -414,6 +439,14 @@ func _em_volta(volta: String, d: Dictionary, miolo: String, papel: Dictionary, f
 		var alto := folga + (_no_giro(barra, fracao) if volta == "barra" else 0.0)
 		_no_tronco(papel, fracao * TAU, alto, Vector2(TAU / n / passo_do_desenho, cm), -1.0 if i % 2 == 1 and d.get("alterna", false) else 1.0,
 			0.0, forca, miolo, raio)
+	if volta == "chao" and _mapa.has("perna"):
+		# Cada perna tem o anel dela.
+		var r_da_perna := float(_mapa.get("raio_da_perna", 0.055)) * s
+		var na_perna := maxi(roundi(TAU * r_da_perna / (passo_do_desenho * cm)), 4)
+		for qual: String in ["e", "d"]:
+			for i: int in na_perna:
+				_na_perna(papel, qual, (i + 0.5) / na_perna * TAU, folga, Vector2(TAU / na_perna / passo_do_desenho, cm),
+					-1.0 if i % 2 == 1 and d.get("alterna", false) else 1.0, 0.0, forca, miolo, raio)
 	return ""
 
 
@@ -487,16 +520,20 @@ static func _montar_svg(parte: String, papel: Dictionary) -> String:
 	if papel.is_empty():
 		return ""
 	var t: Vector2i = PAPEL[parte]
+	if papel.has("perna_e") or papel.has("perna_d"):
+		t.y = PAPEL_COM_PERNAS
 	var texto := "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">" % [
 		t.x, t.y, t.x, t.y]
 	if papel.has("tudo"):
 		return texto + papel["tudo"] + "</svg>"
-	var areas := {"tronco": TRONCO, "pernas": PERNAS, "braco_e": BRACO_E, "braco_d": BRACO_D}
+	var areas := {"tronco": TRONCO, "pernas": PERNAS, "braco_e": BRACO_E, "braco_d": BRACO_D, "perna_e": PERNA_E, "perna_d": PERNA_D}
 	for area: String in areas:
 		if papel.has(area):
 			var r: Rect2 = areas[area]
 			if area.begins_with("braco"):
 				r = r.grow_individual(-SOBRA, -SOBRA, 0.0, -SOBRA)
+			elif area.begins_with("perna_"):
+				r = r.grow_individual(-SOBRA if area == "perna_d" else 0.0, -SOBRA, -SOBRA if area == "perna_e" else 0.0, 0.0)
 			else:
 				# Entre o tronco e as pernas não há sobra: o desenho continua de um para o outro.
 				r = r.grow_individual(0.0, 0.0, -SOBRA, 0.0)
@@ -574,6 +611,8 @@ func _usar(parte: String, textura: Texture2D) -> void:
 		var m: ShaderMaterial = alvo["material"]
 		m.set_shader_parameter(&"camada_parte", 0.0 if textura == null else (1.0 if parte == "rosto" else 2.0))
 		m.set_shader_parameter(&"camada_textura", textura)
+		if textura != null and parte != "rosto" and _mapa.has("perna"):
+			m.set_shader_parameter(&"camada_alto", 1024.0 * textura.get_height() / maxf(textura.get_width(), 1.0))
 
 
 func _alvos_da(parte: String) -> Array:
@@ -590,6 +629,8 @@ func _alvos_da(parte: String) -> Array:
 				continue
 			m.set_shader_parameter(&"camada_onde", _quatro(_mapa["rosto" if parte == "rosto" else "onde"]))
 			m.set_shader_parameter(&"camada_braco", _quatro(_mapa["braco"]))
+			if parte != "rosto" and _mapa.has("perna") and (parte == "pele" or str(malha.get_meta(META_ENCAIXE, "")) in _mapa.get("perna_em", [])):
+				m.set_shader_parameter(&"camada_perna", _quatro(_mapa["perna"]))
 			malha.set_surface_override_material(i, m)
 			lista.append({"malha": malha, "superficie": i, "material": m, "encaixe": str(malha.get_meta(META_ENCAIXE, ""))})
 	_alvos[parte] = lista

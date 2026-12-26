@@ -239,7 +239,7 @@ func _modelo(g: Dictionary, base: PerfilDeBase, i: int, desloca: int) -> Receita
 	_corpo(g, m, base)
 	_altura(g, m, base)
 	_cores(g, m, base)
-	_cabelo(g, m, cat, i, desloca)
+	_cabelo(g, m, cat, base, i, desloca)
 	_roupa(g, m, cat, base, i, desloca)
 	_pecas_diretas(g, m, cat, base)
 	_itens(g, m)
@@ -265,7 +265,7 @@ func _corpo(g: Dictionary, m: ReceitaNpc, base: PerfilDeBase) -> void:
 		var nivel: float = c["nivel"]
 		if c.has("parte"):
 			var def: Dictionary = partes.get(c["parte"], {})
-			forma = str(def.get("formas", {}).get(base.sexo, ""))
+			forma = _primeira_que_existe(base, def.get("formas", {}).get(base.sexo, ""))
 			nivel *= float(def.get("sinal", 1))
 		else:
 			forma = c["forma"]
@@ -294,6 +294,16 @@ func _corpo(g: Dictionary, m: ReceitaNpc, base: PerfilDeBase) -> void:
 		m.travar(ReceitaNpc.trava_de_forma(forma), true)
 
 
+## A forma de uma parte do corpo pode ser uma lista: vale a primeira que a base tem.
+func _primeira_que_existe(base: PerfilDeBase, formas: Variant) -> String:
+	if not formas is Array:
+		return str(formas)
+	for forma: Variant in formas:
+		if _existe_forma(base, str(forma)):
+			return str(forma)
+	return ""
+
+
 func _existe_forma(base: PerfilDeBase, forma: String) -> bool:
 	return base.formas.has(forma) or base.conjuntos.has(forma)
 
@@ -306,7 +316,7 @@ func _altura(g: Dictionary, m: ReceitaNpc, base: PerfilDeBase) -> void:
 	var lim := base.limites_da_altura()
 	var escala := 1.0
 	if g["altura_m"] > 0.0:
-		var referencia := float(_voc.mapa("altura_de_referencia_m").get(base.sexo, 1.7))
+		var referencia := base.altura_m if base.altura_m > 0.0 else float(_voc.mapa("altura_de_referencia_m").get(base.sexo, 1.7))
 		escala = float(g["altura_m"]) / referencia
 		var presa := clampf(escala, lim.x, lim.y)
 		if not is_equal_approx(presa, escala):
@@ -323,11 +333,23 @@ func _altura(g: Dictionary, m: ReceitaNpc, base: PerfilDeBase) -> void:
 
 
 func _cores(g: Dictionary, m: ReceitaNpc, base: PerfilDeBase) -> void:
-	for alvo: String in g["cores"]:
+	var cores: Dictionary = g["cores"].duplicate()
+	if base.pintura == "direta":
+		cores.erase("roupa")
+		for alvo: String in g["cores_do_pano"]:
+			cores[alvo] = g["cores_do_pano"][alvo]["hex"]
+	else:
+		for alvo: String in g["cores_do_pano"]:
+			var texto: String = g["cores_do_pano"][alvo]["texto"]
+			if alvo == "couro":
+				_aviso(g, "«%s»: a cor é uma só para toda a roupa e o calçado; não dá para pintar só o calçado" % texto)
+			elif g["cores_do_pano"][alvo].has("trocou"):
+				_aviso(g, "a cor da roupa é uma só: valeu a última («%s»)" % texto)
+	for alvo: String in cores:
 		if not base.alvos_de_cor.has(alvo):
 			_aviso(g, "esta base não pinta «%s»: ignorei" % alvo)
 			continue
-		var cor := Color.html(g["cores"][alvo])
+		var cor := Color.html(cores[alvo])
 		if alvo == "pele":
 			var paleta: PackedColorArray = base.paletas.get("pele", PackedColorArray())
 			if not paleta.is_empty():
@@ -359,11 +381,14 @@ func _do_encaixe(cat: CatalogoPecas, encaixe: String) -> Array[String]:
 	return ids
 
 
-func _cabelo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, i: int, desloca: int) -> void:
+func _cabelo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase, i: int, desloca: int) -> void:
 	if g["pecas_ids"].has("cabelo"):
 		return
 	if g["careca"]:
 		m.travar("cabelo", true)
+		return
+	if not base.pecas_fixas.is_empty():
+		_cabelo_mais_proximo(g, m, cat, base, i, desloca)
 		return
 	var estilos: Array = g["estilos_cabelo"]
 	if estilos.is_empty():
@@ -393,6 +418,51 @@ func _cabelo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, i: int, desloca: 
 	m.travar("cabelo", true)
 
 
+## Base que ainda tem poucas peças: pedido que ela não atende por inteiro usa a mais próxima e diz qual. O comprimento pesa mais que o
+## resto (quem pediu "comprido e cacheado" estranha mais um cabelo curto do que um liso).
+func _cabelo_mais_proximo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase, i: int, desloca: int) -> void:
+	var estilos: Array = g["estilos_cabelo"]
+	if estilos.is_empty():
+		return
+	var tags := _voc.tags_de_pecas("cabelos")
+	var parecidos: Dictionary = _voc.mapa("cabelos").get("comprimentos", {})
+	var medida := -1.0
+	for estilo: Variant in estilos:
+		if parecidos.has(estilo):
+			medida = float(parecidos[estilo])
+			break
+	var candidatos: Array[String] = []
+	var melhor := -INF
+	for id: String in _do_encaixe(cat, base.encaixe_do_cabelo):
+		var tem: Array = tags.get(id, [])
+		var nota := 0.0
+		for estilo: Variant in estilos:
+			nota += float(tem.has(estilo) and not parecidos.has(estilo))
+		if medida >= 0.0:
+			for tag: Variant in tem:
+				if parecidos.has(tag):
+					nota -= 10.0 * absf(float(parecidos[tag]) - medida)
+		if nota > melhor + 0.001:
+			candidatos.clear()
+			melhor = nota
+		if nota >= melhor - 0.001:
+			candidatos.append(id)
+	if candidatos.is_empty():
+		_aviso(g, "não há cabelo instalado nesta base")
+		return
+	candidatos.sort()
+	var escolhido := candidatos[(i + desloca) % candidatos.size()]
+	var falta := PackedStringArray()
+	for estilo: Variant in estilos:
+		if not Array(tags.get(escolhido, [])).has(estilo):
+			falta.append(str(estilo))
+	if not falta.is_empty():
+		_aviso(g, "ainda não tenho cabelo «%s» nesta base; usei o mais próximo: %s (%s)" % [
+			" ".join(falta), escolhido, ", ".join(PackedStringArray(tags.get(escolhido, [])))])
+	m.pecas[base.encaixe_do_cabelo] = escolhido
+	m.travar(base.encaixe_do_cabelo, true)
+
+
 func _estilos_que_existem(tags: Dictionary, cat: CatalogoPecas) -> String:
 	var vistos := PackedStringArray()
 	for id: String in _do_encaixe(cat, "cabelo"):
@@ -406,6 +476,9 @@ func _roupa(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase
 	var tags := _voc.tags_de_pecas("roupas")
 	for pedido: Dictionary in g["roupa"]:
 		var encaixe: String = pedido["encaixe"]
+		if not base.pecas_fixas.is_empty():
+			_roupa_mais_proxima(g, m, cat, base, pedido, i, desloca)
+			continue
 		if not base.encaixes.has(encaixe):
 			_aviso(g, "esta base não tem o encaixe «%s» (para «%s»)" % [encaixe, pedido["texto"]])
 			continue
@@ -422,6 +495,33 @@ func _roupa(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase
 		m.travar(encaixe, true)
 		if m.pecas.size() < tinha + 1 and not m.pecas.is_empty():
 			_aviso(g, "«%s» não combina com outra peça pedida: ficou a última" % pedido["texto"])
+
+
+## O mesmo, para a roupa: serve a peça com aquele nome em qualquer encaixe (a saia da nossa roupa de vila vem com a parte de cima);
+## sem nenhuma, a do mesmo lugar do corpo, com aviso.
+func _roupa_mais_proxima(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase, pedido: Dictionary, i: int, desloca: int) -> void:
+	var tags := _voc.tags_de_pecas("roupas")
+	var ids: Array[String] = []
+	var lugar: String = pedido["encaixe"]
+	if not base.encaixes.has(lugar):
+		lugar = base.trajes[0]["encaixes"][0] if not base.trajes.is_empty() else base.encaixes[0]
+	for encaixe: String in base.encaixes:
+		for id: String in _do_encaixe(cat, encaixe):
+			if not pedido["tag"].is_empty() and Array(tags.get(id, [])).has(pedido["tag"]):
+				ids.append(id)
+	var tem := not ids.is_empty()
+	if not tem:
+		ids = _do_encaixe(cat, lugar)
+	if ids.is_empty():
+		_aviso(g, "não há peça para «%s» instalada nesta base" % pedido["texto"])
+		return
+	var escolhida := ids[(i + desloca) % ids.size()]
+	if not tem:
+		_aviso(g, "ainda não tenho «%s» nesta base; usei o mais próximo: %s (%s)" % [
+			pedido["texto"], escolhida, ", ".join(PackedStringArray(tags.get(escolhida, ["sem nome"])))])
+	var encaixe_da_peca := cat.peca(escolhida).encaixe
+	m.vestir(encaixe_da_peca, escolhida, base)
+	m.travar(encaixe_da_peca, true)
 
 
 func _tags_do_encaixe(tags: Dictionary, cat: CatalogoPecas, encaixe: String) -> String:
@@ -506,10 +606,27 @@ func _trajes(npc: ReceitaNpc, g: Dictionary) -> void:
 				if p != null and p.encaixe == encaixe and cat.serve(p.id, false):
 					pecas[encaixe] = p.id
 					break
+		var cores: Dictionary = def.get("cores", {}).get(npc.sexo, {})
+		if pecas.is_empty() and not base.pecas_fixas.is_empty() and not cores.is_empty():
+			# A mesma roupa em outras cores, até haver peça de festa e de trabalho.
+			for encaixe: String in npc.pecas:
+				if encaixe != base.encaixe_do_cabelo and encaixe != base.encaixe_do_rosto:
+					pecas[encaixe] = npc.pecas[encaixe]
+			_aviso(g, "traje «%s»: ainda não há peça dele nesta base; usei a mesma roupa em outras cores" % id)
+			npc.trajes[id] = {"nome": str(def.get("nome", id.capitalize())), "pecas": pecas, "cores": _uma_cor_de_cada(cores, npc.semente)}
+			continue
 		if pecas.is_empty():
 			_aviso(g, "traje «%s»: as peças dele não estão instaladas nesta base; ficou sem" % id)
 			continue
 		npc.trajes[id] = {"nome": str(def.get("nome", id.capitalize())), "pecas": pecas}
+
+
+static func _uma_cor_de_cada(cores: Dictionary, semente: int) -> Dictionary:
+	var saida := {}
+	for alvo: String in cores:
+		var opcoes: Array = cores[alvo]
+		saida[alvo] = opcoes[posmod(semente, opcoes.size())]
+	return saida
 
 
 func _resumo(npc: ReceitaNpc, g: Dictionary) -> Dictionary:

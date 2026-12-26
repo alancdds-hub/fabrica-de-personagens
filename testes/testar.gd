@@ -43,6 +43,7 @@ var _blocos_terminados := 0
 
 
 func _initialize() -> void:
+	Configuracao.bonecos_de_teste = true  # Estes testes são da base do VRoid; os da base própria estão em testes_propria.gd.
 	# A aba do lote cede quadros enquanto gera, e em _initialize a árvore ainda não começou.
 	await process_frame
 	var bases := Configuracao.carregar_bases()

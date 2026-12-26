@@ -52,7 +52,8 @@ itens = Array[Dictionary]([{
 emblemas = Array[Dictionary]([{"desenho": "onda", "lugar": "costas", "peso": 1.0}, {"desenho": "onda", "lugar": "centro", "peso": 2.0}])
 paletas = {
 "cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5", "#f0ddab"],
-"roupa": ["#4f8fa6", "#5aa3a8", "#5a75b0", "#7fb8c4", "#6f8fb8"]
+"roupa": ["#4f8fa6", "#5aa3a8", "#5a75b0", "#7fb8c4", "#6f8fb8"],
+"pano": PackedColorArray(0.1767, 0.3888, 0.465, 1, 0.1773, 0.4482, 0.4667, 1, 0.1796, 0.2716, 0.4727, 1, 0.2162, 0.444, 0.4919, 1, 0.1813, 0.311, 0.4772, 1)
 }
 sobrenomes = PackedStringArray("", "das Sete Ondas", "Lua-Cheia", "do Farol", "Fundo-Azul", "Preamar", "Voz-das-Águas", "da Fossa", "Coral", "Tempestade-Mansa", "Estrela-do-Mar")
 profissoes_f = PackedStringArray("suma sacerdotisa da Maré", "guardiã do farol", "oradora das águas", "mestra dos navegantes", "juíza da Maré", "profetisa da lua cheia", "abadessa do cais")

@@ -54,7 +54,8 @@ itens = Array[Dictionary]([{
 }])
 paletas = {
 "cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5"],
-"roupa": ["#8a7f6a", "#77717e", "#7a8a74", "#a08a72", "#a6a6a6"]
+"roupa": ["#8a7f6a", "#77717e", "#7a8a74", "#a08a72", "#a6a6a6"],
+"pano": PackedColorArray(0.4311, 0.3739, 0.2646, 1, 0.3669, 0.329, 0.4111, 1, 0.343, 0.4311, 0.3099, 1, 0.4592, 0.3567, 0.2448, 1, 0.3713, 0.3842, 0.4036, 1)
 }
 sobrenomes = PackedStringArray("", "Mão-Leve", "Meia-Volta", "Gazua", "do Beco", "Bolso-Fundo", "Pé-de-Lã", "Rasga-Bolso", "Lábia", "Fuinha", "Vira-Esquina", "Dedos-Finos", "Sai-de-Fininho", "Pega-e-Corre")
 profissoes_f = PackedStringArray("batedora de carteiras", "arrombadora", "contrabandista", "receptadora", "ladra de telhado", "trapaceira de cartas", "vigia da quadrilha", "falsificadora")

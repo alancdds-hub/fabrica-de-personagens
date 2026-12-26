@@ -17,6 +17,8 @@ extends RefCounted
 ##
 ## O que o texto diz e o programa não entende vai em "nao_entendi", e nunca é ignorado calado.
 
+## O que uma cor pinta quando vem depois de uma peça de roupa.
+const ALVOS_DE_ROUPA: Array[String] = ["roupa", "calcado"]
 const Vocabulario := preload("vocabulario.gd")
 const Dados := preload("dados.gd")
 const TravaCrianca := preload("trava_crianca.gd")
@@ -108,7 +110,7 @@ static func _vazio() -> Dictionary:
 static func _novo_grupo() -> Dictionary:
 	return {
 		"texto": "", "origem": "frase", "quantidade": 1, "sexo": "", "perfil": "", "classe": "", "idade": "", "idade_anos": 0,
-		"regiao": "", "controles": [], "altura": null, "altura_m": 0.0, "cores": {}, "estilos_cabelo": [], "careca": false,
+		"regiao": "", "controles": [], "altura": null, "altura_m": 0.0, "cores": {}, "cores_do_pano": {}, "estilos_cabelo": [], "careca": false,
 		"pecas_ids": {}, "roupa": [], "itens": [], "etiquetas": [], "etiquetas_livres": [], "trajes": [], "nome": "", "profissao": "",
 		"frase": "", "entendido": [], "nao_entendi": [], "avisos": [], "criancas": [], "descritivo": false, "criancas_sexo": "",
 	}
@@ -342,7 +344,7 @@ static func _analisar(tokens: Array, voc: Vocabulario) -> Dictionary:
 	var g := _novo_grupo()
 	g["texto"] = _texto_de(tokens)
 	var pos := _quantidade_do_comeco(tokens, voc, g)
-	var e := {"partes": [] as Array[String], "alvo": "", "implicito": false, "solto": {}, "mod": 1.0, "ultima_cor": {}, "negar": false}
+	var e := {"partes": [] as Array[String], "alvo": "", "implicito": false, "peca": "", "solto": {}, "mod": 1.0, "ultima_cor": {}, "negar": false}
 	var n := tokens.size()
 	while pos < n:
 		var t: Dictionary = tokens[pos]
@@ -469,8 +471,9 @@ static func _idade_por_anos(g: Dictionary, anos: float, voc: Vocabulario) -> voi
 
 static func _hex(g: Dictionary, e: Dictionary, t: Dictionary) -> void:
 	g["descritivo"] = true
-	if Color.html_is_valid(t["cru"]) and not e["alvo"].is_empty() and e["alvo"] != "calcado":
-		g["cores"][e["alvo"]] = "#" + Color.html(t["cru"]).to_html(false)
+	if Color.html_is_valid(t["cru"]) and not e["alvo"].is_empty():
+		var hex := "#" + Color.html(t["cru"]).to_html(false)
+		_pintar(g, e, e["alvo"], hex, hex, t["cru"])
 		g["entendido"].append("%s: %s" % [e["alvo"], t["cru"]])
 		e["partes"].erase(e["alvo"])
 		e["alvo"] = ""
@@ -567,6 +570,7 @@ static func _palavra(tokens: Array, pos: int, voc: Vocabulario, g: Dictionary, e
 			g["entendido"].append("roupa: %s" % texto)
 			e["alvo"] = "calcado" if entrada["dado"]["encaixe"] == "calcado" else "roupa"
 			e["implicito"] = true
+			e["peca"] = str(entrada["dado"].get("pinta", ""))
 		"parte":
 			_parte(g, e, entrada, pos)
 		"nivel":
@@ -589,6 +593,7 @@ static func _palavra(tokens: Array, pos: int, voc: Vocabulario, g: Dictionary, e
 		"alvo_cor":
 			e["alvo"] = entrada["dado"]
 			e["implicito"] = false
+			e["peca"] = ""
 		"estilo_cabelo":
 			if not g["estilos_cabelo"].has(entrada["dado"]):
 				g["estilos_cabelo"].append(entrada["dado"])
@@ -686,42 +691,60 @@ static func _aplicar_nivel(g: Dictionary, parte: String, valor: float, texto: St
 
 static func _cor(g: Dictionary, e: Dictionary, cor: Dictionary, texto: String, pos: int, voc: Vocabulario) -> void:
 	var alvo: String = e["alvo"] if not e["alvo"].is_empty() else str(cor.get("alvo", "roupa"))
-	if alvo == "calcado":
-		g["avisos"].append("«%s»: a cor é uma só para toda a roupa e o calçado; não dá para pintar só o calçado" % texto)
-		e["alvo"] = ""
-		return
 	var por_alvo: Dictionary = cor.get("por_alvo", {})
 	var hex := str(por_alvo.get(alvo, cor.get("hex", "")))
-	if g["cores"].has(alvo) and g["cores"][alvo] != hex and alvo == "roupa":
-		g["avisos"].append("a cor da roupa é uma só: valeu a última («%s»)" % texto)
-	g["cores"][alvo] = hex
+	_pintar(g, e, alvo, hex, str(por_alvo.get("pano", hex)), texto)
 	g["entendido"].append("%s: %s" % [alvo, texto])
-	e["ultima_cor"] = {"alvo": alvo, "pos": pos}
+	e["ultima_cor"] = {"alvo": alvo, "pos": pos, "peca": e["peca"] if alvo in ALVOS_DE_ROUPA else ""}
 	e["partes"].erase(alvo)
 	e["alvo"] = ""
 	e["implicito"] = false
 
 
+## Anota a cor. A da roupa vai para dois lugares, porque só o gerador sabe a base: "cores" é a base que pinta a roupa toda de uma cor
+## (vale a última); "cores_do_pano" é a que pinta cada peça ("calça preta" não mexe no colete), por alvo de cor da base.
+static func _pintar(g: Dictionary, e: Dictionary, alvo: String, hex: String, hex_do_pano: String, texto: String) -> void:
+	if not alvo in ALVOS_DE_ROUPA:
+		g["cores"][alvo] = hex
+		return
+	var peca: String = e["peca"] if not e["peca"].is_empty() else "roupa"
+	var repetida: bool = g["cores_do_pano"].has(peca) and g["cores_do_pano"][peca]["hex"] != hex_do_pano
+	if repetida:
+		g["avisos"].append("duas cores para a mesma peça de roupa: valeu a última («%s»)" % texto)
+	g["cores_do_pano"][peca] = {"hex": hex_do_pano, "texto": texto}
+	if alvo == "roupa":
+		if not repetida and g["cores"].has("roupa") and g["cores"]["roupa"] != hex:
+			g["cores_do_pano"][peca]["trocou"] = true
+		g["cores"]["roupa"] = hex
+
+
 static func _tom(g: Dictionary, e: Dictionary, sentido: int, texto: String, pos: int, voc: Vocabulario) -> void:
 	var ultima: Dictionary = e["ultima_cor"]
-	if not ultima.is_empty() and pos - int(ultima["pos"]) <= 2 and g["cores"].has(ultima["alvo"]):
-		var base := Color.html(g["cores"][ultima["alvo"]])
-		var nova := base.lightened(0.25) if sentido > 0 else base.darkened(0.25)
-		g["cores"][ultima["alvo"]] = "#" + nova.to_html(false)
+	if not ultima.is_empty() and pos - int(ultima["pos"]) <= 2:
+		if g["cores"].has(ultima["alvo"]):
+			g["cores"][ultima["alvo"]] = _mais(g["cores"][ultima["alvo"]], sentido)
+		if ultima["alvo"] in ALVOS_DE_ROUPA:
+			var pano: Dictionary = g["cores_do_pano"][ultima["peca"] if not ultima["peca"].is_empty() else "roupa"]
+			pano["hex"] = _mais(pano["hex"], sentido)
 		g["entendido"].append("%s %s" % [ultima["alvo"], texto])
 		e["ultima_cor"] = {}
 		return
 	var alvo: String = e["alvo"] if not e["alvo"].is_empty() else "pele"
-	var soltos: Dictionary = voc.mapa("tons_soltos").get(alvo, {})
+	var soltos: Dictionary = voc.mapa("tons_soltos").get("roupa" if alvo == "calcado" else alvo, {})
 	var chave := "claro" if sentido > 0 else "escuro"
-	if soltos.has(chave) and alvo != "calcado":
-		g["cores"][alvo] = soltos[chave]
+	if soltos.has(chave):
+		_pintar(g, e, alvo, soltos[chave], soltos[chave], texto)
 		g["entendido"].append("%s %s" % [alvo, texto])
 		e["partes"].erase(alvo)
 		e["alvo"] = ""
 		g["descritivo"] = true
 	else:
 		g["nao_entendi"].append("«%s»: claro ou escuro de quê?" % texto)
+
+
+static func _mais(hex: String, sentido: int) -> String:
+	var base := Color.html(hex)
+	return "#" + (base.lightened(0.25) if sentido > 0 else base.darkened(0.25)).to_html(false)
 
 
 # --- JSON ---

@@ -99,7 +99,10 @@ func executar(argumentos: PackedStringArray, arvore: SceneTree = null) -> Dictio
 		if not cidade.erro.is_empty():
 			return _errado(cidade.erro, opcoes, base)
 	var semente := int(opcoes["semente"]) if opcoes["semente"] != null else int(analise["semente"])
+	var era_de_teste := Configuracao.bonecos_de_teste
+	Configuracao.bonecos_de_teste = era_de_teste or opcoes["teste"]
 	var gerador := Gerador.new(voc)
+	Configuracao.bonecos_de_teste = era_de_teste
 	var antes := cidade.moradores.size() if cidade != null else 0
 	var limite := 0 if opcoes["sem_evitar"] else int(opcoes["parecido"])
 	var gerou := gerador.gerar(analise, {"semente": semente, "limite": limite, "cidade": cidade})
@@ -342,7 +345,7 @@ func _assar(caminhos: PackedStringArray, gerador: Gerador, opcoes: Dictionary, a
 	for motivo: String in motivos:
 		_dizer("  não assou (%d): %s" % [motivos[motivo], motivo])
 		if not teste and motivo.contains("VRoid"):
-			_dizer("  (para um boneco de teste, que não pode ir num jogo, peça com --teste; as receitas continuam gravadas)")
+			_dizer("  (esta receita é da base do VRoid: serve só de boneco de teste, com --teste; o NPC para o jogo sai da base própria)")
 	return 0 if ids.size() == caminhos.size() else 1
 
 
@@ -508,7 +511,7 @@ func _ajuda() -> String:
 		"  --semente=N        mesmo pedido + mesma semente (+ mesma cidade) = mesmos NPCs",
 		"  --so-mostrar       só mostra o que sairia; não grava nada",
 		"  --so-gravar        grava as receitas e a cidade, mas não assa",
-		"  --teste            assa um boneco de teste (a base ainda não serve para entrega: veja docs/RECEITA_NPC.md)",
+		"  --teste            faz bonecos de teste, com as peças do VRoid: servem para olhar, e não podem ir para um jogo",
 		"  --estrito          qualquer coisa não entendida para o pedido (código 2)",
 		"  --parecido=N       de 3 a 6: quantos dos 6 traços iguais dizem \"parecido\" (padrão %d)" % Parecido.LIMITE_PADRAO,
 		"  --sem-evitar       não evita parecidos",

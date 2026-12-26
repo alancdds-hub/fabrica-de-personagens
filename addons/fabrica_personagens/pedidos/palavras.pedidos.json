@@ -51,7 +51,12 @@
 
 	"partes": {
 		"busto": { "palavras": ["busto", "peito", "peitoral", "torax"], "formas": { "f": "corpo_busto", "m": "corpo_peito" }, "sinal": 1 },
-		"bumbum": { "palavras": ["bumbum", "bunda", "traseiro", "quadril", "cadeiras"], "formas": { "f": "corpo_quadril", "m": "corpo_quadril" }, "sinal": 1 },
+		"bumbum": { "palavras": ["bumbum", "bunda", "traseiro", "gluteo", "gluteos"], "formas": { "f": ["corpo_gluteo", "corpo_quadril"], "m": ["corpo_gluteo", "corpo_quadril"] }, "sinal": 1 },
+		"quadril": { "palavras": ["quadril", "quadris", "cadeiras"], "formas": { "f": "corpo_quadril", "m": "corpo_quadril" }, "sinal": 1 },
+		"panturrilhas": { "palavras": ["panturrilha", "panturrilhas", "batata da perna", "batatas da perna"], "formas": { "f": ["corpo_panturrilhas", "corpo_coxas"], "m": ["corpo_panturrilhas", "corpo_coxas"] }, "sinal": 1 },
+		"boca": { "palavras": ["boca", "labios"], "formas": { "f": ["rosto_boca"], "m": ["rosto_boca"] }, "sinal": 1 },
+		"orelhas": { "palavras": ["orelha", "orelhas"], "formas": { "f": ["rosto_orelhas"], "m": ["rosto_orelhas"] }, "sinal": 1 },
+		"sobrancelhas": { "palavras": ["sobrancelha", "sobrancelhas"], "formas": { "f": ["rosto_sobrancelha"], "m": ["rosto_sobrancelha"] }, "sinal": 1 },
 		"pernas": { "palavras": ["perna", "coxa", "pernas"], "formas": { "f": "corpo_coxas", "m": "corpo_coxas" }, "sinal": 1 },
 		"bracos": { "palavras": ["braco", "bracos"], "formas": { "f": "corpo_bracos", "m": "corpo_bracos" }, "sinal": 1 },
 		"ombros": { "palavras": ["ombro", "ombros"], "formas": { "f": "corpo_ombros", "m": "corpo_ombros" }, "sinal": 1 },
@@ -113,23 +118,23 @@
 	"altura_de_referencia_m": { "f": 1.62, "m": 1.75 },
 	"tons": { "claro": 1, "clara": 1, "escuro": -1, "escura": -1, "claros": 1, "escuros": -1, "claras": 1, "escuras": -1 },
 	"cores": {
-		"preto": { "palavras": ["preto", "preta", "negro", "negra"], "hex": "#262628", "por_alvo": { "cabelo": "#221c1b", "olhos": "#2b211d", "pele": "#5f3d2b" }, "alvo": "roupa" },
-		"branco": { "palavras": ["branco", "branca", "alvo", "alva"], "hex": "#ffffff", "por_alvo": { "cabelo": "#ece9e7", "pele": "#f7e3d4", "olhos": "#d8dde0" }, "alvo": "roupa" },
-		"cinza": { "palavras": ["cinza", "cinzento", "cinzenta", "grisalho", "grisalha", "prateado", "prateada"], "hex": "#a6a6a6", "por_alvo": { "cabelo": "#aaa6a5", "olhos": "#7d7d88" }, "alvo": "cabelo" },
+		"preto": { "palavras": ["preto", "preta", "negro", "negra"], "hex": "#262628", "por_alvo": { "pano": "#2a282c", "cabelo": "#221c1b", "olhos": "#2b211d", "pele": "#5f3d2b" }, "alvo": "roupa" },
+		"branco": { "palavras": ["branco", "branca", "alvo", "alva"], "hex": "#ffffff", "por_alvo": { "pano": "#f1e7d6", "cabelo": "#ece9e7", "pele": "#f7e3d4", "olhos": "#d8dde0" }, "alvo": "roupa" },
+		"cinza": { "palavras": ["cinza", "cinzento", "cinzenta", "grisalho", "grisalha", "prateado", "prateada"], "hex": "#a6a6a6", "por_alvo": { "pano": "#7b7a7c", "cabelo": "#aaa6a5", "olhos": "#7d7d88" }, "alvo": "cabelo" },
 		"loiro": { "palavras": ["loiro", "loira", "louro", "loura", "dourado", "dourada"], "hex": "#d8b04a", "por_alvo": { "cabelo": "#d9b36c", "olhos": "#e0aa22" }, "alvo": "cabelo" },
 		"ruivo": { "palavras": ["ruivo", "ruiva", "cobre", "acobreado", "acobreada"], "hex": "#a8452a", "por_alvo": { "cabelo": "#a8452a" }, "alvo": "cabelo" },
 		"castanho": { "palavras": ["castanho", "castanha"], "hex": "#6b4633", "por_alvo": { "cabelo": "#6b4633", "olhos": "#5c4031" }, "alvo": "cabelo" },
 		"moreno": { "palavras": ["moreno", "morena", "mulato", "mulata"], "hex": "#bd8a64", "por_alvo": { "cabelo": "#3d2a22", "pele": "#bd8a64", "olhos": "#5c4031" }, "alvo": "pele" },
-		"marrom": { "palavras": ["marrom", "mel", "ambar"], "hex": "#6b4633", "por_alvo": { "cabelo": "#6b4633", "olhos": "#b0842f", "pele": "#a0704c" }, "alvo": "roupa" },
-		"azul": { "palavras": ["azul", "celeste"], "hex": "#8fa6cc", "por_alvo": { "cabelo": "#4a64a8", "olhos": "#4f86c6" }, "alvo": "roupa" },
-		"verde": { "palavras": ["verde", "esmeralda"], "hex": "#a3b583", "por_alvo": { "cabelo": "#4f8a63", "olhos": "#5f9457" }, "alvo": "roupa" },
-		"vermelho": { "palavras": ["vermelho", "vermelha", "escarlate", "carmim"], "hex": "#b5413d", "por_alvo": { "cabelo": "#a82f36", "olhos": "#c23b3b" }, "alvo": "roupa" },
-		"amarelo": { "palavras": ["amarelo", "amarela"], "hex": "#d9b84a", "por_alvo": { "cabelo": "#e0c24a", "olhos": "#e0aa22" }, "alvo": "roupa" },
-		"laranja": { "palavras": ["laranja", "alaranjado", "alaranjada"], "hex": "#d9823a", "por_alvo": { "cabelo": "#c9783a" }, "alvo": "roupa" },
-		"rosa": { "palavras": ["rosa", "rosado", "rosada"], "hex": "#e3a1b4", "por_alvo": { "cabelo": "#d6708a" }, "alvo": "roupa" },
-		"roxo": { "palavras": ["roxo", "roxa", "lilas", "violeta", "purpura"], "hex": "#b09cc2", "por_alvo": { "cabelo": "#80509a", "olhos": "#8a57bd" }, "alvo": "roupa" },
-		"bege": { "palavras": ["bege", "creme", "areia"], "hex": "#d2ab85", "por_alvo": {}, "alvo": "roupa" },
-		"turquesa": { "palavras": ["turquesa"], "hex": "#3fb3a8", "por_alvo": { "cabelo": "#3fb3a8", "olhos": "#3fb3a8" }, "alvo": "roupa" },
+		"marrom": { "palavras": ["marrom", "mel", "ambar"], "hex": "#6b4633", "por_alvo": { "pano": "#6b4a30", "cabelo": "#6b4633", "olhos": "#b0842f", "pele": "#a0704c" }, "alvo": "roupa" },
+		"azul": { "palavras": ["azul", "celeste"], "hex": "#8fa6cc", "por_alvo": { "pano": "#39527a", "cabelo": "#4a64a8", "olhos": "#4f86c6" }, "alvo": "roupa" },
+		"verde": { "palavras": ["verde", "esmeralda"], "hex": "#a3b583", "por_alvo": { "pano": "#3f6b51", "cabelo": "#4f8a63", "olhos": "#5f9457" }, "alvo": "roupa" },
+		"vermelho": { "palavras": ["vermelho", "vermelha", "escarlate", "carmim"], "hex": "#b5413d", "por_alvo": { "pano": "#8f2f2e", "cabelo": "#a82f36", "olhos": "#c23b3b" }, "alvo": "roupa" },
+		"amarelo": { "palavras": ["amarelo", "amarela"], "hex": "#d9b84a", "por_alvo": { "pano": "#c39a3a", "cabelo": "#e0c24a", "olhos": "#e0aa22" }, "alvo": "roupa" },
+		"laranja": { "palavras": ["laranja", "alaranjado", "alaranjada"], "hex": "#d9823a", "por_alvo": { "pano": "#b8642c", "cabelo": "#c9783a" }, "alvo": "roupa" },
+		"rosa": { "palavras": ["rosa", "rosado", "rosada"], "hex": "#e3a1b4", "por_alvo": { "pano": "#c27f90", "cabelo": "#d6708a" }, "alvo": "roupa" },
+		"roxo": { "palavras": ["roxo", "roxa", "lilas", "violeta", "purpura"], "hex": "#b09cc2", "por_alvo": { "pano": "#5e4a6e", "cabelo": "#80509a", "olhos": "#8a57bd" }, "alvo": "roupa" },
+		"bege": { "palavras": ["bege", "creme", "areia"], "hex": "#d2ab85", "por_alvo": { "pano": "#b99a76" }, "alvo": "roupa" },
+		"turquesa": { "palavras": ["turquesa"], "hex": "#3fb3a8", "por_alvo": { "pano": "#2f8a82", "cabelo": "#3fb3a8", "olhos": "#3fb3a8" }, "alvo": "roupa" },
 		"palida": { "palavras": ["palida", "palido", "alabastro"], "hex": "#f7e3d4", "por_alvo": { "pele": "#f7e3d4" }, "alvo": "pele" },
 		"bronzeada": { "palavras": ["bronzeada", "bronzeado", "queimada de sol", "queimado de sol"], "hex": "#d6a47f", "por_alvo": { "pele": "#d6a47f" }, "alvo": "pele" },
 		"parda": { "palavras": ["parda", "pardo"], "hex": "#bd8a64", "por_alvo": { "pele": "#bd8a64" }, "alvo": "pele" },
@@ -160,26 +165,28 @@
 			"cabelo_m02": ["curto", "liso"], "cabelo_m03": ["curto", "espetado", "desalinhado"], "cabelo_m04": ["curto", "espetado"],
 			"cabelo_m05": ["curto", "liso"], "cabelo_m06": ["medio", "liso"], "cabelo_m07": ["comprido", "liso", "solto"],
 			"cabelo_m08": ["comprido", "chiquinhas", "preso"], "cabelo_m09": ["medio", "coque", "preso"], "cabelo_m10": ["comprido", "chiquinhas", "cacheado", "preso"],
-			"cabelo_m11": ["curto", "liso"]
-		}
+			"cabelo_m11": ["curto", "liso"],
+			"cabelo_f101": ["curto", "liso", "franja"], "cabelo_f102": ["comprido", "liso", "solto"], "cabelo_m101": ["curto", "liso"]
+		},
+		"comprimentos": { "curto": 0.0, "medio": 1.0, "comprido": 2.0 }
 	},
 
 	"roupas": {
 		"tipos": {
 			"vestido": { "encaixe": "vestido", "tag": "", "palavras": ["vestido", "vestidos"] },
 			"conjunto": { "encaixe": "conjunto", "tag": "", "palavras": ["conjunto", "conjuntos", "traje completo"] },
-			"camisa": { "encaixe": "cima", "tag": "camisa", "palavras": ["camisa", "camisas"] },
-			"camiseta": { "encaixe": "cima", "tag": "camiseta", "palavras": ["camiseta", "camisetas"] },
-			"blusa": { "encaixe": "cima", "tag": "blusa", "palavras": ["blusa", "blusas"] },
+			"camisa": { "encaixe": "cima", "tag": "camisa", "pinta": "blusa", "palavras": ["camisa", "camisas"] },
+			"camiseta": { "encaixe": "cima", "tag": "camiseta", "pinta": "blusa", "palavras": ["camiseta", "camisetas"] },
+			"blusa": { "encaixe": "cima", "tag": "blusa", "pinta": "blusa", "palavras": ["blusa", "blusas"] },
 			"casaco": { "encaixe": "cima", "tag": "casaco", "palavras": ["casaco", "casacos", "sobretudo", "jaqueta"] },
 			"capa": { "encaixe": "cima", "tag": "capa", "palavras": ["capa", "capas", "manto"] },
 			"colete": { "encaixe": "cima", "tag": "colete", "palavras": ["colete", "coletes", "corset", "espartilho"] },
 			"tunica": { "encaixe": "cima", "tag": "tunica", "palavras": ["tunica", "tunicas"] },
-			"calca": { "encaixe": "baixo", "tag": "calca", "palavras": ["calca", "calcas", "calcao"] },
+			"calca": { "encaixe": "baixo", "tag": "calca", "pinta": "calca", "palavras": ["calca", "calcas", "calcao"] },
 			"saia": { "encaixe": "baixo", "tag": "saia", "palavras": ["saia", "saias"] },
-			"bota": { "encaixe": "calcado", "tag": "bota", "palavras": ["bota", "botas", "botina", "botinas"] },
-			"sapato": { "encaixe": "calcado", "tag": "sapato", "palavras": ["sapato", "sapatos"] },
-			"sandalia": { "encaixe": "calcado", "tag": "sandalia", "palavras": ["sandalia", "sandalias", "salto", "sapato de salto"] }
+			"bota": { "encaixe": "calcado", "tag": "bota", "pinta": "couro", "palavras": ["bota", "botas", "botina", "botinas"] },
+			"sapato": { "encaixe": "calcado", "tag": "sapato", "pinta": "couro", "palavras": ["sapato", "sapatos"] },
+			"sandalia": { "encaixe": "calcado", "tag": "sandalia", "pinta": "couro", "palavras": ["sandalia", "sandalias", "salto", "sapato de salto"] }
 		},
 		"pecas": {
 			"cima_f01": ["colete", "blusa", "tunica"], "cima_f02": ["blusa"], "cima_f03": ["camisa"], "cima_f04": ["camisa"],
@@ -189,12 +196,14 @@
 			"baixo_f01": ["calca"], "baixo_f02": ["calca"], "baixo_f03": ["calca"], "baixo_f04": ["saia"], "baixo_f05": ["saia"], "baixo_f06": ["saia"],
 			"baixo_m01": ["calca"], "baixo_m02": ["calca"], "baixo_m03": ["calca"], "baixo_m04": ["saia"], "baixo_m05": ["saia"], "baixo_m06": ["saia"],
 			"calcado_f01": ["bota"], "calcado_f02": ["bota"], "calcado_f03": ["sapato"], "calcado_f04": ["sandalia"],
-			"calcado_m01": ["bota"], "calcado_m02": ["bota"], "calcado_m03": ["sapato"], "calcado_m04": ["sandalia"]
+			"calcado_m01": ["bota"], "calcado_m02": ["bota"], "calcado_m03": ["sapato"], "calcado_m04": ["sandalia"],
+			"cima_f101": ["blusa", "camisa", "colete", "saia", "tunica"], "cima_m101": ["camisa", "blusa", "colete", "tunica"],
+			"baixo_f101": ["calca"], "baixo_m101": ["calca"], "calcado_f101": ["bota"], "calcado_m101": ["bota"]
 		},
 		"nao_existem": {
-			"armadura": { "palavras": ["armadura", "cota de malha", "peitoral de aco", "placas"], "mais_proxima": "conjunto sombrio ou imponente (cima_f07, conjunto_f06) e o perfil guarda" },
+			"armadura": { "palavras": ["armadura", "cota de malha", "peitoral de aco", "placas"], "mais_proxima": "roupa escura e o perfil guarda" },
 			"luva": { "palavras": ["luva", "luvas"], "mais_proxima": "nenhuma: luva ainda não existe como peça" },
-			"avental": { "palavras": ["avental"], "mais_proxima": "vestido_f01 (vestido de criada, com avental)" },
+			"avental": { "palavras": ["avental"], "mais_proxima": "vestido de criada, onde a base tem vestido; senão, a roupa de vila" },
 			"oculos": { "palavras": ["oculos"], "mais_proxima": "nenhuma: óculos ainda não existem" },
 			"barba": { "palavras": ["barba", "barbudo", "bigode", "barbada"], "mais_proxima": "nenhuma: barba vem com a A20 parte 2" }
 		}
@@ -236,6 +245,10 @@
 		"festa": {
 			"nome": "Roupa de festa",
 			"palavras": ["roupa de festa", "traje de festa", "traje a rigor", "roupa de gala", "traje de gala", "festa", "de festa", "para festa", "para a festa"],
+			"cores": {
+				"f": { "roupa": ["#7a2438", "#2f4f86", "#5e3d78", "#2f6b58"], "blusa": ["#fbf5ea"], "calca": ["#2c2a32"], "couro": ["#3a2a22"] },
+				"m": { "roupa": ["#2b3a5c", "#6e2430", "#3a2f4c", "#2c5146"], "blusa": ["#fbf5ea"], "calca": ["#2c2a32"], "couro": ["#2b211d"] }
+			},
 			"pecas": {
 				"f": { "vestido": ["vestido_f02", "vestido_f03", "vestido_f04", "vestido_f05"], "calcado": ["calcado_f04", "calcado_f03"] },
 				"m": { "conjunto": ["conjunto_m02", "conjunto_m03", "conjunto_m06"], "calcado": ["calcado_m04", "calcado_m03"] }
@@ -244,6 +257,10 @@
 		"trabalho": {
 			"nome": "Roupa de trabalho",
 			"palavras": ["roupa de trabalho", "traje de trabalho", "uniforme de trabalho", "de trabalho", "para trabalhar", "para o trabalho"],
+			"cores": {
+				"f": { "roupa": ["#7b6248", "#5c6243", "#6a6660"], "blusa": ["#d9ccb2"], "calca": ["#5b4a3a"], "couro": ["#4b3426"] },
+				"m": { "roupa": ["#7b6248", "#5c6243", "#6a6660"], "blusa": ["#d9ccb2"], "calca": ["#5b4a3a"], "couro": ["#4b3426"] }
+			},
 			"pecas": {
 				"f": { "cima": ["cima_f03", "cima_f04", "cima_f05"], "baixo": ["baixo_f01", "baixo_f02", "baixo_f03"], "calcado": ["calcado_f01", "calcado_f03"] },
 				"m": { "cima": ["cima_m03", "cima_m04", "cima_m05"], "baixo": ["baixo_m01", "baixo_m02", "baixo_m03"], "calcado": ["calcado_m01", "calcado_m03"] }

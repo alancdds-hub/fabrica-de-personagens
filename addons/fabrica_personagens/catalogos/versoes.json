@@ -209,6 +209,28 @@
 			"novas": {},
 			"removidas": {},
 			"nota": "Sem peça nova: a partir daqui o sorteio às vezes põe tatuagem ou bordado, com moderação (chances nos desenhos, nos perfis e nas etiquetas)."
+		},
+		{
+			"numero": 10,
+			"data": "2026-12-26",
+			"novas": {
+				"propria_feminino": [
+					"baixo_f101",
+					"cabelo_f101",
+					"cabelo_f102",
+					"calcado_f101",
+					"cima_f101",
+					"rosto_f101"
+				],
+				"propria_masculino": [
+					"baixo_m101",
+					"cabelo_m101",
+					"calcado_m101",
+					"cima_m101",
+					"rosto_m101"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -2500,6 +2522,137 @@
 					"Fabrica_cima_m74_CLOTH"
 				],
 				"infantil": true,
+				"perfis": []
+			}
+		},
+		"propria_feminino": {
+			"rosto_f101": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3362,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"baixo_f101": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 19.2,
+				"vertices": 936,
+				"materiais": [
+					"Propria_baixo_f101_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabelo_f101": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 4048,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_f102": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 7,
+				"pele": 0.0,
+				"vertices": 3878,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"calcado_f101": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 15.2,
+				"vertices": 1426,
+				"materiais": [
+					"Propria_calcado_f101_CLOTH"
+				],
+				"perfis": []
+			},
+			"cima_f101": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 30.2,
+				"vertices": 2248,
+				"materiais": [
+					"Propria_cima_f101_CLOTH"
+				],
+				"perfis": []
+			}
+		},
+		"propria_masculino": {
+			"rosto_m101": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3462,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"baixo_m101": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 19.2,
+				"vertices": 936,
+				"materiais": [
+					"Propria_baixo_m101_CLOTH"
+				],
+				"perfis": []
+			},
+			"cabelo_m101": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3748,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"calcado_m101": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 15.1,
+				"vertices": 1426,
+				"materiais": [
+					"Propria_calcado_m101_CLOTH"
+				],
+				"perfis": []
+			},
+			"cima_m101": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 27.4,
+				"vertices": 2416,
+				"materiais": [
+					"Propria_cima_m101_CLOTH"
+				],
 				"perfis": []
 			}
 		}

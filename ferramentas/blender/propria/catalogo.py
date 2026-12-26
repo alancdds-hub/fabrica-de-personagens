@@ -189,6 +189,8 @@ def catalogo(pasta: Path, sexo: str):
         if z:
             item["zonas"] = z
         itens.append(item)
+        if not (pasta / "_formas" / f"{nome}.json").exists():      # cabelo que nenhuma forma do corpo empurra
+            gravar(pasta / "_formas" / f"{nome}.json", dict(versao=1, nome=nome, superficies={}), True)
     gravar(pasta / "catalogo.json", dict(sexo=sexo, pecas=itens))
     print("RESULTADO_CATALOGO", sexo, len(itens), "peças;", "zonas de cor:", {i["nome"]: len(i["zonas"]) for i in itens if "zonas" in i})
 

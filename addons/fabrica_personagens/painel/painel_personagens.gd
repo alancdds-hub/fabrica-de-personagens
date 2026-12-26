@@ -324,6 +324,8 @@ func nova_receita(perfil: PerfilDeBase) -> void:
 		nova.classe = receita.classe
 		nova.regiao = receita.regiao
 	nova.catalogo = _montador(perfil).catalogo.versoes.atual()
+	# Na base em que ninguém aparece sem rosto nem sem roupa, a receita já nasce com eles.
+	nova.pecas.merge(perfil.pecas_fixas)
 	_abrir_documento("Nova receita", nova, "")
 
 
@@ -857,7 +859,7 @@ func marcar_crianca(ligada: bool) -> void:
 	if receita == null or ligada == receita.e_crianca():
 		return
 	if ligada and not _catalogo.tem_infantis():
-		_dizer(TravaCrianca.EXPLICACAO)
+		_dizer(TravaCrianca.explicacao(_perfil))
 		_atualizar_controles()
 		return
 	_mudar("Criança" if ligada else "Adulto", Infancia.virar_crianca(receita, _catalogo) if ligada
@@ -1548,6 +1550,7 @@ func _atualizar_controles() -> void:
 	# Desligada enquanto não houver peça infantil (e a criança que já existe pode voltar a adulto).
 	_caixa_crianca.disabled = sem_infantis and not receita.e_crianca()
 	_aviso_crianca.visible = _caixa_crianca.disabled
+	_aviso_crianca.text = TravaCrianca.explicacao(_perfil)
 	_lista_perfis.disabled = receita.e_crianca()
 	_campo_semente.text = str(receita.semente)
 	_campo_semente.tooltip_text = "%s\nVale no catálogo %d, o deste NPC" % [DICA_DA_SEMENTE, receita.catalogo]

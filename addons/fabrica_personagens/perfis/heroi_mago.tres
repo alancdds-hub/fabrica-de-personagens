@@ -79,7 +79,8 @@ itens = Array[Dictionary]([{
 }])
 paletas = {
 "cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.9412, 0.8667, 0.6706, 1, 0.6667, 0.651, 0.6471, 1),
-"roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.6902, 0.6118, 0.7608, 1, 0.5608, 0.651, 0.8, 1, 0.4667, 0.4431, 0.4941, 1)
+"roupa": PackedColorArray(1.0, 1.0, 1.0, 1, 0.6902, 0.6118, 0.7608, 1, 0.5608, 0.651, 0.8, 1, 0.4667, 0.4431, 0.4941, 1),
+"pano": PackedColorArray(0.85, 0.82, 0.75, 1, 0.4099, 0.3243, 0.4869, 1, 0.2644, 0.3578, 0.512, 1, 0.367, 0.329, 0.4111, 1)
 }
 profissoes_f = PackedStringArray("aprendiz de magia", "alquimista", "feiticeira", "astróloga", "escriba de runas", "ilusionista", "bibliotecária arcana", "encantadora de objetos", "vidente")
 profissoes_m = PackedStringArray("aprendiz de magia", "alquimista", "feiticeiro", "astrólogo", "escriba de runas", "ilusionista", "bibliotecário arcano", "encantador de objetos", "vidente")

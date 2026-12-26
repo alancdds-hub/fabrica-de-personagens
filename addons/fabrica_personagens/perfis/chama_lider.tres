@@ -49,7 +49,8 @@ itens = Array[Dictionary]([{
 emblemas = Array[Dictionary]([{"desenho": "chama", "lugar": "costas", "peso": 1.0}, {"desenho": "chama", "lugar": "centro", "peso": 2.0}])
 paletas = {
 "cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5", "#f0ddab"],
-"roupa": ["#b5432e", "#d0572f", "#e0912f", "#9a3a3f", "#c97a3a"]
+"roupa": ["#b5432e", "#d0572f", "#e0912f", "#9a3a3f", "#c97a3a"],
+"pano": PackedColorArray(0.4757, 0.2266, 0.1808, 1, 0.522, 0.2788, 0.1984, 1, 0.5622, 0.4066, 0.2136, 1, 0.4527, 0.172, 0.1866, 1, 0.5045, 0.3317, 0.1917, 1)
 }
 sobrenomes = PackedStringArray("", "da Grande Chama", "Sol-Alto", "Primeira-Luz", "do Altar", "Fogo-Manso", "da Fornalha", "Solstício", "Voz-de-Brasa", "Meio-Dia", "da Pira")
 profissoes_f = PackedStringArray("suma sacerdotisa da Chama", "guardiã do fogo antigo", "oradora do templo", "mestra das vigílias", "juíza da Chama", "profetisa do solstício", "abadessa")

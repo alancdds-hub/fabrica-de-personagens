@@ -7,6 +7,7 @@ const TestesCrianca := preload("res://testes/testes_crianca.gd")
 
 
 func _initialize() -> void:
+	Configuracao.bonecos_de_teste = true  # Estes testes são da base do VRoid; os da base própria estão em testes_propria.gd.
 	await process_frame
 	var t := TestesCrianca.new(root)
 	await t.rodar(Configuracao.carregar_bases())

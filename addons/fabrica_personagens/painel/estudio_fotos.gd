@@ -109,7 +109,9 @@ func _enquadrar_retrato(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vecto
 		else:
 			olhos = _ponto_posado(personagem, esqueleto, perfil.osso_cabeca) + Vector3(0.0, 0.07, 0.0)
 		var rosto := esqueleto.get_node_or_null(^"Face") as MeshInstance3D
-		if rosto != null:
+		if perfil.altura_da_cabeca > 0.0:
+			cabeca = perfil.altura_da_cabeca * personagem.scale.y
+		elif rosto != null:
 			cabeca = rosto.get_aabb().size.y * personagem.scale.y
 	_alvo = olhos - Vector3(0.0, RETRATO_OLHOS * cabeca, 0.0)
 	_distancia = (RETRATO_CABECAS * cabeca * 0.5) / tan(deg_to_rad(_camera.fov * 0.5))

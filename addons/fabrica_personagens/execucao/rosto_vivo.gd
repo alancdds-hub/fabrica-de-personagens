@@ -25,7 +25,8 @@ const OLHO_DIREITO := "RightEye"
 const CABECA := "Head"
 ## Como é o rosto do VRoid, o padrão de `regras`. Outra base diz as dela: "piscar" são as formas que fecham os olhos (uma
 ## para os dois, ou uma por olho); "fecham", as que numa expressão já deixam o olho fechado; "prefixo", o começo do nome de
-## todas as formas, se houver; "limite_dos_olhos", até onde eles giram (veja a variável de mesmo nome).
+## todas as formas, se houver; "limite_dos_olhos", até onde eles giram (veja a variável de mesmo nome); "lagrima", onde ela nasce
+## quando o osso do olho não o diz (veja _regra_da_lagrima).
 const REGRAS_DO_VROID := {"prefixo": "Fcl_", "piscar": ["Fcl_EYE_Close"], "fecham": ["Fcl_EYE_Close", "Fcl_EYE_Joy"]}
 ## Piscar: tempo para fechar e para abrir, em segundos.
 const PISCAR_FECHANDO := 0.07
@@ -92,6 +93,8 @@ var _ossos: Dictionary = {}
 var _quadro := 0
 var _passou := 0.0
 var _lagrima: Node3D
+## Regras da base para a lágrima: {"material": o da íris, "desce": metros abaixo do meio dela}. Vazio = pelo osso do olho.
+var _regra_da_lagrima: Dictionary = {}
 var _lagrima_valor := 0.0
 
 
@@ -150,6 +153,7 @@ func ligar(modelo: Node3D, expressoes: Dictionary, semente: int, regras: Diction
 	_expressoes = expressoes
 	_piscam = regras.get("piscar", [])
 	_fecham = regras.get("fecham", _piscam)
+	_regra_da_lagrima = regras.get("lagrima", {})
 	if regras.has("limite_dos_olhos"):
 		limite_dos_olhos = Vector2(regras["limite_dos_olhos"][0], regras["limite_dos_olhos"][1])
 	_rosto = achar_rosto(modelo, regras)
@@ -431,13 +435,35 @@ func _criar_lagrima() -> Node3D:
 	var cabeca_repouso := _esqueleto.get_bone_global_rest(_ossos[CABECA]["i"])
 	for lado: String in [OLHO_ESQUERDO, OLHO_DIREITO]:
 		var olho := _esqueleto.get_bone_global_rest(_ossos[lado]["i"]).origin
+		var desce := 0.038
+		if _regra_da_lagrima.has("material"):
+			# Nesta base o osso não diz onde o olho aparece: quem diz é a íris.
+			var iris := _centro_do_material(str(_regra_da_lagrima["material"]), signf(olho.x))
+			if iris != Vector3.INF:
+				olho = Vector3(iris.x, iris.y, olho.z)
+				desce = float(_regra_da_lagrima.get("desce", 0.022)) + 0.0205
 		var frente := _frente_do_rosto(olho)
 		var gota := MeshInstance3D.new()
 		gota.mesh = _malha_da_lagrima()
 		gota.set_meta(&"origem", [{"peca": "lágrima", "origem": "propria_desenho"}])
-		gota.position = cabeca_repouso.affine_inverse() * Vector3(olho.x * 1.04, olho.y - 0.038, frente + 0.004)
+		gota.position = cabeca_repouso.affine_inverse() * Vector3(olho.x * 1.04, olho.y - desce, frente + 0.004)
 		prender.add_child(gota)
 	return prender
+
+
+## O meio dos pontos do material, no lado `lado` do rosto (1 = x positivo). INF se o rosto não tem esse material.
+func _centro_do_material(nome: String, lado: float) -> Vector3:
+	var caixa := AABB()
+	var achou := false
+	for s: int in _rosto.mesh.get_surface_count():
+		var material := _rosto.get_active_material(s)
+		if material == null or not material.resource_name.contains(nome):
+			continue
+		for p: Vector3 in _rosto.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+			if p.x * lado > 0.0:
+				caixa = caixa.expand(p) if achou else AABB(p, Vector3.ZERO)
+				achou = true
+	return caixa.get_center() if achou else Vector3.INF
 
 
 ## O quanto o rosto chega à frente, perto da face (para a gota ficar sobre a pele e não dentro dela).

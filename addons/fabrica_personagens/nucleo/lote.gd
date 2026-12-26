@@ -30,6 +30,8 @@ const QUANTIDADE_MAXIMA := 1000
 const TENTATIVAS := 300
 ## Cores que contam para dizer que dois NPCs são o mesmo. Só os olhos diferentes não bastam.
 const CORES_QUE_DIFEREM: Array[String] = ["pele", "cabelo", "roupa"]
+const SEM_CRIANCA_PROPRIA := "A base própria ainda não tem criança nem roupa infantil (vem na BP2.6). Os pais são dela, então o " + \
+	"filho criança não sai; peça filhos adultos."
 ## Quantas coisas uma variação muda, no máximo.
 const MUDANCAS_POR_VARIACAO := 2
 
@@ -115,6 +117,16 @@ func iniciar(pedido: Dictionary) -> bool:
 		if pais.any(func(pai: ReceitaNpc) -> bool: return pai.e_crianca()):
 			erro = "Criança não pode ser pai nem mãe"
 			return false
+		if idade == TravaCrianca.IDADE:
+			for base: PerfilDeBase in bases:
+				if base.entrega and pais.any(func(pai: ReceitaNpc) -> bool: return pai.base == base.id) and not catalogo(base).tem_infantis():
+					erro = SEM_CRIANCA_PROPRIA
+					return false
+	var fonte := ""
+	for base: PerfilDeBase in bases:
+		if not pais.is_empty() and base.id == pais[0].base:
+			fonte = base.fonte
+	var versao_pedida := int(pedido.get("catalogo", 0))
 	var sexos := {}  # sexo -> base
 	for base: PerfilDeBase in bases:
 		if not (sexo.is_empty() or base.sexo == sexo):
@@ -123,7 +135,13 @@ func iniciar(pedido: Dictionary) -> bool:
 			continue
 		if idade == TravaCrianca.IDADE and not catalogo(base).tem_infantis():
 			continue
-		if not sexos.has(base.sexo) or (modelo != null and modelo.base == base.id):
+		var do_modelo: bool = modelo != null and modelo.base == base.id
+		# Num catálogo antigo, a base que ainda não existia não entra: o lote de antes continua igual.
+		if not do_modelo and not catalogo(base).existia_na_versao(versao_pedida):
+			continue
+		# O filho é da mesma espécie de base dos pais, quando há.
+		var da_familia: bool = not fonte.is_empty() and base.fonte == fonte and sexos.has(base.sexo) and sexos[base.sexo].fonte != fonte
+		if not sexos.has(base.sexo) or do_modelo or da_familia:
 			sexos[base.sexo] = base
 	if sexos.is_empty():
 		erro = TravaCrianca.EXPLICACAO if idade == TravaCrianca.IDADE else "Nenhuma base com peças para esse pedido"

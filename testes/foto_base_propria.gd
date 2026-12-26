@@ -1,0 +1,230 @@
+extends SceneTree
+## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
+## Precisa de tela.
+##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|olhar [f|m] [semente]
+
+const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
+const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
+const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
+const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc.gd")
+const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
+const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
+const Camadas := preload("res://addons/fabrica_personagens/nucleo/camadas.gd")
+const Expressoes := preload("res://addons/fabrica_personagens/nucleo/expressoes.gd")
+const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
+const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
+
+const TONS: Array[String] = ["f7dcc8", "ecc3a0", "b57d56", "6b4330"]
+const EXPRESSOES: Array[String] = ["neutro", "feliz", "triste", "cansado", "assustado", "chorando", "rindo", "bravo"]
+## Nome -> cor e força do sol, cor e força da luz ambiente, altura do sol em graus.
+const LUZES := {
+	"dia": ["fff8ee", 0.95, "dfe8f5", 0.35, 45.0],
+	"tarde": ["ffb070", 0.9, "c89a90", 0.38, 14.0],
+	"noite": ["8fa8e0", 0.5, "5a6a9a", 0.45, 50.0],
+}
+## [legenda, módulos, pose]
+const POSES: Array = [
+	["natural", {}, "natural"], ["firme, espada e escudo", {"mao_direita": "espada", "mao_esquerda": "escudo"}, "firme"],
+	["altivo, cajado", {"mao_direita": "cajado"}, "altivo"], ["cansado, bengala", {"mao_direita": "bengala"}, "cansado"],
+	["livro e vela", {"mao_direita": "vela", "mao_esquerda": "livro"}, "relaxado"], ["recatado, jarro", {"mao_esquerda": "jarro"}, "recatado"],
+	["machado, mochila, bolsa", {"mao_direita": "machado", "capa": "mochila", "acessorio_1": "bolsa_de_moedas"}, "natural"],
+	["tímido, caneca e coroa", {"mao_direita": "caneca", "cabeca_topo": "coroa"}, "timido"],
+]
+const CAMADAS: Array = [
+	["lua no antebraço", [{"desenho": "tatuagem_lua", "lugar": "antebraco_e"}], "braco"],
+	["ramo no pescoço", [{"desenho": "tatuagem_ramo", "lugar": "pescoco", "tamanho": 0.7}], "cima"],
+	["flores na barra", [{"desenho": "bordado_flores"}], "corpo"],
+	["grega: barra e punho", [{"desenho": "bordado_grega"}, {"desenho": "bordado_grega", "lugar": "punhos"}], "corpo"],
+	["sol só na coxa esquerda", [{"desenho": "tatuagem_sol", "lugar": "coxa_e", "sobre": "roupa", "cor": "#f0d060"}], "pernas"],
+	["lua só na canela direita", [{"desenho": "tatuagem_lua", "lugar": "canela_d", "sobre": "roupa", "cor": "#f0d060"}], "pernas"],
+]
+const MARCAS: Array = [["sem marca", {}, "corpo"], ["sujeira 0,5", {"sujeira": 0.5}, "corpo"], ["sujeira 1", {"sujeira": 1.0}, "corpo"],
+	["sujeira 1, pernas", {"sujeira": 1.0}, "pernas"], ["ferido", {"ferido": 1.0}, "corpo"], ["cicatriz", {"cicatriz": 1.0, "cicatriz_costurada": 1.0}, "braco"],
+	["desgaste", {"desgaste": 1.0}, "corpo"], ["luto", {"luto": 1.0}, "corpo"], ["festa", {"festa": 1.0}, "corpo"], ["caído", {"caido": 1.0}, "corpo"]]
+
+var _estudio: EstudioFotos
+var _bases: Dictionary[String, PerfilDeBase] = {}
+var _montadores: Dictionary[String, Montador] = {}
+var _semente := 3
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	await process_frame
+	_estudio = EstudioFotos.new()
+	root.add_child(_estudio)
+	for base: PerfilDeBase in Configuracao.carregar_bases():
+		if base.fonte == "propria":
+			_bases[base.sexo] = base
+			_montadores[base.sexo] = Montador.new(CatalogoPecas.new(base, Configuracao.pasta_personagens()))
+	var sexos: Array = [args[2]] if args.size() > 2 and args[2] in ["f", "m"] else ["f", "m"]
+	if args.size() > 3:
+		_semente = int(args[3])
+	var folha: Image = await call(&"_" + args[1], sexos)
+	folha.save_png(args[0])
+	print("FOTO ", args[0])
+	quit()
+
+
+## Os NPCs que o lote sorteia, como na aba.
+func _sorteados(sexo: String, quantos: int, perfil := "") -> Array[ReceitaNpc]:
+	var lote := Lote.new()
+	var lista := lote.gerar({"quantidade": quantos, "sexo": sexo, "semente": _semente, "perfil": perfil})
+	print(sexo, ": ", lista.map(func(r: ReceitaNpc) -> String: return "%s %s %.2f %s" % [r.base, r.pecas.get("cabelo", ""), r.altura, r.idade]))
+	return lista
+
+
+## `jeito`: corpo, cima, rosto, braco, pernas, costas. `luz`: um dos nomes de LUZES, ou "" (a do estúdio).
+func _foto(r: ReceitaNpc, jeito := "corpo", legenda := "", celula := Vector2i(360, 640), marcas: Dictionary = {}, giro := 0.3) -> Image:
+	var montador := _montadores[r.sexo]
+	var personagem := montador.montar(r)
+	for aviso: String in montador.avisos:
+		print("  ", legenda, ": ", aviso)
+	if not marcas.is_empty():
+		for aviso: String in Camadas.marcar(personagem, marcas, _bases[r.sexo]):
+			print("  ", legenda, ": ", aviso)
+	_estudio._preparar(personagem, _bases[r.sexo], celula * 2, 25.0, "", r, montador.itens)
+	_estudio._legenda.text = legenda
+	_estudio._legenda.add_theme_font_size_override(&"font_size", 32)
+	_estudio._legenda.position = Vector2(0.0, celula.y * 2 - 56.0)
+	_estudio._legenda.size = Vector2(celula.x * 2, 50.0)
+	var esqueleto := personagem.find_child("GeneralSkeleton", true, false) as Skeleton3D
+	var cabeca := _estudio._ponto_posado(personagem, esqueleto, "Head")
+	var meia := 1.02
+	_estudio._alvo = Vector3(0.0, 0.92, 0.0)
+	_estudio._inclinacao = -0.04
+	_estudio._giro = giro
+	match jeito:
+		"rosto":
+			_estudio._alvo = cabeca + Vector3(0.0, 0.07, 0.0)
+			meia = 0.19
+		"cima":
+			_estudio._alvo = cabeca - Vector3(0.0, 0.08, 0.0)
+			meia = 0.32
+		"braco":
+			_estudio._alvo = Vector3(0.0, cabeca.y - 0.38, 0.0)
+			meia = 0.42
+			_estudio._giro = 1.1
+		"pernas":
+			_estudio._alvo = Vector3(0.0, 0.42, 0.0)
+			meia = 0.5
+		"costas":
+			_estudio._giro = PI - 0.3
+	if marcas.has("caido"):
+		_estudio._alvo = Vector3(0.0, 0.1, 0.0)
+		_estudio._inclinacao = -0.9
+	_estudio._distancia = meia / tan(deg_to_rad(12.5))
+	_estudio._mover_camera()
+	var foto: Image = await _estudio._foto_rgb()
+	foto.resize(celula.x, celula.y, Image.INTERPOLATE_LANCZOS)
+	return foto
+
+
+func _juntar(fotos: Array[Image], colunas: int) -> Image:
+	var t := fotos[0].get_size()
+	var folha := Image.create_empty(t.x * colunas, t.y * ceili(float(fotos.size()) / colunas), false, Image.FORMAT_RGB8)
+	for i: int in fotos.size():
+		folha.blit_rect(fotos[i], Rect2i(Vector2i.ZERO, t), Vector2i(i % colunas * t.x, i / colunas * t.y))
+	return folha
+
+
+func _luz(nome: String) -> void:
+	var l: Array = LUZES[nome]
+	var sol: DirectionalLight3D = _estudio.find_children("*", "DirectionalLight3D", true, false)[0]
+	sol.light_color = Color(l[0])
+	sol.light_energy = l[1]
+	sol.rotation_degrees = Vector3(-l[4], 40.0, 0.0)
+	sol.shadow_enabled = true
+	var ambiente: Environment = _estudio.find_children("*", "WorldEnvironment", true, false)[0].environment
+	ambiente.ambient_light_color = Color(l[2])
+	ambiente.ambient_light_energy = l[3]
+
+
+func _pessoas(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for r: ReceitaNpc in _sorteados(sexo, 8):
+			fotos.append(await _foto(r, "corpo", r.ficha.get("nome", "")))
+	return _juntar(fotos, 8)
+
+
+func _rostos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for r: ReceitaNpc in _sorteados(sexo, 8):
+			r.expressao = ""
+			fotos.append(await _foto(r, "rosto", r.ficha.get("nome", ""), Vector2i(360, 400)))
+	return _juntar(fotos, 8)
+
+
+func _expressoes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var r := _sorteados(sexo, 2)[1]
+		for id: String in EXPRESSOES:
+			r.expressao = id
+			fotos.append(await _foto(r, "rosto", id, Vector2i(360, 400), {}, 0.2))
+	return _juntar(fotos, 8)
+
+
+func _poses(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var pessoas := _sorteados(sexo, POSES.size())
+		for i: int in POSES.size():
+			var r := pessoas[i]
+			for campo: String in POSES[i][1]:
+				ValoresModulos.escrever(r.modulos, "equipamento", campo, POSES[i][1][campo])
+			r.pose = POSES[i][2]
+			fotos.append(await _foto(r, "corpo", POSES[i][0]))
+	return _juntar(fotos, 8)
+
+
+func _peles(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for luz: String in LUZES:
+		_luz(luz)
+		for sexo: String in sexos:
+			var r := _sorteados(sexo, 1)[0]
+			r.expressao = ""
+			for tom: String in TONS:
+				r.cores["pele"] = Color(tom)
+				fotos.append(await _foto(r, "cima", "%s, %s" % [luz, tom], Vector2i(360, 440), {}, 0.45))
+	return _juntar(fotos, 4 * sexos.size())
+
+
+func _camadas(sexos: Array) -> Image:
+	return await _fotos_de(CAMADAS, sexos, func(r: ReceitaNpc, coluna: Array) -> void: r.decalques = coluna[1])
+
+
+func _marcas(sexos: Array) -> Image:
+	return await _fotos_de(MARCAS, sexos, func(_r: ReceitaNpc, _coluna: Array) -> void: pass)
+
+
+func _fotos_de(colunas: Array, sexos: Array, mudar: Callable) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var r := _sorteados(sexo, 2)[1]
+		r.pose = "natural"
+		for coluna: Array in colunas:
+			r.decalques = []
+			mudar.call(r, coluna)
+			fotos.append(await _foto(r, coluna[2], coluna[0], Vector2i(360, 640), coluna[1] if coluna[1] is Dictionary else {}))
+	return _juntar(fotos, colunas.size())
+
+
+## O cabelo comprido com a pessoa baixa, média e alta, depois de as molas andarem um segundo.
+func _mechas(_sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	var r := _sorteados("f", 1)[0]
+	r.pecas["cabelo"] = "cabelo_f102"
+	for altura: float in [0.88, 1.0, 1.12]:
+		r.altura = altura
+		for lado: float in [0.3, PI - 0.4]:
+			await _foto(r, "corpo", "altura %.2f" % altura, Vector2i(360, 640), {}, lado)
+			for q: int in 70:
+				await process_frame
+			var foto: Image = await _estudio._foto_rgb()
+			foto.resize(360, 640, Image.INTERPOLATE_LANCZOS)
+			fotos.append(foto)
+	return _juntar(fotos, 6)

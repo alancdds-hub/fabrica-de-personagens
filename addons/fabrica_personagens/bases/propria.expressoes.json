@@ -1,0 +1,14 @@
+{
+	"formato": "fabrica_expressoes",
+	"formato_versao": 1,
+	"expressoes": [
+		{"id": "neutro", "nome": "Neutro", "ordem": 1, "peso": 6.0, "dica": "rosto de repouso", "formas": {}},
+		{"id": "feliz", "nome": "Feliz", "ordem": 2, "peso": 2.5, "dica": "sorriso de boca fechada, olhos macios", "formas": {"boca_sorriso": 1, "olho_semicerrado": 0.22, "sobrancelha_sobe": 0.25}},
+		{"id": "triste", "nome": "Triste", "ordem": 3, "peso": 0.5, "dica": "sobrancelhas caídas, boca para baixo, olhar baixo", "olhar": [0, 5], "formas": {"sobrancelha_triste": 1, "olho_triste": 0.85, "boca_triste": 0.9}},
+		{"id": "cansado", "nome": "Cansado", "ordem": 4, "peso": 0.6, "dica": "pálpebras pesadas, boca solta, olhar baixo", "piscar": 0.5, "olhar": [0, 6], "formas": {"olho_semicerrado": 1, "sobrancelha_triste": 0.4, "sobrancelha_desce": 0.3, "boca_triste": 0.3}},
+		{"id": "assustado", "nome": "Assustado", "ordem": 5, "peso": 0.15, "dica": "olhos arregalados, sobrancelhas no alto, boca pequena", "piscar": 0.3, "formas": {"olho_arregalado": 1, "sobrancelha_sobe": 0.9, "sobrancelha_triste": 0.55, "boca_o": 0.5}},
+		{"id": "chorando", "nome": "Chorando", "ordem": 6, "peso": 0.0, "dica": "olhos apertados, boca trêmula e lágrimas", "piscar": 0.6, "olhar": [0, 4], "lagrima": 1, "formas": {"sobrancelha_triste": 1, "olho_triste": 1, "olho_semicerrado": 0.4, "boca_triste": 0.8, "boca_a": 0.35}},
+		{"id": "rindo", "nome": "Rindo", "ordem": 7, "peso": 0.35, "dica": "olhos fechados em arco e boca aberta", "piscar": 0.0, "formas": {"olho_sorrindo": 1, "boca_rindo": 1, "sobrancelha_sobe": 0.45}},
+		{"id": "bravo", "nome": "Bravo", "ordem": 8, "peso": 0.3, "dica": "sobrancelhas franzidas e boca dura", "formas": {"olho_bravo": 1, "sobrancelha_brava": 1, "sobrancelha_desce": 0.25, "boca_cerrada": 0.85}}
+	]
+}

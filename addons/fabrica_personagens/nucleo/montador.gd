@@ -22,6 +22,8 @@ const Formas := preload("formas.gd")
 const Idades := preload("idades.gd")
 const Camadas := preload("camadas.gd")
 const Procedencia := preload("procedencia.gd")
+const MolasDoJogo := preload("molas_do_jogo.gd")
+const Expressoes := preload("expressoes.gd")
 
 const SCRIPT_MOLAS := "res://addons/vrm/vrm_secondary.gd"
 
@@ -103,7 +105,9 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	for no: Node in personagem.find_children("*", "", true, false):
 		no.owner = personagem
 	var esqueleto := _esqueleto_de(personagem)
-	var pecas := itens.pecas_de(receita, catalogo.perfil)
+	var pecas := _com_as_fixas(itens.pecas_de(receita, catalogo.perfil), crianca)
+	if not catalogo.perfil.rosto.is_empty():
+		personagem.set_meta(Expressoes.META_REGRAS, catalogo.perfil.rosto)
 	var molas: Array[Resource] = _molas_de(personagem)
 	var salto_mm := 0.0
 	var vestidos: Array[String] = []
@@ -144,7 +148,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 			malha.set_meta(Procedencia.META, Procedencia.etiqueta(info.id, info.procedencia))
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
 			cabelos = malhas
-		else:
+		elif encaixe != catalogo.perfil.encaixe_do_rosto:
 			roupas.append_array(malhas)
 		if AjusteCabelo.serve(info.cabelo):
 			chapeus.append(info.cabelo)
@@ -174,6 +178,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		_esconder_pele(esqueleto, mascaras)
 	mover_ponto = _deformar_corpo(esqueleto, valores)
 	_por_molas(personagem, molas)
+	if catalogo.perfil.molas_do_jogo:
+		MolasDoJogo.converter(personagem, esqueleto)
 	pintor.pintar(personagem, cores_da(receita))
 	itens.encaixar(receita, catalogo.perfil, esqueleto, personagem, mover_ponto)
 	var sem_emblema := emblemas.aplicar(receita, catalogo.perfil, roupas, personagem, mover_ponto)
@@ -185,6 +191,26 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	personagem.set_meta(&"salto_mm", salto_mm)
 	ajustar_altura(personagem, receita)
 	return personagem
+
+
+## As peças pedidas mais as fixas da base que faltarem: ninguém aparece sem rosto nem sem roupa.
+func _com_as_fixas(pecas: Dictionary[String, String], crianca: bool) -> Dictionary[String, String]:
+	if crianca or catalogo.perfil.pecas_fixas.is_empty():
+		return pecas
+	var todas := pecas.duplicate()
+	for encaixe: String in catalogo.perfil.pecas_fixas:
+		var tinha := todas.has(encaixe)
+		if tinha and catalogo.para_vestir(encaixe, todas[encaixe]) != null:
+			continue
+		if todas.keys().any(func(outro: String) -> bool: return outro != encaixe and catalogo.perfil.conflitam(encaixe, outro)):
+			continue
+		var fixa := str(catalogo.perfil.pecas_fixas[encaixe])
+		if tinha:
+			avisos.append("%s: a peça %s não existe nesta base; no lugar vai %s" % [encaixe, todas[encaixe], fixa])
+		elif encaixe != catalogo.perfil.encaixe_do_rosto:
+			avisos.append("%s: a receita não traz nada, e nesta base ninguém aparece sem roupa; vai %s" % [encaixe, fixa])
+		todas[encaixe] = fixa
+	return todas
 
 
 ## O que falta para a criança poder aparecer: os encaixes sem roupa infantil. Vazio para adulto.
@@ -251,7 +277,7 @@ func preparar_um(receita: ReceitaNpc) -> bool:
 		return false
 	if (_corpo_infantil if crianca else _corpo) == null:
 		return _garantir_corpo(crianca)
-	var pecas := receita.pecas if crianca else itens.pecas_de(receita, catalogo.perfil)
+	var pecas := receita.pecas if crianca else _com_as_fixas(itens.pecas_de(receita, catalogo.perfil), false)
 	for encaixe: String in pecas:
 		var info := catalogo.para_vestir(encaixe, pecas[encaixe], crianca)
 		if info != null and _serve(info, crianca) and not _pecas.has(info.id):
@@ -351,6 +377,9 @@ func _ler_peca(info: CatalogoPecas.Peca) -> PecaLida:
 	for no: Node in esqueleto.get_children():
 		if no is MeshInstance3D:
 			peca.malhas.append({"nome": str(no.name), "malha": Camadas.com_repouso(no.mesh, catalogo.perfil), "pele": no.skin})
+			if not info.zonas.is_empty():
+				for s: int in no.mesh.get_surface_count():
+					pintor.zonas[no.mesh.surface_get_material(s).resource_name] = info.zonas
 	peca.molas = _molas_de(cena)
 	cena.free()
 	_pecas[info.id] = peca

@@ -8,8 +8,16 @@ extends RefCounted
 ## A cor do VRoid está dentro da textura e o _Color do MToon só multiplica, então castanho não vira
 ## loiro. No modo "cinza" a textura vira cinza clareada até o ponto mais claro ficar quase branco, e
 ## a cor entra por cima. No modo "multiplicar" a textura fica e só leva tinta.
+##
+## Base com pintura "direta" (PerfilDeBase.pintura): a cor pedida é a própria cor de luz do material, a de sombra e a do contorno
+## saem dela por conta (as mesmas de ferramentas/blender/propria/medidas.py), e a roupa recebe uma cor por pedaço (`zonas`).
 
 const PerfilDeBase := preload("perfil_de_base.gd")
+const MarcasVivas := preload("../execucao/marcas_vivas.gd")
+
+const DIRETA := "direta"
+## Quantos pedaços de cor uma peça pode ter: o tamanho das listas em camadas.gdshaderinc.
+const ZONAS_MAXIMO := 6
 
 ## Valor que o ponto mais claro da textura em cinza passa a ter.
 const BRANCO := 250
@@ -20,6 +28,8 @@ const SOMBRA_PADRAO := Color(0.97, 0.81, 0.86)
 const COPIAS_GUARDADAS := 4096
 
 var perfil: PerfilDeBase
+## Nome do material -> os pedaços de cor da peça (`zonas` do catálogo). Quem lê a peça preenche.
+var zonas: Dictionary[String, Array] = {}
 ## Textura original -> a versão em cinza. São grandes, então são feitas uma vez só.
 var _cinzas: Dictionary[Texture2D, Texture2D] = {}
 ## [material original, cor] -> cópia pintada. A cópia não pode morrer junto com a malha: o Godot
@@ -40,6 +50,9 @@ func pintar(personagem: Node3D, cores: Dictionary[String, Color]) -> void:
 			if original == null:
 				continue
 			var alvo := perfil.alvo_do_material(original.resource_name)
+			if perfil.pintura == DIRETA:
+				malha.set_surface_override_material(i, _direta_guardada(original, alvo, cores))
+				continue
 			var novo: ShaderMaterial = null
 			if cores.has(alvo):
 				novo = _copia_guardada(original, alvo, cores[alvo])
@@ -64,6 +77,84 @@ func _copia(original: ShaderMaterial, alvo: String, cor: Color) -> ShaderMateria
 		_tingir(copia_contorno, alvo, cor)
 		copia.next_pass = copia_contorno
 	return copia
+
+
+## A cor de sombra da pele: mais quente e mais viva que a de luz, e nas peles escuras cai menos.
+static func sombra_da_pele(cor: Color) -> Color:
+	var h := cor.h if cor.h <= 0.5 else cor.h - 1.0
+	var claro := clampf((cor.v - 0.35) / 0.6, 0.0, 1.0)
+	return Color.from_hsv(fposmod(h - 0.018 * claro, 1.0), minf(1.0, cor.s * 1.30 + 0.09 * claro), cor.v * (0.68 + 0.16 * claro))
+
+
+static func sombra_do_cabelo(cor: Color) -> Color:
+	return Color(cor.r * 0.70, cor.g * 0.64, cor.b * 0.72)
+
+
+func _direta_guardada(original: ShaderMaterial, alvo: String, cores: Dictionary[String, Color]) -> ShaderMaterial:
+	var pedacos: Array = zonas.get(original.resource_name, [])
+	var usadas: Array[Color] = []
+	if pedacos.is_empty():
+		if cores.has(alvo):
+			usadas.append(cores[alvo])
+			if alvo == "sobrancelha":
+				usadas.append(cores.get("cabelo", Color.TRANSPARENT))
+	else:
+		for z: Dictionary in pedacos:
+			usadas.append(cores.get(str(z["alvo"]), Color.TRANSPARENT))
+	var chave := [original, usadas]
+	if not _copias.has(chave):
+		if _copias.size() >= COPIAS_GUARDADAS:
+			_copias.clear()
+		_copias[chave] = _direta(original, alvo, usadas, pedacos)
+	return _copias[chave]
+
+
+func _direta(original: ShaderMaterial, alvo: String, cores: Array[Color], pedacos: Array) -> ShaderMaterial:
+	var m: ShaderMaterial = null
+	if not pedacos.is_empty():
+		m = MarcasVivas.com_camadas(original, perfil.dados_das_camadas().get("shader", {}))
+	if m == null:
+		m = original.duplicate() as ShaderMaterial
+	if original.next_pass != null:
+		m.next_pass = original.next_pass.duplicate()
+	if perfil.sem_sombra_projetada.size() > 0 and Array(perfil.sem_sombra_projetada).any(
+			func(parte: String) -> bool: return original.resource_name.contains(parte)):
+		m.set_shader_parameter(&"_ReceiveShadowRate", 0.0)
+	var contorno := m.next_pass as ShaderMaterial
+	if pedacos.is_empty() and not cores.is_empty():
+		var cor := cores[0]
+		# A sobrancelha que só acompanha o cabelo é um pouco mais escura que ele.
+		if alvo == "sobrancelha" and cores[1] == cor:
+			cor = cor.darkened(0.2)
+		m.set_shader_parameter(&"_Color", cor)
+		m.set_shader_parameter(&"_ShadeColor", sombra_da_pele(cor) if alvo == "pele" else sombra_do_cabelo(cor) if alvo == "cabelo"
+			else cor.darkened(0.1))
+		if contorno != null:
+			contorno.set_shader_parameter(&"_OutlineColor", Color(cor.r * 0.42, cor.g * 0.30, cor.b * 0.30))
+		return m
+	# O importador entrega a cor do arquivo na escala linear, e o MToon espera a da tela.
+	for par: Array in [[m, &"_Color"], [m, &"_ShadeColor"], [contorno, &"_OutlineColor"]]:
+		var valor: Variant = par[0].get_shader_parameter(par[1]) if par[0] != null else null
+		if valor is Color:
+			par[0].set_shader_parameter(par[1], valor.linear_to_srgb())
+	var onde := PackedVector4Array()
+	var de := PackedColorArray()
+	var para := PackedColorArray()
+	for i: int in mini(pedacos.size(), ZONAS_MAXIMO):
+		if cores[i] != Color.TRANSPARENT:
+			var uv: Array = pedacos[i]["uv"]
+			onde.append(Vector4(uv[0], uv[1], uv[2], uv[3]))
+			de.append(Color.html(str(pedacos[i]["de"])))
+			para.append(cores[i])
+	if not onde.is_empty():
+		m.set_shader_parameter(&"pano_quantas", onde.size())
+		onde.resize(ZONAS_MAXIMO)
+		de.resize(ZONAS_MAXIMO)
+		para.resize(ZONAS_MAXIMO)
+		m.set_shader_parameter(&"pano_onde", onde)
+		m.set_shader_parameter(&"pano_de", de)
+		m.set_shader_parameter(&"pano_para", para)
+	return m
 
 
 func _tingir(material: ShaderMaterial, alvo: String, cor: Color) -> void:

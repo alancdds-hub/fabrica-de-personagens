@@ -47,7 +47,8 @@ itens = Array[Dictionary]([{
 }])
 paletas = {
 "cabelo": ["#221c1b", "#3d2a22", "#6b4633", "#93603c", "#a8452a", "#c9783a", "#d9b36c", "#aaa6a5", "#f0ddab"],
-"roupa": ["#a0c8c8", "#8fa6cc", "#b09cc2", "#c7a0b8", "#ffffff"]
+"roupa": ["#a0c8c8", "#8fa6cc", "#b09cc2", "#c7a0b8", "#ffffff"],
+"pano": PackedColorArray(0.3313, 0.502, 0.502, 1, 0.2644, 0.3578, 0.512, 1, 0.4099, 0.3243, 0.4869, 1, 0.4995, 0.3325, 0.4353, 1, 0.85, 0.82, 0.75, 1)
 }
 sobrenomes = PackedStringArray("", "do Portal", "Sete-Selos", "Chama-Longe", "da Outra Margem", "Eco", "Estrela-Vaga", "do Círculo", "Nome-Verdadeiro", "Lume", "Astrolábio", "da Terceira Porta", "Pacto-Antigo")
 profissoes_f = PackedStringArray("invocadora", "desenhista de selos", "domadora de espíritos", "tradutora de runas", "guardiã do portal", "estudiosa de pactos", "cartógrafa de outros mundos", "tutora de criaturas")

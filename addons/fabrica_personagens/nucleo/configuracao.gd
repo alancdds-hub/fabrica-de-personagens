@@ -126,13 +126,22 @@ static func pasta_npcs() -> String:
 	return str(ProjectSettings.get_setting(PASTA_NPCS, PADROES[PASTA_NPCS]))
 
 
+## Ligado (o `--teste` do pedido e os testes antigos), só valem as bases que não servem para entrega: o NPC é o boneco do VRoid.
+static var bonecos_de_teste := false
+
+
+## As bases, com a de menor `ordem` na frente: a própria antes da do VRoid.
 static func carregar_bases() -> Array[PerfilDeBase]:
 	var lista: Array[PerfilDeBase] = []
 	for arquivo: String in ResourceLoader.list_directory(PASTA_BASES):
 		if arquivo.get_extension() == "tres":
 			var perfil := load(PASTA_BASES.path_join(arquivo)) as PerfilDeBase
-			if perfil != null:
-				lista.append(perfil)
+			if perfil != null and not (bonecos_de_teste and perfil.entrega):
+				# Entra depois das que têm a mesma ordem: a lista não depende de como o Godot ordena.
+				var onde := lista.size()
+				while onde > 0 and lista[onde - 1].ordem > perfil.ordem:
+					onde -= 1
+				lista.insert(onde, perfil)
 	return lista
 
 

@@ -282,7 +282,7 @@ func _pes_no_chao(esqueleto: Skeleton3D) -> void:
 ## Quanto os braços (ombro, cotovelo, mão) estão fora do corpo, em metros: negativo é quanto entram. Mede contra a pele e
 ## a roupa do tronco e das pernas, com a pose de agora.
 static func folga_dos_bracos(personagem: Node3D, esqueleto: Skeleton3D, perfil: PerfilDeBase) -> float:
-	var segmentos := _segmentos_dos_bracos(esqueleto)
+	var segmentos := _segmentos_dos_bracos(esqueleto, perfil.folga_do_ombro)
 	if segmentos.is_empty():
 		return 0.0
 	var pontos := pontos_do_tronco(personagem, esqueleto, segmentos)
@@ -301,7 +301,7 @@ static func folga_dos_bracos(personagem: Node3D, esqueleto: Skeleton3D, perfil: 
 
 
 ## [início, fim, raio] do braço, do antebraço e da mão, no espaço do esqueleto, de cada lado.
-static func _segmentos_dos_bracos(esqueleto: Skeleton3D) -> Array[Array]:
+static func _segmentos_dos_bracos(esqueleto: Skeleton3D, desde: float = 0.25) -> Array[Array]:
 	var saida: Array[Array] = []
 	for lado: String in LADOS:
 		var ombro := esqueleto.find_bone(lado + "UpperArm")
@@ -315,7 +315,7 @@ static func _segmentos_dos_bracos(esqueleto: Skeleton3D) -> Array[Array]:
 		var ponta := pm.origin + (pm.origin - pc.origin).normalized() * 0.09
 		# Braço fino (criança) pede menos folga: o raio acompanha o comprimento do braço.
 		var f := clampf(po.origin.distance_to(pc.origin) / COMPRIMENTO_DO_BRACO, 0.6, 1.0)
-		saida.append([po.origin.lerp(pc.origin, 0.25), pc.origin, 0.034 * f])
+		saida.append([po.origin.lerp(pc.origin, desde), pc.origin, 0.034 * f])
 		saida.append([pc.origin, pm.origin, 0.032 * f])
 		saida.append([pm.origin, ponta, 0.026 * f])
 	return saida

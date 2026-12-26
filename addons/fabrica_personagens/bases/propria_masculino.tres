@@ -1,0 +1,483 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_base.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "propria_masculino"
+nome = "Base própria, homem"
+fonte = "propria"
+estilo = "anime"
+sexo = "m"
+entrega = true
+ordem = 10
+pasta = "propria/masculino"
+arquivo_corpo = "corpo.vrm"
+formato_peca = "{nome}.vrm"
+arquivo_camadas = "propria.camadas.json"
+encaixes = PackedStringArray("rosto", "cabelo", "cima", "baixo", "calcado")
+rotulos = {
+"rosto": "Rosto",
+"cabelo": "Cabelo",
+"cima": "Parte de cima",
+"baixo": "Parte de baixo",
+"calcado": "Calçado"
+}
+conflitos = {
+
+}
+encaixe_do_rosto = "rosto"
+pecas_fixas = {
+"rosto": "rosto_m101",
+"cima": "cima_m101",
+"baixo": "baixo_m101",
+"calcado": "calcado_m101"
+}
+recortes_miniatura = {
+"rosto": Rect2i(145, 5, 110, 110),
+"cabelo": Rect2i(145, 5, 110, 110),
+"cima": Rect2i(125, 60, 150, 150),
+"baixo": Rect2i(120, 135, 160, 160),
+"calcado": Rect2i(150, 270, 100, 100)
+}
+trajes = Array[Dictionary]([{
+"encaixes": ["cima", "baixo"],
+"peso": 1.0
+}])
+sempre = PackedStringArray("rosto", "cabelo", "calcado")
+limites_de_soma = Array[Dictionary]([{
+"se": "corpo_musculo",
+"ate": {
+"corpo_peito": 0.4
+}
+}, {
+"se": "corpo_peso",
+"ate": {
+"corpo_barriga": 0.6
+}
+}])
+alvos_de_cor = PackedStringArray("pele", "cabelo", "olhos", "sobrancelha", "roupa", "blusa", "couro", "calca")
+materiais_de_cor = {
+"pele": "_PELE",
+"cabelo": "Propria_Cabelo",
+"olhos": "_IRIS",
+"sobrancelha": "_SOBRANCELHA",
+"roupa": "_CLOTH"
+}
+cor_da_textura = {
+"pele": Color(0.9255, 0.7647, 0.6275, 1),
+"cabelo": Color(0.4784, 0.3608, 0.2667, 1),
+"olhos": Color(0.4353, 0.5608, 0.4784, 1),
+"sobrancelha": Color(0.3098, 0.2275, 0.1765, 1),
+"calca": Color(0.4353, 0.3529, 0.2824, 1),
+"couro": Color(0.4275, 0.2667, 0.1608, 1),
+"roupa": Color(0.3608, 0.4196, 0.2627, 1),
+"blusa": Color(0.9333, 0.902, 0.8392, 1)
+}
+pintura = "direta"
+sem_sombra_projetada = PackedStringArray("Propria_Rosto", "Propria_Olhos", "_PELE")
+nome_na_paleta = {
+"roupa": "pano"
+}
+paletas = {
+"pele": PackedColorArray(0.9686, 0.8627, 0.7843, 1, 0.9412, 0.7961, 0.6902, 1, 0.9255, 0.7647, 0.6275, 1, 0.851, 0.6471, 0.4941, 1, 0.7098, 0.4902, 0.3373, 1, 0.5882, 0.3804, 0.2471, 1, 0.4784, 0.298, 0.2, 1, 0.3529, 0.2196, 0.149, 1),
+"cabelo": PackedColorArray(0.1373, 0.102, 0.1098, 1, 0.2275, 0.1529, 0.1255, 1, 0.3529, 0.2275, 0.1569, 1, 0.4784, 0.2902, 0.1804, 1, 0.6588, 0.4627, 0.2431, 1, 0.7843, 0.6039, 0.3529, 1, 0.8784, 0.7529, 0.4863, 1, 0.6588, 0.2706, 0.1647, 1, 0.7529, 0.3412, 0.1804, 1, 0.4314, 0.3922, 0.3765, 1, 0.6627, 0.6431, 0.6353, 1),
+"olhos": PackedColorArray(0.4784, 0.2902, 0.1725, 1, 0.302, 0.2039, 0.1647, 1, 0.6588, 0.4784, 0.1725, 1, 0.3098, 0.5412, 0.3059, 1, 0.2471, 0.6157, 0.5608, 1, 0.2471, 0.4549, 0.7216, 1, 0.4353, 0.5922, 0.7098, 1, 0.4549, 0.4549, 0.4941, 1),
+"sobrancelha": PackedColorArray(0.1373, 0.102, 0.1098, 1, 0.2275, 0.1529, 0.1255, 1, 0.3529, 0.2275, 0.1569, 1, 0.4784, 0.2902, 0.1804, 1, 0.6588, 0.4627, 0.2431, 1, 0.7843, 0.6039, 0.3529, 1, 0.6588, 0.2706, 0.1647, 1, 0.4314, 0.3922, 0.3765, 1, 0.6627, 0.6431, 0.6353, 1),
+"roupa": PackedColorArray(0.1843, 0.3922, 0.451, 1, 0.3608, 0.4196, 0.2627, 1, 0.4902, 0.2314, 0.2275, 1, 0.2235, 0.3216, 0.4784, 1, 0.549, 0.3843, 0.2235, 1, 0.3686, 0.2902, 0.4314, 1, 0.6392, 0.4667, 0.1843, 1, 0.298, 0.3529, 0.3686, 1, 0.4784, 0.3529, 0.2824, 1, 0.2471, 0.4196, 0.3216, 1, 0.5882, 0.3137, 0.2275, 1, 0.4157, 0.4353, 0.549, 1),
+"blusa": PackedColorArray(0.9451, 0.9059, 0.8392, 1, 0.9843, 0.9608, 0.9176, 1, 0.8863, 0.8275, 0.7059, 1, 0.851, 0.8627, 0.8392, 1, 0.9098, 0.8039, 0.7216, 1, 0.7882, 0.8275, 0.8118, 1, 0.8627, 0.7882, 0.7686, 1),
+"couro": PackedColorArray(0.5412, 0.3529, 0.2353, 1, 0.4275, 0.2667, 0.1608, 1, 0.2941, 0.2157, 0.1725, 1, 0.5412, 0.3922, 0.2588, 1, 0.3529, 0.2902, 0.2588, 1, 0.4392, 0.3137, 0.2275, 1),
+"calca": PackedColorArray(0.2902, 0.2627, 0.3137, 1, 0.4353, 0.3529, 0.2824, 1, 0.2392, 0.2745, 0.3137, 1, 0.3294, 0.3137, 0.2353, 1, 0.3647, 0.251, 0.2196, 1, 0.4824, 0.4353, 0.3608, 1, 0.2745, 0.2275, 0.2275, 1)
+}
+paletas_extras = {
+"cabelo": PackedColorArray(0.9255, 0.9137, 0.9059, 1, 0.2902, 0.3922, 0.6588, 1, 0.502, 0.3137, 0.6039, 1, 0.8392, 0.4392, 0.5412, 1, 0.3098, 0.5412, 0.3882, 1, 0.6588, 0.1843, 0.2118, 1),
+"olhos": PackedColorArray(0.7608, 0.2314, 0.2314, 1, 0.5412, 0.3412, 0.7412, 1, 0.8784, 0.6667, 0.1333, 1, 0.2471, 0.702, 0.6588, 1),
+"roupa": PackedColorArray(0.149, 0.149, 0.1569, 1, 1, 1, 1, 1, 0.6902, 0.1882, 0.1882, 1, 0.1843, 0.3333, 0.6588, 1, 0.8471, 0.6902, 0.2902, 1),
+"calca": PackedColorArray(0.149, 0.149, 0.1569, 1, 0.8471, 0.8039, 0.7216, 1),
+"couro": PackedColorArray(0.149, 0.149, 0.1569, 1)
+}
+material_pele_do_corpo = "Propria_Corpo_PELE"
+rosto = {
+"prefixo": "",
+"piscar": ["olho_piscar_e", "olho_piscar_d"],
+"fecham": ["olho_piscar_e", "olho_piscar_d", "olho_sorrindo"],
+"limite_dos_olhos": [17.0, 11.0],
+"lagrima": {
+"material": "Propria_Olhos_IRIS",
+"desce": 0.012
+},
+"expressoes": "res://addons/fabrica_personagens/bases/propria.expressoes.json"
+}
+molas_do_jogo = true
+formas = {
+"corpo_peito": {
+"grupo": "corpo",
+"nome": "Peito",
+"menos": "reto",
+"mais": "cheio",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_gluteo": {
+"grupo": "corpo",
+"nome": "Bumbum",
+"menos": "pequeno",
+"mais": "grande",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_quadril": {
+"grupo": "corpo",
+"nome": "Quadril",
+"menos": "estreito",
+"mais": "largo",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_coxas": {
+"grupo": "corpo",
+"nome": "Coxas",
+"menos": "finas",
+"mais": "grossas",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_panturrilhas": {
+"grupo": "corpo",
+"nome": "Panturrilhas",
+"menos": "finas",
+"mais": "grossas",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_cintura": {
+"grupo": "corpo",
+"nome": "Cintura",
+"menos": "larga",
+"mais": "fina",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_barriga": {
+"grupo": "corpo",
+"nome": "Barriga",
+"menos": "para dentro",
+"mais": "saliente",
+"minimo": -0.3,
+"maximo": 1.0
+},
+"corpo_ombros": {
+"grupo": "corpo",
+"nome": "Ombros",
+"menos": "estreitos",
+"mais": "largos",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_bracos": {
+"grupo": "corpo",
+"nome": "Braços",
+"menos": "finos",
+"mais": "grossos",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"corpo_peso": {
+"grupo": "corpo",
+"nome": "Peso do tronco",
+"menos": "magro",
+"mais": "gordo",
+"minimo": -0.5,
+"maximo": 1.0
+},
+"corpo_musculo": {
+"grupo": "corpo",
+"nome": "Músculos",
+"menos": "fraco",
+"mais": "forte",
+"minimo": -0.4,
+"maximo": 1.0
+},
+"rosto_fino": {
+"grupo": "rosto",
+"nome": "Rosto",
+"menos": "largo",
+"mais": "fino",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_mandibula": {
+"grupo": "rosto",
+"nome": "Mandíbula",
+"menos": "delicada",
+"mais": "pesada",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_queixo": {
+"grupo": "rosto",
+"nome": "Queixo",
+"menos": "curto",
+"mais": "comprido",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_macas": {
+"grupo": "rosto",
+"nome": "Maçãs do rosto",
+"menos": "lisas",
+"mais": "salientes",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_nariz": {
+"grupo": "rosto",
+"nome": "Nariz",
+"menos": "pequeno",
+"mais": "grande",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_nariz_torto": {
+"grupo": "rosto",
+"nome": "Nariz torto",
+"menos": "para a direita",
+"mais": "para a esquerda",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_olhos": {
+"grupo": "rosto",
+"nome": "Olhos",
+"menos": "pequenos",
+"mais": "grandes",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_olhos_distancia": {
+"grupo": "rosto",
+"nome": "Distância dos olhos",
+"menos": "juntos",
+"mais": "afastados",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_olhos_inclinacao": {
+"grupo": "rosto",
+"nome": "Inclinação dos olhos",
+"menos": "caídos",
+"mais": "puxados",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_boca": {
+"grupo": "rosto",
+"nome": "Boca",
+"menos": "pequena",
+"mais": "larga",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_sobrancelha": {
+"grupo": "rosto",
+"nome": "Sobrancelhas",
+"menos": "fina",
+"mais": "grossa",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_assimetria": {
+"grupo": "rosto",
+"nome": "Assimetria",
+"menos": "para um lado",
+"mais": "para o outro",
+"minimo": -1.0,
+"maximo": 1.0
+},
+"rosto_orelhas": {
+"grupo": "rosto",
+"nome": "Orelhas",
+"menos": "coladas",
+"mais": "de abano",
+"minimo": -1.0,
+"maximo": 1.0
+}
+}
+conjuntos = {
+"peso_geral": {
+"nome": "Peso",
+"menos": "magro",
+"mais": "gordo",
+"minimo": -0.5,
+"maximo": 1.0,
+"dica": "Engorda ou emagrece o corpo todo (tronco, barriga, braços, pernas e rosto) sem mexer nos ajustes finos",
+"formas": {
+"corpo_peso": 1.0,
+"corpo_barriga": 0.4,
+"corpo_bracos": 0.3,
+"corpo_coxas": 0.4,
+"corpo_quadril": 0.25,
+"corpo_gluteo": 0.25,
+"corpo_panturrilhas": 0.2,
+"rosto_fino": -0.35
+}
+}
+}
+sorteio_do_corpo = {
+"altura": [0.92, 1.08],
+"peso_geral": [-0.45, 0.75],
+"corpo_musculo": [-0.35, 0.75],
+"corpo_barriga": [-0.2, 0.35],
+"corpo_bracos": [-0.4, 0.4],
+"corpo_peito": [-0.5, 0.5],
+"corpo_cintura": [-0.5, 0.6],
+"corpo_coxas": [-0.4, 0.4],
+"corpo_gluteo": [-0.6, 0.6],
+"corpo_ombros": [-0.6, 0.6],
+"corpo_panturrilhas": [-0.4, 0.5],
+"corpo_quadril": [-0.4, 0.4],
+"rosto_fino": [-0.8, 0.8],
+"rosto_mandibula": [-0.8, 0.8],
+"rosto_queixo": [-0.8, 0.8],
+"rosto_macas": [-0.8, 0.8],
+"rosto_nariz": [-0.8, 0.9],
+"rosto_nariz_torto": [-0.45, 0.45],
+"rosto_olhos": [-0.8, 0.7],
+"rosto_olhos_distancia": [-0.7, 0.7],
+"rosto_olhos_inclinacao": [-0.8, 0.8],
+"rosto_boca": [-0.8, 0.8],
+"rosto_sobrancelha": [-0.9, 0.9],
+"rosto_assimetria": [-0.5, 0.5],
+"rosto_orelhas": [-0.6, 0.8]
+}
+altura = {
+"minimo": 0.88,
+"maximo": 1.12
+}
+campos_com_item = {
+"equipamento/mao_direita": "mao_direita",
+"equipamento/mao_esquerda": "mao_esquerda",
+"equipamento/capa": "costas",
+"equipamento/cabeca_topo": "cabeca",
+"equipamento/acessorio_1": "cintura",
+"equipamento/acessorio_2": "cintura_direita"
+}
+dedos_ao_segurar = {
+"mao_direita": {
+"RightIndexProximal": Vector3(0, 0, 62),
+"RightIndexIntermediate": Vector3(0, 0, 85),
+"RightIndexDistal": Vector3(0, 0, 55),
+"RightMiddleProximal": Vector3(0, 0, 62),
+"RightMiddleIntermediate": Vector3(0, 0, 85),
+"RightMiddleDistal": Vector3(0, 0, 55),
+"RightRingProximal": Vector3(0, 0, 62),
+"RightRingIntermediate": Vector3(0, 0, 85),
+"RightRingDistal": Vector3(0, 0, 55),
+"RightLittleProximal": Vector3(0, 0, 62),
+"RightLittleIntermediate": Vector3(0, 0, 85),
+"RightLittleDistal": Vector3(0, 0, 55),
+"RightThumbMetacarpal": Vector3(8, -3, 14),
+"RightThumbProximal": Vector3(12, 8, 22),
+"RightThumbDistal": Vector3(6, 16, 22)
+},
+"mao_esquerda": {
+"LeftIndexProximal": Vector3(0, 0, -62),
+"LeftIndexIntermediate": Vector3(0, 0, -85),
+"LeftIndexDistal": Vector3(0, 0, -55),
+"LeftMiddleProximal": Vector3(0, 0, -62),
+"LeftMiddleIntermediate": Vector3(0, 0, -85),
+"LeftMiddleDistal": Vector3(0, 0, -55),
+"LeftRingProximal": Vector3(0, 0, -62),
+"LeftRingIntermediate": Vector3(0, 0, -85),
+"LeftRingDistal": Vector3(0, 0, -55),
+"LeftLittleProximal": Vector3(0, 0, -62),
+"LeftLittleIntermediate": Vector3(0, 0, -85),
+"LeftLittleDistal": Vector3(0, 0, -55),
+"LeftThumbMetacarpal": Vector3(8, 3, -14),
+"LeftThumbProximal": Vector3(12, -8, -22),
+"LeftThumbDistal": Vector3(6, -16, -22)
+}
+}
+pontos_de_encaixe = {
+"mao_direita": {
+"acima": Vector3(0, 0, 1),
+"frente": Vector3(-1, 0, 0),
+"osso": "RightHand",
+"posicao": Vector3(-0.0759, -0.0242, -0.004)
+},
+"mao_esquerda": {
+"acima": Vector3(0, 0, 1),
+"frente": Vector3(1, 0, 0),
+"osso": "LeftHand",
+"posicao": Vector3(0.0759, -0.0242, -0.004)
+},
+"antebraco_direito": {
+"acima": Vector3(1, 0, 0),
+"frente": Vector3(0, 1, 0),
+"osso": "RightLowerArm",
+"posicao": Vector3(-0.165, 0.0968, 0)
+},
+"antebraco_esquerdo": {
+"acima": Vector3(-1, 0, 0),
+"frente": Vector3(0, 1, 0),
+"osso": "LeftLowerArm",
+"posicao": Vector3(0.165, 0.0968, 0)
+},
+"costas": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(0, 0, -1),
+"osso": "UpperChest",
+"posicao": Vector3(0, -0.02, -0.13)
+},
+"cintura": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(1, 0, 0),
+"osso": "Hips",
+"posicao": Vector3(0.175, 0.02, 0)
+},
+"cintura_direita": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(-1, 0, 0),
+"osso": "Hips",
+"posicao": Vector3(-0.175, 0.02, 0)
+},
+"cabeca": {
+"acima": Vector3(0, 1, 0),
+"frente": Vector3(0, 0, 1),
+"osso": "Head",
+"posicao": Vector3(0, 0.17, 0.005)
+}
+}
+lugares_de_emblema = {
+"peito": {
+"acima": Vector3(0, 1, 0),
+"centro": Vector3(0.078, 1.368, 0),
+"nome": "Peito",
+"olhar": Vector3(0, 0, -1),
+"tamanho": 0.075
+},
+"centro": {
+"acima": Vector3(0, 1, 0),
+"centro": Vector3(0, 1.308, 0),
+"nome": "Meio do peito",
+"olhar": Vector3(0, 0, -1),
+"tamanho": 0.12
+},
+"ombro": {
+"acima": Vector3(-1, 0, 0),
+"centro": Vector3(0.225, 1.443, -0.03),
+"nome": "Ombro",
+"olhar": Vector3(0, -1, 0),
+"tamanho": 0.075
+},
+"costas": {
+"acima": Vector3(0, 1, 0),
+"centro": Vector3(0, 1.263, 0),
+"nome": "Costas ou capa",
+"olhar": Vector3(0, 0, 1),
+"tamanho": 0.17
+}
+}
+folga_do_ombro = 0.5
+altura_da_cabeca = 0.22
+altura_m = 1.76

@@ -189,10 +189,14 @@ static func _mapa_simples(personagem: Node3D, receita: ReceitaNpc, perfil: Perfi
 		"ate_o_punho": punho,
 		"cores": cores_em_texto,
 	}
+	if dados.get("pernas") is Dictionary:
+		mapa["perna"] = [absf(onde["coxa"].x), onde["coxa"].z, absf(onde["pe"].x), 1.0]
+		mapa["perna_em"] = dados["pernas"].get("encaixes", [])
+		mapa["raio_da_perna"] = float(dados["pernas"].get("raio", 0.055))
 	# Décimo de milímetro basta, e o mapa sai igual depois de gravado no arquivo do modelo.
 	for campo: String in ["escala", "quadril", "pescoco", "ate_o_punho"]:
 		mapa[campo] = snappedf(mapa[campo], 0.0001)
-	for campo: String in ["onde", "braco"]:
+	for campo: String in ["onde", "braco", "perna"] if mapa.has("perna") else ["onde", "braco"]:
 		mapa[campo] = mapa[campo].map(func(v: float) -> float: return snappedf(v, 0.0001))
 	return mapa
 
@@ -294,7 +298,11 @@ static func _cor_media(malha: MeshInstance3D, s: int, nomes: Dictionary) -> Vect
 	if original == null or agora == null:
 		return Vector3.ONE * 0.4
 	var textura := original.get_shader_parameter(str(nomes.get("textura", ""))) as Texture2D
-	if not _medias.has(textura):
+	# O pano que troca de cor por pedaço tem outra média.
+	var para: Variant = agora.get_shader_parameter(&"pano_para")
+	var quantas := int(agora.get_shader_parameter(&"pano_quantas")) if para is PackedColorArray else 0
+	var chave: Variant = [textura, para] if quantas > 0 else textura
+	if not _medias.has(chave):
 		var media := Vector3.ONE
 		var imagem: Image = textura.get_image() if textura != null else null
 		if imagem != null and not imagem.is_empty():
@@ -307,13 +315,32 @@ static func _cor_media(malha: MeshInstance3D, s: int, nomes: Dictionary) -> Vect
 			for i: int in range(0, uvs.size(), maxi(uvs.size() / 200, 1)):
 				var cor := imagem.get_pixel(int(fposmod(uvs[i].x, 1.0) * (imagem.get_width() - 1)), int(fposmod(uvs[i].y, 1.0) * (imagem.get_height() - 1)))
 				if cor.a > 0.5:
+					if quantas > 0:
+						cor = _pano_na_cor(cor, uvs[i], agora, quantas)
 					cor = cor.srgb_to_linear()
 					soma += Vector3(cor.r, cor.g, cor.b)
 					n += 1
 			media = soma / n if n > 0 else media
 		if _medias.size() >= GUARDADAS:
 			_medias.clear()
-		_medias[textura] = media
+		_medias[chave] = media
 	var tinta: Variant = agora.get_shader_parameter(str(nomes.get("cor", "")))
 	var linear: Color = (tinta as Color).srgb_to_linear() if tinta is Color else Color.WHITE
-	return (_medias[textura] as Vector3) * Vector3(linear.r, linear.g, linear.b)
+	return (_medias[chave] as Vector3) * Vector3(linear.r, linear.g, linear.b)
+
+
+## A mesma conta de pano_na_cor (camadas.gdshaderinc), com cores da tela.
+static func _pano_na_cor(cor: Color, uv: Vector2, material: ShaderMaterial, quantas: int) -> Color:
+	var onde: PackedVector4Array = material.get_shader_parameter(&"pano_onde")
+	var de: PackedColorArray = material.get_shader_parameter(&"pano_de")
+	var para: PackedColorArray = material.get_shader_parameter(&"pano_para")
+	var s := Vector3(cor.r, cor.g, cor.b)
+	var saida := cor
+	for i: int in quantas:
+		if uv.x < onde[i].x or uv.y < onde[i].y or uv.x > onde[i].z or uv.y > onde[i].w:
+			continue
+		var d := Vector3(de[i].r, de[i].g, de[i].b)
+		var k := s.dot(d) / maxf(d.length_squared(), 0.001)
+		var quanto := (1.0 - smoothstep(0.09, 0.16, (s - d * k).length() / maxf(s.length(), 0.02))) * (1.0 - smoothstep(1.75, 2.3, k))
+		saida = saida.lerp(Color(para[i].r * k, para[i].g * k, para[i].b * k), quanto)
+	return saida

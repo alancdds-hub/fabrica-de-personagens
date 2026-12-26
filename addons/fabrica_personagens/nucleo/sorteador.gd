@@ -129,10 +129,11 @@ static func paleta_de(alvo: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSo
 	if infantil and perfil.paletas_infantis.get(alvo) is PackedColorArray:
 		return perfil.paletas_infantis[alvo]
 	var paleta: PackedColorArray = perfil.paletas.get(alvo, PackedColorArray())
+	var nome := perfil.alvo_na_paleta(alvo)
 	if perfil_npc != null:
-		paleta = perfil_npc.paleta(alvo, paleta)
+		paleta = perfil_npc.paleta(nome, paleta)
 	if regiao != null:
-		paleta = regiao.paletas.get(alvo, paleta)
+		paleta = regiao.paletas.get(nome, paleta)
 	return paleta
 
 
@@ -285,6 +286,8 @@ static func _sortear_corpo(r: ReceitaNpc, perfil: PerfilDeBase, perfil_npc: Perf
 		var valor := snappedf(clampf(_na_faixa(r.semente, "forma:" + id, faixa), limites.x, limites.y), 0.01)
 		if absf(valor) >= 0.01:
 			r.formas[id] = valor
+	if not perfil.limites_de_soma.is_empty():
+		_segurar_a_soma(r, perfil)
 	if not r.travado(ReceitaNpc.TRAVA_DA_ALTURA):
 		var faixa := faixa_do_corpo("altura", perfil, perfil_npc)
 		var limites := perfil.limites_da_altura()
@@ -295,6 +298,21 @@ static func _sortear_corpo(r: ReceitaNpc, perfil: PerfilDeBase, perfil_npc: Perf
 		if not ids.is_empty() and pesos.values().any(func(peso: float) -> bool: return peso > 0.0):
 			var escolhida: String = ids[Pesos.pela_fracao(_numero_do_campo(r.semente, "idade"), pesos.values())]
 			r.idade = "" if escolhida == Idades.ADULTO else escolhida
+
+
+## Forma que, somada às outras, deixaria o corpo estranho desce até onde a base diz (PerfilDeBase.limites_de_soma), contando
+## o que os conjuntos já põem nela.
+static func _segurar_a_soma(r: ReceitaNpc, perfil: PerfilDeBase) -> void:
+	var soma := {}
+	for id: String in perfil.formas:
+		soma[id] = float(r.formas.get(id, 0.0))
+		for conjunto: String in perfil.conjuntos:
+			soma[id] += float(r.formas.get(conjunto, 0.0)) * float(perfil.conjuntos[conjunto].get("formas", {}).get(id, 0.0))
+	for id: String in perfil.formas:
+		var sobra: float = soma[id] - perfil.teto_no_sorteio(id, soma)
+		if sobra > 0.0 and not r.travado(ReceitaNpc.trava_de_forma(id)):
+			r.formas[id] = snappedf(maxf(float(r.formas.get(id, 0.0)) - sobra, perfil.limites_da_forma(id).x), 0.01)
+			soma[id] -= sobra
 
 
 ## A faixa [menor, maior] em que o sorteio varia um controle: a do perfil de sorteio, senão a da base; vazia se não há.

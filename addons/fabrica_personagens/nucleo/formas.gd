@@ -26,6 +26,9 @@ class Movimento:
 	var normais: PackedVector3Array
 
 
+## Na peça lida, a chave da superfície com isto na frente traz as correções dela: {expressão: {forma: Movimento}}.
+const CORRECOES := "@"
+
 ## Caminho -> {"material|pontos": {forma: Movimento}}, ou {} se a peça não tem ou não serve.
 var _lidas: Dictionary[String, Dictionary] = {}
 ## [malha, valores] -> malha com as formas.
@@ -140,6 +143,15 @@ func _ler(caminho: String) -> Dictionary:
 			for nome: String in dados["superficies"][chave]:
 				formas[nome] = _desempacotar(int(dados["superficies"][chave][nome][0]), dados["superficies"][chave][nome][1])
 			peca[chave] = formas
+			# Quanto uma expressão anda a mais quando a forma está ligada (olho grande que pisca): só o rosto tem.
+			var correcoes := {}
+			var dela: Dictionary = dados.get("correcoes", {}).get(chave, {})
+			for expressao: String in dela:
+				correcoes[expressao] = {}
+				for nome: String in dela[expressao]:
+					correcoes[expressao][nome] = _desempacotar(int(dela[expressao][nome][0]), dela[expressao][nome][1])
+			if not correcoes.is_empty():
+				peca[CORRECOES + chave] = correcoes
 	else:
 		push_warning("Sem as formas de %s: rode ferramentas/blender/formas.py copiar" % caminho.get_file().get_basename())
 	_lidas[caminho] = peca
@@ -197,6 +209,8 @@ func _deformar(malha: Mesh, peca: Dictionary, valores: Dictionary[String, float]
 					mexidos[quais[i]] = true
 		if not mexidos.is_empty() and origem.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED:
 			_levar_expressoes(alvos, mexidos.keys(), partes[Mesh.ARRAY_VERTEX], partes[Mesh.ARRAY_NORMAL], posicoes, normais)
+		if expressoes > 0 and peca.has(CORRECOES + chave):
+			_corrigir_expressoes(origem, alvos, peca[CORRECOES + chave], valores)
 		for i: int in normais.size():
 			normais[i] = normais[i].normalized()
 		partes[Mesh.ARRAY_VERTEX] = posicoes
@@ -207,6 +221,19 @@ func _deformar(malha: Mesh, peca: Dictionary, valores: Dictionary[String, float]
 		return malha
 	nova.resource_name = malha.resource_name
 	return nova
+
+
+static func _corrigir_expressoes(origem: ArrayMesh, alvos: Array[Array], correcoes: Dictionary, valores: Dictionary[String, float]) -> void:
+	for i: int in alvos.size():
+		var dela: Dictionary = correcoes.get(str(origem.get_blend_shape_name(i)), {})
+		for nome: String in dela:
+			if not valores.has(nome):
+				continue
+			var movimento: Movimento = dela[nome]
+			var posicoes: PackedVector3Array = alvos[i][Mesh.ARRAY_VERTEX]
+			for k: int in movimento.quais.size():
+				posicoes[movimento.quais[k]] += movimento.posicoes[k] * valores[nome]
+			alvos[i][Mesh.ARRAY_VERTEX] = posicoes
 
 
 ## No modo NORMALIZED cada expressão guarda o rosto inteiro no fim do movimento, e não a diferença: ela precisa

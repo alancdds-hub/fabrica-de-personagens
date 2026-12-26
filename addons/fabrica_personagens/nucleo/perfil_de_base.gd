@@ -11,6 +11,8 @@ extends Resource
 @export var sexo: String = "f"
 ## Um NPC desta base pode ir num jogo? Só a base própria pode; a do VRoid serve de boneco de teste.
 @export var entrega: bool = false
+## Ordem na lista de bases: a menor vem antes, e é a primeira do sexo que um NPC novo recebe. No empate, a ordem do arquivo.
+@export var ordem: int = 100
 
 @export_group("Arquivos")
 ## Pasta das peças, relativa à pasta de personagens (ajuste do projeto).
@@ -57,6 +59,12 @@ extends Resource
 ## O mesmo nas miniaturas de criança: as peças infantis ficam em outra altura, e do cabelo só aparece a cabeça.
 @export var recortes_miniatura_infantil: Dictionary = {}
 
+## Encaixe do rosto, nas bases em que ele é uma peça. Vazio = o rosto vem no arquivo do corpo.
+@export var encaixe_do_rosto: String = ""
+## Encaixe -> peça que entra quando a receita não traz nenhuma (ou traz uma que a base não tem): o rosto e a roupa de baixo
+## de tudo. Peça que briga com uma vestida não entra. É o que garante que ninguém aparece sem rosto nem sem roupa.
+@export var pecas_fixas: Dictionary = {}
+
 @export_group("Sorteio")
 ## Tipos de traje que o sorteio escolhe: {"encaixes": ["cima", "baixo"], "peso": 2.0}.
 @export var trajes: Array[Dictionary] = []
@@ -64,6 +72,10 @@ extends Resource
 @export var sempre: PackedStringArray = []
 ## Peças que o sorteio não escolhe. Continuam no painel para escolher à mão.
 @export var fora_do_sorteio: PackedStringArray = []
+
+## Somas que o sorteio não deixa passar, para o corpo continuar natural: {"se": forma, "ate": {outra: valor}}. Com `se` em 1,
+## `outra` vai no máximo até `valor`; com `se` em 0, até o limite dela; no meio, no meio. A mão continua livre.
+@export var limites_de_soma: Array[Dictionary] = []
 
 @export_group("Cores")
 ## Alvos de cor, na ordem do painel e do sorteio.
@@ -74,6 +86,16 @@ extends Resource
 @export var modo_de_cor: Dictionary = {}
 ## alvo -> cor que a textura original tem. No modo "multiplicar", a tinta é a cor pedida ÷ esta.
 @export var cor_da_textura: Dictionary = {}
+## "" = o jeito de sempre (`modo_de_cor`). "direta" = a cor pedida é a cor de luz do material, e a de sombra e a do contorno
+## saem dela; as cores que vieram do arquivo passam da escala linear para a da tela, e a peça com `zonas` no catálogo recebe uma
+## cor por pedaço.
+@export var pintura: String = ""
+## Pedaços do nome dos materiais que não recebem a sombra projetada (só na pintura "direta"): rosto e pele, para a emenda do
+## pescoço não aparecer.
+@export var sem_sombra_projetada: PackedStringArray = []
+## alvo -> o nome dele nas paletas dos perfis de sorteio e das regiões. As cores de tinta feitas para uma base não servem em
+## outra: aqui se diz que "roupa" se lê em "pano". Sem entrada, o nome é o do alvo.
+@export var nome_na_paleta: Dictionary = {}
 ## alvo -> cores que o painel oferece e de onde o sorteio tira.
 @export var paletas: Dictionary = {
 	"pele": PackedColorArray([Color("f7e3d4"), Color("f2d5c0"), Color("e8bf9e"), Color("d6a47f"),
@@ -98,6 +120,10 @@ extends Resource
 @export var nome_esqueleto: String = "GeneralSkeleton"
 ## Osso usado para enquadrar o rosto.
 @export var osso_cabeca: String = "Head"
+## Altura da cabeça em metros, para o enquadramento dos retratos. 0 = a da malha do rosto; diga quando ela traz o pescoço junto.
+@export var altura_da_cabeca: float = 0.0
+## Altura da pessoa em metros com a altura em 1, para o pedido em metros ("1,80 m"). 0 = a de `altura_de_referencia_m`, do dicionário.
+@export var altura_m: float = 0.0
 ## Trecho do nome do material da pele do corpo, a que some debaixo da roupa.
 @export var material_pele_do_corpo: String = "Body_00_SKIN"
 
@@ -105,6 +131,9 @@ extends Resource
 ## "limite_dos_olhos"}. "expressoes" é o caminho de um .expressoes.json com as expressões nas formas desta base, no lugar das
 ## de mesmo id. Vazio = o rosto do VRoid.
 @export var rosto: Dictionary = {}
+
+## As molas do cabelo já são as do jogo (nucleo/molas_do_jogo.gd) na prévia, e não as do importador.
+@export var molas_do_jogo: bool = false
 
 @export_group("Formas")
 ## Formas de corpo e rosto que esta base oferece, na ordem da tela: nome da forma (o mesmo da receita) ->
@@ -130,6 +159,9 @@ extends Resource
 @export var campos_com_item: Dictionary = {}
 ## Ponto -> {osso do dedo: giro em graus}: como a mão se fecha quando segura alguma coisa.
 @export var dedos_ao_segurar: Dictionary = {}
+## Os braços se afastam do corpo quando entram nele (nucleo/poses.gd). Perto do ombro eles sempre encostam: aqui se diz a partir
+## de que pedaço do braço se mede (0 = o ombro, 1 = o cotovelo). Roupa de cava larga pede mais.
+@export var folga_do_ombro: float = 0.25
 ## Lugares do emblema de guilda, o primeiro é o de sempre: lugar -> {"nome", "centro" (metros, em repouso),
 ## "olhar" (de onde se vê para o corpo), "acima", "tamanho" (lado, em metros)}.
 @export var lugares_de_emblema: Dictionary = {}
@@ -169,6 +201,22 @@ func falta_na_roupa_infantil(vestidos: Array) -> PackedStringArray:
 			mais = traje.size() - falta.size()
 			saida = falta
 	return saida
+
+
+## O nome do alvo nas paletas dos perfis e das regiões.
+func alvo_na_paleta(alvo: String) -> String:
+	return str(nome_na_paleta.get(alvo, alvo))
+
+
+## Até onde o sorteio pode levar a forma `id`, com as outras em `valores`.
+func teto_no_sorteio(id: String, valores: Dictionary) -> float:
+	var teto := limites_da_forma(id).y
+	var livre := teto
+	for regra: Dictionary in limites_de_soma:
+		var ate: Dictionary = regra.get("ate", {})
+		if ate.has(id):
+			teto = minf(teto, lerpf(livre, float(ate[id]), clampf(float(valores.get(regra.get("se", ""), 0.0)), 0.0, 1.0)))
+	return teto
 
 
 func rotulo(encaixe: String) -> String:

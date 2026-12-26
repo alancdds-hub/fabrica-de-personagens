@@ -297,8 +297,9 @@ static func receita_do_traje(receita: ReceitaNpc, id: String, perfil: PerfilDeBa
 	var traje: Dictionary = receita.trajes[id]
 	var d := receita.para_dicionario()
 	var pecas := {}
-	if receita.pecas.has(perfil.encaixe_do_cabelo):
-		pecas[perfil.encaixe_do_cabelo] = receita.pecas[perfil.encaixe_do_cabelo]
+	for encaixe: String in [perfil.encaixe_do_cabelo, perfil.encaixe_do_rosto]:
+		if receita.pecas.has(encaixe):
+			pecas[encaixe] = receita.pecas[encaixe]
 	pecas.merge(traje["pecas"], true)
 	d["pecas"] = pecas
 	if traje.get("cores") is Dictionary:
