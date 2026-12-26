@@ -4,11 +4,12 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada em andamento. **PARADO, esperando a aprovação do corpo:** a **BP1.2** terminou em 26/12; fotos em `fotos_npcs/corpo_v1/`, a principal é `bp1_2_corpo.png`. Perguntas 39 a 43 em [DUVIDAS_DEV](DUVIDAS_DEV.md)
+- **Fazendo agora:** **BP1.3** (ligar a base própria no plugin), começada em 26/12 às 07:45, abrindo pelas correções do pescoço da mulher, das botas e do colete do homem
+- **Corpo aprovado (26/12, 07:40):** o dono respondeu "Sim, aprovo o corpo", com essas três correções. Versão guardada em `personagens/propria_corpo_v1/`
 - **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). A BP1.2 não o mudou (foto de antes e depois, igual ponto a ponto)
 - **Rumo novo (25/12):** nada do VRoid será usado; base própria e beta no Bosque passam na frente. Ver "Decisão do dono em 25/12" no CAMINHO
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba já não é em T (A19), e a folha de silhuetas continua com a pose própria de `testes/foto_silhuetas.gd`
-- **Próxima, depois do sim do dono:** BP1.3, A22.4 e guia mínimo. O pedido de NPC e o guia não dependem do Claude: comando de terminal que outra IA também siga
+- **Próxima:** A22.4 e guia mínimo; depois **parar e pedir o ok do dono para a A24**. O pedido de NPC e o guia não dependem do Claude: comando de terminal que outra IA também siga
 
 ## Ordem
 
@@ -30,7 +31,7 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [x] **A22** assar NPC (Opus alto)
 - [x] **A22.1** pedido em uma linha e por descrição (Sonnet alto)
 - [x] **Skills de apoio** (curto, Opus médio): blender-skills e GodotPrompter conferidas, 5 skills de cada copiadas só neste projeto e a skill `fabrica-personagens` criada. **As do Blender serão testadas na BP1.2, que diz no diário se ajudaram**
-- [x] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto), feita em 26/12. **Parado, esperando a aprovação do corpo**
+- [x] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto), feita e **aprovada pelo dono** em 26/12
 - [ ] **BP1.3** ligar no plugin e folha de fotos (Opus alto)
 - [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (**Sonnet alto**: a A22 já deixou o projeto vazio e a medição prontos; se algo falhar, o conserto é em Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
 - [ ] **Guia mínimo de uso**, parte da A22.2 (Sonnet alto)
