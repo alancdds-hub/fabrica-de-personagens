@@ -1,0 +1,374 @@
+"""A roupa de vila e a roupa de treino, por contas, em cima das grades do nosso corpo (sem Blender e sem abrir arquivo).
+
+Cada peça nasce das linhas e colunas do corpo, levada para `folga` cm acima da pele (`Corpo.assentar`), esticada onde o pano não
+acompanha a pele (entre os seios, na virilha) e com beira virada para dentro. As formas do corpo usam a mesma conta
+(formas_corpo.py) e os pesos também (pesos.py): a roupa engorda e dobra junto. A peça diz que pele ela esconde.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+import pesos
+from corpo import N, NP, PI, Costura, normais_da_malha
+from corpo import FURO
+from superficie import curva, normalizar, suave
+
+ANG = 2 * PI * np.arange(N) / N
+COLUNA = np.minimum(np.arange(N), N - np.arange(N))          # distância da coluna à do meio da frente
+
+
+class Peca(Costura):
+    def __init__(self, k, nome, encaixe):
+        super().__init__()
+        self.k, self.nome, self.encaixe = k, nome, encaixe
+        self.saia = []                                        # pontos de saia: pesam entre as duas pernas
+        self.esconde = np.zeros(len(k.v), bool)
+        self.nk = k.normais()
+        self.menor = []                                       # folga mínima de cada ponto, para esticar sem entrar no corpo
+
+    # ------------------------------------------------------------ pontos
+    def novos(self, p, minimo=-9.0):
+        minimo = np.broadcast_to(minimo, len(p))
+        self.menor += list(minimo)
+        return np.array([self._novo(q) for q in p])
+
+    @staticmethod
+    def entre(grade, r):
+        """Linha r (com decimais) de uma grade do corpo: índices de cima, de baixo e a mistura."""
+        a = int(np.floor(r + 1e-9))
+        a = min(a, len(grade) - 1)
+        return grade[a], grade[min(a + 1, len(grade) - 1)], r - a
+
+    def linha(self, grade, r, folga):
+        """Pontos da linha r do corpo, a `folga` cm da pele. r e folga podem mudar por coluna."""
+        n = grade.shape[1]
+        r, folga = np.broadcast_to(r, n).astype(float), np.broadcast_to(folga, n).astype(float)
+        p = np.full((n, 3), np.nan)
+        for c in range(n):
+            a, b, u = self.entre(grade[:, c], r[c])
+            if a >= 0 and (b >= 0 or u < 1e-6):
+                p[c] = self.k.v[a] + ((self.k.v[b] - self.k.v[a]) * u if b >= 0 else 0)
+        ok = ~np.isnan(p[:, 0])
+        p[ok] = self.k.assentar(p[ok], 8, folga[ok])
+        return p, folga
+
+    def tronco(self, linhas, folga, gola=None, barra=None):
+        """Grade do tronco. `gola` e `barra`: linha onde a peça começa e acaba, por coluna."""
+        g = []
+        for r in linhas:
+            rc = np.full(N, float(r))
+            if gola is not None:
+                rc = np.maximum(rc, gola)
+            if barra is not None:
+                rc = np.minimum(rc, barra)
+            p, f = self.linha(self.k.T, rc, folga(rc, COLUNA) if callable(folga) else folga)
+            ok = ~np.isnan(p[:, 0])
+            i = np.full(N, -1)
+            i[ok] = self.novos(p[ok], f[ok] * .85)
+            g.append(i)
+        return np.array(g)
+
+    def furo(self, linhas):
+        a, b = [list(linhas).index(q) for q in FURO[:2]]
+        return lambda r, c: a <= r < b and (FURO[2] <= c < FURO[3] or FURO[2] <= N - 1 - c < FURO[3])
+
+    def beira_do_furo(self, g, linhas, s):
+        """A volta do braço numa grade do tronco, na mesma ordem das voltas do braço do corpo."""
+        a, b = [list(linhas).index(q) for q in FURO[:2]]
+        c0, c1 = FURO[2:]
+        volta = [(a, c) for c in range(c0, c1)] + [(r, c1) for r in range(a, b)] + [(b, c) for c in range(c1, c0, -1)] + [(r, c0) for r in range(b, a, -1)]
+        return np.array([g[r, c if s == 1 else N - c] for r, c in volta])
+
+    def tubo(self, grade, voltas, folga, desce=0.0):
+        """Voltas de manga, de calça ou de cano. `folga` por volta."""
+        g = []
+        for r, f in zip(voltas, folga):
+            p, f = self.linha(grade, r, f)
+            p[:, 2] -= desce * f
+            g.append(self.novos(p, np.maximum(f * .8, .2)))
+        return np.array(g)
+
+    def beira(self, volta, anda, folga=None):
+        """Vira a beira para dentro: mais uma volta, andando `anda` (x para longe do meio, y, z)."""
+        p = np.array([self.v[i] for i in volta])
+        n = normalizar(self.k.rumo(p))
+        q = p - n * (folga if folga is not None else .35) + np.array(anda) * np.stack([np.sign(p[:, 0]), np.ones(len(p)), np.ones(len(p))], 1)
+        return self.novos(q)
+
+    def esticar(self, quais, viz_de, vezes=10, forca=.5):
+        """O pano não entra nas reentrâncias: alisa os pontos e devolve para fora quem chegou perto demais da pele."""
+        viz = {int(i): set() for i in quais}
+        for g, fecha in viz_de:
+            n = g.shape[1]
+            for r in range(len(g)):
+                for c in range(n):
+                    for rr, cc in ((r, (c + 1) % n if fecha or c + 1 < n else -1), (r + 1, c)):
+                        if rr < len(g) and cc >= 0 and g[r, c] >= 0 and g[rr, cc] >= 0:
+                            a, b = int(g[r, c]), int(g[rr, cc])
+                            if a in viz:
+                                viz[a].add(b)
+                            if b in viz:
+                                viz[b].add(a)
+        ids = np.array([i for i in viz if len(viz[i]) > 2])
+        lista = [sorted(viz[i]) for i in ids]
+        v = np.array(self.v)
+        minimo = np.array(self.menor)[ids]
+        for _ in range(vezes):
+            v[ids] += (np.array([v[q].mean(0) for q in lista]) - v[ids]) * forca
+            f = self.k.campo(v[ids])
+            v[ids] += normalizar(self.k.rumo(v[ids])) * np.maximum(minimo - f, 0)[:, None]
+        self.v = list(v)
+
+    def dentro_da_pele(self, linhas=None, braco=None, perna=None, gola=None):
+        """Marca a pele que a peça cobre: linhas do tronco, voltas dos braços e das pernas (de, até)."""
+        k = self.k
+        if linhas:
+            for r in range(len(k.T)):
+                for c in range(N):
+                    if linhas[0] <= r <= linhas[1] and k.T[r, c] >= 0 and (gola is None or r >= gola[c] + 1.0):
+                        self.esconde[k.T[r, c]] = True
+        for faixa, g in ((braco, k.B), (perna, k.P)):
+            if faixa:
+                for s in (1, -1):
+                    self.esconde[g[s][faixa[0]:faixa[1] + 1].ravel()] = True
+
+    # ------------------------------------------------------------ fechar a peça
+    def pronta(self):
+        self.v = np.array(self.v)
+        self.tri, self.uvt, self.parte = np.array(self.tri), np.array(self.uvt), np.array(self.parte)
+        area = np.linalg.norm(np.cross(self.v[self.tri[:, 1]] - self.v[self.tri[:, 0]], self.v[self.tri[:, 2]] - self.v[self.tri[:, 0]]), axis=1)
+        bom = area > 1e-3
+        self.tri, self.uvt, self.parte, remendo = self.tri[bom], self.uvt[bom], self.parte[bom], np.array(self.remendo)[bom]
+        v, t = self.v, self.tri
+        c = v[t].mean(1)
+        n = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+        fora = self.k.rumo(c)
+        baixo = c[:, 2] < self.k.m["juntas"]["tornozelo"][2]
+        fora[baixo] = c[baixo] - np.stack([np.sign(c[baixo, 0]) * self.k.m["juntas"]["tornozelo"][0], np.clip(c[baixo, 1], -1, 11), 0 * c[baixo, 0] + 2.2], 1)
+        voto = np.zeros(remendo.max() + 1)
+        np.add.at(voto, remendo, (n * fora).sum(1))
+        vira = voto[remendo] < 0
+        self.tri[vira], self.uvt[vira] = self.tri[vira][:, ::-1], self.uvt[vira][:, ::-1]
+        # só os pontos usados
+        usados = np.unique(self.tri)
+        novo = np.full(len(v), -1)
+        novo[usados] = np.arange(len(usados))
+        self.v, self.tri = v[usados], novo[self.tri]
+        self.eh_saia = np.isin(usados, self.saia)
+        self.n = normais_da_malha(self.v, self.tri, 2)
+        self.w = self.pesar()
+        return self
+
+    def pesar(self):
+        w = pesos.do_lugar(self.v, self.k.m)
+        if self.eh_saia.any():
+            s = pesos.do_lugar(self.v, self.k.m, saia=True)
+            for o in set(w) | set(s):
+                a, b = w.get(o, np.zeros(len(self.v))), s.get(o, np.zeros(len(self.v)))
+                w[o] = np.where(self.eh_saia, b, a)
+        return w
+
+
+# ---------------------------------------------------------------- pedaços que as peças dividem
+def saia(q: Peca, topo, z0, z1, meia, frente, tras, linhas=7, onda=.8, folga=1.0, forma=1.0):
+    """Roda de saia, da volta `topo` até a altura z1; aberta em `meia`, `frente` e `tras` na barra, com ondas."""
+    p0 = np.array([q.v[i] for i in topo])
+    g = [topo]
+    cy = q.k.m["juntas"]["quadril"][1] - .3
+    # reparte as colunas pelo comprimento da barra, e não pelo ângulo
+    barra = np.stack([meia * np.sin(ANG), cy + np.where(np.cos(ANG) > 0, frente - cy, cy - tras) * np.cos(ANG)], 1)
+    for i in range(1, linhas + 1):
+        u = i / linhas
+        z = p0[:, 2] + (z1 - p0[:, 2]) * u
+        a = u ** forma
+        xy = p0[:, :2] + (barra - p0[:, :2]) * a
+        o = np.stack([np.sin(ANG), np.cos(ANG)], 1) * (onda * np.cos(ANG * 8) * suave(.15, 1, u))[:, None]
+        p = np.concatenate([xy + o, z[:, None]], 1)
+        for _ in range(6):                                   # nunca por dentro da coxa nem do quadril
+            f = q.k.campo(p)
+            d = q.k.rumo(p) * [1, 1, 0]
+            p += normalizar(d) * np.clip(folga - f, 0, 2)[:, None]
+        g.append(q.novos(p, folga))
+    q.saia += [int(i) for linha in g[1:] for i in linha]
+    return np.array(g)
+
+
+def sola(q: Peca, s, volta, ret, alto=1.3, sai=.45):
+    """Beirada da sola e o fundo, na altura do chão."""
+    p = np.array([q.v[i] for i in volta])
+    meio = p.mean(0)
+    n = normalizar((p - meio) * [1, 1, 0] * [1.8, .8, 0])
+    a = np.concatenate([p[:, :2], np.full((NP, 1), alto)], 1)
+    voltas = [volta] + [q.novos(np.concatenate([a[:, :2] + n[:, :2] * f, np.full((NP, 1), z)], 1)) for f, z in ((sai, alto), (sai, .25), (sai - .25, 0.0))]
+    q._grade(np.array(voltas), q.encaixe, ret, 18, nome="sola")
+    q.n_remendo += 1
+    base = voltas[-1]
+    canto = lambda i: q._no(ret, .5, .02)
+    for k in range(10):
+        t = (base[(3 + k) % NP], base[(3 + k + 1) % NP], base[(3 - k - 1) % NP], base[(3 - k) % NP])
+        u = list(dict.fromkeys(t))
+        if len(u) == 4:
+            q._quad(t, [canto(i) for i in t], q.encaixe)
+        elif len(u) == 3:
+            q._por(u, [canto(i) for i in u], q.encaixe)
+
+
+RET = dict(tronco=(.01, .52, .60, .99), manga_e=(.63, .52, .80, .99), manga_d=(.82, .52, .99, .99), sobre=(.01, .27, .60, .50), saia=(.01, .01, .60, .25),
+           gola=(.63, .42, .99, .50), cinto=(.63, .34, .99, .40), punho_e=(.63, .24, .80, .32), punho_d=(.82, .24, .99, .32))
+
+
+def calca(k, nome, folga, ate=15, cos=17.6):
+    """Calça: cós no quadril, gavião inteiro e duas pernas separadas. `folga` por altura (cm)."""
+    q = Peca(k, nome, "baixo")
+    linhas = [cos, *range(int(cos) + 1, len(k.T))]
+    z = lambda ids: k.v[ids][:, 2]
+    f = lambda alt: np.interp(alt, [a for a, _ in folga], [b for _, b in folga])
+    T = q.tronco(linhas, lambda r, c: f(np.array([z(k.T[min(int(round(x)), len(k.T) - 1)][[0]])[0] for x in r])))
+    topo = q.beira(T[0], (0, 0, -.4), .3)
+    q._grade(np.concatenate([[topo], T]), "quadril", (.01, .70, .99, .99), 16, nome="quadril")
+    pernas = {}
+    meio = None
+    for s, l in ((1, "e"), (-1, "d")):
+        if meio is None:
+            p, _ = q.linha(k.P[1], 0, float(f(k.v[k.P[1][0, 18]][2])))
+            meio = q.novos(p[17:], .2)
+        g = [np.concatenate([[T[-1][(s * c) % N] for c in range(17)], meio])]
+        for r in range(1, ate + 1):
+            p, ff = q.linha(k.P[s], r, float(f(z(k.P[s][r]).mean())))
+            p[:, 0] = s * np.maximum(s * p[:, 0], .12)
+            g.append(q.novos(p, ff * .8))
+        pernas[s] = np.array(g)
+        q._grade(pernas[s], "perna_" + l, (.01, .01, .49, .68) if s == 1 else (.51, .01, .99, .68), 18, nome="perna_" + l)
+    q.esticar(np.unique(np.concatenate([T[-4:].ravel(), pernas[1][:4].ravel(), pernas[-1][:4].ravel()])), [(T, True), (pernas[1], True), (pernas[-1], True)], 5, .35)
+    q.dentro_da_pele((int(np.ceil(cos)) + 1, len(k.T)), perna=(0, ate - 1))
+    return q
+
+
+def bota(k, nome, cano=13.7, folga=(.75, .75), dobra=True):
+    """Bota de cano, com dobra, bico arredondado e sola no chão. `cano` = volta da perna onde ela começa."""
+    q = Peca(k, nome, "calcado")
+    ini = k.n_perna - 1                                      # a volta do tornozelo
+    for s, l in ((1, "e"), (-1, "d")):
+        u0 = 0 if s == 1 else .5
+        voltas = [cano, *[r for r in range(int(cano) + 1, ini + 1)]]
+        g = list(q.tubo(k.P[s], voltas, np.interp(voltas, [cano, ini], folga)))
+        for r in range(ini + 1, len(k.P[s]) - 2):            # o pé: pela normal da pele, com folga menor no bico
+            i = k.P[s][r]
+            p = k.v[i] + q.nk[i] * .55
+            p[:, 2] = np.maximum(p[:, 2], 1.35)
+            g.append(q.novos(p))
+        g = np.array(g)
+        dentro = q.beira(g[0], (0, 0, -.5), .45)
+        q._grade(np.concatenate([[dentro], g]), "calcado_" + l, (u0 + .01, .22, u0 + .49, .99), 18, nome="cano")
+        if dobra:
+            d = q.tubo(k.P[s], [cano - .12, cano - .20, cano - .05, cano + 1.0, cano + 1.05], [folga[0] + .1, folga[0] + .55, folga[0] + 1.0, folga[0] + 1.05, folga[0] + .2])
+            q._grade(d, "calcado_" + l, (u0 + .01, .12, u0 + .49, .20), 18, nome="dobra")
+        sola(q, s, g[-1], (u0 + .01, .01, u0 + .49, .10))
+    q.dentro_da_pele(perna=(int(np.ceil(cano)) + 1, len(k.P[1])))
+    return q
+
+
+def mangas(q, S, linhas, voltas, folga, punho, desce=0.0):
+    """Mangas presas na cava da grade S. `punho`: voltas do punho [(volta, folga)], a última já virada para dentro."""
+    for s, l in ((1, "e"), (-1, "d")):
+        g = np.concatenate([[q.beira_do_furo(S, linhas, s)], q.tubo(q.k.B[s], voltas, folga, desce)])
+        q._grade(g, "manga_" + l, RET["manga_" + l], 10, nome="manga")
+        if punho:
+            p = q.tubo(q.k.B[s], [a for a, _ in punho], [b for _, b in punho])
+            q._grade(p, "manga_" + l, RET["punho_" + l], 10, nome="punho")
+        yield s, g
+
+
+def cinto(q, r, meia_altura, folga, cols=N):
+    g = q.tronco([r - meia_altura, r - meia_altura, r + meia_altura, r + meia_altura], .5)
+    g2 = []
+    for i, (rr, f) in enumerate(((r - meia_altura, folga - .5), (r - meia_altura, folga), (r + meia_altura, folga), (r + meia_altura, folga - .5))):
+        p, _ = q.linha(q.k.T, rr, f)
+        g2.append(q.novos(p))
+    q._grade(np.array(g2), "tronco", RET["cinto"], 16, nome="cinto")
+    return np.array(g2)
+
+
+# ---------------------------------------------------------------- mulher
+def vila_mulher(k):
+    q = Peca(k, "cima_f101", "cima")
+    linhas = [1.75, 2.3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    S = q.tronco(linhas, lambda r, c: np.interp(r, [1.7, 3, 8, 13, 15], [.35, .5, .55, .6, .6]))
+    gola = [q.beira(S[0], (0, 0, -.3), .3)]
+    q._grade(np.concatenate([gola, S]), "tronco", RET["tronco"], 16, lambda r, c: r > 0 and q.furo(linhas)(r - 1, c), nome="blusa")
+    # gola franzida: um rolinho em volta do decote
+    rolo = np.array([q.novos(q.linha(k.T, r, f)[0]) for r, f in ((1.85, .40), (1.45, .55), (1.35, 1.0), (1.75, 1.25), (2.25, 1.05), (2.3, .5))])
+    q._grade(rolo, "tronco", RET["gola"], 16, nome="gola")
+    x = [12.4, 14.3, 16.6, 19.6, 23.4, 27.2, 30.6, 33.4, 35.7, 38.0, 41.0, 44.6, 48.4, 52.0, 54.8]
+    voltas = [*range(1, 15), 14.82]
+    folga = np.interp(x, [12, 15, 19, 26, 36, 44, 50, 52.5, 54.8], [.6, .95, 1.15, 1.05, 1.15, 1.75, 2.2, 2.0, .6])
+    m = dict(mangas(q, S, linhas, voltas, folga, [(14.75, .3), (14.8, .75), (15.75, .70), (15.8, .15)], .22))
+    q.esticar(np.unique(S[2:13, [*range(0, 8), *range(25, 32)]][S[2:13, [*range(0, 8), *range(25, 32)]] >= 0]), [(S, True)], 9, .5)
+    q.esticar(np.unique(np.concatenate([g[:4].ravel() for g in m.values()])), [(S, True), *[(g, True) for g in m.values()]], 3, .4)
+    # corpete: do fim do busto ao quadril, em bico na frente
+    barra = 19.2 + 1.5 * np.clip(1 - COLUNA / 5, 0, 1) ** 1.2
+    cor = [12.15, 13, 14, 15, 16, 17, 18, 19.2, 20.8]
+    fc = lambda r, c: np.interp(r, [12, 15, 18, 19.5, 21], [1.05, 1.0, 1.15, 1.7, 2.0])
+    C = q.tronco(cor, fc, barra=barra)
+    q._grade(np.concatenate([[q.beira(C[0], (0, 0, -.3), .55)], C, [q.beira(C[-1], (0, 0, .4), .6)]]), "tronco", RET["sobre"], 16, nome="corpete")
+    q.esticar(np.unique(C[:-1]), [(C, True)], 4, .4)
+    topo = q.novos(q.linha(k.T, 17.6, .65)[0], .6)
+    A = saia(q, topo, None, 62.0, 21.5, 17.5, -18.5, 8, .95, 1.0, 1.12)
+    q._grade(np.concatenate([A, [q.beira(A[-1], (-.35, 0, .5), 0)]]), "saia", RET["saia"], 16, nome="saia")
+    q.saia += [len(q.v) - N + i for i in range(N)]
+    q.dentro_da_pele((3, 23), braco=(0, 14), gola=np.full(N, 1.8))
+    return [q, calca(k, "baixo_f101", [(110, .4), (90, .4), (60, .4), (40, .35), (25, .3)], 15, 18.2), bota(k, "calcado_f101", 13.6, (.75, .75))]
+
+
+# ---------------------------------------------------------------- homem
+def vila_homem(k):
+    q = Peca(k, "cima_m101", "cima")
+    linhas = [1.4, 2.2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    V = np.maximum(1.4, 5.6 - COLUNA * 1.35)
+    S = q.tronco(linhas, lambda r, c: np.interp(r, [1.4, 3, 9, 13], [.40, .5, .55, .55]), gola=V)
+    q._grade(np.concatenate([[q.beira(S[0], (0, 0, -.3), .3)], S]), "tronco", RET["tronco"], 16, lambda r, c: r > 0 and q.furo(linhas)(r - 1, c), nome="camisa")
+    voltas = [*range(1, 13)]
+    x = [12.4, 14.3, 16.6, 19.6, 23.4, 27.2, 30.6, 33.4, 35.7, 38.0, 41.0, 44.6]
+    folga = np.interp(x, [12, 15, 19, 30, 38, 44.6], [.6, .85, 1.0, 1.05, 1.15, 1.05])
+    m = dict(mangas(q, S, linhas, voltas, folga, [(11.55, .8), (11.5, 1.55), (12.0, 1.75), (12.45, 1.6), (12.55, 1.1), (12.5, .25)], .15))
+    q.esticar(np.unique(np.concatenate([g[:4].ravel() for g in m.values()])), [(S, True), *[(g, True) for g in m.values()]], 3, .4)
+    # gola deitada, aberta na frente
+    abre = [c for c in range(2, N - 1)]
+    G = []
+    for d, f in ((0.0, .45), (-.12, 1.0), (.35, 1.65), (1.55, 1.75), (1.6, 1.15)):
+        p, _ = q.linha(k.T, np.maximum(V + d, .6), f)
+        G.append(q.novos(p)[abre])
+    q._grade(np.array(G), "tronco", RET["gola"], 0, fecha=False, nome="gola")
+    # gibão sem manga, em V, com cinto e aba
+    Vg = np.maximum(2.35, 9.4 - COLUNA * 1.75)
+    lg = [2.35, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    C = q.tronco(lg, lambda r, c: np.interp(r, [2, 9, 16, 19], [1.10, 1.15, 1.10, 1.5]), gola=Vg)
+    q.esticar(np.unique(C[6:14][C[6:14] >= 0]), [(C, True)], 4, .4)
+    q._grade(np.concatenate([[q.beira(C[0], (0, 0, -.3), .55)], C]), "tronco", RET["sobre"], 16, lambda r, c: r > 0 and q.furo(lg)(r - 1, c), nome="gibao")
+    for s in (1, -1):                                        # a cava, com a beira sobre o ombro
+        b = q.beira_do_furo(C, lg, s)
+        p, _ = q.linha(k.B[s], .55, 1.15)
+        p2, _ = q.linha(k.B[s], .5, .55)
+        q._grade(np.array([b, q.novos(p), q.novos(p2)]), "tronco", (.63, .14, .80, .22) if s == 1 else (.82, .14, .99, .22), 10, nome="cava")
+    A = saia(q, C[-1], None, 84.0, 18.3, 12.6, -12.6, 5, .35, 1.25, 1.0)
+    q._grade(np.concatenate([A, [q.beira(A[-1], (-.35, 0, .5), 0)]]), "saia", RET["saia"], 16, nome="saia")
+    q.saia += [len(q.v) - N + i for i in range(N)]
+    cinto(q, 17.0, .85, 1.75)
+    q.dentro_da_pele((3, 23), braco=(0, 11), gola=V)
+    return [q, calca(k, "baixo_m101", [(120, .5), (98, .6), (80, .95), (60, 1.05), (45, .9), (32, .55)], 15, 18.2), bota(k, "calcado_m101", 13.9, (.95, .85))]
+
+
+# ---------------------------------------------------------------- treino: camiseta, calça e tênis, para ver as formas
+def treino(k):
+    x = k.m["juntas"]
+    q = Peca(k, "treino_cima", "cima")
+    linhas = [1.9, 2.4, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20.4]
+    S = q.tronco(linhas, lambda r, c: np.interp(r, [1.9, 3, 14, 20.4], [.35, .45, .6, .75]))
+    q._grade(np.concatenate([[q.beira(S[0], (0, 0, -.3), .3)], S, [q.beira(S[-1], (0, 0, .4), .4)]]), "tronco", RET["tronco"], 16, lambda r, c: 0 < r < len(S) and q.furo(linhas)(r - 1, c), nome="camiseta")
+    m = dict(mangas(q, S, linhas, [1, 2, 3, 4, 5, 6, 6.05], [.55, .75, .85, .9, .95, 1.0, .4], None))
+    q.esticar(np.unique(S[2:14][S[2:14] >= 0]), [(S, True)], 6, .5)
+    q.dentro_da_pele((4, 19), braco=(0, 5), gola=np.full(N, 2.0))
+    return [q, calca(k, "treino_baixo", [(120, .45), (90, .5), (60, .55), (40, .5), (14, .5)], 19, 18.6), bota(k, "treino_calcado", 18.6, (.6, .6), False)]
+
+
+VILA = {"f": vila_mulher, "m": vila_homem}

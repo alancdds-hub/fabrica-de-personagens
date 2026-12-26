@@ -128,42 +128,40 @@ def pesar(ob, partes, osso_de):
         soma += len(q["v"])
 
 
-# ---------------------------------------------------------------- esqueleto provisório (o definitivo é da BP1.2)
+# ---------------------------------------------------------------- esqueleto: 54 ossos, os mesmos em toda peça
 # Eixos de repouso do humanoide do Godot (Y do osso, Z do osso, nos eixos do Godot). O osso TEM de nascer com estes eixos:
 # se não, o importador guarda uma pose diferente do repouso e o olho (ou o braço) entra girado.
 EIXOS = {
     "Eye": ((0, 0, 1), (0, -1, 0)), "Shoulder": ((1, 0, 0), (0, 1, 0)), "UpperArm": ((1, 0, 0), (0, -1, 0)), "LowerArm": ((1, 0, 0), (0, 0, 1)),
     "Hand": ((1, 0, 0), (0, -1, 0)), "UpperLeg": ((0, -1, 0), (0, 0, 1)), "LowerLeg": ((0, -1, 0), (0, 0, -1)), "Foot": ((0, 0, 1), (0, 1, 0)),
+    "Toes": ((0, 0, 1), (0, -1, 0)), "Thumb": ((.8165, 0, .5774), (.5774, 0, -.8165)), "Dedo": ((1, 0, 0), (0, -1, 0)),
 }
 
 
 def eixos_do_osso(nome):
     lado = -1 if nome.startswith("Right") else 1
-    y, z = EIXOS.get(nome.replace("Left", "").replace("Right", ""), ((0, 1, 0), (0, 0, 1)))
+    curto = nome.replace("Left", "").replace("Right", "")
+    for parte, chave in (("Thumb", "Thumb"), ("Index", "Dedo"), ("Middle", "Dedo"), ("Ring", "Dedo"), ("Little", "Dedo")):
+        if curto.startswith(parte):
+            curto = chave
+    y, z = EIXOS.get(curto, ((0, 1, 0), (0, 0, 1)))
     no_blender = lambda e: Vector((e[0] * lado, -e[2], e[1]))
     return no_blender(y), no_blender(z)
 
 
 def esqueleto(p, r, extras=()):
-    """Só a cabeça, o pescoço e os olhos valem; o resto é um boneco de palitos para o VRM ser aceito."""
-    q = p["altura_do_queixo"]
-    lugares = {   # osso: (pai, cabeça, ponta) no espaço da cabeça (cm)
-        "Hips": (None, (0, -2.6, -q * .37), (0, -2.6, -q * .31)), "Spine": ("Hips", (0, -2.6, -q * .31), (0, -2.6, -q * .23)),
-        "Chest": ("Spine", (0, -2.4, -q * .23), (0, -2.1, -q * .15)), "UpperChest": ("Chest", (0, -2.1, -q * .15), (0, -1.9, -5.4)),
+    """O corpo dá as juntas; a cabeça, o pescoço e os olhos são os do rosto. `extras` são os ossos de balanço do cabelo."""
+    import bl_corpo
+    lugares = {     # osso: (pai, cabeça, ponta) no espaço da cabeça (cm)
+        **{k: (pai, a - [0, p["avanco"], p["altura_do_queixo"]], b - [0, p["avanco"], p["altura_do_queixo"]]) for k, (pai, a, b) in bl_corpo.juntas(p, r).items()},
         "Neck": ("UpperChest", (0, -1.9, -5.4), (0, -1.5, 1.6)), "Head": ("Neck", (0, -1.5, 1.6), (0, -1.5, 12)),
     }
     for g, s in (("Left", 1), ("Right", -1)):
         o, n = r.centro_da_iris(rosto.com_tracos(p, None), s)
         o = o - n * rosto.RAIO_DO_OLHO
         lugares[g + "Eye"] = ("Head", tuple(o), tuple(o + [0, 2, 0]))
-        lugares[g + "Shoulder"] = ("UpperChest", (2 * s, -3, -11), (9 * s, -3, -12))
-        lugares[g + "UpperArm"] = (g + "Shoulder", (16 * s, -3, -12), (40 * s, -3, -12))
-        lugares[g + "LowerArm"] = (g + "UpperArm", (40 * s, -3, -12), (63 * s, -3, -12))
-        lugares[g + "Hand"] = (g + "LowerArm", (63 * s, -3, -12), (75 * s, -3, -12))
-        lugares[g + "UpperLeg"] = ("Hips", (8 * s, -2.6, -q * .40), (8 * s, -2.6, -q * .69))
-        lugares[g + "LowerLeg"] = (g + "UpperLeg", (8 * s, -2.6, -q * .69), (8 * s, -3, -q * .945))
-        lugares[g + "Foot"] = (g + "LowerLeg", (8 * s, -3, -q * .945), (8 * s, 8, -q * .99))
-    soltos = {(nome, pai, None) for nome, pai, _, _ in extras}      # os de balanço do cabelo seguem a mecha
+    humanos = set(lugares)
+    soltos = {nome for nome, *_ in extras}                    # os de balanço seguem a mecha
     for nome, pai, a, b in extras:
         lugares[nome] = (pai, a, b)
     dados = bpy.data.armatures.new("GeneralSkeleton")
@@ -171,10 +169,14 @@ def esqueleto(p, r, extras=()):
     bpy.context.scene.collection.objects.link(arm)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="EDIT")
-    for nome, (pai, a, b) in lugares.items():
+    falta = list(lugares)
+    while falta:                                               # o pai nasce antes do filho
+        nome = next(k for k in falta if lugares[k][0] is None or lugares[k][0] not in falta)
+        falta.remove(nome)
+        pai, a, b = lugares[nome]
         eb = dados.edit_bones.new(nome)
         a, b = Vector(mundo(a, p)), Vector(mundo(b, p))
-        if (nome, pai, None) in soltos:
+        if nome in soltos:
             eb.head, eb.tail = a, b
         else:
             y, z = eixos_do_osso(nome)
@@ -186,9 +188,7 @@ def esqueleto(p, r, extras=()):
     e = c.ext(arm)
     e.spec_version = "1.0"
     hb = e.vrm1.humanoid.human_bones
-    de_para = {n[0].lower() + n[1:]: n for n in lugares if n in {
-        "Hips", "Spine", "Chest", "UpperChest", "Neck", "Head", *(l + o for l in ("Left", "Right") for o in (
-            "Eye", "Shoulder", "UpperArm", "LowerArm", "Hand", "UpperLeg", "LowerLeg", "Foot"))}}
+    de_para = {n[0].lower() + n[1:]: n for n in humanos}
     for nome, prop in hb.human_bone_name_to_human_bone().items():
         chave = str(getattr(nome, "value", nome))
         if chave in de_para:
@@ -479,11 +479,17 @@ def main():
     a.add_argument("--colunas", type=int, default=0)
     a.add_argument("--tamanho", default="420x480")
     a.add_argument("--exportar", action="store_true")
+    a.add_argument("--corpo", action="store_true", help="trabalha no corpo e na roupa (bl_corpo.py), e não no rosto e no cabelo")
+    a.add_argument("--poses", default="natural", help="corpo: nomes de poses.py, separados por vírgula")
+    a.add_argument("--ponto", default="", help="corpo: para onde a câmera olha, em metros, [x, y, z] do Blender")
     a = a.parse_args(c.argumentos())
     p = medidas.pessoa(a.sexo)
     saida = Path(a.saida)
     saida.mkdir(parents=True, exist_ok=True)
     r = rosto.Rosto(p)
+    if a.corpo:
+        import bl_corpo
+        return bl_corpo.main(sys.modules[__name__], a, p, r, saida)
     ler = lambda s: {q.split(":")[0]: float(q.split(":")[1]) for q in s.split("+") if q}
     if a.previa:
         casos = [(t, e) for t in (a.tracos.split(",") if a.tracos else [""]) for e in (a.expressoes.split(",") if a.expressoes else [""])]

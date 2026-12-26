@@ -1,0 +1,178 @@
+"""Corpo e roupa dentro do Blender: monta, posa, fotografa a prévia e exporta. Quem chama é bl_propria.py (--corpo)."""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Quaternion, Vector
+
+import corpo as corpo_
+import medidas
+import medidas_corpo
+import pesos
+import pintura
+import poses
+
+FRENTE_NO_BLENDER = np.array([1, -1, 1])
+
+
+def anel_do_pescoco(p, r) -> dict:
+    """A beira do pescoço do rosto (anel 20), em volta, já nas coordenadas do corpo: pontos e normais exatos."""
+    q = r.montar()[0]
+    i = np.nonzero(r.at[:, 1] > 19.99)[0]
+    a = r.at[i, 0] % (2 * np.pi)
+    i = i[np.argsort(a)]
+    return dict(v=q["v"][i] + [0, p["avanco"], p["altura_do_queixo"]], n=q["n"][i], a=np.sort(a))
+
+
+_feitos = {}
+
+
+def novo_corpo(p, r):
+    """Um corpo por pessoa e por vez: montar custa uns segundos."""
+    if p["sexo"] not in _feitos:
+        _feitos[p["sexo"]] = corpo_.Corpo(medidas_corpo.CORPOS[p["sexo"]], anel_do_pescoco(p, r))
+    return _feitos[p["sexo"]]
+
+
+def juntas(p, r) -> dict:
+    """{osso: (pai, junta, ponta)} em cm, no corpo. O pescoço, a cabeça e os olhos são do rosto."""
+    k = novo_corpo(p, r)
+    j = {q: np.array(v, float) for q, v in k.m["juntas"].items()}
+    o = {"Hips": (None, j["hips"], j["spine"]), "Spine": ("Hips", j["spine"], j["chest"]), "Chest": ("Spine", j["chest"], j["upper"]),
+         "UpperChest": ("Chest", j["upper"], np.array([0, j["upper"][1], k.m["marcos"][1]]))}
+    for s, l in corpo_.LADO.items():
+        q = {n: v * [s, 1, 1] for n, v in j.items()}
+        o[l + "Shoulder"] = ("UpperChest", q["ombro_i"], q["ombro"])
+        o[l + "UpperArm"] = (l + "Shoulder", q["ombro"], q["cotovelo"])
+        o[l + "LowerArm"] = (l + "UpperArm", q["cotovelo"], q["punho"])
+        o[l + "Hand"] = (l + "LowerArm", q["punho"], q["punho"] + [s * k.m["mao"]["palma"], 0, 0])
+        o[l + "UpperLeg"] = ("Hips", q["quadril"], q["joelho"])
+        o[l + "LowerLeg"] = (l + "UpperLeg", q["joelho"], q["tornozelo"])
+        o[l + "Foot"] = (l + "LowerLeg", q["tornozelo"], q["dedos_do_pe"])
+        o[l + "Toes"] = (l + "Foot", q["dedos_do_pe"], q["dedos_do_pe"] + [0, 5, 0])
+        for dedo, pts in k.juntas_da_mao[s].items():
+            pai = l + "Hand"
+            for n, nome in enumerate(("Metacarpal", "Proximal", "Distal") if dedo == "Thumb" else ("Proximal", "Intermediate", "Distal")):
+                o[l + dedo + nome] = (pai, pts[n], pts[n + 1])
+                pai = l + dedo + nome
+    return o
+
+
+def posar(arm, nome):
+    """Põe uma das poses de poses.py, com o jeito do plugin: giro nos eixos da pessoa, somado ao do pai."""
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (1, 0, 0, 0)
+    for osso, (x, y, z) in poses.ossos(nome).items():
+        gx, gy, gz = [Quaternion(e, math.radians(a)) for e, a in (((1, 0, 0), x), ((0, 0, 1), y), ((0, -1, 0), z))]
+        pb = arm.pose.bones[osso]
+        rep = pb.bone.matrix_local.to_quaternion()
+        pb.rotation_quaternion = rep.inverted() @ (gy @ gx @ gz) @ rep
+    bpy.context.view_layer.update()
+
+
+def objeto(nome, v, tri, uvt, mat, normais, materiais, arm=None):
+    """Malha com UV por canto e normais nossas. Entra em cm, no espaço do corpo."""
+    me = bpy.data.meshes.new(nome)
+    f = np.asarray(tri)[:, ::-1]                       # o espelho do y vira a face
+    me.from_pydata((np.asarray(v) * FRENTE_NO_BLENDER * .01).tolist(), [], f.tolist())
+    for m in materiais:
+        me.materials.append(m)
+    me.polygons.foreach_set("material_index", np.asarray(mat, np.int32))
+    me.polygons.foreach_set("use_smooth", [True] * len(f))
+    camada = me.uv_layers.new(name="UVMap")
+    camada.data.foreach_set("uv", np.asarray(uvt)[:, ::-1].astype(np.float32).ravel())
+    me.normals_split_custom_set_from_vertices((np.asarray(normais) * FRENTE_NO_BLENDER).tolist())
+    me.update()
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    if arm is not None:
+        ob.parent = arm
+        ob.modifiers.new("Esqueleto", "ARMATURE").object = arm
+    return ob
+
+
+def pesar(ob, pesos: dict):
+    for osso, w in pesos.items():
+        if w.max() > .002:
+            g = ob.vertex_groups.new(name=osso)
+            for i in np.nonzero(w > .002)[0]:
+                g.add([int(i)], float(w[i]), "REPLACE")
+
+
+def cor_lisa(bl, nome, h, contorno=(.20, .13, .16), dois=False):
+    im = bpy.data.images.get("branca") or bl.imagem("branca", pintura.branca())
+    cor = medidas.srgb(h)
+    return bl.material(nome, im, cor, tuple(x * y for x, y in zip(cor, (.74, .72, .80))), contorno, dois_lados=dois, grosso=.0006)
+
+
+def manequim(bl, p, k, arm=None):
+    """O corpo pintado de camiseta, calça e sapatilha fechadas: é assim que a silhueta se confere."""
+    pele = medidas.srgb(p["cores"]["pele"])
+    mats = [bl.material("pele", bpy.data.images.get("branca") or bl.imagem("branca", pintura.branca()), pele, medidas.sombra_da_pele(pele), (.36, .19, .17), grosso=.00055),
+            cor_lisa(bl, "camiseta", "6f8fae"), cor_lisa(bl, "calca", "4b5160"), cor_lisa(bl, "sapato", "3a3436")]
+    c = k.v[k.tri].mean(1)
+    j = k.m["juntas"]
+    mat = np.zeros(len(k.tri), int)
+    meia_manga = j["ombro"][0] + 13
+    for i, parte in enumerate(k.parte):
+        if parte == "tronco":
+            mat[i] = 1 if c[i, 2] > j["spine"][2] - 1 else 2
+            if np.hypot(c[i, 0], c[i, 1] + 1) < (7.2 if p["sexo"] == "f" else 9) and c[i, 2] > j["ombro"][2] + .6:
+                mat[i] = 0
+        elif parte.startswith("braco") and abs(c[i, 0]) < meia_manga:
+            mat[i] = 1
+        elif parte.startswith("perna"):
+            mat[i] = 2 if c[i, 2] > j["tornozelo"][2] + 1 else 3
+    return objeto("Corpo", k.v, k.tri, k.uvt, mat, k.normais(), mats, arm)
+
+
+def camera(co, p, arquivo, giro, bl, alto=0.0, campo=1.86, alvo=None, tamanho=(520, 940), luz="estudio", silhueta=False):
+    sc = bpy.context.scene
+    sc.render.film_transparent = silhueta
+    bl.acender(luz)
+    alvo = Vector(alvo if alvo is not None else (0, 0, (.84 if p["sexo"] == "f" else .91)))
+    g, h = math.radians(giro), math.radians(alto)
+    co.data.angle = math.radians(20)
+    d = campo / 2 / math.tan(math.radians(10))
+    co.location = alvo + Vector((math.sin(g) * math.cos(h), -math.cos(g) * math.cos(h), math.sin(h))) * d
+    co.rotation_euler = (alvo - co.location).to_track_quat("-Z", "Y").to_euler()
+    sc.render.resolution_x, sc.render.resolution_y = tamanho
+    sc.render.filepath = str(arquivo)
+    bpy.ops.render.render(write_still=True)
+
+
+def main(bl, a, p, r, saida: Path):
+    import bl_comum as c
+    k = novo_corpo(p, r)
+    print("RESULTADO_TRI corpo", len(k.tri), "pontos", len(k.v), {q: int((k.parte == q).sum()) for q in sorted(set(k.parte))})
+    if a.previa:
+        fotos = []
+        for pose in a.poses.split(","):
+            c.cena_vazia()
+            arm = bl.esqueleto(p, r)
+            corpo = manequim(bl, p, k, arm)
+            pesar(corpo, pesos.do_corpo(k))
+            objs = [bl.montar_rosto(p, r, arm)[0], corpo]
+            if a.cabelo:
+                objs.append(cabelo_na_cabeca(bl, p, r, a.cabelo, arm))
+            posar(arm, pose)
+            co = bl.preparar_previa(objs, None)
+            for v in a.vistas.split(","):
+                preto = v.endswith("s")
+                g, _, h = v.rstrip("s").partition("/")
+                fotos.append(saida / f"_{a.sexo}_{len(fotos)}{'_sil' if preto else ''}.png")
+                camera(co, p, fotos[-1], float(g), bl, float(h or 0), a.campo if a.campo > .37 or a.ponto else (1.80 if a.sexo == "f" else 1.95), json.loads(a.ponto) if a.ponto else None,
+                       tuple(int(x) for x in a.tamanho.split("x")), silhueta=preto)
+        bl.folha(fotos, a.colunas or len(a.vistas.split(",")), a.previa)
+        print("RESULTADO_FOTO", a.previa)
+
+
+def cabelo_na_cabeca(bl, p, r, nome, arm):
+    ob, partes, _ = bl.montar_cabelo(p, r, nome, arm)
+    bl.pesar(ob, partes, lambda q: "Head")
+    return ob
