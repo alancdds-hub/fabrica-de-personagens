@@ -382,7 +382,7 @@ func _listar(opcoes: Dictionary) -> Dictionary:
 			lista = _palavras(voc)
 		"itens":
 			for id: String in voc.itens.itens:
-				var campo := "mao_direita"
+				var campo := str(voc.dados.get("item_campo_padrao", ""))
 				var campos := voc.mapa("itens_campos")
 				for c: String in campos:
 					if campos[c] is Array and campos[c].has(id):

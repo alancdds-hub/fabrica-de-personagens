@@ -95,7 +95,7 @@ Diga que não dá e ofereça o mais próximo; não invente campo nem id.
 | cabelo mais comprido ou mais curto que os do catálogo | escolha outro cabelo |
 | capa, luva, óculos, colar, anel **na prévia** | dá para anotar em `modulos.equipamento`, mas não há desenho deles; armadura e botas são peças (`pecas`), não itens |
 | usar peça feminina na base masculina, ou o contrário | cada base só usa o próprio catálogo |
-| sortear ou gerar lote pelo Claude Code | fica nas abas (a linha de comando é a etapa A22.1); o Claude escolhe as peças à mão |
+| sortear ou gerar lote pelo Claude Code | **existe**: `godot --headless --path . --script ferramentas/godot/pedir.gd -- "12 camponeses e 2 guardas" --cidade=nome` (sorteia, grava as receitas e assa; também por descrição de adultos e por JSON). Veja [PEDIDOS.md](PEDIDOS.md); `--listar` diz o que se pode pedir e `--so-mostrar` mostra sem gravar |
 
 ## Se a prévia não mudou
 

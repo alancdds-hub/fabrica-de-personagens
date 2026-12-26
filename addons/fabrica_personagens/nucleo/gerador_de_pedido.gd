@@ -215,6 +215,10 @@ func _um(g: Dictionary, gi: int, i: int, semente_do_grupo: int, desloca: int, pe
 
 ## "jovem", "adulto" ou "velho" valem como trava; "crianca" só vem do pedido simples. Vazio: o sorteio escolhe entre os adultos.
 func _idade_do_lote(g: Dictionary) -> String:
+	# Cabelo de cor pedida e idade não dita: adulto, porque o sorteio podia sortear velho, e o velho tem o cabelo grisalho.
+	if g["idade"].is_empty() and g["cores"].has("cabelo") and g["descritivo"]:
+		_aviso(g, "a idade não foi dita e o cabelo tem cor pedida: saiu adulto (velho teria cabelo grisalho)")
+		return "adulto"
 	return g["idade"]
 
 
@@ -447,11 +451,11 @@ func _pecas_diretas(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: Perf
 func _itens(g: Dictionary, m: ReceitaNpc) -> void:
 	var usados: Dictionary = {}
 	for item: Dictionary in g["itens"]:
-		var campo := "equipamento/%s" % item["campo"]
+		var campo: String = item["campo"]
 		if usados.has(campo):
 			_aviso(g, "«%s» e «%s» pedem o mesmo lugar (%s): ficou o primeiro" % [usados[campo], item["id"], item["campo"]])
 			continue
-		var err := ValoresModulos.escrever(m.modulos, "equipamento", item["campo"], item["id"])
+		var err := ValoresModulos.escrever(m.modulos, campo.get_slice("/", 0), campo.get_slice("/", 1), item["id"])
 		if not err.is_empty():
 			_aviso(g, "item «%s»: %s" % [item["id"], err])
 			continue
@@ -511,8 +515,10 @@ func _trajes(npc: ReceitaNpc, g: Dictionary) -> void:
 func _resumo(npc: ReceitaNpc, g: Dictionary) -> Dictionary:
 	var t := Parecido.tracos(npc)
 	var itens := PackedStringArray()
-	for campo: String in ["mao_direita", "mao_esquerda", "capa", "cabeca_topo", "acessorio_1", "acessorio_2"]:
-		var valor: Variant = ValoresModulos.valor(npc.modulos, "equipamento", campo)
+	var campos: Array = _voc.mapa("itens_campos").keys()
+	campos.append(str(_voc.dados.get("item_campo_padrao", "")))
+	for campo: String in campos:
+		var valor: Variant = ValoresModulos.valor(npc.modulos, campo.get_slice("/", 0), campo.get_slice("/", 1))
 		if valor is String and not valor.is_empty():
 			itens.append(valor)
 	return {

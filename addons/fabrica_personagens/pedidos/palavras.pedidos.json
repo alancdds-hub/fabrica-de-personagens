@@ -207,11 +207,12 @@
 		"desleixado": ["desalinhado", "desleixado", "maltrapilho", "maltrapilha", "esfarrapado", "esfarrapada"]
 	},
 
+	"item_campo_padrao": "equipamento/mao_direita",
 	"itens_campos": {
-		"mao_esquerda": ["escudo", "broquel"],
-		"capa": ["aljava", "mochila", "saco"],
-		"cabeca_topo": ["coroa", "capuz", "chapeu_de_mago", "elmo", "chapeu_de_palha", "galhada", "resplendor"],
-		"acessorio_1": ["bolsa_de_moedas", "frasco", "lupa", "caixa_de_joias", "balanca", "concha"]
+		"equipamento/mao_esquerda": ["escudo", "broquel"],
+		"equipamento/capa": ["aljava", "mochila", "saco"],
+		"equipamento/cabeca_topo": ["coroa", "capuz", "chapeu_de_mago", "elmo", "chapeu_de_palha", "galhada", "resplendor"],
+		"equipamento/acessorio_1": ["bolsa_de_moedas", "frasco", "lupa", "caixa_de_joias", "balanca", "concha"]
 	},
 	"itens_extra": {
 		"cajado": ["bastao"],

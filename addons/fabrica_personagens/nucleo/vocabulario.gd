@@ -396,7 +396,7 @@ func _construir_itens() -> void:
 	var campos := mapa("itens_campos")
 	var extras := mapa("itens_extra")
 	for id: String in itens.itens:
-		var campo := "mao_direita"
+		var campo := str(dados.get("item_campo_padrao", ""))
 		for candidato: String in campos:
 			if campos[candidato] is Array and campos[candidato].has(id):
 				campo = candidato
