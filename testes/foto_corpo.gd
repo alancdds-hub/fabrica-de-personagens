@@ -32,7 +32,7 @@ const PESSOAS := {
 		["Barrigudo", 0.98, {"corpo_peso": 0.6, "corpo_barriga": 1.0, "corpo_gluteo": 0.3}, "ecc3a0", "6b4a34", "cabelo_m101"],
 		["Gordo", 1.0, {"corpo_peso": 1.0, "corpo_barriga": 0.6, "corpo_coxas": 0.4}, "f3d0b4", "c0572e", "cabelo_m101"],
 		["Alto e magro", 1.11, {"corpo_peso": -0.4, "corpo_ombros": -0.2}, "6b4330", "2a2024", "cabelo_m101"],
-		["Fortão", 1.07, {"corpo_musculo": 1.0, "corpo_ombros": 1.0, "corpo_bracos": 1.0, "corpo_peito": 0.8, "corpo_coxas": 0.6, "corpo_panturrilhas": 0.6}, "d9a57e", "4a4244", "cabelo_m101"],
+		["Fortão", 1.07, {"corpo_musculo": 1.0, "corpo_ombros": 1.0, "corpo_bracos": 1.0, "corpo_peito": 0.4, "corpo_coxas": 0.6, "corpo_panturrilhas": 0.6}, "d9a57e", "4a4244", "cabelo_m101"],
 	],
 }
 ## De onde cada forma se vê melhor.
@@ -47,7 +47,6 @@ func _initialize() -> void:
 	super()
 	await process_frame
 	var ambiente: Environment = _estudio.find_children("*", "WorldEnvironment", true, false)[0].environment
-	_estudio.ligar_molas(false)                               # foto parada: o cabelo comprido fica como foi modelado
 	ambiente.background_color = Color(0.80, 0.83, 0.87)      # fundo claro: a silhueta escura aparece
 
 
@@ -79,13 +78,35 @@ func _vestida(sexo: String, roupa: String, pose := "natural", valores: Dictionar
 		if peca == "corpo":     # como o rosto: a pele não recebe sombra projetada, para não haver degrau na emenda
 			(malha.get_surface_override_material(0) as ShaderMaterial).set_shader_parameter(&"_ReceiveShadowRate", 0.0)
 	_posar(no, pose)
+	_parar_molas(no)
 	return no
+
+
+## Foto parada: o cabelo comprido fica como foi modelado (com escala na pessoa, as molas do importador jogam os fios para cima).
+func _parar_molas(no: Node3D) -> void:
+	for mola: Node in no.find_children("secondary", "", true, false):
+		mola.get_parent().remove_child(mola)
+		mola.free()
+
+
+## Completa a última linha com o fundo claro.
+func _completar(fotos: Array[Image], colunas: int) -> Image:
+	while fotos.size() % colunas != 0:
+		var vazia := Image.create_empty(fotos[0].get_width(), fotos[0].get_height(), false, Image.FORMAT_RGB8)
+		vazia.fill(fotos[0].get_pixel(2, 2))
+		fotos.append(vazia)
+	return _juntar(fotos, colunas)
 
 
 ## As poses de ferramentas/blender/propria/poses.py: giro nos eixos da pessoa, somado ao do osso de cima. Os pés vão ao chão.
 func _posar(no: Node3D, pose: String) -> void:
 	if _poses.is_empty():
 		_poses = JSON.parse_string(FileAccess.get_file_as_string(PASTA + "poses.json"))
+		# a natural sem mexer a cabeça nem o tronco: serve para comparar o rosto ponto a ponto
+		_poses["so_os_bracos"] = {}
+		for osso: String in _poses["natural"]:
+			if osso.contains("Arm"):
+				_poses["so_os_bracos"][osso] = _poses["natural"][osso]
 	no.set_meta(&"pose", pose)
 	var desce := INF
 	for esqueleto: Skeleton3D in no.find_children("*", "Skeleton3D", true, false):
@@ -153,7 +174,7 @@ func _formas_do_corpo(sexos: Array, roupa: String) -> Image:
 				var p := _vestida(sexo, roupa, "natural", {forma: lista[forma][q]} if q != "" else {})
 				var texto: String = "%s: %s" % [lista[forma]["nome"], lista[forma]["menos"]] if q == "minimo" else "meio" if q == "" else lista[forma]["mais"]
 				fotos.append(await _foto_corpo(p, Vector2i(400, 760), VISTA.get(forma, 0.0), 2.10, Vector3(0, 0.84, 0), texto))
-	return _juntar(fotos, 6)
+	return _completar(fotos, 6)
 
 
 func _formas_treino(sexos: Array) -> Image:
@@ -264,12 +285,19 @@ func _pescoco(sexos: Array) -> Image:
 	return _juntar(fotos, 8)
 
 
-## Conferência interna: o nosso ao lado do VRoid que serviu de molde de medidas, os dois vestidos.
+## O que o VRoid veste na comparação: camiseta, calça e sapato, como a nossa roupa de treino.
+const ROUPA_DO_MOLDE := {
+	"f": {"cima": "cima_f05", "baixo": "baixo_f02", "calcado": "calcado_f03", "cabelo": "cabelo_f11"},
+	"m": {"cima": "cima_m05", "baixo": "baixo_m02", "calcado": "calcado_m03", "cabelo": "cabelo_m02"},
+}
+
+
+## Conferência interna: o nosso ao lado do VRoid que serviu de molde de medidas, os dois vestidos do mesmo jeito.
 func _molde(sexos: Array) -> Image:
 	var fotos: Array[Image] = []
 	_luz("estudio")
 	for sexo: String in sexos:
-		var nosso := _vestida(sexo, "vila")
+		var nosso := _vestida(sexo, "treino")
 		var dele: Node3D
 		for base: Resource in Configuracao.carregar_bases():
 			if base.sexo == sexo:
@@ -277,8 +305,11 @@ func _molde(sexos: Array) -> Image:
 				var r := ReceitaNpc.new()
 				r.usar_base(base)
 				r.catalogo = catalogo.versoes.atual()
+				for encaixe: String in ROUPA_DO_MOLDE[sexo]:
+					r.vestir(encaixe, ROUPA_DO_MOLDE[sexo][encaixe], base)
 				dele = Montador.new(catalogo).montar(r)
 		_posar(dele, "natural")
+		_parar_molas(dele)
 		var pares: Array = [[], []]
 		for q: Array in [[0, nosso, "nosso"], [1, dele, "VRoid"]]:
 			for g: float in [0.0, 38.0, 90.0, 180.0]:
@@ -298,7 +329,10 @@ func _rosto(sexos: Array) -> Image:
 		for g: float in [0.0, 38.0, 90.0, 180.0]:
 			for vez: int in 2:
 				PASTA = "res://personagens/propria_rosto_v2/" if vez == 0 else "res://personagens/propria/"
-				var p := _pessoa(sexo) if vez == 0 else _vestida(sexo, "vila", "t")
+				var p := _pessoa(sexo) if vez == 0 else _vestida(sexo, "vila", "so_os_bracos")
+				if vez == 1:
+					_estudio.mostrar(p)
+					_posar(p, "so_os_bracos")
 				linhas[vez].append(await _foto(p, Vector2i(520, 520), g, 0.0, 0.34, ""))
 			var a: Image = linhas[0][-1]
 			var b: Image = linhas[1][-1]

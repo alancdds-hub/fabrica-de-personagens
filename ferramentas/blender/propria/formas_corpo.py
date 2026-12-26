@@ -66,6 +66,10 @@ class Lugar:
         """Engrossa o braço em volta do osso; q é a fração."""
         c, b, yf, yb = self.k.tabela("braco", self.ax)
         v = np.stack([0 * self.x, self.y - (yf + yb) / 2, self.z - (c + b) / 2], 1)
+        # junto da axila cresce para cima (para fora, com o braço abaixado), e não para dentro do peito
+        solto = .30 + .70 * suave(self.xo + 1, self.xo + 11 * self.e, self.ax)
+        v[:, 1] *= solto
+        v[:, 2] *= np.where(v[:, 2] < 0, solto, 1)
         return v * (q * self.no_braco * self.mao)[:, None]
 
     def perna(self, q, atras=0.0):
@@ -122,12 +126,12 @@ def andar(nome: str, p, k) -> np.ndarray:
     if nome == "corpo_ombros":
         # com o braço abaixado, a largura do ombro é a parte de cima do braço em T: é ela que cresce, e a junta fica onde está
         e = l.xo / 12.2
-        topo = np.clip((l.z - l.zo + 2.6 * e) / (5.2 * e), 0, 1.2) * _sino(l.ax, l.xo + 2.5 * e, 7.5 * e, 11 * e) * l.livre
+        topo = np.clip((l.z - l.zo + 2.6 * e) / (5.2 * e), 0, 1.2) * _sino(l.ax, l.xo + 5.0 * e, 6.0 * e, 10 * e) * l.livre
         lado = suave(2.5, l.xo - 1, l.ax) * (1 - l.no_braco) * suave(l.zo - 26 * e, l.zo - 7 * e, l.z) * l.livre
         meio = (l.y - l.ys) * .10 * l.no_braco * _sino(l.ax, l.xo + 2.5 * e, 6 * e, 9 * e)
         return np.stack([l.s * (1.4 if f else 1.6) * lado, meio, (2.0 if f else 2.4) * topo], 1)
     if nome == "corpo_bracos":
-        return l.braco(.34 * suave(l.xo - 1, l.xo + 5, l.ax))
+        return l.braco(.34 * suave(l.xo - 3, l.xo + 9, l.ax))
     if nome == "corpo_peso":
         lado = _altura(l, (80, 2.1), (88, 2.6), (97, 3.6), (106, 3.7), (117, 2.2), (124, 1.5), (130, .8), (133, .3))
         frente = _altura(l, (80, .8), (90, 2.6), (99, 4.8), (106, 4.5), (117, 2.4), (124, .9), (131, .3))
@@ -138,7 +142,7 @@ def andar(nome: str, p, k) -> np.ndarray:
     if nome == "corpo_musculo":
         q = 1.0 if not f else .85
         u = l.ax
-        delt = _sino(u, l.xo + 3.5 * e, 6 * e, 5 * e) * .30 + _sino(u, l.xo + 12 * e, 6 * e, 6 * e) * .26 + _sino(u, l.xc + 7 * e, 5 * e, 8 * e) * .22
+        delt = _sino(u, l.xo + 6.0 * e, 5 * e, 5 * e) * .27 + _sino(u, l.xo + 12 * e, 6 * e, 6 * e) * .26 + _sino(u, l.xc + 7 * e, 5 * e, 8 * e) * .22
         d = l.braco(delt * q)
         lado = _altura(l, (100, 0), (108, .2), (117, 1.5), (124, 2.2), (129, 1.9), (133, .4))
         d += l.tronco(lado * q * e, _altura(l, (105, 0), (113, .6), (120, 1.5 if not f else .7), (126, 1.1), (132, .3)) * q, _altura(l, (100, 0), (113, .7), (123, 1.4), (130, 1.5), (133.4, .5)) * q)
@@ -149,15 +153,25 @@ def andar(nome: str, p, k) -> np.ndarray:
     raise KeyError(nome)
 
 
+CAI = {"corpo_barriga": 12.0, "corpo_peso": 24.0, "corpo_musculo": 26.0, "corpo_cintura": 12.0, "corpo_gluteo": 34.0, "corpo_quadril": 60.0}      # cm em que o empurrão cai a um terço
+
+
 def andar_a_saia(nome, v, k, quadril):
-    """O pano solto: além da conta do lugar, a barra acompanha o que o quadril de cima dela andou, senão a saia vira balão.
+    """O pano solto cai reto: de cada ponto para baixo, a saia anda pelo menos o que a coluna já andou em cima, senão ela vira
+    balão em cima da coxa ou faz prateleira embaixo do bumbum.
+    Barriga e peso perdem força na descida (CAI): a barra de quem murcha a barriga não entra na perna.
     `quadril`: de cada ponto da peça, o ponto dela que fica na altura do quadril, na mesma coluna (-1 = não é saia)."""
     d = andar(nome, v, k)
-    i = np.nonzero(quadril >= 0)[0]
-    if len(i):
-        zq = k.m["juntas"]["quadril"][2]
-        cai = suave(zq - 3, max(v[i, 2].min(), zq - 32), v[i, 2])[:, None]
-        d[i] += andar(nome, v[quadril[i]], k) * [1, 1, 0] * cai * .8
+    for q in np.unique(quadril[quadril >= 0]):
+        i = np.nonzero(quadril == q)[0]
+        leva, antes = np.zeros(2), v[i, 2].max()
+        for j in i[np.argsort(-v[i, 2], kind="stable")]:
+            leva, antes = leva * np.exp(-(antes - v[j, 2]) / CAI.get(nome, 1e9)), v[j, 2]
+            a, b = np.linalg.norm(d[j, :2]), np.linalg.norm(leva)
+            if a >= b:
+                leva = d[j, :2].copy()
+            else:
+                d[j, :2] = leva
     return d
 
 
