@@ -10,14 +10,14 @@ Como um castelo: um andar de cada vez, sem pular. As tabelas de cada andar estã
 | 2 | Conversa, lote, ficha e famílias (A10 a A13) | **Feito** — A10 a A13 feitas |
 | 3 | Roupas que faltam (A18.0), formas e sliders (A15, A18, A16, A19) | **Feito** — A18.0, A15, A18, A16 e A19 feitas. Fila: [docs/FILA.md](docs/FILA.md) |
 | 4 | Decalques e encaixe de roupa (A20, A21) | A20 só na parte que não depende do rosto nem do UV do VRoid; o resto dela e a A21 esperam a base própria |
-| — | **Base própria e beta no Bosque** (BP0 a BP2, A22.0, A22, A22.1, A22.4, A22.2): passa na frente, por decisão do dono em 25/12 | **Agora** — plano (BP0), A22.0 e rosto (BP1.1) feitos; **versão 2 do rosto feita, com o VRoid de molde, esperando a aprovação do dono**. Enquanto isso, A22. [Decisão](#decisão-do-dono-em-2512-base-própria), [plano](docs/PLANO_BASE_PROPRIA.md) e [ordem até o beta](#ordem-até-o-beta) |
+| — | **Base própria e beta no Bosque** (BP0 a BP2, A22 a A22.4): passa na frente, por decisão do dono em 25/12 | **Agora** — plano (BP0), A22.0 e rosto (BP1.1) feitos, e o **rosto versão 2 aprovado pelo dono em 25/12**. Fazendo a A22. [Decisão](#decisão-do-dono-em-2512-base-própria), [plano](docs/PLANO_BASE_PROPRIA.md) e [ordem até o beta](#ordem-até-o-beta) |
 | 5 | NPC pronto para jogo (A22 a A22.4) | |
 | 6 | Qualidade gráfica, do máximo ao baixo (A31, A32) | |
 | 7 | Monstros (Bloco B) | |
 | 8 | Animações prontas (C1) | |
 | 9 | Jogos: Bosque Errante e depois Lumeria (A23 a A27) | |
 | 10 | Resto da animação, skills e IA avançada (Blocos C, S e D) | |
-| 11 | Outros estilos: realista, Ultra HD, voxel, low poly e cartoon (A28 a A30, A33 a A36) | |
+| 11 | Outros estilos: realista, Ultra HD, voxel, low poly e cartoon (A28 a A30, A33 a A37) | |
 | 12 | Versão vendável (Bloco E) | |
 
 Plano por etapas. Em cada etapa: **quem faz** e **em que modo**.
@@ -193,27 +193,31 @@ Corpo feminino e masculino, rosto, olhos, cabelos, roupas e corpo infantil **nos
 | # | Trabalho | Antes | Quem faz | Modo |
 |---|---|---|---|---|
 | BP0 ☑ | **Plano da base própria:** [docs/PLANO_BASE_PROPRIA.md](docs/PLANO_BASE_PROPRIA.md). Caminho: **tudo nosso, do zero, por script no Blender**, sem baixar nem instalar nada; testado em rascunho (`fotos_npcs/bp0_*.png`). Plano B, só para corpo e mãos: modelo CC0 da Quaternius, já no PC, depois de 3 rodadas sem passar nos critérios de foto | nova | Claude Code VS Code | **Opus extra alto** |
-| BP1.1 ☑ **versão 2 feita, esperando a aprovação do rosto** | **Rosto, olhos e cabelo** de uma mulher e um homem: malha fixa, sombra limpa conferida no Godot antes de tudo, 20 formas de expressão, traços do bonito ao feio, 3 cabelos. Critérios e fotos na [seção 5 do plano](docs/PLANO_BASE_PROPRIA.md#5-bp1-a-menor-entrega-que-prova-tudo). Como usar e mudar medidas: [README](ferramentas/blender/propria/README.md); [proporções](docs/PROPORCOES_ROSTO.md). ☐ **Alan aprova** pelas folhas de `fotos_npcs/rosto_v2/` (a versão 1 está em `rosto_v1/`) | BP0 | Claude Code VS Code | **Opus alto** |
-| BP1.2 | **Corpo, mãos, esqueleto, pesos, formas de adulto** (busto, bumbum, quadril, pernas, cintura, peso, músculos, altura) e uma roupa de vila de cada, com as formas pela mesma conta do corpo. Sempre vestidos. Aqui fica o ponto de troca para o plano B | BP1.1 | Claude Code VS Code | **Opus alto** |
+| BP1.1 ☑ **versão 2 aprovada em 25/12** | **Rosto, olhos e cabelo** de uma mulher e um homem: malha fixa, sombra limpa conferida no Godot antes de tudo, 20 formas de expressão, traços do bonito ao feio, 3 cabelos. Critérios e fotos na [seção 5 do plano](docs/PLANO_BASE_PROPRIA.md#5-bp1-a-menor-entrega-que-prova-tudo). Como usar e mudar medidas: [README](ferramentas/blender/propria/README.md); [proporções](docs/PROPORCOES_ROSTO.md). ☑ **Alan aprovou** pelas folhas de `fotos_npcs/rosto_v2/` ("Gostei dessa nova melhorou mto"; a versão 1 está em `rosto_v1/`) | BP0 | Claude Code VS Code | **Opus alto** |
+| BP1.2 | **Corpo, mãos, esqueleto, pesos, formas de adulto** (busto, bumbum, quadril, pernas, cintura, peso, músculos, altura) e uma roupa de vila de cada, com as formas pela mesma conta do corpo. Sempre vestidos. Aqui fica o ponto de troca para o plano B. VRoid de molde só em medidas, como no rosto. **Parar e esperar a aprovação do corpo**, com fotos de frente, 3/4, lado e costas da mulher e do homem | BP1.1 | Claude Code VS Code | **Opus alto** |
 | BP1.3 | **Ligar no plugin:** bases `propria_feminino` e `propria_masculino`, expressões escritas com as nossas formas, sombra pela cor da pele, camadas com uma região por perna, catálogo 10; folha de entrega com a comparação que mostra que não é cópia; gerar tudo de novo sem a pasta do VRoid. **Avisar o Alan e esperar a aprovação do visual** | BP1.2 | Claude Code VS Code + **Alan aprova** | **Opus alto** |
-| BP2.1 | O que o Alan pedir nas fotos; 5 feições e 4 olhos por sexo | **aprovação** | Claude Code VS Code | **Opus alto** |
-| BP2.2 | Cabelos: chegar a 6 por sexo, que aceitem capuz e chapéu | BP2.1 | Claude Code VS Code | **Opus alto** |
+| BP2.1 | O que o Alan pedir nas fotos; 5 feições e 4 olhos por sexo; rosto do homem de frente menos simples e olho menos estreito de longe no 3/4 | **aprovação** | Claude Code VS Code | **Opus alto** |
+| BP2.2 | Cabelos: chegar a 6 por sexo, que aceitem capuz e chapéu. Corrigir da versão 2: degraus no topo do cabelo do homem, e comprido com colunas retas e pontas serrilhadas nas costas | BP2.1 | Claude Code VS Code | **Opus alto** |
 | BP2.3 | Recosturar as nossas 24 peças (51 a 55) no corpo novo, com o mesmo número e menos triângulos | BP2.1 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | BP2.4 | Roupas novas do povo: saia longa, vestido de vila, casaco de comerciante, sapato, faixa e avental feminino | BP2.3 | Claude Code VS Code | **Opus alto** |
-| BP2.5 | Perfis, paletas, trajes conferidos por foto, catálogo 11 e lote de 60 moradores sem dois parecidos. **Fecha o conteúdo do beta** | BP2.4 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| BP2.5 | Perfis, paletas, trajes conferidos por foto, catálogo 11 e lote de 60 moradores sem dois parecidos. **Atualização depois da primeira liberação** | BP2.4 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | BP2.6 | *Depois do beta.* **Corpo infantil próprio**, um só, neutro, só com roupa infantil comum, sem perfis nem formas de adulto, como já é; as 23 roupas infantis recosturadas; a trava inteira passa antes de ligar a opção | BP2.3 | Claude Code VS Code | **Opus alto** |
 | BP2.7 | *Depois do beta.* Conversor de receita antiga; testes passam a usar a base própria | BP2.5 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | BP2.8 | *Depois do beta.* Mais rostos e cabelos, e as roupas que faltam aos perfis (tabela do andar 3) | BP2.5 | Claude Code VS Code | **Opus alto** |
 
 ### Ordem até o beta
 
-1. **BP1.1, BP1.2 e BP1.3.** Avisar o Alan.
-2. Enquanto ele olha: **A22.0, A22, A22.1 e A22.4**. Se ainda faltar a aprovação, adiantar A22.2 e A22.3.
-3. Com a aprovação: **BP2.1 a BP2.5**.
-4. **A22.2**, o guia curto para o jogo.
+Ordem até a **primeira liberação**, aprovada pelo Alan em 25/12 ("Sim, pode ser essa ordem então"):
+
+1. **A22** (assar) e **A22.1** (pedido em uma linha e por descrição).
+2. **BP1.2** (corpo). **Parar e esperar a aprovação do corpo.**
+3. **BP1.3** (ligar no plugin) e **A22.4** (prova com a base própria e 60 cópias).
+4. **Guia mínimo de uso** (parte da A22.2), curto, para quem vai pedir os NPCs.
 5. **Parar e pedir o ok do Alan para a A24.** Com ele: 2 ou 3 NPCs numa vila do Bosque, e depois a cidade.
 
-**Depois do beta**, nesta ordem: BP2.6, A20 parte 2, A21, A22.3, BP2.7, BP2.8, A31, A32 e o resto. **Exceção:** se na A22.4 as 60 cópias ficarem abaixo de 60 FPS na RTX 2060, a A31 sobe para antes da A24.
+O pedido de NPC e o guia **não dependem do Claude**: comando comum de terminal, texto simples e exemplos que o Sonnet, o Antigravity ou outra IA que rode comandos consiga seguir.
+
+**Como atualizações, sem segurar o Bosque:** BP2.1 a BP2.5. **Depois**, nesta ordem: BP2.6, A20 parte 2, A21, A22.3, BP2.7, BP2.8, A31, A32 e o resto. **Exceção:** se na A22.4 as 60 cópias ficarem abaixo de 60 FPS na RTX 2060, a A31 sobe para antes da A24.
 
 ## Andar 5 — NPC pronto para jogo ☐
 
@@ -221,8 +225,8 @@ Corpo feminino e masculino, rosto, olhos, cabelos, roupas e corpo infantil **nos
 |---|---|---|---|---|
 | A22.0 ☑ | **Conferência de origem (25/12).** Nada do VRoid sai num NPC de entrega: cada peça diz a origem (`procedencia`), e a malha, a UV, os pesos, o esqueleto e as texturas são comparados com impressões digitais dos originais, que estão no git só em números. `nucleo/entrega.gd` grava a entrega só se passa, e o boneco de teste sai marcado e nunca passa. Pega cópia em outra escala, tremida, reordenada, recortada, com UV ou textura nova, e rosto refeito por cima; o que não pega está em [ORIGEM_ASSETS](docs/ORIGEM_ASSETS.md#a-conferência). As peças 51 em diante e o corpo infantil não passam até serem refeitos | BP1.1 | Claude Code VS Code | **Opus alto** |
 | A22 | Assar NPC: cena que roda sem o plugin + receita. **Trocar só a roupa ou a arma**, mantendo rosto e cabelo. **NPC novo durante o jogo** sai do estoque já montado, sem editor e sem travar: o jogo não monta peças. O NPC longe da câmera para o balanço e o piscar e anima menos vezes por segundo; funções fixas para o jogo, para a A31 mudar por dentro; créditos do MToon e do importador (MIT) | F3.8 | Claude Code VS Code | **Opus alto** |
-| A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade**. **Pedido por descrição:** o Claude pede cada NPC **adulto** descrevendo a aparência (busto, bumbum e pernas grandes, pequenos, grossos ou finos; altura, peso, bonito ou feio), a roupa e a personalidade. Criança fica fora disso: só o corpo infantil próprio | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
-| A22.2 | Guia curto de uso para os jogos | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade**. **Pedido por descrição:** o Claude, ou outra IA que rode comandos, pede cada NPC **adulto** descrevendo a aparência (busto, bumbum e pernas grandes, pequenos, grossos ou finos; altura, peso, bonito ou feio), a roupa e a personalidade. Criança fica fora disso: só o corpo infantil próprio | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
+| A22.2 | Guia curto de uso para os jogos. Um **guia mínimo**, que qualquer IA siga, sai antes da primeira liberação; o resto vem depois | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.3 | Conferência automática de cada NPC assado, com foto e aviso de peça atravessando | nova | Claude Code VS Code | **Opus alto** |
 | A22.4 | **Prova:** 1 NPC assado, só com a base própria, rodando e andando num projeto vazio de teste, fora dos jogos; e a medição de 60 cópias na RTX 2060 | nova | Claude Code VS Code | **Opus alto** |
 
@@ -281,7 +285,7 @@ A ordem das linhas é a ordem de fazer: o ajuste de mãos e pés (C4) vem **ante
 | C5 | Texto→animação por serviço externo + importação e retarget (serviço pago só com o OK do Alan) | Claude Code VS Code | **Opus alto** |
 
 ### Fábrica de skills (Bloco S)
-Começa **depois da animação (se ela der certo)** e antes da versão vendável. Serve para criar skill nova **gastando poucos tokens**: blocos prontos nossos (projétil, área, escudo, rastro, impacto, som) e uma **receita curta por skill** (cor, tamanho, tempo, dano), com variações por semente. Os blocos rodam dentro do jogo, então ficam numa pasta separada da do plugin de personagens (que não vai no build).
+Começa **depois da animação (se ela der certo)** e antes da versão vendável. Serve para criar skill nova **gastando poucos tokens**: blocos prontos nossos (projétil, área, escudo, rastro, impacto, som) e uma **receita curta por skill** (cor, tamanho, tempo, dano), com variações por semente. Para consultar quando chegar a hora: as skills de habilidades, partículas, shaders e animação da GodotPrompter. Os blocos rodam dentro do jogo, então ficam numa pasta separada da do plugin de personagens (que não vai no build).
 
 | # | Trabalho | Quem faz | Modo |
 |---|---|---|---|
@@ -312,6 +316,7 @@ Por último. Cada conjunto de estilo tem bases e peças próprias, que **não se
 | A34 | Estilo **voxel** com modelos fornecidos pelo Alan; origem e licença de cada um em `docs/ORIGEM_ASSETS.md` | Claude Code VS Code | **Opus alto** |
 | A35 | Estilo **low poly** com modelos fornecidos pelo Alan; origem e licença de cada um em `docs/ORIGEM_ASSETS.md` | Claude Code VS Code | **Opus alto** |
 | A36 | Estilo **cartoon** com modelos fornecidos pelo Alan; origem e licença de cada um em `docs/ORIGEM_ASSETS.md` | Claude Code VS Code | **Opus alto** |
+| A37 | *Para bem depois, por recado do chat principal em 25/12.* Estilo extra **inspirado no Mojulo** (Apache 2.0, conferir antes), refeito com código próprio. O anime continua sendo o principal | Claude Code VS Code | **Opus alto** |
 
 ## Andar 12 — Versão vendável (Bloco E) ☐
 

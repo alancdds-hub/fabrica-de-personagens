@@ -4,12 +4,15 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada; BP1.1 **versão 2** entregue em 25/12, com o VRoid de molde. **Esperando a aprovação do rosto** pelo dono: folhas em `fotos_npcs/rosto_v2/` (versão 1 guardada, `rosto-v1`)
+- **Fazendo agora:** **A22** (assar NPC), começada em 25/12 às 21:35
+- **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). Falta aprovar o corpo, quando a BP1.2 terminar
 - **Rumo novo (25/12):** nada do VRoid será usado; base própria e beta no Bosque passam na frente. Ver "Decisão do dono em 25/12" no CAMINHO
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba já não é em T (A19), e a folha de silhuetas continua com a pose própria de `testes/foto_silhuetas.gd`
-- **Próxima:** **A22**; depois A22.1 e A22.4. A BP1.2 (corpo) só começa depois da aprovação do rosto
+- **Próxima:** A22.1; depois skills de apoio, BP1.2 (corpo, **parar para aprovação**), BP1.3, A22.4 e guia mínimo. O pedido de NPC e o guia não dependem do Claude: comando de terminal que outra IA também siga
 
 ## Ordem
+
+Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 
 - [x] **A12.1** receita base + módulos (Opus alto)
 - [x] **A12.2** tela de módulos (Sonnet alto)
@@ -26,16 +29,18 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - [x] **BP1.1, rodada com molde** (Opus alto): perfil da cabeça, cabelo e homem, com o VRoid de molde e a versão 1 salva (`rosto-v1`). Logo depois da A22.0; **avisar e esperar a aprovação do rosto**, seguindo com A22, A22.1 e A22.4
 - [ ] **A22** assar NPC (Opus alto)
 - [ ] **A22.1** pedido em uma linha e por descrição (Sonnet alto)
-- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24. Antes do corpo próprio, a prova é só técnica; a prova de verdade é repetida depois da BP1.3, com a base própria
-- [ ] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto), **só depois da aprovação do rosto**
-- [ ] **BP1.3** ligar no plugin e folha de fotos (Opus alto). **Avisar o dono e esperar a aprovação do visual**
-- [ ] **BP2.1** feições e olhos, com o que o dono pedir, **só depois da aprovação das fotos** (Opus alto). Sem resposta ainda: adiantar A22.2 e A22.3
+- [ ] **Skills de apoio** (curto): conferir os arquivos da blender-skills e da GodotPrompter antes de instalar, instalar só o que passar, testar as do Blender na BP1.2 e criar uma skill curta do projeto
+- [ ] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto). **Parar e esperar a aprovação do corpo**
+- [ ] **BP1.3** ligar no plugin e folha de fotos (Opus alto)
+- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
+- [ ] **Guia mínimo de uso**, parte da A22.2 (Sonnet alto)
+- **AQUI SAI A PRIMEIRA LIBERAÇÃO: pedir ao dono o ok da A24.** Sem o ok, seguir com as de baixo, que entram como atualizações
+- [ ] **BP2.1** feições e olhos, com o que o dono pedir (Opus alto)
 - [ ] **BP2.2** cabelos (Opus alto)
 - [ ] **BP2.3** recosturar as nossas 24 peças (Sonnet alto)
 - [ ] **BP2.4** roupas novas do povo (Opus alto)
 - [ ] **BP2.5** perfis, trajes conferidos e lote de 60 moradores (Sonnet alto)
-- [ ] **A22.2** guia para os jogos (Sonnet alto)
-- **AQUI O BETA ESTÁ PRONTO DO NOSSO LADO: pedir ao dono o ok da A24.** Sem o ok, seguir com as de baixo
+- [ ] **A22.2** resto do guia para os jogos (Sonnet alto)
 - [ ] **BP2.6** corpo infantil próprio e roupas infantis (Opus alto)
 - [ ] **A20, parte 2** o que depende do rosto novo: rugas, barba, maquiagem, sardas (Opus alto)
 - [ ] **A21** encaixe de roupa, já na base própria (Opus alto)
