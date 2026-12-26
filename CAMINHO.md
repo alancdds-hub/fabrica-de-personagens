@@ -228,7 +228,7 @@ O pedido de NPC e o guia **não dependem do Claude**: comando comum de terminal,
 | A22.1 | Pedido em uma linha pela linha de comando ("12 camponeses e 2 guardas" gera e assa sem abrir a aba; usa o lote da A11). O sorteio **evita dois parecidos na mesma cidade**. **Pedido por descrição:** o Claude, ou outra IA que rode comandos, pede cada NPC **adulto** descrevendo a aparência (busto, bumbum e pernas grandes, pequenos, grossos ou finos; altura, peso, bonito ou feio), a roupa e a personalidade. Criança fica fora disso: só o corpo infantil próprio | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.2 | Guia curto de uso para os jogos. Um **guia mínimo**, que qualquer IA siga, sai antes da primeira liberação; o resto vem depois | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | A22.3 | Conferência automática de cada NPC assado, com foto e aviso de peça atravessando | nova | Claude Code VS Code | **Opus alto** |
-| A22.4 | **Prova:** 1 NPC assado, só com a base própria, rodando e andando num projeto vazio de teste, fora dos jogos; e a medição de 60 cópias na RTX 2060 | nova | Claude Code VS Code | **Opus alto** |
+| A22.4 | **Prova:** 1 NPC assado, só com a base própria, rodando e andando num projeto vazio de teste, fora dos jogos; e a medição de 60 cópias na RTX 2060 | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 
 ## Andar 6 — Qualidade gráfica ☐
 O original fica sempre guardado na maior qualidade, e os outros níveis saem dele. Assim o jogo roda em 4K numa placa forte e, com gráficos bem reduzidos, numa GTX 660.

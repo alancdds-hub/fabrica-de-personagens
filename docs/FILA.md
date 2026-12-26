@@ -4,7 +4,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Fazendo agora:** nada. A **A22** (assar NPC) terminou em 25/12
+- **Fazendo agora:** **A22.1**, no meio; parou no limite de 25/12 e foi retomada em 26/12 às 02:40. A **A22** (assar NPC) terminou em 25/12
 - **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). Falta aprovar o corpo, quando a BP1.2 terminar
 - **Rumo novo (25/12):** nada do VRoid será usado; base própria e beta no Bosque passam na frente. Ver "Decisão do dono em 25/12" no CAMINHO
 - **Sobra da A18.0 para depois:** modelos bonitos de arma e as peças da tabela "Peças que faltam para os perfis" do CAMINHO; a prévia da aba já não é em T (A19), e a folha de silhuetas continua com a pose própria de `testes/foto_silhuetas.gd`
@@ -29,10 +29,10 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [x] **BP1.1, rodada com molde** (Opus alto): perfil da cabeça, cabelo e homem, com o VRoid de molde e a versão 1 salva (`rosto-v1`). Logo depois da A22.0; **avisar e esperar a aprovação do rosto**, seguindo com A22, A22.1 e A22.4
 - [x] **A22** assar NPC (Opus alto)
 - [ ] **A22.1** pedido em uma linha e por descrição (Sonnet alto)
-- [ ] **Skills de apoio** (curto): conferir os arquivos da blender-skills e da GodotPrompter antes de instalar, instalar só o que passar, testar as do Blender na BP1.2 e criar uma skill curta do projeto
+- [ ] **Skills de apoio** (curto, Opus médio): conferir os arquivos da blender-skills e da GodotPrompter antes de instalar, instalar só o que passar, testar as do Blender na BP1.2 e criar uma skill curta do projeto
 - [ ] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto). **Parar e esperar a aprovação do corpo**
 - [ ] **BP1.3** ligar no plugin e folha de fotos (Opus alto)
-- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
+- [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (**Sonnet alto**: a A22 já deixou o projeto vazio e a medição prontos; se algo falhar, o conserto é em Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
 - [ ] **Guia mínimo de uso**, parte da A22.2 (Sonnet alto)
 - **AQUI SAI A PRIMEIRA LIBERAÇÃO: pedir ao dono o ok da A24.** Sem o ok, seguir com as de baixo, que entram como atualizações
 - [ ] **BP2.1** feições e olhos, com o que o dono pedir (Opus alto)
@@ -64,18 +64,12 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 
 ## Rodízio de testes no PC
 
-**Volta a valer desde 25/12, 11:32:** a fila do Bosque voltou a trabalhar. Conferir a trava antes de todo teste pesado. A regra do `AVISO MOUSE:` também volta (a liberação de mouse e teclado era enquanto só a Fábrica rodava).
+**O revezamento por horário acabou (dono, madrugada de 26/12).** A Lumeria está pausada; o Nemora (nome novo do Bosque Errante; a pasta continua `D:\Bosque Errante`) e a Fábrica trabalham ao mesmo tempo.
 
-Três filas dividem a máquina, pelo relógio do PC, toda hora: **:00 a :18 Bosque, :20 a :38 Lumeria, :40 a :58 Fábrica**. Os 2 minutos finais servem para fechar tudo.
-
-- **Teste pesado, com janela, com mouse ou de FPS:** só na nossa vez, criando `D:\Bosque Errante\PC_EM_TESTE.txt` (linha 1 `FABRICA`, depois a hora e o que roda). Só o dono da trava apaga, no fim ou se falhar. FPS só quando os Godots dos outros terminarem; não fechar nenhum deles.
-- Se o dono da vez não criar a trava em 3 minutos, a vez fica livre para quem precisar, até ela acabar.
-- Precisa de mais tempo: escrever `MAIS TEMPO` na trava e usar também a vez seguinte, uma única vez. Depois, quem cedeu vai primeiro.
-- Trava dizendo **FPS** ou **JANELA**: não iniciar nada, só código e planejamento; o que já roda pode terminar.
-- Fora isso, testes leves sem janela a qualquer hora, **um Godot por vez**, conferindo a RAM livre (16 GB para as três filas).
-- Trava de outro com mais de 1 hora: não apagar, avisar o dono.
-- Teste que use o mouse e o teclado de verdade: terminar a resposta com `AVISO MOUSE:` e esperar o ok do dono só para esse teste, seguindo com o resto.
-- Fechar só os programas que a própria sessão abriu, pelo número do processo.
+- Testar a qualquer hora, sem esperar vez nem trava de horário, e sem parar para pedir ok de mouse e teclado.
+- **Medir FPS só quando não houver outro teste pesado rodando** no PC.
+- Não fechar o Godot do Nemora. Fechar só os programas que a própria sessão abriu, pelo número do processo.
+- Conferir a RAM livre antes de abrir outro Godot (16 GB para tudo).
 
 ## Diário
 
