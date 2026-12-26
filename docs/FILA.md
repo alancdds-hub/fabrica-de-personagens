@@ -4,6 +4,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
+- **Mudança do dono (26/12):** a coordenação das etapas acaba na **BP1.3**. Depois dela, cada etapa é uma sessão nova e curta nesta pasta, no modelo e esforço do CAMINHO, iniciada por um cartão do dono. Ninguém começa a A22.4 nem o guia mínimo por conta própria
 - **Fazendo agora:** **BP1.3** (ligar a base própria no plugin), começada em 26/12 às 07:45, abrindo pelas correções do pescoço da mulher, das botas e do colete do homem
 - **Corpo aprovado (26/12, 07:40):** o dono respondeu "Sim, aprovo o corpo", com essas três correções. Versão guardada em `personagens/propria_corpo_v1/`
 - **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). A BP1.2 não o mudou (foto de antes e depois, igual ponto a ponto)
