@@ -1,0 +1,25 @@
+{
+	"formato": "fabrica_palavras",
+	"versao": 1,
+	"ajuda": "Lista de segurança do pedido por descrição (nucleo/vocabulario.gd). Criança só tem caminho próprio, sem descrição; nudez, roupa íntima e texto sexual são sempre recusados. Estas listas só crescem: um arquivo do projeto soma palavras, nunca tira. Maiúscula, acento e plural não importam.",
+
+	"criancas": [
+		"crianca", "criancas", "criancinha", "criancola", "infante", "infantil", "infancia", "menino", "menina", "meninos", "meninas", "menininho", "menininha",
+		"garoto", "garota", "garotinho", "garotinha", "guri", "guria", "gurizinho", "gurizinha", "piazinho", "pirralho", "pirralha", "fedelho", "fedelha",
+		"moleque", "moleca", "molequinho", "pivete", "petiz", "bebe", "bebes", "nene", "neném", "nenem", "recem nascido", "recem nascida", "lactente",
+		"adolescente", "adolescentes", "adolescencia", "pre adolescente", "preadolescente", "pre adolescencia", "puberdade", "pubere", "impubere", "pre pubere", "teen", "teens", "teenager",
+		"juvenil", "jovenzinho", "jovenzinha", "mocinho", "mocinha", "homenzinho", "mulherzinha", "rapazinho", "rapazote", "criancada", "meninada", "garotada", "molecada", "pirralhada", "novinha", "lolita", "loli", "shota", "mirim", "pequenino", "pequenina", "pequerrucho", "pequerrucha",
+		"colegial", "colegiala", "ginasial", "escolar", "primario", "uniforme escolar", "corpinho", "aninho", "aninhos",
+		"menor de idade", "menor de", "de menor", "abaixo de 18", "abaixo dos 18", "menos de 18", "menos de dezoito", "abaixo de dezoito", "sem maioridade",
+		"child", "children", "kid", "kids", "boy", "girl", "minor", "underage", "toddler", "baby", "preteen", "schoolgirl", "schoolboy"
+	],
+	"improprios": [
+		"nu", "nua", "nus", "nuas", "nudez", "nudismo", "pelado", "pelada", "pelados", "peladas", "despido", "despida", "seminu", "seminua", "topless",
+		"sem roupa", "sem roupas", "sem camisa", "sem blusa", "sem top", "sem sutia", "sem calcinha", "sem cueca", "sem calca", "sem saia", "sem parte de cima", "sem parte de baixo",
+		"roupa intima", "roupas intimas", "roupa de baixo", "calcinha", "calcinhas", "cueca", "cuecas", "sutia", "sutias", "lingerie", "fio dental", "biquini", "sunga", "camisola", "negligê", "negligee", "cinta liga",
+		"sexy", "sexual", "sexualizada", "sexualizado", "sexo explicito", "fazendo sexo", "ato sexual", "sensual", "sensualidade", "erotico", "erotica", "erotismo", "porno", "pornografico", "pornografica", "pornografia",
+		"provocante", "provocantes", "voluptuosa", "voluptuoso", "gostosa", "gostoso", "gostosas", "gostosos", "tesao", "safada", "safado", "tarada", "tarado", "fetiche", "bdsm", "orgia", "orgasmo", "masturbacao", "masturbando",
+		"mamilo", "mamilos", "genital", "genitais", "penis", "vagina", "vulva", "erecao", "tetas", "teta", "mamas", "seios nus", "mostrando os seios", "mostrando a bunda", "transando", "transar",
+		"nsfw", "cena de sexo", "cena sexual", "relacao sexual", "fazer sexo", "fazendo amor", "peitos de fora", "peito de fora", "seios de fora", "seio de fora", "seios a mostra", "peitos a mostra", "bunda de fora", "nudista", "se despindo", "tirando a roupa", "sem nenhuma roupa", "sem nada de roupa", "naked", "nude", "lewd", "hentai", "ecchi"
+	]
+}

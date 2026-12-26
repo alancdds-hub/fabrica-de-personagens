@@ -23,6 +23,7 @@ const TravaCrianca := preload("trava_crianca.gd")
 const Idades := preload("idades.gd")
 const Familia := preload("familia.gd")
 const BibliotecaModulos := preload("biblioteca_modulos.gd")
+const Parecido := preload("parecido.gd")
 
 const QUANTIDADE_MAXIMA := 1000
 ## Sementes tentadas para achar um NPC que ainda não saiu, antes de dar o lote por esgotado.
@@ -35,6 +36,14 @@ const MUDANCAS_POR_VARIACAO := 2
 var bases: Array[PerfilDeBase] = []
 var perfis: Array[PerfilDeSorteio] = []
 var regioes: Array[Regiao] = []
+## Quantos grupos iguais (de 6, nucleo/parecido.gd) fazem um NPC novo parecer um que já existe. 0 = não compara: o sorteio é o
+## de sempre. Ligado, o sorteio tenta outra semente quando sai parecido, e só aceita um parecido quando não há mais como (veja
+## sem_jeito).
+var limite_de_parecido := 0
+## Os traços dos que já existem (cidade, pedidos anteriores); cada NPC feito entra aqui sozinho.
+var parecidos_com: Array[Dictionary] = []
+## O que não deu para evitar por falta de peças e cores: {"nome", "com", "iguais", "quais"}.
+var sem_jeito: Array[Dictionary] = []
 ## Por que o último iniciar() não deu certo.
 var erro := ""
 
@@ -172,7 +181,19 @@ func proximo() -> ReceitaNpc:
 	_feitos += 1
 	_vistos[assinatura(npc)] = true
 	_nomes[_chave_do_nome(npc)] = true
+	if limite_de_parecido > 0:
+		parecidos_com.append(Parecido.tracos(npc))
 	return npc
+
+
+## Diz ao lote quem já existe (traços como os guarda a cidade, nucleo/parecido.gd): ele passa a evitar NPCs parecidos com eles e
+## os mesmos nomes. "limite" é o de limite_de_parecido.
+func conhecer(tracos: Array[Dictionary], limite: int = Parecido.LIMITE_PADRAO) -> void:
+	limite_de_parecido = limite
+	for traco: Dictionary in tracos:
+		parecidos_com.append(traco)
+		if not str(traco.get("nome", "")).is_empty():
+			_nomes["%s/%s" % [traco.get("sexo", ""), traco["nome"]]] = true
 
 
 func feitos() -> int:
@@ -295,6 +316,8 @@ func _sortear_um(base: PerfilDeBase) -> ReceitaNpc:
 	var regiao: Regiao = _trabalho["regiao"]
 	var vazia := _vazia(base, perfil_npc, regiao, _trabalho["modelo"])
 	var ha_nome_livre := _nomes_usados(base.sexo) < _quantos_nomes(base.sexo, perfil_npc)
+	var melhor: ReceitaNpc = null
+	var melhor_pior := {}
 	for tentativa: int in TENTATIVAS:
 		var npc: ReceitaNpc
 		if _trabalho["pais"].is_empty():
@@ -307,7 +330,18 @@ func _sortear_um(base: PerfilDeBase) -> ReceitaNpc:
 		# Nome repetido só se evita enquanto for fácil: ele não pode impedir um NPC novo.
 		if ha_nome_livre and tentativa < TENTATIVAS / 2 and _nomes.has(_chave_do_nome(npc)):
 			continue
+		if limite_de_parecido > 0 and not parecidos_com.is_empty():
+			var pior := Parecido.pior(Parecido.tracos(npc), parecidos_com)
+			if pior["iguais"] >= limite_de_parecido:
+				# Guarda o menos parecido: se nenhum servir, é ele que sai, e o pedido avisa.
+				if melhor == null or pior["iguais"] < melhor_pior["iguais"]:
+					melhor = npc
+					melhor_pior = pior
+				continue
 		return npc
+	if melhor != null:
+		sem_jeito.append({"nome": str(melhor.ficha.get("nome", "")), "com": melhor_pior["com"], "iguais": melhor_pior["iguais"], "quais": melhor_pior["quais"]})
+		return melhor
 	return null
 
 

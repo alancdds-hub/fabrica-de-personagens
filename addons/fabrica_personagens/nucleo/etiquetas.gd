@@ -138,3 +138,8 @@ static func jeitos_da_cor(cor: Color) -> PackedStringArray:
 static func _numero(pesos: Variant, chave: String) -> float:
 	var n: Variant = pesos.get(chave, 1.0) if pesos is Dictionary else 1.0
 	return maxf(float(n), 0.0) if n is int or n is float else 1.0
+
+
+## Os estilos de uma peça ou de um item ("fino", "simples", "sombrio"...), como estão nos arquivos. Vazio se não tem.
+func estilos_do(id: String) -> PackedStringArray:
+	return _estilos.get(id, PackedStringArray())

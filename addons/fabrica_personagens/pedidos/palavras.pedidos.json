@@ -1,0 +1,259 @@
+{
+	"formato": "fabrica_palavras",
+	"versao": 1,
+	"ajuda": "Palavras que o pedido em frase entende (nucleo/vocabulario.gd). Maiúscula, acento, plural e feminino não importam. Acrescente palavras num arquivo *.pedidos.json na pasta de pedidos do projeto (res://pedidos): listas se somam, o resto troca. Perfis, regiões, itens e etiquetas já valem pelo nome que têm nos seus arquivos.",
+
+	"quantidades": {
+		"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9,
+		"dez": 10, "onze": 11, "doze": 12, "treze": 13, "catorze": 14, "quatorze": 14, "quinze": 15, "dezesseis": 16,
+		"dezessete": 17, "dezoito": 18, "dezenove": 19, "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50,
+		"sessenta": 60, "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100, "meia duzia": 6, "duzia": 12
+	},
+	"unidades_de_idade": ["ano", "anos", "aninho", "aninhos", "mes", "meses", "semana", "semanas", "yo", "years", "year"],
+	"unidades_de_medida": ["cm", "m", "metro", "metros", "kg", "quilo", "quilos", "centimetro", "centimetros"],
+	"marcas_de_idade": ["idade", "aos", "tem", "tenho", "idade de"],
+	"idade_por_anos": { "jovem": [18, 29], "adulto": [30, 59], "velho": [60, 130] },
+
+	"sexos": {
+		"f": ["mulher", "moca", "dama", "senhora", "feminino", "donzela", "rapariga"],
+		"m": ["homem", "rapaz", "moco", "senhor", "masculino", "cavalheiro"]
+	},
+	"sexo_das_criancas": { "f": ["menina", "meninas", "menininha", "garotinha", "mocinha"], "m": ["menino", "meninos", "menininho", "garotinho"] },
+	"pessoas": ["pessoa", "gente", "morador", "habitante", "npc", "cidadao", "personagem", "populares", "popular"],
+	"idades": {
+		"jovem": ["jovem", "jovens", "adulto jovem", "moca jovem"],
+		"adulto": ["adulto", "adulta", "maduro", "madura", "meia idade", "de meia idade"],
+		"velho": ["velho", "velha", "idoso", "idosa", "anciao", "anciã", "velhinho", "velhinha", "terceira idade"]
+	},
+
+	"perfis_extra": {
+		"campones": ["aldeao", "aldea", "lavrador", "agricultor", "roceiro", "fazendeiro", "plebeu", "plebeia", "campesino"],
+		"guarda": ["soldado", "vigia", "sentinela", "guardiao", "guarda da cidade"],
+		"taverneiro": ["estalajadeiro", "estalajadeira", "dono da taverna", "dona da taverna", "taberneiro", "barman"],
+		"nobre": ["fidalgo", "fidalga", "aristocrata", "senhor feudal"],
+		"ladrao": ["gatuno", "gatuna", "larapio", "ladra"],
+		"ferreiro": ["forjador", "forjadora", "ferreira"],
+		"alquimista": ["boticario", "boticaria"],
+		"joalheiro": ["joalheira", "ourives"],
+		"capanga": ["jagunco", "brutamontes", "valentao"],
+		"agiota": ["usurario", "usuraria", "emprestador"],
+		"artesao": ["artesa", "artifice"],
+		"heroi/mago": ["feiticeiro", "feiticeira", "maga"],
+		"heroi/sacerdote": ["clerigo", "clerigo", "padre", "sacerdotisa", "sacerdote"],
+		"heroi/arqueiro": ["arqueira", "atirador de arco"],
+		"heroi/guerreiro": ["guerreira", "combatente"],
+		"heroi/assassino": ["assassina"],
+		"heroi/druida": ["druidesa"],
+		"heroi/monge": ["monja", "monge"],
+		"heroi/necromante": ["necromancer"],
+		"heroi/invocador": ["invocadora", "convocador"]
+	},
+
+	"partes": {
+		"busto": { "palavras": ["busto", "peito", "peitoral", "torax"], "formas": { "f": "corpo_busto", "m": "corpo_peito" }, "sinal": 1 },
+		"bumbum": { "palavras": ["bumbum", "bunda", "traseiro", "quadril", "cadeiras"], "formas": { "f": "corpo_quadril", "m": "corpo_quadril" }, "sinal": 1 },
+		"pernas": { "palavras": ["perna", "coxa", "pernas"], "formas": { "f": "corpo_coxas", "m": "corpo_coxas" }, "sinal": 1 },
+		"bracos": { "palavras": ["braco", "bracos"], "formas": { "f": "corpo_bracos", "m": "corpo_bracos" }, "sinal": 1 },
+		"ombros": { "palavras": ["ombro", "ombros"], "formas": { "f": "corpo_ombros", "m": "corpo_ombros" }, "sinal": 1 },
+		"barriga": { "palavras": ["barriga", "pança", "pancia", "abdomen", "barrigao"], "formas": { "f": "corpo_barriga", "m": "corpo_barriga" }, "sinal": 1 },
+		"cintura": { "palavras": ["cintura"], "formas": { "f": "corpo_cintura", "m": "corpo_cintura" }, "sinal": -1 },
+		"rosto": { "palavras": ["rosto", "cara", "face"], "formas": { "f": "rosto_fino", "m": "rosto_fino" }, "sinal": -1 },
+		"nariz": { "palavras": ["nariz", "narigao"], "formas": { "f": "rosto_nariz", "m": "rosto_nariz" }, "sinal": 1 },
+		"queixo": { "palavras": ["queixo"], "formas": { "f": "rosto_queixo", "m": "rosto_queixo" }, "sinal": 1 },
+		"mandibula": { "palavras": ["mandibula", "maxilar"], "formas": { "f": "rosto_mandibula", "m": "rosto_mandibula" }, "sinal": 1 },
+		"olhos": { "palavras": ["olho", "olhos"], "formas": { "f": "rosto_olhos", "m": "rosto_olhos" }, "sinal": 1, "tambem_cor": "olhos" }
+	},
+	"niveis": {
+		"muito_grande": { "valor": 1.0, "palavras": ["enorme", "gigante", "imenso", "gigantesco", "descomunal", "avantajadissimo"] },
+		"grande": { "valor": 0.65, "palavras": ["grande", "grosso", "grossa", "largo", "larga", "avantajado", "avantajada", "volumoso", "volumosa", "farto", "farta", "cheio", "cheia", "redondo", "redonda", "maior", "musculoso", "musculosa", "forte", "gordo", "gorda", "proeminente"] },
+		"comprido": { "valor": 0.65, "palavras": ["comprido", "longo", "longa", "cumprido"], "so_em": ["queixo", "rosto", "nariz"] },
+		"pequeno": { "valor": -0.65, "palavras": ["pequeno", "pequena", "fino", "fina", "estreito", "estreita", "magro", "magra", "delgado", "delgada", "discreto", "discreta", "menor", "miudo", "miuda", "esguio", "esguia", "fraco", "fraca", "curto", "curta", "reto", "reta", "achatado", "achatada", "franzino", "franzina"] },
+		"minusculo": { "valor": -1.0, "palavras": ["minusculo", "minuscula", "diminuto", "diminuta", "inexistente"] }
+	},
+	"modificadores": {
+		"muito": 1.4, "bem": 1.3, "demais": 1.4, "super": 1.5, "extremamente": 1.6, "bastante": 1.3, "tremendamente": 1.6,
+		"um pouco": 0.5, "pouco": 0.5, "meio": 0.5, "levemente": 0.5, "ligeiramente": 0.5, "mais ou menos": 0.5, "um tanto": 0.5
+	},
+	"gerais": {
+		"gordo": { "palavras": ["gordo", "gorda", "obeso", "obesa", "rechonchudo", "rechonchuda", "gordinho", "gordinha", "cheinho", "cheinha", "pesado", "pesada"], "formas": { "peso_geral": 0.7 } },
+		"magro": { "palavras": ["magro", "magra", "esguio", "esguia", "esbelto", "esbelta", "delgado", "delgada", "seco", "seca"], "formas": { "peso_geral": -0.8 } },
+		"magricela": { "palavras": ["magricela", "magrelo", "magrela", "raquitico", "raquitica"], "formas": { "peso_geral": -1.0, "corpo_musculo": -0.5 } },
+		"robusto": { "palavras": ["robusto", "robusta", "troncudo", "troncuda", "corpulento", "corpulenta", "encorpado", "encorpada"], "formas": { "peso_geral": 0.4, "corpo_musculo": 0.5 } },
+		"forte": { "palavras": ["forte", "musculoso", "musculosa", "sarado", "sarada", "malhado", "malhada"], "formas": { "corpo_musculo": 0.7 } },
+		"atletico": { "palavras": ["atletico", "atletica", "definido", "definida"], "formas": { "corpo_musculo": 0.5, "peso_geral": -0.2 } },
+		"fraco": { "palavras": ["fraco", "fraca", "franzino", "franzina", "fraquinho", "fraquinha"], "formas": { "corpo_musculo": -0.7 } },
+		"barrigudo": { "palavras": ["barrigudo", "barrigudinho", "barrigudinha", "barriguda"], "formas": { "corpo_barriga": 0.7 } }
+	},
+	"alturas": {
+		"altissimo": { "valor": 1.0, "palavras": ["altissimo", "altissima", "gigante", "gigantesco", "gigantesca"] },
+		"alto": { "valor": 0.7, "palavras": ["alto", "alta", "esguio de altura"] },
+		"medio": { "valor": 0.0, "palavras": ["mediano", "mediana", "estatura mediana", "altura mediana", "altura media", "de altura media"] },
+		"baixo": { "valor": -0.7, "palavras": ["baixo", "baixa", "pequeno", "pequena", "curto de altura"] },
+		"baixinho": { "valor": -0.9, "palavras": ["baixinho", "baixinha", "baixote", "baixota"] }
+	},
+	"beleza": {
+		"bonito": { "palavras": ["bonito", "bonita", "lindo", "linda", "belo", "bela", "atraente", "charmoso", "charmosa", "formoso", "formosa", "bem apessoado", "bonito de rosto"],
+			"formas": { "rosto_macas": 0.35, "rosto_olhos": 0.35, "rosto_nariz": -0.25, "rosto_mandibula": -0.2, "rosto_fino": 0.15 } },
+		"feio": { "palavras": ["feio", "feia", "horroroso", "horrorosa", "feioso", "feiosa", "desagradavel de rosto", "de aspecto feio", "mal apessoado"],
+			"formas": { "rosto_nariz": 0.8, "rosto_queixo": -0.6, "rosto_olhos": -0.5, "rosto_mandibula": 0.5, "rosto_macas": -0.3 } }
+	},
+
+	"alvos_de_cor": {
+		"cabelo": ["cabelo", "cabeleira", "madeixa", "madeixas", "fios"],
+		"olhos": ["olho", "olhos", "olhar"],
+		"pele": ["pele", "tez", "cor de pele"],
+		"roupa": ["roupa", "traje", "vestimenta", "uniforme", "roupas", "trajes"]
+	},
+	"tons_soltos": {
+		"pele": { "claro": "#f2d5c0", "escuro": "#7f5439" },
+		"cabelo": { "claro": "#d9b36c", "escuro": "#3d2a22" },
+		"olhos": { "claro": "#7fa3bd", "escuro": "#3d2a22" },
+		"roupa": { "claro": "#efe2c6", "escuro": "#3a3a42" }
+	},
+	"altura_de_referencia_m": { "f": 1.62, "m": 1.75 },
+	"tons": { "claro": 1, "clara": 1, "escuro": -1, "escura": -1, "claros": 1, "escuros": -1, "claras": 1, "escuras": -1 },
+	"cores": {
+		"preto": { "palavras": ["preto", "preta", "negro", "negra"], "hex": "#262628", "por_alvo": { "cabelo": "#221c1b", "olhos": "#2b211d", "pele": "#5f3d2b" }, "alvo": "roupa" },
+		"branco": { "palavras": ["branco", "branca", "alvo", "alva"], "hex": "#ffffff", "por_alvo": { "cabelo": "#ece9e7", "pele": "#f7e3d4", "olhos": "#d8dde0" }, "alvo": "roupa" },
+		"cinza": { "palavras": ["cinza", "cinzento", "cinzenta", "grisalho", "grisalha", "prateado", "prateada"], "hex": "#a6a6a6", "por_alvo": { "cabelo": "#aaa6a5", "olhos": "#7d7d88" }, "alvo": "cabelo" },
+		"loiro": { "palavras": ["loiro", "loira", "louro", "loura", "dourado", "dourada"], "hex": "#d8b04a", "por_alvo": { "cabelo": "#d9b36c", "olhos": "#e0aa22" }, "alvo": "cabelo" },
+		"ruivo": { "palavras": ["ruivo", "ruiva", "cobre", "acobreado", "acobreada"], "hex": "#a8452a", "por_alvo": { "cabelo": "#a8452a" }, "alvo": "cabelo" },
+		"castanho": { "palavras": ["castanho", "castanha"], "hex": "#6b4633", "por_alvo": { "cabelo": "#6b4633", "olhos": "#5c4031" }, "alvo": "cabelo" },
+		"moreno": { "palavras": ["moreno", "morena", "mulato", "mulata"], "hex": "#bd8a64", "por_alvo": { "cabelo": "#3d2a22", "pele": "#bd8a64", "olhos": "#5c4031" }, "alvo": "pele" },
+		"marrom": { "palavras": ["marrom", "mel", "ambar"], "hex": "#6b4633", "por_alvo": { "cabelo": "#6b4633", "olhos": "#b0842f", "pele": "#a0704c" }, "alvo": "roupa" },
+		"azul": { "palavras": ["azul", "celeste"], "hex": "#8fa6cc", "por_alvo": { "cabelo": "#4a64a8", "olhos": "#4f86c6" }, "alvo": "roupa" },
+		"verde": { "palavras": ["verde", "esmeralda"], "hex": "#a3b583", "por_alvo": { "cabelo": "#4f8a63", "olhos": "#5f9457" }, "alvo": "roupa" },
+		"vermelho": { "palavras": ["vermelho", "vermelha", "escarlate", "carmim"], "hex": "#b5413d", "por_alvo": { "cabelo": "#a82f36", "olhos": "#c23b3b" }, "alvo": "roupa" },
+		"amarelo": { "palavras": ["amarelo", "amarela"], "hex": "#d9b84a", "por_alvo": { "cabelo": "#e0c24a", "olhos": "#e0aa22" }, "alvo": "roupa" },
+		"laranja": { "palavras": ["laranja", "alaranjado", "alaranjada"], "hex": "#d9823a", "por_alvo": { "cabelo": "#c9783a" }, "alvo": "roupa" },
+		"rosa": { "palavras": ["rosa", "rosado", "rosada"], "hex": "#e3a1b4", "por_alvo": { "cabelo": "#d6708a" }, "alvo": "roupa" },
+		"roxo": { "palavras": ["roxo", "roxa", "lilas", "violeta", "purpura"], "hex": "#b09cc2", "por_alvo": { "cabelo": "#80509a", "olhos": "#8a57bd" }, "alvo": "roupa" },
+		"bege": { "palavras": ["bege", "creme", "areia"], "hex": "#d2ab85", "por_alvo": {}, "alvo": "roupa" },
+		"turquesa": { "palavras": ["turquesa"], "hex": "#3fb3a8", "por_alvo": { "cabelo": "#3fb3a8", "olhos": "#3fb3a8" }, "alvo": "roupa" },
+		"palida": { "palavras": ["palida", "palido", "alabastro"], "hex": "#f7e3d4", "por_alvo": { "pele": "#f7e3d4" }, "alvo": "pele" },
+		"bronzeada": { "palavras": ["bronzeada", "bronzeado", "queimada de sol", "queimado de sol"], "hex": "#d6a47f", "por_alvo": { "pele": "#d6a47f" }, "alvo": "pele" },
+		"parda": { "palavras": ["parda", "pardo"], "hex": "#bd8a64", "por_alvo": { "pele": "#bd8a64" }, "alvo": "pele" },
+		"retinta": { "palavras": ["retinta", "retinto"], "hex": "#5f3d2b", "por_alvo": { "pele": "#5f3d2b" }, "alvo": "pele" }
+	},
+
+	"cabelos": {
+		"estilos": {
+			"comprido": ["comprido", "longo", "cumprido", "ate a cintura"],
+			"curto": ["curto", "curtinho"],
+			"medio": ["medio", "na altura do ombro", "ate o ombro"],
+			"preso": ["preso", "presos"],
+			"solto": ["solto", "soltos"],
+			"liso": ["liso", "lisos"],
+			"cacheado": ["cacheado", "cacheados", "ondulado", "ondulados", "cacho", "cachos"],
+			"espetado": ["espetado", "espetados", "arrepiado"],
+			"desalinhado": ["bagunçado", "bagunçados", "desgrenhado", "desgrenhados", "despenteado", "despenteados", "desalinhado"],
+			"coque": ["coque", "coques", "birote"],
+			"chiquinhas": ["chiquinha", "chiquinhas", "maria chiquinha", "marias chiquinhas", "rabo de cavalo duplo", "maria-chiquinha"],
+			"franja": ["franja"]
+		},
+		"careca": ["careca", "calvo", "calva", "sem cabelo", "raspado", "raspada"],
+		"pecas": {
+			"cabelo_f04": ["curto", "liso", "franja"], "cabelo_f05": ["comprido", "liso", "solto"], "cabelo_f06": ["medio", "liso"],
+			"cabelo_f07": ["curto", "liso"], "cabelo_f08": ["curto", "desalinhado"], "cabelo_f09": ["curto", "espetado", "desalinhado"],
+			"cabelo_f10": ["curto", "liso"], "cabelo_f11": ["curto", "liso"], "cabelo_f12": ["comprido", "chiquinhas", "preso"],
+			"cabelo_f13": ["medio", "coque", "preso"], "cabelo_f14": ["comprido", "chiquinhas", "cacheado", "preso"], "cabelo_f15": ["curto", "liso"],
+			"cabelo_m02": ["curto", "liso"], "cabelo_m03": ["curto", "espetado", "desalinhado"], "cabelo_m04": ["curto", "espetado"],
+			"cabelo_m05": ["curto", "liso"], "cabelo_m06": ["medio", "liso"], "cabelo_m07": ["comprido", "liso", "solto"],
+			"cabelo_m08": ["comprido", "chiquinhas", "preso"], "cabelo_m09": ["medio", "coque", "preso"], "cabelo_m10": ["comprido", "chiquinhas", "cacheado", "preso"],
+			"cabelo_m11": ["curto", "liso"]
+		}
+	},
+
+	"roupas": {
+		"tipos": {
+			"vestido": { "encaixe": "vestido", "tag": "", "palavras": ["vestido", "vestidos"] },
+			"conjunto": { "encaixe": "conjunto", "tag": "", "palavras": ["conjunto", "conjuntos", "traje completo"] },
+			"camisa": { "encaixe": "cima", "tag": "camisa", "palavras": ["camisa", "camisas"] },
+			"camiseta": { "encaixe": "cima", "tag": "camiseta", "palavras": ["camiseta", "camisetas"] },
+			"blusa": { "encaixe": "cima", "tag": "blusa", "palavras": ["blusa", "blusas"] },
+			"casaco": { "encaixe": "cima", "tag": "casaco", "palavras": ["casaco", "casacos", "sobretudo", "jaqueta"] },
+			"capa": { "encaixe": "cima", "tag": "capa", "palavras": ["capa", "capas", "manto"] },
+			"colete": { "encaixe": "cima", "tag": "colete", "palavras": ["colete", "coletes", "corset", "espartilho"] },
+			"tunica": { "encaixe": "cima", "tag": "tunica", "palavras": ["tunica", "tunicas"] },
+			"calca": { "encaixe": "baixo", "tag": "calca", "palavras": ["calca", "calcas", "calcao"] },
+			"saia": { "encaixe": "baixo", "tag": "saia", "palavras": ["saia", "saias"] },
+			"bota": { "encaixe": "calcado", "tag": "bota", "palavras": ["bota", "botas", "botina", "botinas"] },
+			"sapato": { "encaixe": "calcado", "tag": "sapato", "palavras": ["sapato", "sapatos"] },
+			"sandalia": { "encaixe": "calcado", "tag": "sandalia", "palavras": ["sandalia", "sandalias", "salto", "sapato de salto"] }
+		},
+		"pecas": {
+			"cima_f01": ["colete", "blusa", "tunica"], "cima_f02": ["blusa"], "cima_f03": ["camisa"], "cima_f04": ["camisa"],
+			"cima_f05": ["camiseta"], "cima_f06": ["casaco"], "cima_f07": ["casaco", "capa"], "cima_f08": ["casaco"],
+			"cima_m01": ["colete", "blusa", "tunica"], "cima_m02": ["blusa"], "cima_m03": ["camisa"], "cima_m04": ["camisa"],
+			"cima_m05": ["camiseta"], "cima_m06": ["casaco"], "cima_m07": ["casaco", "capa"], "cima_m08": ["casaco"],
+			"baixo_f01": ["calca"], "baixo_f02": ["calca"], "baixo_f03": ["calca"], "baixo_f04": ["saia"], "baixo_f05": ["saia"], "baixo_f06": ["saia"],
+			"baixo_m01": ["calca"], "baixo_m02": ["calca"], "baixo_m03": ["calca"], "baixo_m04": ["saia"], "baixo_m05": ["saia"], "baixo_m06": ["saia"],
+			"calcado_f01": ["bota"], "calcado_f02": ["bota"], "calcado_f03": ["sapato"], "calcado_f04": ["sandalia"],
+			"calcado_m01": ["bota"], "calcado_m02": ["bota"], "calcado_m03": ["sapato"], "calcado_m04": ["sandalia"]
+		},
+		"nao_existem": {
+			"armadura": { "palavras": ["armadura", "cota de malha", "peitoral de aco", "placas"], "mais_proxima": "conjunto sombrio ou imponente (cima_f07, conjunto_f06) e o perfil guarda" },
+			"luva": { "palavras": ["luva", "luvas"], "mais_proxima": "nenhuma: luva ainda não existe como peça" },
+			"avental": { "palavras": ["avental"], "mais_proxima": "vestido_f01 (vestido de criada, com avental)" },
+			"oculos": { "palavras": ["oculos"], "mais_proxima": "nenhuma: óculos ainda não existem" },
+			"barba": { "palavras": ["barba", "barbudo", "bigode", "barbada"], "mais_proxima": "nenhuma: barba vem com a A20 parte 2" }
+		}
+	},
+	"estilos_viram_etiqueta": {
+		"humilde": ["simples", "humilde", "modesto", "modesta", "pobre"],
+		"vaidoso": ["elegante", "chique", "sofisticado", "sofisticada"],
+		"temido": ["sombrio", "sombria", "ameacador", "ameacadora", "sinistro", "sinistra"],
+		"respeitado": ["imponente", "nobre de porte"],
+		"desleixado": ["desalinhado", "desleixado", "maltrapilho", "maltrapilha", "esfarrapado", "esfarrapada"]
+	},
+
+	"itens_campos": {
+		"mao_esquerda": ["escudo", "broquel"],
+		"capa": ["aljava", "mochila", "saco"],
+		"cabeca_topo": ["coroa", "capuz", "chapeu_de_mago", "elmo", "chapeu_de_palha", "galhada", "resplendor"],
+		"acessorio_1": ["bolsa_de_moedas", "frasco", "lupa", "caixa_de_joias", "balanca", "concha"]
+	},
+	"itens_extra": {
+		"cajado": ["bastao"],
+		"chapeu_de_palha": ["chapeu", "chapeu de camponês"],
+		"chapeu_de_mago": ["chapeu pontudo", "chapeu de bruxo"],
+		"bolsa_de_moedas": ["bolsa", "bolsinha de moedas", "dinheiro"],
+		"laminas_cruzadas": ["laminas", "duas laminas"],
+		"clava": ["maca", "porrete"],
+		"escudo": ["escudo redondo"]
+	},
+
+	"etiquetas_extra": {
+		"valente": ["bravo", "brava", "corajoso", "corajosa", "destemido", "destemida"],
+		"humilde": ["modesto", "modesta"],
+		"vaidoso": ["vaidoso", "vaidosa", "metido", "metida"],
+		"temido": ["temivel", "assustador", "assustadora"],
+		"discreto": ["timido", "timida", "reservado", "reservada", "quieto", "quieta"]
+	},
+
+	"trajes_extras": {
+		"festa": {
+			"nome": "Roupa de festa",
+			"palavras": ["roupa de festa", "traje de festa", "traje a rigor", "roupa de gala", "traje de gala", "festa", "de festa", "para festa", "para a festa"],
+			"pecas": {
+				"f": { "vestido": ["vestido_f02", "vestido_f03", "vestido_f04", "vestido_f05"], "calcado": ["calcado_f04", "calcado_f03"] },
+				"m": { "conjunto": ["conjunto_m02", "conjunto_m03", "conjunto_m06"], "calcado": ["calcado_m04", "calcado_m03"] }
+			}
+		},
+		"trabalho": {
+			"nome": "Roupa de trabalho",
+			"palavras": ["roupa de trabalho", "traje de trabalho", "uniforme de trabalho", "de trabalho", "para trabalhar", "para o trabalho"],
+			"pecas": {
+				"f": { "cima": ["cima_f03", "cima_f04", "cima_f05"], "baixo": ["baixo_f01", "baixo_f02", "baixo_f03"], "calcado": ["calcado_f01", "calcado_f03"] },
+				"m": { "cima": ["cima_m03", "cima_m04", "cima_m05"], "baixo": ["baixo_m01", "baixo_m02", "baixo_m03"], "calcado": ["calcado_m01", "calcado_m03"] }
+			}
+		}
+	},
+
+	"nome_marca": ["chamado", "chamada", "de nome", "nome", "se chama", "apelido", "apelidado", "apelidada"],
+	"negacao": ["sem", "nao", "nenhum", "nenhuma", "exceto", "menos"],
+	"ignorar": ["cano alto", "cano curto", "cano baixo", "salto alto", "salto baixo", "de cano alto","de", "da", "do", "das", "dos", "com", "e", "a", "o", "as", "os", "um", "uma", "uns", "umas", "que", "tem", "ter", "e", "eh", "ser", "no", "na", "nos", "nas", "em", "para", "por",
+		"altura", "peso", "estatura", "aparencia", "porte", "corpo", "tipo", "cor", "estilo", "usando", "veste", "vestindo", "usa", "traz", "carregando", "carrega", "segurando", "segura",
+		"personalidade", "jeito", "ar", "ano", "anos", "idade", "cabelos", "idade de", "tambem", "ainda", "alem", "disso", "mas", "ou", "seu", "sua", "dela", "dele", "pessoas", "possui", "possuindo", "mais"],
+	"numeros_ignorados": ["x"]
+}

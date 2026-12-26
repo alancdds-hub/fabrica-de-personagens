@@ -21,6 +21,8 @@ const PASTA_POSES := "fabrica_personagens/pastas/poses"
 const PASTA_DESENHOS := "fabrica_personagens/pastas/desenhos"
 const PASTA_MARCAS := "fabrica_personagens/pastas/marcas"
 const PASTA_NPCS := "fabrica_personagens/pastas/npcs"
+const PASTA_PEDIDOS := "fabrica_personagens/pastas/pedidos"
+const PASTA_CIDADES := "fabrica_personagens/pastas/cidades"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PASTA_REGIOES := "res://addons/fabrica_personagens/regioes"
@@ -33,6 +35,7 @@ const PASTA_EXPRESSOES_DO_PLUGIN := "res://addons/fabrica_personagens/expressoes
 const PASTA_POSES_DO_PLUGIN := "res://addons/fabrica_personagens/poses"
 const PASTA_DESENHOS_DO_PLUGIN := "res://addons/fabrica_personagens/desenhos"
 const PASTA_MARCAS_DO_PLUGIN := "res://addons/fabrica_personagens/marcas"
+const PASTA_PEDIDOS_DO_PLUGIN := "res://addons/fabrica_personagens/pedidos"
 const ARQUIVO_BANCO_DE_FICHA := "res://addons/fabrica_personagens/fichas/banco.tres"
 const PADROES := {
 	PASTA_PERSONAGENS: "res://personagens",
@@ -49,6 +52,8 @@ const PADROES := {
 	PASTA_DESENHOS: "res://desenhos",
 	PASTA_MARCAS: "res://marcas",
 	PASTA_NPCS: "res://npcs",
+	PASTA_PEDIDOS: "res://pedidos",
+	PASTA_CIDADES: "res://cidades",
 }
 
 
@@ -164,3 +169,13 @@ static func carregar_regioes() -> Array[Regiao]:
 
 static func carregar_banco_de_ficha() -> BancoDeFicha:
 	return load(ARQUIVO_BANCO_DE_FICHA) as BancoDeFicha
+
+
+## Palavras do projeto para o pedido em frase (nucleo/vocabulario.gd): arquivos *.pedidos.json.
+static func pasta_pedidos() -> String:
+	return str(ProjectSettings.get_setting(PASTA_PEDIDOS, PADROES[PASTA_PEDIDOS]))
+
+
+## Uma cidade por arquivo (nucleo/cidade.gd): quem mora nela, para o pedido não repetir parecidos.
+static func pasta_cidades() -> String:
+	return str(ProjectSettings.get_setting(PASTA_CIDADES, PADROES[PASTA_CIDADES]))
