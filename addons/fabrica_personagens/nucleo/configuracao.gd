@@ -20,6 +20,7 @@ const PASTA_EXPRESSOES := "fabrica_personagens/pastas/expressoes"
 const PASTA_POSES := "fabrica_personagens/pastas/poses"
 const PASTA_DESENHOS := "fabrica_personagens/pastas/desenhos"
 const PASTA_MARCAS := "fabrica_personagens/pastas/marcas"
+const PASTA_NPCS := "fabrica_personagens/pastas/npcs"
 const PASTA_BASES := "res://addons/fabrica_personagens/bases"
 const PASTA_PERFIS := "res://addons/fabrica_personagens/perfis"
 const PASTA_REGIOES := "res://addons/fabrica_personagens/regioes"
@@ -47,6 +48,7 @@ const PADROES := {
 	PASTA_POSES: "res://poses",
 	PASTA_DESENHOS: "res://desenhos",
 	PASTA_MARCAS: "res://marcas",
+	PASTA_NPCS: "res://npcs",
 }
 
 
@@ -112,6 +114,11 @@ static func pasta_desenhos() -> String:
 
 static func pasta_marcas() -> String:
 	return str(ProjectSettings.get_setting(PASTA_MARCAS, PADROES[PASTA_MARCAS]))
+
+
+## Onde ficam os NPCs assados (nucleo/assador.gd). Fora do git: são entrega do jogo, não código do plugin.
+static func pasta_npcs() -> String:
+	return str(ProjectSettings.get_setting(PASTA_NPCS, PADROES[PASTA_NPCS]))
 
 
 static func carregar_bases() -> Array[PerfilDeBase]:

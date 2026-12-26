@@ -54,6 +54,7 @@ Um arquivo de texto por NPC, só com ids, cores e números: nenhuma arte vai den
 | `modulos` | o que o NPC tem em cada módulo (veja **Módulos**) | só os itens conhecidos (veja **Itens na prévia**) |
 | `emblema` | `{"desenho": "lua", "lugar": "peito", "cor_1": "#2c3a6b", "cor_2": "#e8d27a"}` (veja **Emblema**). Só aparece quando preenchido; só `desenho` é obrigatório | sim |
 | `etiquetas` | lista de personalidade e fama: `["vaidosa", "Rainha do Queijo"]` (veja **Etiquetas**). Só aparece quando preenchida | só ao sortear |
+| `trajes` | outras roupas da mesma pessoa, assadas junto com ela: `{"festa": {"nome": "Roupa de festa", "pecas": {"vestido": "vestido_f12", "calcado": "calcado_f01"}, "cores": {"roupa": "#cf8378"}, "emblema": {...}}}`. O id é minúsculo, sem acento nem espaço; `pecas` traz a roupa inteira (o cabelo da receita continua, se o traje não disser outro); `cores` e `emblema` são opcionais. Só aparece quando preenchido. Ainda não há tela para isto: escreva no arquivo (veja **NPC assado**) | não |
 | `guardado` | a mesma pessoa na outra idade: `{"adulto": {...}}` numa criança, `{"crianca": {...}}` num adulto que já foi criança (veja **Criança**). O plugin cuida; não escreva à mão | não: é só dado |
 | `sorteados` | o que o sorteio pôs nos módulos e no emblema, para ele poder trocar depois sem tocar no que foi escrito à mão. O plugin cuida; não escreva à mão | não: é só dado |
 | `formas` (−1 a 1; 0 = o corpo de sempre) | músculos, barriga, nariz... e `peso_geral` (o controle de peso, que move várias formas juntas; veja **Corpo, peso, altura e idade**). Os ids, nomes e limites de cada base estão em `formas` e `conjuntos`, no `bases/*.tres`. A roupa, o cabelo, o emblema e os itens acompanham. Valor além do limite é preso na hora de montar; id que a base não tem fica guardado e não faz nada; criança não usa | sim |
@@ -415,3 +416,87 @@ var estado: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user:/
 var na_mao: String = npc["modulos"]["equipamento"]["campos"].get("mao_direita", "")
 na_mao = estado["modulos"].get("equipamento", {}).get("campos", {}).get("mao_direita", na_mao)
 ```
+
+## NPC assado
+
+Assar é transformar a receita numa cena pronta (`.scn`), que o jogo abre sem o plugin, sem o VRoid e sem montar peça nenhuma. O código é `nucleo/assador.gd`. Mudar a receita e assar de novo mantém o id e o caminho; a mesma receita dá os mesmos arquivos.
+
+**Como assar**
+
+- Na aba **NPC**, botão **Assar**; na aba **Lote**, marque e use **Assar marcados** (com progresso e cancelar). O que não passa aparece numa janela, com o porquê.
+- Pelo terminal, na pasta do projeto, sem abrir o editor:
+
+```
+godot --headless --path . --script ferramentas/godot/assar.gd -- receitas/ana.npc.json receitas/beto.npc.json
+```
+
+| Opção (depois do `--`) | O que faz |
+|---|---|
+| `--teste` | aceita base que não serve para entrega (o VRoid) e faz um **boneco de teste** |
+| `--pasta=res://npcs` | onde gravar; tem de ser dentro do projeto |
+| `--pacote=C:/meu_jogo` | copia para lá tudo o que o jogo recebe. NPC que já estava lá continua |
+| `--limpar` | apaga malhas e texturas que nenhum NPC da pasta usa mais |
+
+Saída 0 = saiu tudo; 1 = algum não saiu; 2 = pedido errado. O texto diz o porquê. Sem `--headless`, abre uma janela por alguns segundos e faz também os retratos.
+
+**Só vai para um jogo o que passa na conferência de origem** ([como funciona](ORIGEM_ASSETS.md#a-conferência)): a base precisa de `entrega = true` no `.tres`. As outras viram boneco de teste: arquivos `.teste.scn`, numa pasta comum à parte, com `estoque.teste.json`, que nenhum pacote de entrega leva.
+
+**O que sai** (pasta em Projeto > Configurações do Projeto > Fabrica Personagens, padrão `res://npcs`; fora do git)
+
+```
+npcs/
+	estoque.json                    lista de todos: id, cena, nome, perfil, sexo, idade, região, etiquetas, trajes, retratos
+	ana_npc_4f1c.../                a pasta é achada pelo id: mudar o nome do NPC não muda o caminho
+		ana.scn                     a cena
+		ana.npc.json, ana.ficha.json   a receita; a ficha com os módulos, para o jogo ler sem abrir a cena
+		trajes/festa.scn
+		retratos/ana_feliz.png ...
+	_comum/                         malhas, texturas, shaders e itens, uma vez só para todos os NPCs
+```
+
+O jogo recebe isso, a pasta `addons/fabrica_personagens/execucao/`, os shaders do MToon e o `CREDITOS.txt` (as licenças MIT têm de aparecer no jogo). O `--pacote` junta tudo. Não mude a pasta `npcs` de lugar no jogo: as cenas guardam o caminho.
+
+**No jogo**, só estas funções (`execucao/npc.gd`). Os nomes não mudam quando o plugin mudar a cena por dentro. As que podem não dar certo devolvem o porquê em texto; `""` = deu certo.
+
+```gdscript
+const Npc := preload("res://addons/fabrica_personagens/execucao/npc.gd")
+
+var ana := Npc.por(self, "res://npcs/ana_npc_4f1c.../ana.scn", $Banca.global_transform) as Npc
+ana.expressao("feliz", 0.7)
+ana.vestir("festa")
+ana.usar_animador($AnimationPlayer)
+```
+
+| Função | O que faz |
+|---|---|
+| `Npc.por(pai, cena, onde)` | põe o NPC na cena; `cena` é o caminho ou a PackedScene. Null se não for um NPC |
+| `expressao(id, forca, transicao)`, `expressoes()` | muda a expressão; as que ele tem |
+| `piscar()` | pisca agora; sozinho já pisca de tempos em tempos |
+| `olhar_para(ponto)`, `parar_de_olhar()` | olhos e cabeça seguem um ponto do mundo |
+| `marcar(id, intensidade, opcoes)`, `tirar_marca(id)`, `marcas()` | cicatriz, sujeira, ferido, caído, luto, festa (veja **Camadas e marcas**) |
+| `trajes()`, `traje()`, `vestir(id)`, `vestir_ja(id)` | troca a roupa por outra já assada (`""` = a de sempre). `vestir` lê em segundo plano e avisa no sinal `vestiu(traje)`; `vestir_ja` espera. Rosto, itens, marcas e animação continuam |
+| `lugares_de_item()`, `itens()`, `por_item(lugar, item)`, `tirar_item(lugar)` | o que ele carrega. `item` é o id ou um texto ("espada velha"). O braço acompanha, e o módulo de equipamento também |
+| `ficha()`, `id()`, `e_crianca()`, `retrato(expressao)` | quem ele é |
+| `modulos()`, `mudar_modulo(modulo, campo, valor)` | os módulos como estão agora: receita mais o que mudou |
+| `estado()`, `por_estado(e)`, `salvar_estado(pasta)`, `carregar_estado(pasta)` | o que mudou no jogo, no formato de **Estado**, mais `traje`. Estado vazio volta a como saiu da fábrica |
+| `esqueleto()`, `usar_animador(mixer)` | o Skeleton3D, com ossos no nome do humanoide do Godot (o nó é o mesmo depois de trocar de roupa); quem toca as animações do corpo, para o NPC as poupar de longe. As trilhas apontam para `Modelo/GeneralSkeleton:<osso>`, a partir do NPC |
+| `poupar_de_longe` | `false` = faz tudo em qualquer distância (cena de conversa) |
+
+**Longe da câmera** ele para o balanço e o piscar e anima menos vezes por segundo. As faixas são dado: `execucao/distancias.json` (12, 25 e 45 m), ou `Npc.distancias` em jogo.
+
+**NPC novo durante a partida** sai do estoque já assado, carregado em segundo plano:
+
+```gdscript
+const Estoque := preload("res://addons/fabrica_personagens/execucao/estoque.gd")
+
+var estoque := Estoque.abrir("res://npcs/estoque.json")
+add_child(estoque)
+estoque.chegou.connect(func(id: String, npc: Node3D) -> void: praca.add_child(npc))
+estoque.pedir({"perfil": "aldeao", "idade": ["adulto", "velho"], "etiquetas": ["leal"]}, semente)
+```
+
+`pedir` sorteia com a semente entre os que servem e não estão em uso, e devolve o id (`""` = ninguém). `devolver(id)` libera quem foi embora; `em_uso()` e `marcar_em_uso(ids)` vão e voltam do save; `pedir_este(id)` traz um certo; `disponiveis(filtro)` só lista.
+
+**Criança** assada segue a mesma trava, também durante o jogo: só traje infantil completo, e só item, marca e expressão de criança, mesmo que o pedido venha de um estado mexido à mão.
+
+**Base nova** (BP1.3): além de `entrega = true`, o `.tres` da base diz em `rosto` as formas de piscar, o limite do olhar e o arquivo de expressões dela: `{"piscar": ["olho_piscar_e", "olho_piscar_d"], "fecham": [...], "limite_dos_olhos": [17, 11], "expressoes": "res://.../x.expressoes.json"}`. Vazio = as regras do VRoid.

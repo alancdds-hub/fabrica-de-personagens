@@ -55,6 +55,7 @@ personagens/
 # --- Saídas geradas pelo plugin (ficam no jogo, não aqui) ---
 saida/
 fotos_npcs/
+npcs/
 
 # --- Pacotes de reserva (Quaternius, baixar à parte) ---
 reserva/

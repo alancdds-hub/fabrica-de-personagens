@@ -43,6 +43,7 @@ const MarcasVivas := preload("../execucao/marcas_vivas.gd")
 const Poses := preload("../nucleo/poses.gd")
 const Expressoes := preload("../nucleo/expressoes.gd")
 const Retratos := preload("retratos.gd")
+const AssarPainel := preload("assar_painel.gd")
 
 const DICA_DA_SEMENTE := "Digite um número de 0 a %d e aperte Enter" % Sorteador.SEMENTE_MAXIMA
 const TEXTO_NENHUMA := "(nenhuma)"
@@ -167,6 +168,11 @@ var _texto_aviso_arquivo: Label
 var _rotulo_arquivo: Label
 var _botoes_de_foto: Array[Button] = []
 var _situacao: Label
+## A barra de assar (progresso, cancelar e o que não passou).
+var assar: AssarPainel
+var _botao_assar: Button
+## Assar um NPC ainda não salvo abre a janela de salvar e continua daqui.
+var _assar_ao_salvar := false
 var _dialogo_abrir: FileDialog
 var _dialogo_salvar: FileDialog
 var _dialogo_descartar: ConfirmationDialog
@@ -197,6 +203,7 @@ func _init() -> void:
 	add_child(_espera_da_montagem, false, Node.INTERNAL_MODE_BACK)
 	_dialogo_abrir = _criar_dialogo(FileDialog.FILE_MODE_OPEN_FILE, "Abrir receita", abrir_receita)
 	_dialogo_salvar = _criar_dialogo(FileDialog.FILE_MODE_SAVE_FILE, "Salvar receita", salvar_receita)
+	_dialogo_salvar.canceled.connect(func() -> void: _assar_ao_salvar = false)
 	_dialogo_descartar = ConfirmationDialog.new()
 	_dialogo_descartar.title = "Mudanças não salvas"
 	_dialogo_descartar.dialog_text = "A receita atual tem mudanças que não foram salvas. Continuar sem salvar?"
@@ -280,6 +287,34 @@ func mostrar_quedas(relatorios: PackedStringArray, pasta: String) -> void:
 	_aviso_queda.visible = not relatorios.is_empty()
 
 
+## Assa o NPC da tela para o jogo. O que ainda não foi gravado é salvo antes, no arquivo dele; sem arquivo, abre a janela de
+## salvar e assa em seguida. Devolve o Assador.Resultado, ou null se não chegou a assar.
+func assar_npc() -> RefCounted:
+	if receita == null or assar.assando() or _fotografando or not _catalogo.erro.is_empty():
+		return null
+	if _aviso_arquivo.visible:
+		_dizer("O arquivo mudou por fora: escolha primeiro com qual ficar")
+		return null
+	var caminho: String = _documentos[_documento]["caminho"]
+	if caminho.is_empty():
+		_assar_ao_salvar = true
+		_dizer("Salve o NPC: é ao salvar que ele ganha o id que o jogo usa. Depois ele é assado")
+		_abrir_dialogo(_dialogo_salvar)
+		return null
+	if tem_mudancas() or receita.id.is_empty() or not FileAccess.file_exists(caminho):
+		salvar_receita(caminho)
+		if receita.id.is_empty() or tem_mudancas():
+			return null
+	_ocupar_estudio(true)
+	_botao_assar.disabled = true
+	_dizer("Assando...")
+	var feitos: Array = await assar.assar([_copia()], estudio, _montador(_perfil))
+	_botao_assar.disabled = false
+	_ocupar_estudio(false)
+	_dizer(AssarPainel.resumo(feitos, 1, assar.pasta_npcs if not assar.pasta_npcs.is_empty() else Configuracao.pasta_npcs()))
+	return null if feitos.is_empty() else feitos[0]
+
+
 func nova_receita(perfil: PerfilDeBase) -> void:
 	var nova := ReceitaNpc.new()
 	nova.usar_base(perfil)
@@ -327,6 +362,9 @@ func salvar_receita(caminho: String) -> void:
 	_fechar_aviso_do_arquivo()
 	_atualizar_rotulo_do_arquivo()
 	_dizer("Salvo em %s" % caminho)
+	if _assar_ao_salvar:
+		_assar_ao_salvar = false
+		assar_npc.call_deferred()
 
 
 ## Olha o arquivo da receita aberta. Se mudou por fora (o Claude no VS Code, um editor de texto),
@@ -1874,6 +1912,9 @@ func _montar_coluna() -> void:
 			_confirmar_descarte(func() -> void: _abrir_dialogo(_dialogo_abrir)))
 	_botao(botoes, "Salvar...", func() -> void: _abrir_dialogo(_dialogo_salvar))
 	botoes.get_child(-1).tooltip_text = "Depois de salvo, a prévia recarrega quando o arquivo muda por fora"
+	_botao(botoes, "Assar", func() -> void: assar_npc())
+	_botao_assar = botoes.get_child(-1)
+	_botao_assar.tooltip_text = "Faz deste NPC a cena pronta para o jogo, com os trajes, a ficha e os retratos"
 
 	_rotulo_arquivo = Label.new()
 	_rotulo_arquivo.clip_text = true
@@ -1885,6 +1926,8 @@ func _montar_coluna() -> void:
 	_situacao = Label.new()
 	_situacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(_situacao)
+	assar = AssarPainel.new()
+	coluna.add_child(assar)
 
 
 func _montar_previa() -> void:

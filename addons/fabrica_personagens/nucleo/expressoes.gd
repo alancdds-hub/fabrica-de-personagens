@@ -43,6 +43,27 @@ static func do_projeto(de_novo: bool = false) -> RefCounted:
 	return _do_projeto
 
 
+## As que valem num NPC desta base (id -> expressão): as do projeto, com as da base no lugar das de mesmo id, sem as que o
+## rosto dela não sabe fazer. `formas` são os nomes que o rosto tem.
+func para_a_base(rosto_da_base: Dictionary, formas: PackedStringArray, para_crianca: bool = false) -> Dictionary:
+	var todas := self
+	if not str(rosto_da_base.get("expressoes", "")).is_empty():
+		todas = _sem_arquivos()
+		todas.expressoes = expressoes.duplicate()
+		todas._ler_arquivo(str(rosto_da_base["expressoes"]))
+	var saida := {}
+	for e: Dictionary in todas.lista(para_crianca):
+		var pesos: Dictionary = e.get("formas", {})
+		if pesos.is_empty() or pesos.keys().any(func(f: String) -> bool: return formas.has(f)):
+			saida[str(e["id"])] = e
+	return saida
+
+
+static func _sem_arquivos() -> RefCounted:
+	var nenhuma: Array[String] = []
+	return new(nenhuma)
+
+
 func _ler_arquivo(caminho: String) -> void:
 	var lido := Dados.de_texto(FileAccess.get_file_as_string(caminho))
 	var d: Dictionary = lido["dados"] if lido["dados"] != null else {}
@@ -108,9 +129,9 @@ func conferir(id: String, nomes_das_formas: PackedStringArray) -> PackedStringAr
 
 
 ## Os nomes das formas do rosto de um personagem montado.
-static func formas_do_modelo(personagem: Node) -> PackedStringArray:
+static func formas_do_modelo(personagem: Node, regras: Dictionary = {}) -> PackedStringArray:
 	var nomes := PackedStringArray()
-	var rosto := RostoVivo.achar_rosto(personagem)
+	var rosto := RostoVivo.achar_rosto(personagem, regras)
 	if rosto != null:
 		for i: int in rosto.mesh.get_blend_shape_count():
 			nomes.append(str(rosto.mesh.get_blend_shape_name(i)))

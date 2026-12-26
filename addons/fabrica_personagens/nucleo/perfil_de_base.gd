@@ -101,6 +101,11 @@ extends Resource
 ## Trecho do nome do material da pele do corpo, a que some debaixo da roupa.
 @export var material_pele_do_corpo: String = "Body_00_SKIN"
 
+## Como são as formas do rosto para o RostoVivo (`regras` em execucao/rosto_vivo.gd): {"prefixo", "piscar", "fecham",
+## "limite_dos_olhos"}. "expressoes" é o caminho de um .expressoes.json com as expressões nas formas desta base, no lugar das
+## de mesmo id. Vazio = o rosto do VRoid.
+@export var rosto: Dictionary = {}
+
 @export_group("Formas")
 ## Formas de corpo e rosto que esta base oferece, na ordem da tela: nome da forma (o mesmo da receita) ->
 ## {"nome", "grupo" ("corpo" ou "rosto"), "minimo", "maximo", "menos", "mais"} ("menos" e "mais" são os textos das

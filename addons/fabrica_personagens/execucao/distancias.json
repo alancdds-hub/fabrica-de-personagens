@@ -1,0 +1,12 @@
+{
+	"formato": "fabrica_distancias",
+	"leia": "O que o NPC deixa de fazer longe da câmera. Vale a primeira faixa com \"ate\" (metros) maior que a distância; a última não tem \"ate\". \"animacoes_por_segundo\" 0 = todo quadro. \"folga\": quanto ele precisa passar da divisa para trocar de faixa.",
+	"conferir_a_cada": 0.25,
+	"folga": 1.0,
+	"faixas": [
+		{"ate": 12.0, "balanco": true, "piscar": true, "animacoes_por_segundo": 0},
+		{"ate": 25.0, "balanco": true, "piscar": true, "animacoes_por_segundo": 30},
+		{"ate": 45.0, "balanco": false, "piscar": false, "animacoes_por_segundo": 15},
+		{"balanco": false, "piscar": false, "animacoes_por_segundo": 6}
+	]
+}

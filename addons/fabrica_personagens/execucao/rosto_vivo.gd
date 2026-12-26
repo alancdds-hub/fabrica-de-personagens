@@ -11,8 +11,8 @@ extends Node
 ##   rosto.parar_de_olhar()
 ## (troque `RostoVivo` por o nome em que você deu `preload("rosto_vivo.gd")`.)
 ##
-## O modelo é o que o VRoid exporta: uma malha "Face" com as 57 formas de rosto (`Fcl_...`) e ossos `LeftEye`, `RightEye` e
-## `Head`. Nada é criado além de um nó filho; as formas e os ossos são os do próprio modelo.
+## O modelo tem uma malha com as formas do rosto (as `Fcl_...` do VRoid, ou as que `regras` disser) e ossos `LeftEye`,
+## `RightEye` e `Head`. Nada é criado além de um nó filho; as formas e os ossos são os do próprio modelo.
 ##
 ## Custo (medido, por NPC e por quadro, em GDScript): parado, 0,6 microssegundo (uma comparação de tempo); piscando, 8;
 ## olhando para um ponto, 5; trocando de expressão, 14 (só nos poucos quadros da troca). 132 NPCs (12 personagens e 120
@@ -23,8 +23,10 @@ extends Node
 const OLHO_ESQUERDO := "LeftEye"
 const OLHO_DIREITO := "RightEye"
 const CABECA := "Head"
-const FORMA_DE_PISCAR := "Fcl_EYE_Close"
-const MALHA_DO_ROSTO := "Face"
+## Como é o rosto do VRoid, o padrão de `regras`. Outra base diz as dela: "piscar" são as formas que fecham os olhos (uma
+## para os dois, ou uma por olho); "fecham", as que numa expressão já deixam o olho fechado; "prefixo", o começo do nome de
+## todas as formas, se houver; "limite_dos_olhos", até onde eles giram (veja a variável de mesmo nome).
+const REGRAS_DO_VROID := {"prefixo": "Fcl_", "piscar": ["Fcl_EYE_Close"], "fecham": ["Fcl_EYE_Close", "Fcl_EYE_Joy"]}
 ## Piscar: tempo para fechar e para abrir, em segundos.
 const PISCAR_FECHANDO := 0.07
 const PISCAR_ABRINDO := 0.11
@@ -49,10 +51,14 @@ var ativo := true:
 		set_process(valor)
 ## Atualiza só a cada tantos quadros (1 = todo quadro). Use 3 ou 4 em NPC longe da câmera.
 var passo_a_cada := 1
+## Desligado, só pisca quem recebe piscar(): o NPC longe da câmera não gasta com isso.
+var pisca_sozinho := true
 ## Quanto tempo gastou o último passo, em microssegundos (para medir).
 var ultimo_custo_us := 0
 
 var _expressoes: Dictionary = {}
+var _piscam: Array = []
+var _fecham: Array = []
 var _rosto: MeshInstance3D
 var _formas: Dictionary = {}
 var _esqueleto: Skeleton3D
@@ -90,10 +96,11 @@ var _lagrima_valor := 0.0
 
 
 ## Cria o rosto vivo do modelo e o põe como filho dele. `expressoes` é o dicionário de `ler_expressoes`; `semente` faz o
-## piscar de cada NPC ser diferente (e sempre o mesmo para o mesmo NPC). Devolve null se o modelo não tem rosto do VRoid.
-static func para(modelo: Node3D, expressoes: Dictionary = {}, semente: int = 0) -> Node:
+## piscar de cada NPC ser diferente (e sempre o mesmo para o mesmo NPC); `regras`, como são as formas desta base (vazio = as
+## do VRoid). Devolve null se o modelo não tem um rosto assim.
+static func para(modelo: Node3D, expressoes: Dictionary = {}, semente: int = 0, regras: Dictionary = {}) -> Node:
 	var rosto: Node = new()
-	if not rosto.call(&"ligar", modelo, expressoes, semente):
+	if not rosto.call(&"ligar", modelo, expressoes, semente, regras):
 		rosto.free()
 		return null
 	modelo.add_child(rosto)
@@ -113,12 +120,19 @@ static func ler_expressoes(arquivos: PackedStringArray) -> Dictionary:
 	return todas
 
 
-## Acha a malha do rosto de um modelo do VRoid: a que tem as formas `Fcl_...`.
-static func achar_rosto(modelo: Node) -> MeshInstance3D:
+## Acha a malha do rosto: a que tem as formas que as regras dizem (sem regras, as `Fcl_...` do VRoid).
+static func achar_rosto(modelo: Node, regras: Dictionary = {}) -> MeshInstance3D:
+	if regras.is_empty():
+		regras = REGRAS_DO_VROID
+	var prefixo := str(regras.get("prefixo", ""))
 	var candidatos := modelo.find_children("*", "MeshInstance3D", true, false)
 	for no: Node in candidatos:
 		var malha := no as MeshInstance3D
-		if malha.mesh is ArrayMesh and malha.mesh.get_blend_shape_count() > 0 and malha.mesh.get_blend_shape_name(0).begins_with("Fcl_"):
+		if not malha.mesh is ArrayMesh or malha.mesh.get_blend_shape_count() == 0:
+			continue
+		if not prefixo.is_empty() and str(malha.mesh.get_blend_shape_name(0)).begins_with(prefixo):
+			return malha
+		if prefixo.is_empty() and malha.find_blend_shape_by_name(str(regras.get("piscar", [""])[0])) >= 0:
 			return malha
 	return null
 
@@ -129,10 +143,16 @@ static func pesos_no_rosto(rosto: MeshInstance3D, pesos: Dictionary) -> void:
 		rosto.set_blend_shape_value(i, clampf(float(pesos.get(str(rosto.mesh.get_blend_shape_name(i)), 0.0)), 0.0, 1.0))
 
 
-func ligar(modelo: Node3D, expressoes: Dictionary, semente: int) -> bool:
+func ligar(modelo: Node3D, expressoes: Dictionary, semente: int, regras: Dictionary = {}) -> bool:
+	if regras.is_empty():
+		regras = REGRAS_DO_VROID
 	_modelo = modelo
 	_expressoes = expressoes
-	_rosto = achar_rosto(modelo)
+	_piscam = regras.get("piscar", [])
+	_fecham = regras.get("fecham", _piscam)
+	if regras.has("limite_dos_olhos"):
+		limite_dos_olhos = Vector2(regras["limite_dos_olhos"][0], regras["limite_dos_olhos"][1])
+	_rosto = achar_rosto(modelo, regras)
 	var esqueletos := modelo.find_children("*", "Skeleton3D", true, false)
 	_esqueleto = esqueletos[0] as Skeleton3D if not esqueletos.is_empty() else null
 	if _rosto == null:
@@ -169,7 +189,9 @@ func expressao(id: String, intensidade: float = 1.0, transicao: float = 0.2) -> 
 	for nome: String in formas:
 		_alvo[nome] = clampf(float(formas[nome]) * _intensidade, 0.0, 1.0)
 	_piscar_fator = lerp(1.0, float(dados.get("piscar", 1.0)), _intensidade)
-	_fechado_pela_expressao = clampf(maxf(float(_alvo.get(FORMA_DE_PISCAR, 0.0)), float(_alvo.get("Fcl_EYE_Joy", 0.0))), 0.0, 1.0)
+	_fechado_pela_expressao = 0.0
+	for nome: String in _fecham:
+		_fechado_pela_expressao = maxf(_fechado_pela_expressao, float(_alvo.get(nome, 0.0)))
 	_olhar_da_expressao = Vector2(float(dados.get("olhar", [0.0, 0.0])[0]), float(dados.get("olhar", [0.0, 0.0])[1])) * _intensidade
 	_duracao = maxf(transicao, 0.0)
 	var lagrima := float(dados.get("lagrima", 0.0)) * _intensidade
@@ -178,7 +200,7 @@ func expressao(id: String, intensidade: float = 1.0, transicao: float = 0.2) -> 
 	if _duracao <= 0.0:
 		# O que a expressão de antes mexia e esta não mexe volta a zero.
 		for nome: String in _atual:
-			if not _alvo.has(nome) and _formas.has(nome) and nome != FORMA_DE_PISCAR:
+			if not _alvo.has(nome) and _formas.has(nome) and not nome in _piscam:
 				_rosto.set_blend_shape_value(_formas[nome], 0.0)
 		_atual = _alvo.duplicate()
 		_escrever_expressao()
@@ -244,7 +266,7 @@ func _process(delta: float) -> void:
 	if _piscando >= 0.0:
 		_piscando += passou
 		precisa = true
-	elif _tempo >= _proximo_piscar and _piscar_fator > 0.01:
+	elif pisca_sozinho and _tempo >= _proximo_piscar and _piscar_fator > 0.01:
 		_piscando = 0.0
 		precisa = true
 	if precisa:
@@ -280,11 +302,16 @@ func _andar_ate_a_expressao(passou: float) -> void:
 
 func _escrever_expressao() -> void:
 	for nome: String in _atual:
-		if _formas.has(nome) and nome != FORMA_DE_PISCAR:
+		if _formas.has(nome) and not nome in _piscam:
 			_rosto.set_blend_shape_value(_formas[nome], _atual[nome])
-	# O olho fechado da expressão e o piscar somam sem passar de 1.
-	if _formas.has(FORMA_DE_PISCAR):
-		_rosto.set_blend_shape_value(_formas[FORMA_DE_PISCAR], clampf(float(_atual.get(FORMA_DE_PISCAR, 0.0)) + _piscada * (1.0 - _fechado_pela_expressao), 0.0, 1.0))
+	_fechar_os_olhos()
+
+
+## O olho fechado da expressão e o piscar somam sem passar de 1.
+func _fechar_os_olhos() -> void:
+	for nome: String in _piscam:
+		if _formas.has(nome):
+			_rosto.set_blend_shape_value(_formas[nome], clampf(float(_atual.get(nome, 0.0)) + _piscada * (1.0 - _fechado_pela_expressao), 0.0, 1.0))
 
 
 func _escrever_piscar(passou: float) -> void:
@@ -305,8 +332,8 @@ func _escrever_piscar(passou: float) -> void:
 			_piscar_de_novo = false
 			_proximo_piscar = _tempo + _rng.randf_range(intervalo_de_piscar.x, intervalo_de_piscar.y) / maxf(_piscar_fator, 0.2)
 	_piscada *= _piscar_fator
-	if _formas.has(FORMA_DE_PISCAR) and (not is_equal_approx(antes, _piscada) or passou <= 0.0):
-		_rosto.set_blend_shape_value(_formas[FORMA_DE_PISCAR], clampf(float(_atual.get(FORMA_DE_PISCAR, 0.0)) + _piscada * (1.0 - _fechado_pela_expressao), 0.0, 1.0))
+	if not is_equal_approx(antes, _piscada) or passou <= 0.0:
+		_fechar_os_olhos()
 
 
 ## Quanto os olhos e a cabeça têm de girar para o ponto, e o passo até lá.

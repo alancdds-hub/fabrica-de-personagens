@@ -16,7 +16,7 @@ const TRAVA_DA_ALTURA := "altura"
 const VERSAO := 1
 const EXTENSAO := "npc.json"
 ## Só vão para o arquivo quando preenchidos, para receita antiga continuar igual.
-const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "etiquetas", "sorteados", "guardado"]
+const CAMPOS_QUE_SOMEM: Array[String] = ["modulos", "parentesco", "emblema", "etiquetas", "sorteados", "guardado", "trajes"]
 ## Travas do sorteio de postura (A19): o que o sorteio não troca.
 const TRAVA_DA_POSE := "pose"
 const TRAVA_DA_EXPRESSAO := "expressao"
@@ -85,6 +85,10 @@ var sorteados: Dictionary = {}
 ## emblema...), e {"crianca": {...}} num adulto que já foi criança. Só dado: nada daqui é montado, sorteado nem mostrado.
 ## Quem guarda e traz de volta é nucleo/infancia.gd. Fora do arquivo enquanto vazio.
 var guardado: Dictionary = {}
+## Outras roupas do mesmo NPC, assadas junto com ele para o jogo trocar (nucleo/assador.gd): id -> {"nome", "pecas", "cores",
+## "emblema"}; só "pecas" é obrigatório. O que o traje não diz (corpo, rosto, cabelo, cores da pessoa) é o da receita. Fora
+## do arquivo enquanto vazio.
+var trajes: Dictionary = {}
 ## Pose padrão do NPC parado (id em poses/*.poses.json): braços, costas e cabeça (nucleo/poses.gd). Vazio = a pose natural.
 ## O que muda durante o jogo (a pose do momento, a expressão do momento, para onde olha) é estado, não receita. Fora do
 ## arquivo enquanto vazia.
@@ -125,6 +129,14 @@ func aplicar_trava_de_crianca(infantis: Dictionary) -> PackedStringArray:
 		if not infantis.has(pecas[encaixe]):
 			avisos_da_trava.append("Criança: tirei %s (%s), que não é peça infantil" % [pecas[encaixe], encaixe])
 			pecas.erase(encaixe)
+	for traje: Variant in trajes.values():
+		var do_traje: Variant = traje.get("pecas") if traje is Dictionary else null
+		for encaixe: Variant in do_traje.keys() if do_traje is Dictionary else []:
+			if not infantis.has(do_traje[encaixe]):
+				avisos_da_trava.append("Criança: tirei %s de um traje, que não é peça infantil" % do_traje[encaixe])
+				do_traje.erase(encaixe)
+		if traje is Dictionary and traje.erase("emblema"):
+			avisos_da_trava.append("Criança: tirei o emblema de guilda de um traje")
 	if not perfil.is_empty() or not classe.is_empty():
 		avisos_da_trava.append("Criança: tirei o perfil \"%s\", que é de adulto" % " ".join([perfil, classe]).strip_edges())
 		perfil = ""
@@ -179,7 +191,7 @@ func trazer_lado(lado: String) -> bool:
 	elif d.get("idade") == TravaCrianca.IDADE:
 		d.erase("idade")
 	var lida: RefCounted = de_dicionario(d)
-	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose"]:
+	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose", "trajes"]:
 		set(campo, lida.get(campo))
 	# As camadas que valem nas duas idades (sardas, por exemplo) e foram postas nesta vêm junto.
 	decalques = lida.decalques + decalques.filter(func(c: Variant) -> bool: return TravaCrianca.serve_a_camada(c) and not lida.decalques.has(c))
@@ -204,7 +216,7 @@ func trazer_lado(lado: String) -> bool:
 func _da_idade() -> Dictionary:
 	var d := para_dicionario()
 	var saida := {}
-	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose", "travas", "decalques"]:
+	for campo: String in ["pecas", "perfil", "classe", "formas", "altura", "idade", "etiquetas", "emblema", "sorteados", "pose", "travas", "decalques", "trajes"]:
 		if d.has(campo) and not (d[campo] is String and d[campo].is_empty()) and not (
 				(d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty()):
 			saida[campo] = d[campo]
@@ -372,6 +384,8 @@ func para_dicionario() -> Dictionary:
 		d["sorteados"] = sorteados.duplicate(true)
 	if not guardado.is_empty():
 		d["guardado"] = guardado.duplicate(true)
+	if not trajes.is_empty():
+		d["trajes"] = trajes.duplicate(true)
 	if not pose.is_empty():
 		d["pose"] = pose
 	if not expressao.is_empty():
@@ -467,6 +481,7 @@ func _ler(d: Dictionary) -> void:
 	sorteados = Dados.arrumar(_pegar(d, "sorteados", TYPE_DICTIONARY, {}))
 	_ler_parentesco(_pegar(d, "parentesco", TYPE_DICTIONARY, {}))
 	guardado = Dados.arrumar(_pegar(d, "guardado", TYPE_DICTIONARY, {}))
+	_ler_trajes(_pegar(d, "trajes", TYPE_DICTIONARY, {}))
 	if e_crianca():
 		avisos.append_array(aplicar_trava_de_crianca(TravaCrianca.infantis_da_base(base)))
 
@@ -475,6 +490,17 @@ func _ler(d: Dictionary) -> void:
 		var vazio_conhecido: bool = campo in CAMPOS_QUE_SOMEM and (d[campo] == null or (d[campo] is Dictionary or d[campo] is Array) and d[campo].is_empty())
 		if not conhecidos.has(campo) and campo not in ["id", "idade", "altura", "pose", "expressao", "expressao_forca"] and not vazio_conhecido:
 			desconhecidos[campo] = d[campo]
+
+
+func _ler_trajes(lidos: Dictionary) -> void:
+	for id_do_traje: Variant in lidos:
+		var traje: Variant = Dados.arrumar(lidos[id_do_traje])
+		if not Dados.id_simples(str(id_do_traje), 2, 40):
+			avisos.append("trajes.%s: o id só pode ter letras minúsculas sem acento, números e _" % id_do_traje)
+		elif not traje is Dictionary or not traje.get("pecas") is Dictionary or traje["pecas"].is_empty():
+			avisos.append("trajes.%s: esperava as peças dele em \"pecas\"" % id_do_traje)
+		else:
+			trajes[str(id_do_traje)] = traje
 
 
 ## Pais e filhos: listas de ids de NPC. Id mal escrito vira aviso e fica de fora; o resto volta igual.

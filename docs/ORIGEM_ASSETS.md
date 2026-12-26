@@ -15,6 +15,8 @@ De onde vem cada arte que o plugin usa. **Nenhuma peça foi baixada nem gerada p
 | Desenhos das camadas e marcas (tatuagens, bordados, cicatriz, sujeira, remendo, curativo, faixas, guirlanda) | **Feitos por nós**: desenho vetorial escrito por `ferramentas/desenhos/gerar_desenhos.py` (rodar de novo dá o mesmo arquivo), em `addons/fabrica_personagens/desenhos/basicos.desenhos.json`. Os "sinais do clã" são inventados, não são de alfabeto nenhum | Sim | `propria_desenho` |
 | PNG em `res://desenhos` | De quem os põe lá; o plugin não traz nenhum | Só com direito de uso da imagem | "origem" no `.json` ao lado do PNG |
 
+**Código de outros que vai com o jogo.** O NPC assado usa os shaders do MToon (Masataka SUMI) e vem de modelos lidos pelo importador godot-vrm (V-Sekai e outros). Os dois são MIT: podem ir em jogo vendido, com o aviso de direitos junto. O pacote do jogo já leva o `CREDITOS.txt` com os textos.
+
 ## A conferência
 
 Nenhum NPC sai para entrega sem passar por ela (`nucleo/conferencia_de_origem.gd`, A22.0). São duas barreiras, e uma não dispensa a outra:
@@ -32,6 +34,7 @@ Nenhum NPC sai para entrega sem passar por ela (`nucleo/conferencia_de_origem.gd
 **Rosto nosso com o VRoid de molde.** A conta é que parte dos pontos fica a menos de 0,5 mm do rosto original, já igualados lugar e tamanho. **Acima de 60% não passa** (na prática, a menos de uns 0,4 mm em média); **de 40% a 60% fica em dúvida**: passa, com aviso para olhar; **abaixo de 40% passa** (mais de uns 0,7 mm em média). A versão 1 do rosto dá 17% na mulher e 14% no homem; a versão 2, com o molde em medidas, 23% e 17%; encostada no original, 100%; no molde, mas mudada até 3 mm, 22% a 27%.
 
 - Conferir um arquivo: `godot --headless --path . --script testes/testar_origem.gd -- arquivo.scn` (sem arquivo, roda os testes e mostra as medidas).
+- NPC assado (`nucleo/assador.gd`): confere duas vezes, o personagem montado e o arquivo gravado, com os trajes e os itens; e recusa cena que aponte para fora do que o jogo recebe ou guarde caminho deste PC. Um traje reprovado reprova o NPC inteiro.
 - Gravar: `Entrega.gravar(personagem, receita, "res://npcs/ana.scn")` (`nucleo/entrega.gd`) recusa o que não passa e não grava nada. `Entrega.gravar_teste(...)` grava `ana.teste.scn`, que diz por dentro que é boneco de teste e nunca passa.
 - Arquivo novo do VRoid na pasta: rodar `ferramentas/godot/impressoes_vroid.gd`. Peça sem o campo: `python ferramentas/blender/procedencia.py`.
 

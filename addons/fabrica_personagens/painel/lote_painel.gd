@@ -22,6 +22,7 @@ const Lote := preload("../nucleo/lote.gd")
 const Etiquetas := preload("../nucleo/etiquetas.gd")
 const TravaCrianca := preload("../nucleo/trava_crianca.gd")
 const EstudioFotos := preload("estudio_fotos.gd")
+const AssarPainel := preload("assar_painel.gd")
 
 const QUANTIDADE_PADRAO := 20
 const TAMANHO_NA_LISTA := Vector2i(99, 176)
@@ -72,6 +73,9 @@ var _filtro_texto: LineEdit
 var _so_marcados: CheckBox
 var _lista: ItemList
 var _botao_salvar: Button
+var _botao_assar: Button
+## A barra de assar (progresso, cancelar e o que não passou).
+var assar: AssarPainel
 var _situacao: Label
 var _dialogo: ConfirmationDialog
 var _ao_confirmar := Callable()
@@ -232,20 +236,48 @@ func salvar_marcados() -> PackedStringArray:
 	return caminhos
 
 
+## Assa os marcados para o jogo. Os que ainda não têm receita gravada são salvos antes: é ao salvar que o NPC ganha o id.
+func assar_marcados() -> Array:
+	if _ocupado:
+		return []
+	var marcados := _itens.filter(func(item: Dictionary) -> bool: return item["marcado"])
+	if marcados.is_empty():
+		_dizer("Nada a assar: clique nas miniaturas para marcar")
+		return []
+	if marcados.any(func(item: Dictionary) -> bool: return item["caminho"].is_empty()):
+		salvar_marcados()
+		if marcados.any(func(item: Dictionary) -> bool: return item["caminho"].is_empty()):
+			return []
+	# Como está no arquivo: o NPC pode ter sido mudado na aba NPC depois do lote.
+	var receitas: Array = marcados.map(func(item: Dictionary) -> ReceitaNpc:
+		var do_arquivo := ReceitaNpc.carregar(item["caminho"]) as ReceitaNpc
+		return do_arquivo if do_arquivo != null else item["receita"])
+	_travar_botoes(true)
+	_dizer("Assando os marcados...")
+	var feitos: Array = await assar.assar(receitas, _estudio)
+	_travar_botoes(false)
+	_dizer(AssarPainel.resumo(feitos, receitas.size(), assar.pasta_npcs if not assar.pasta_npcs.is_empty() else Configuracao.pasta_npcs()))
+	return feitos
+
+
+func _travar_botoes(ocupado: bool) -> void:
+	_ocupado = ocupado
+	for botao: Button in [_botao_gerar, _botao_variar, _botao_salvar, _botao_assar]:
+		botao.disabled = ocupado
+
+
 func abrir(indice: int) -> void:
 	var item := _itens[indice]
 	abrir_pedido.emit(item["receita"], item["caminho"])
 
 
 func _rodar(lote: Lote, resumo: String) -> void:
-	_ocupado = true
 	_cancelar = false
 	_resumo = resumo
 	_itens.clear()
 	_refazer_filtro_de_cabelo()
 	_refazer_lista()
-	_botao_gerar.disabled = true
-	_botao_variar.disabled = true
+	_travar_botoes(true)
 	_andamento.visible = true
 	_barra.max_value = maxi(lote.pedidos(), 1)
 	_barra.value = 0
@@ -264,9 +296,7 @@ func _rodar(lote: Lote, resumo: String) -> void:
 		_dizer("Gerando %d de %d..." % [lote.feitos(), lote.pedidos()])
 		await get_tree().process_frame
 	_estudio.limpar()
-	_ocupado = false
-	_botao_gerar.disabled = false
-	_botao_variar.disabled = false
+	_travar_botoes(false)
 	_andamento.visible = false
 	_refazer_filtro_de_cabelo()
 	if _cancelar:
@@ -516,6 +546,8 @@ func _montar_tela() -> void:
 	_situacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_situacao.text = "Clique marca; duplo clique ou botão direito abre na aba NPC."
 	tudo.add_child(_situacao)
+	assar = AssarPainel.new()
+	tudo.add_child(assar)
 	var acoes := HFlowContainer.new()
 	tudo.add_child(acoes)
 	_botao(acoes, "Marcar todos", "Marca tudo o que o filtro mostra", marcar_visiveis.bind(true))
@@ -525,6 +557,8 @@ func _montar_tela() -> void:
 			abrir(_lista.get_item_metadata(i)))
 	_botao_salvar = _botao(acoes, "Salvar marcados", "Grava uma receita para cada marcado, sem sobrescrever",
 		func() -> void: salvar_marcados())
+	_botao_assar = _botao(acoes, "Assar marcados", "Faz de cada marcado o NPC pronto para o jogo (salva antes a receita que falta)",
+		func() -> void: assar_marcados())
 
 
 func _opcoes(pai: Control, textos: Array) -> OptionButton:

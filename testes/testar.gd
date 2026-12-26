@@ -34,6 +34,7 @@ const TestesCrianca := preload("res://testes/testes_crianca.gd")
 const TestesExpressao := preload("res://testes/testes_expressao.gd")
 const TestesCamadas := preload("res://testes/testes_camadas.gd")
 const TestesOrigem := preload("res://testes/testes_origem.gd")
+const TestesAssar := preload("res://testes/testes_assar.gd")
 
 var _falhas := 0
 var _total := 0
@@ -117,6 +118,13 @@ func _initialize() -> void:
 	_falhas += origem.falhas
 	_blocos_terminados += origem.blocos
 	print("A22.0: folga das nossas (1 = barraria): ", origem.folga)
+	# Assar o NPC e o que o jogo chama nele (A22).
+	var assar := TestesAssar.new(root)
+	await assar.rodar(bases)
+	_total += assar.total
+	_falhas += assar.falhas
+	_blocos_terminados += assar.blocos
+	print("A22: ", "; ".join(assar.medidas))
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -124,7 +132,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + TestesCrianca.BLOCOS + TestesExpressao.BLOCOS + TestesCamadas.BLOCOS + TestesOrigem.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + TestesCrianca.BLOCOS + TestesExpressao.BLOCOS + TestesCamadas.BLOCOS + TestesOrigem.BLOCOS + TestesAssar.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 

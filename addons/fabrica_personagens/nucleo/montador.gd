@@ -50,6 +50,8 @@ var lado_maximo_textura := 0
 var usar_mascaras := true
 ## Problemas da última montagem (peça que sumiu, conflito etc.).
 var avisos: PackedStringArray = []
+## Quanto as formas da última receita montada mexem num lugar do corpo (lugar -> deslocamento); inválido se não há forma.
+var mover_ponto: Callable
 var _corpo: Node3D
 var _corpo_infantil: Node3D
 ## Quanto a cabeça da criança é menor que a do adulto da base (corpo_infantil.json).
@@ -170,7 +172,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 			cabelo.mesh = ajuste_cabelo.aplicar(cabelo.mesh, chapeu, _na_pele(cabelo.skin, catalogo.perfil.osso_cabeca))
 	if usar_mascaras:
 		_esconder_pele(esqueleto, mascaras)
-	var mover_ponto := _deformar_corpo(esqueleto, valores)
+	mover_ponto = _deformar_corpo(esqueleto, valores)
 	_por_molas(personagem, molas)
 	pintor.pintar(personagem, cores_da(receita))
 	itens.encaixar(receita, catalogo.perfil, esqueleto, personagem, mover_ponto)

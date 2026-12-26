@@ -184,4 +184,8 @@ func camada_de_crianca(id: String) -> bool:
 
 ## O arquivo único que o jogo leva: todos os desenhos (os do projeto já dentro dele) e todas as marcas.
 func para_o_jogo(caminho: String) -> Error:
-	return Dados.gravar(caminho, {"formato": "fabrica_desenhos_e_marcas", "desenhos": dados["desenhos"].values(), "marcas": dados["marcas"].values()})
+	return gravar_para_o_jogo(dados, caminho)
+
+
+static func gravar_para_o_jogo(quais: Dictionary, caminho: String) -> Error:
+	return Dados.gravar(caminho, {"formato": "fabrica_desenhos_e_marcas", "desenhos": quais["desenhos"].values(), "marcas": quais["marcas"].values()})

@@ -40,6 +40,8 @@ const SOBRA := 3.0
 const META_MAPA := &"camadas_mapa"
 const META_CAMADAS := &"camadas"
 const META_ENCAIXE := &"encaixe"
+## No NPC assado, as camadas da receita já estão pintadas: parte -> resumo (md5) do desenho que está no material dela.
+const META_PRONTAS := &"camadas_prontas"
 const NOME_DO_NO := &"MarcasVivas"
 const TEXTURAS_GUARDADAS := 24
 const IMAGENS_GUARDADAS := 32
@@ -73,6 +75,7 @@ var _marcas: Dictionary = {}
 ## parte -> [{"malha", "superficie", "material", "encaixe"}]
 var _alvos: Dictionary = {}
 var _por_parte: Dictionary = {}
+var _prontas: Dictionary = {}
 var _tarefas: Array[int] = []
 ## osso -> [rotação, posição], antes de deitar e deitado.
 var _ossos_antes: Dictionary = {}
@@ -114,6 +117,7 @@ func ligar(modelo: Node3D, dados: Dictionary) -> void:
 	_dados = dados
 	_mapa = modelo.get_meta(META_MAPA)
 	_camadas = modelo.get_meta(META_CAMADAS, [])
+	_prontas = modelo.get_meta(META_PRONTAS, {})
 	if not _camadas.is_empty():
 		pintar()
 
@@ -182,6 +186,22 @@ func marcas_saem() -> void:
 	_deitar()
 
 
+## Troca já todos os materiais que podem receber camada pelos que sabem lê-las (nada muda na tela): quem assa o NPC faz isto
+## uma vez, e o jogo não precisa preparar shader nenhum na primeira marca.
+func preparar_materiais() -> void:
+	for parte: String in PARTES:
+		_alvos_da(parte)
+
+
+## O resumo do que está pintado em cada parte, para quem assa o NPC gravar em `camadas_prontas`.
+func resumo_das_camadas() -> Dictionary:
+	var saida := {}
+	for parte: String in _por_parte:
+		if not _por_parte[parte].is_empty():
+			saida[parte] = str(_por_parte[parte]).md5_text()
+	return saida
+
+
 ## As marcas de agora, prontas para gravar no estado.
 func estado() -> Dictionary:
 	return _marcas.duplicate(true)
@@ -242,7 +262,9 @@ func pintar() -> void:
 			avisos.append(problema)
 	for parte: String in PARTES:
 		var svg := _montar_svg(parte, papeis.get(parte, {}))
-		if svg != _por_parte.get(parte, ""):
+		if not _por_parte.has(parte) and _prontas.has(parte) and svg.md5_text() == _prontas[parte]:
+			_por_parte[parte] = svg  # Já veio pintado do arquivo.
+		elif svg != _por_parte.get(parte, "") or (_prontas.has(parte) and not _por_parte.has(parte)):
 			_por_parte[parte] = svg
 			_pedir(parte, svg)
 	_pintar_tecido()
@@ -546,7 +568,7 @@ func pronto() -> bool:
 
 ## Põe a textura nos materiais da parte, trocando-os (uma vez só) pelos que sabem ler camadas.
 func _usar(parte: String, textura: Texture2D) -> void:
-	if textura == null and not _alvos.has(parte):
+	if textura == null and not _alvos.has(parte) and not _prontas.has(parte):
 		return
 	for alvo: Dictionary in _alvos_da(parte):
 		var m: ShaderMaterial = alvo["material"]
