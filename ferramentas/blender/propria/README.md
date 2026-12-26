@@ -11,6 +11,8 @@ python ferramentas\blender\propria\gerar.py --saida C:\tmp\prova   # outra pasta
 python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
 ```
 
+Depois de gerar com peça nova ou mudada: `ferramentas/godot/registrar_catalogo.gd` (só peça nova) e `ferramentas/godot/previas.gd` (miniaturas da aba, com janela). O gerador não precisa da pasta do VRoid.
+
 Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 
 | Arquivo | O que é |

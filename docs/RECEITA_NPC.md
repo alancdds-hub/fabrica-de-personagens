@@ -439,7 +439,7 @@ godot --headless --path . --script ferramentas/godot/assar.gd -- receitas/ana.np
 
 Saída 0 = saiu tudo; 1 = algum não saiu; 2 = pedido errado. O texto diz o porquê. Sem `--headless`, abre uma janela por alguns segundos e faz também os retratos.
 
-**Só vai para um jogo o que passa na conferência de origem** ([como funciona](ORIGEM_ASSETS.md#a-conferência)): a base precisa de `entrega = true` no `.tres`. As outras viram boneco de teste: arquivos `.teste.scn`, numa pasta comum à parte, com `estoque.teste.json`, que nenhum pacote de entrega leva.
+**Só vai para um jogo o que passa na conferência de origem** ([como funciona](ORIGEM_ASSETS.md#a-conferência)): a base precisa de `entrega = true` no `.tres`, e hoje só a [própria](#base-própria) tem. As outras viram boneco de teste: arquivos `.teste.scn`, numa pasta comum à parte, com `estoque.teste.json`, que nenhum pacote de entrega leva.
 
 **O que sai** (pasta em Projeto > Configurações do Projeto > Fabrica Personagens, padrão `res://npcs`; fora do git)
 
@@ -499,4 +499,24 @@ estoque.pedir({"perfil": "aldeao", "idade": ["adulto", "velho"], "etiquetas": ["
 
 **Criança** assada segue a mesma trava, também durante o jogo: só traje infantil completo, e só item, marca e expressão de criança, mesmo que o pedido venha de um estado mexido à mão.
 
-**Base nova** (BP1.3): além de `entrega = true`, o `.tres` da base diz em `rosto` as formas de piscar, o limite do olhar e o arquivo de expressões dela: `{"piscar": ["olho_piscar_e", "olho_piscar_d"], "fecham": [...], "limite_dos_olhos": [17, 11], "expressoes": "res://.../x.expressoes.json"}`. Vazio = as regras do VRoid.
+## Base própria
+
+Bases `propria_feminino` e `propria_masculino` (BP1.3), as que a aba e o `pedir.gd` usam primeiro. As do VRoid ficam no fim da lista e servem só de boneco de teste. O arquivo da base (`bases/*.tres`, campos explicados em `nucleo/perfil_de_base.gd`) diz tudo o que é dela:
+
+| Campo | O que faz |
+|---|---|
+| `entrega = true` | o NPC pode ir para um jogo, se passar na conferência |
+| `ordem` | lugar na lista: menor vem primeiro |
+| `encaixe_do_rosto`, `pecas_fixas` | o rosto é uma peça; e **ninguém sai sem roupa**: encaixe vazio ou peça que não existe vira a daqui, com aviso |
+| `pintura = "direta"`, `nome_na_paleta` | a cor da receita é a cor que se vê, e a sombra sai dela. Alvos novos: `blusa`, `couro` (corpete, cinto e bota) e `calca` |
+| `sem_sombra_projetada` | a pele não recebe sombra de outra peça: rosto, pescoço e mãos ficam da mesma cor em qualquer luz |
+| `limites_de_soma` | só no sorteio: músculo alto segura o busto e peso alto segura a barriga. Na mão, é livre |
+| `rosto` | formas de piscar, limite do olhar (17° e 11°), lágrima e arquivo de expressões. Vazio = as regras do VRoid |
+| `molas_do_jogo` | o cabelo comprido balança com as nossas molas também na aba |
+| `folga_do_ombro`, `altura_da_cabeca`, `altura_m` | braço junto do corpo, retrato e pedido em metros |
+
+Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no catálogo (`ferramentas/godot/registrar_catalogo.gd`), tirar a miniatura (`ferramentas/godot/previas.gd`), dar as tags em `pedidos/palavras.pedidos.json`. O número vai de 101 em diante.
+
+**Criança:** a base própria não tem corpo nem roupa infantil. A caixa Criança fica desligada, com o motivo escrito; lote e família pedindo filho criança são recusados com o motivo; receita adulterada não monta. Vem na BP2.6.
+
+**Medidas do NPC assado:** 23.466 (mulher) e 23.794 (homem) triângulos, 9 superfícies e 9 materiais, 74 ossos e 7 molas com cabelo comprido, 55 ossos e nenhuma mola no homem. O boneco do VRoid vai de 37 a 57 mil triângulos, 15 a 16 materiais e 109 a 142 ossos sem contar os do balanço (189 com eles, e 38 molas, no que a A22 mediu).

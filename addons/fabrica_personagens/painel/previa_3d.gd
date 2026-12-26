@@ -91,6 +91,10 @@ func personagem() -> Node3D:
 ## Redesenha depois de uma mudança feita no personagem que está na tela.
 func atualizar() -> void:
 	_redesenhar()
+	# A pele só acompanha os ossos no quadro seguinte ao em que o personagem entrou na árvore: sem este segundo desenho, ele
+	# ficava na tela de braços abertos até a mudança seguinte.
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_redesenhar):
+		get_tree().process_frame.connect(_redesenhar, CONNECT_ONE_SHOT)
 
 
 ## Desenha sempre (para o piscar e o olhar da aba Expressão se verem) ou só quando algo muda.
@@ -187,6 +191,9 @@ func _aplicar_molas() -> void:
 	# Propriedade do godot-vrm; bases sem molas não têm.
 	if &"update_in_editor" in _personagem:
 		_personagem.set(&"update_in_editor", _molas_ligadas)
+	# As nossas (base própria): paradas, elas também não atrasam a pose, que a prévia desenha uma vez só.
+	for molas: SpringBoneSimulator3D in _personagem.find_children("*", "SpringBoneSimulator3D", true, false):
+		molas.active = _molas_ligadas
 
 
 func _redesenhar() -> void:

@@ -26,7 +26,11 @@ Opções: `--cidade=nome`, `--semente=N`, `--so-mostrar`, `--so-gravar`, `--test
 
 **Código de saída** (como em `assar.gd`): `0` tudo certo (aviso e "não entendi" não mudam o código); `1` algum NPC não saiu (faltou peça, ou a quantidade pedida não coube) ou não assou; `2` pedido errado ou **recusado** (nada foi gravado).
 
-**Origem (A22.0):** nenhuma base tem `entrega = true` ainda (vem na BP1.3). Sem `--teste`, o pedido grava as receitas, não assa e diz por quê (código 1). Com `--teste` sai o boneco de teste, que não pode ir num jogo. A conferência de origem não foi afrouxada.
+**Origem:** desde a BP1.3 o pedido usa a **base própria**, e o que sai pode ir para um jogo: `pedir.gd -- "6 camponeses e 2 guardas" --cidade=Vila` assa, confere a origem e termina com código 0. Com `--teste` ele usa as peças do VRoid e faz o boneco de teste, que não pode ir num jogo. A conferência de origem não foi afrouxada.
+
+**Peças da base própria:** ainda são uma roupa de vila por sexo e três cabelos (`cabelo_f101` curto com franja, `cabelo_f102` comprido e solto, `cabelo_m101` curto). Pedido do que ainda não existe **avisa e usa o mais próximo**: `ainda não tenho «vestido» nesta base; usei o mais próximo: cima_f101 (blusa, camisa, colete, saia, tunica)`. No cabelo, o comprimento pesa mais que o resto. "Roupa de festa" e "de trabalho" são a mesma roupa em outras cores, com aviso.
+
+**Cor por peça:** na base própria, `calça preta, botas marrons e camisa branca` pinta cada uma. No boneco do VRoid a cor é uma só para a roupa toda.
 
 ## O pedido em uma linha
 
@@ -79,6 +83,8 @@ Campos do pedido: `cidade`, `semente`, `npcs` (lista). Campos de cada item: `qua
 
 1. mesma peça de cabelo; 2. cor do cabelo próxima; 3. pele próxima; 4. mesma roupa (conjunto, vestido, cima e baixo) com cor próxima; 5. corpo igual (nenhuma forma difere 0,30 ou mais, altura a menos de 0,04 e mesma idade); 6. rosto igual (formas `rosto_*` a menos de 0,30).
 
+Na **base própria** vale mais uma regra: se os quatro primeiros (cabelo, cor do cabelo, pele e roupa) são iguais, já são parecidos, porque é o que se vê de longe. São umas 25 formas e uma roupa só: por corpo e rosto quase ninguém sairia repetido na conta, e sairia na tela.
+
 Bases diferentes nunca são parecidas. O lote tenta até 300 vezes achar um NPC não parecido; se não achar (pedido apertado demais, poucas peças), **sai o menos parecido e o resultado avisa**: `não deu para evitar que «X» fique parecido com «Y» (iguais: ...)`. Nunca trava. `--sem-evitar` desliga.
 
 ## Limites que não se afrouxam
@@ -109,7 +115,8 @@ O resultado em JSON (`--saida=json`) traz `ok`, `codigo`, `semente`, `cidade`, `
 
 ## O que ainda não existe
 
-- Tags de cabelo e roupa por descrição (`cabelos.pecas`, `roupas.pecas` no dicionário) descrevem as peças do VRoid de hoje; a base própria (BP1.3) precisa refazê-las.
-- Cor só da bota, barba, óculos, luva, armadura e avental: não há no catálogo.
+- Peça nova da base própria precisa das tags dela em `cabelos.pecas` ou `roupas.pecas` do dicionário (as de número 101 em diante); sem tag, ninguém a pede pelo nome.
+- Criança na base própria (vem na BP2.6): `3 crianças` só sai com `--teste`.
+- Barba, óculos, luva, armadura e avental: não há no catálogo.
 - Peso em quilos e "sem X" (tirar algo) não se entendem: o resultado diz.
-- Busto e bumbum se pedem como `busto`, `peito` e `bumbum` (o bumbum mexe no quadril).
+- Busto e bumbum se pedem como `busto`, `peito` e `bumbum`. Na base própria o bumbum e as panturrilhas têm forma só deles, e dá para pedir boca, orelhas e sobrancelhas; no VRoid o bumbum mexe no quadril.

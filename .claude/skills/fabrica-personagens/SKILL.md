@@ -24,7 +24,8 @@ description: Regras e mapa da Fábrica de Personagens (plugin Godot, base própr
 
 - **Rosto versão 2** (25/12/2026), etiqueta git `rosto-v2`. As medidas estão na seção "Versão 2" de PROPORCOES_ROSTO.
 - **Estilo:** anime de adultos, com rosto que parece adulto e nosso. Nenhum personagem conhecido é copiado.
-- **Corpo:** a preencher depois da aprovação.
+- **Corpo** (26/12/2026), com as três correções do dono já feitas (pescoço da mulher 1,4 cm menor, botas mais finas, gibão assentado no ombro). Mulher de 1,61 m e homem de 1,76 m, 54 ossos, 11 formas de adulto e uma roupa de vila de cada. Medidas em [PROPORCOES_CORPO](../../../docs/PROPORCOES_CORPO.md) e `ferramentas/blender/propria/medidas_corpo.py`; versão guardada em `personagens/propria_corpo_v2/`.
+- **No plugin** as bases são `propria_feminino` e `propria_masculino` (catálogo 10), o padrão para NPC novo. Campos em [RECEITA_NPC](../../../docs/RECEITA_NPC.md#base-própria). O VRoid é só boneco de teste (`--teste`).
 
 ## Regras que não afrouxam
 
@@ -68,5 +69,6 @@ python .claude\skills\blender-core\scripts\run_in_blender.py --list
 ## Antes de dar por pronto
 
 - Olhar foto do Godot, com o MToon; prévia do Blender não basta.
+- Peça ou base mexida: `testes/testar_propria.gd` e as folhas de `testes/foto_base_propria.gd`; miniatura da peça com `ferramentas/godot/previas.gd`.
 - Rodar os testes da parte mexida e, se a malha mudou, a conferência de origem.
 - Marcar a etapa no CAMINHO e na FILA. Escrever sempre em português.

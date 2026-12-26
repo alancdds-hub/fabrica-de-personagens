@@ -1,7 +1,7 @@
 extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
-##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|olhar [f|m] [semente]
+##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -12,6 +12,7 @@ const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
 const Camadas := preload("res://addons/fabrica_personagens/nucleo/camadas.gd")
 const Expressoes := preload("res://addons/fabrica_personagens/nucleo/expressoes.gd")
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
+const Conferencia := preload("res://addons/fabrica_personagens/nucleo/conferencia_de_origem.gd")
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 
 const TONS: Array[String] = ["f7dcc8", "ecc3a0", "b57d56", "6b4330"]
@@ -69,7 +70,7 @@ func _initialize() -> void:
 ## Os NPCs que o lote sorteia, como na aba.
 func _sorteados(sexo: String, quantos: int, perfil := "") -> Array[ReceitaNpc]:
 	var lote := Lote.new()
-	var lista := lote.gerar({"quantidade": quantos, "sexo": sexo, "semente": _semente, "perfil": perfil})
+	var lista := lote.gerar({"quantidade": quantos, "sexo": sexo, "semente": _semente + (0 if sexo == "f" else 40), "perfil": perfil})
 	print(sexo, ": ", lista.map(func(r: ReceitaNpc) -> String: return "%s %s %.2f %s" % [r.base, r.pecas.get("cabelo", ""), r.altura, r.idade]))
 	return lista
 
@@ -214,6 +215,37 @@ func _fotos_de(colunas: Array, sexos: Array, mudar: Callable) -> Image:
 
 
 ## O cabelo comprido com a pessoa baixa, média e alta, depois de as molas andarem um segundo.
+## Folha de entrega: o boneco do VRoid e o nosso, lado a lado, com o que a conferência de origem mediu em cada um.
+func _comparacao(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	var conferencia := Conferencia.new()
+	for jeito: String in ["corpo", "rosto"]:
+		for sexo: String in sexos:
+			for fonte: String in ["vroid", "propria"]:
+				var r: ReceitaNpc = Lote.new().gerar({"quantidade": 1, "sexo": sexo, "semente": _semente, "catalogo": 9 if fonte == "vroid" else 0})[0]
+				var guardados := [_bases[sexo], _montadores[sexo]]
+				for base: PerfilDeBase in Configuracao.carregar_bases():
+					if base.id == r.base:
+						_bases[sexo] = base
+						_montadores[sexo] = Montador.new(CatalogoPecas.new(base, Configuracao.pasta_personagens()))
+				if jeito == "corpo":
+					var no := _montadores[sexo].montar(r)
+					var veredito := conferencia.conferir(no, r)
+					var maior := {}
+					for m: Dictionary in veredito.medidas:
+						maior[m["conta"]] = minf(maior.get(m["conta"], 1.0), m["valor"]) if m["conta"] == "imagem" else maxf(maior.get(m["conta"], 0.0), m["valor"])
+					print("ORIGEM ", r.base, ": passa=", veredito.passa, " o mais parecido em cada conta (imagem é distância: menor é mais parecida): ", maior)
+					no.free()
+				fotos.append(await _foto(r, jeito, ("boneco do VRoid" if fonte == "vroid" else "base própria"), Vector2i(360, 640) if jeito == "corpo" else Vector2i(360, 400), {}, 0.0))
+				_bases[sexo] = guardados[0]
+				_montadores[sexo] = guardados[1]
+	var folha := Image.create_empty(360 * sexos.size() * 2, 1040, false, Image.FORMAT_RGB8)
+	for i: int in fotos.size():
+		var n := sexos.size() * 2
+		folha.blit_rect(fotos[i], Rect2i(Vector2i.ZERO, fotos[i].get_size()), Vector2i(i % n * 360, i / n * 640))
+	return folha
+
+
 func _mechas(_sexos: Array) -> Image:
 	var fotos: Array[Image] = []
 	var r := _sorteados("f", 1)[0]

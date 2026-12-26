@@ -40,6 +40,22 @@ Nenhum NPC sai para entrega sem passar por ela (`nucleo/conferencia_de_origem.gd
 - Gravar: `Entrega.gravar(personagem, receita, "res://npcs/ana.scn")` (`nucleo/entrega.gd`) recusa o que não passa e não grava nada. `Entrega.gravar_teste(...)` grava `ana.teste.scn`, que diz por dentro que é boneco de teste e nunca passa.
 - Arquivo novo do VRoid na pasta: rodar `ferramentas/godot/impressoes_vroid.gd`. Peça sem o campo: `python ferramentas/blender/procedencia.py`.
 
+### A base própria não é cópia (BP1.3)
+
+NPC inteiro, vestido, montado pelo plugin (`testes/foto_base_propria.gd -- saida.png comparacao`; a folha é `fotos_npcs/base_propria/comparacao_vroid.png`). Parte igual à do VRoid, no pior pedaço de cada um:
+
+| Conta | Base própria, mulher | Base própria, homem | Boneco do VRoid |
+|---|---|---|---|
+| Ligação dos triângulos | 2,2% | 1,5% | 100% |
+| UV | 0,3% | 0% | 100% |
+| Forma da malha | 0% | 0% | 100% |
+| Pesos iguais; parecidos com os da pele dele | 0%; 6,9% | 0%; 10,4% | 100%; 97% |
+| Rosto por cima do dele | 16,5% | 15,4% | 99% |
+| Esqueleto (comprimentos que coincidem) | 13,2% | 17,0% | 100% |
+| Resultado | **passa** | **passa** | **não passa** |
+
+**Gerada de novo sem o VRoid (26/12/2026):** numa cópia do projeto tirada do git, sem pasta `personagens/` nenhuma, `gerar.py` fez tudo em 7 min 20 s, e os 76 arquivos de modelo e de dados saíram **iguais, byte a byte**, aos daqui. Só os 4 `.blend` de trabalho diferem, porque o Blender grava a hora dentro deles.
+
 ## Observações
 
 **Base própria (a partir da BP1).** Rosto e três cabelos (BP1.1), corpo e uma roupa de vila de cada sexo (BP1.2) já existem; outros cabelos e roupas serão feitos por nós, do zero, por script, sem abrir arquivo do VRoid. Cada parte ganha uma linha na tabela acima quando existir; sem linha aqui, a parte não entra num NPC de entrega. Regras e teste: [PLANO_BASE_PROPRIA.md](PLANO_BASE_PROPRIA.md#6-como-provar-que-nada-foi-copiado).

@@ -1,11 +1,11 @@
 # Fábrica de Personagens
 
-Plugin **privado** para **Godot 4.7** que gera NPCs a partir de bases do VRoid Studio.
+Plugin **privado** para **Godot 4.7** que gera NPCs adultos com uma **base própria** (rosto, corpo, cabelo e roupa feitos por script, sem arte de terceiros). As bases do VRoid Studio continuam só como boneco de teste.
 
 Ele cria uma aba no editor onde dá para:
 
 - trocar peças de **cabelo** e **roupa**;
-- mudar **cores** (pele, cabelo, olhos, roupa);
+- mudar **cores** (pele, cabelo, olhos e cada peça da roupa);
 - ajustar **formas de corpo e rosto**;
 - **sortear** um NPC inteiro a partir de uma **semente** (mesma semente = mesmo NPC);
 - salvar cada NPC como uma **receita fixa** dentro do jogo e "assar" o modelo pronto.

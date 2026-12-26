@@ -1,0 +1,47 @@
+extends SceneTree
+## Miniaturas das peças da base própria: uma foto de 400x400 de cada peça vestida, em personagens/propria/<sexo>/_previas/.
+## Rode depois de gerar as peças de novo (ferramentas/blender/propria/README.md). Precisa de tela.
+##   godot --path . --script ferramentas/godot/previas.gd
+
+const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
+const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
+const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
+const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc.gd")
+const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
+const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
+
+const LADO := 400
+
+
+func _initialize() -> void:
+	await process_frame
+	var estudio := EstudioFotos.new()
+	root.add_child(estudio)
+	for base: PerfilDeBase in Configuracao.carregar_bases():
+		if base.fonte != "propria":
+			continue
+		var catalogo := CatalogoPecas.new(base, Configuracao.pasta_personagens())
+		if not catalogo.erro.is_empty():
+			print(base.id, ": ", catalogo.erro)
+			continue
+		var montador := Montador.new(catalogo)
+		for encaixe: String in base.encaixes:
+			for peca: CatalogoPecas.Peca in catalogo.do_encaixe(encaixe):
+				var r := ReceitaNpc.new()
+				r.usar_base(base)
+				for fixo: String in base.pecas_fixas:
+					r.pecas[fixo] = base.pecas_fixas[fixo]
+				r.pecas[encaixe] = peca.id
+				var destino := peca.caminho_previa
+				DirAccess.make_dir_recursive_absolute(destino.get_base_dir())
+				estudio._preparar(montador.montar(r), base, Vector2i(LADO, LADO) * 2, 25.0, "", r, montador.itens)
+				# A pessoa inteira, com a cabeça no alto: é o enquadramento que recortes_miniatura espera.
+				estudio._alvo = Vector3(0.0, base.altura_m * 0.465, 0.0)
+				estudio._inclinacao = 0.0
+				estudio._giro = 0.25
+				estudio._distancia = base.altura_m * 0.563 / tan(deg_to_rad(12.5))
+				estudio._mover_camera()
+				var foto: Image = await estudio._foto_rgb()
+				foto.resize(LADO, LADO, Image.INTERPOLATE_LANCZOS)
+				print(destino, ": ", error_string(foto.save_png(destino)))
+	quit()
