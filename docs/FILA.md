@@ -4,7 +4,7 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 
 ## Onde estamos
 
-- **Mudança do dono (26/12):** a coordenação das etapas acaba na **BP1.3**. Depois dela, cada etapa é uma sessão nova e curta nesta pasta, no modelo e esforço do CAMINHO, iniciada por um cartão do dono. Ninguém começa a A22.4 nem o guia mínimo por conta própria
+- **Mudança do dono (26/12):** a coordenação das etapas acabou na **BP1.3**. Agora cada etapa é uma sessão nova e curta nesta pasta, no modelo e esforço do CAMINHO, iniciada por um cartão do dono. Ninguém começa a A22.4 nem o guia mínimo por conta própria
 - **Feita: BP1.3** (26/12). A base própria está no plugin e é o padrão para NPC adulto novo. Fotos para o dono ver: `fotos_npcs/base_propria/`
 - **Próxima: A22.4**, numa sessão nova ([tudo o que ela precisa](#para-a-a224)); depois o [guia mínimo](#para-o-guia-mínimo-de-uso) e **parar e pedir o ok do dono para a A24**
 - **Corpo aprovado (26/12, 07:40):** o dono respondeu "Sim, aprovo o corpo", com essas três correções. Versão guardada em `personagens/propria_corpo_v1/`
@@ -27,12 +27,12 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [x] **A19** expressões, piscar, olhar, poses, retratos (Sonnet alto)
 - [x] **A20, parte 1** decalques e estado, sem depender do rosto nem do UV do VRoid (Opus alto)
 - [x] **BP0** plano da base própria e da ordem até o beta (Opus extra alto)
-- [x] **BP1.1** rosto, olhos e cabelo de uma mulher e um homem nossos (Opus alto). Em 25/12, 16:32, o dono viu as primeiras fotos e pediu uma rodada só de **proporção e beleza do rosto**, já feita. **Avisar e esperar a aprovação do rosto antes do corpo**; enquanto isso, seguir com A22.0, A22, A22.1 e A22.4
+- [x] **BP1.1** rosto, olhos e cabelo de uma mulher e um homem nossos (Opus alto). Em 25/12, 16:32, o dono viu as primeiras fotos e pediu uma rodada só de **proporção e beleza do rosto**, já feita. Substituída pela versão 2
 - [x] **A22.0** teste que barra o VRoid num NPC de entrega (Opus alto)
-- [x] **BP1.1, rodada com molde** (Opus alto): perfil da cabeça, cabelo e homem, com o VRoid de molde e a versão 1 salva (`rosto-v1`). Logo depois da A22.0; **avisar e esperar a aprovação do rosto**, seguindo com A22, A22.1 e A22.4
+- [x] **BP1.1, rodada com molde** (Opus alto): perfil da cabeça, cabelo e homem, com o VRoid de molde e a versão 1 salva (`rosto-v1`). **Rosto aprovado pelo dono em 25/12**
 - [x] **A22** assar NPC (Opus alto)
 - [x] **A22.1** pedido em uma linha e por descrição (Sonnet alto)
-- [x] **Skills de apoio** (curto, Opus médio): blender-skills e GodotPrompter conferidas, 5 skills de cada copiadas só neste projeto e a skill `fabrica-personagens` criada. **As do Blender serão testadas na BP1.2, que diz no diário se ajudaram**
+- [x] **Skills de apoio** (curto, Opus médio): blender-skills e GodotPrompter conferidas, 5 skills de cada copiadas só neste projeto e a skill `fabrica-personagens` criada. As do Blender ajudaram pouco na BP1.2 (ver diário)
 - [x] **BP1.2** corpo, mãos, formas de adulto e roupa de vila (Opus alto), feita e **aprovada pelo dono** em 26/12
 - [x] **BP1.3** ligar no plugin e folha de fotos (Opus alto)
 - [ ] **A22.4** prova em projeto vazio, só com a base própria, e medição de 60 cópias (**Sonnet alto**: a medição está em `ferramentas/godot/medir_copias.gd` e a receita em [Para a A22.4](#para-a-a224); se algo falhar, o conserto é em Opus alto). Abaixo de 60 FPS, a A31 sobe para antes da A24
@@ -85,15 +85,15 @@ find "$VAZIO/npcs" -name "*.scn" -not -path "*_comum*" -not -path "*trajes*"   #
 
 ## Para o guia mínimo de uso
 
-Parte da A22.2, Sonnet alto, depois da A22.4. Um arquivo curto (`docs/GUIA_DE_USO.md`), que o dono ou outra IA siga sem conhecer o projeto: pedir NPCs (`pedir.gd`, com `--cidade` e `--pacote`), ver e mudar um na aba, assar de novo com o mesmo id, levar para o jogo e pôr na cena (`Npc.por`, `estoque.gd`, `expressao`, `marcar`, `vestir`, `por_item`, estado). Os exemplos têm de ser rodados, não só escritos. Tirar de: [PEDIDOS](PEDIDOS.md), [RECEITA_NPC](RECEITA_NPC.md#npc-assado) e [COMANDOS_RECEITA](COMANDOS_RECEITA.md). Dizer o que ainda não há: uma roupa por sexo, três cabelos, sem criança na base própria, sem barba e sem armadura.
+Parte da A22.2, Sonnet alto, depois da A22.4. Um arquivo curto (`docs/GUIA_DE_USO.md`), que o dono ou outra IA siga sem conhecer o projeto: pedir NPCs (`pedir.gd`, com `--cidade` e `--pacote`), ver e mudar um na aba, assar de novo com o mesmo id, levar para o jogo e pôr na cena (`Npc.por`, `estoque.gd`, `expressao`, `marcar`, `vestir`, `por_item`, estado). Os exemplos têm de ser rodados, não só escritos. Tirar de: [PEDIDOS](PEDIDOS.md), [RECEITA_NPC](RECEITA_NPC.md#npc-assado) e [COMANDOS_RECEITA](COMANDOS_RECEITA.md). Dizer o que ainda não há: uma roupa por sexo, dois cabelos de mulher e um de homem, sem criança na base própria, sem barba e sem armadura.
 
-## Regras da fila
+## Regras de cada etapa
 
-1. Uma etapa por vez, cada uma num subagente novo, com o modelo e o esforço do CAMINHO, passados de forma explícita (não herdar os da sessão). Subir de nível só na dúvida real. Opus extra alto só em planejamento e na A32. Nunca Haiku. Coordenação breve: poucas leituras, respostas curtas.
-2. Etapa pronta = testes passando, commit e push na `main`, CAMINHO marcado e este arquivo em dia.
-3. Dúvida do dono vai para `DUVIDAS_DEV.md` e a fila segue com o que não depende dela.
-4. Não mexer nas pastas do Bosque Errante e da Lumeria, fora o arquivo de trava abaixo. Não apagar nem descartar arquivos que não são nossos.
-5. Se o limite do Pro acabar: deixar este arquivo em dia e programar a retomada para depois da renovação.
+1. Uma etapa por sessão nova e curta, nesta pasta, no modelo e esforço do CAMINHO, iniciada por um cartão do dono. Fazer só ela e parar: não emendar a seguinte nem programar retomada automática. Nunca Haiku.
+2. Etapa pronta = testes passando, commit e push na `main`, CAMINHO marcado e este arquivo em dia, com um bloco curto "Para a <próxima etapa>": quem vier só lê esse bloco e a linha do CAMINHO.
+3. Dúvida do dono vai para `DUVIDAS_DEV.md`; seguir com o que não depende dela.
+4. Não mexer nas pastas do Bosque Errante (Nemora) e da Lumeria antes do ok da A24. Não apagar nem descartar arquivos que não são nossos.
+5. Commit e push por parte pronta, para não perder trabalho se o limite do Pro acabar.
 
 ## Rodízio de testes no PC
 
