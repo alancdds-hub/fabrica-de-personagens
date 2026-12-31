@@ -1,0 +1,23 @@
+{
+	"formato": "fabrica_poses",
+	"formato_versao": 1,
+	"poses": [
+		{ "id": "passo", "nome": "Andando", "ordem": 1, "dedos": 0.35,
+			"ossos": {
+				"Spine": [2, 0, 0],
+				"LeftUpperArm": [20, 0, -74], "RightUpperArm": [-26, 0, 74], "LeftLowerArm": [0, -18, 0], "RightLowerArm": [0, 34, 0],
+				"*Hand": [0, 0, 4],
+				"LeftUpperLeg": [-26, 0, 1], "RightUpperLeg": [20, 0, -1], "LeftLowerLeg": [10, 0, 0], "RightLowerLeg": [26, 0, 0]
+			} },
+		{ "id": "sentado", "nome": "Sentado", "ordem": 2, "lasca_cm2": 3, "dedos": 0.35,
+			"ossos": {
+				"Spine": [3, 0, 0],
+				"*UpperArm": [-26, 0, -70], "*LowerArm": [0, -62, 0], "*Hand": [0, 0, 6],
+				"*UpperLeg": [-86, 0, 5], "*LowerLeg": [86, 0, 0]
+			} },
+		{ "id": "bracos_cima", "nome": "Braços para cima", "ordem": 3, "lasca_cm2": 6, "dedos": 0.15,
+			"ossos": {
+				"*Shoulder": [0, 0, 14], "*UpperArm": [0, 0, 62], "*LowerArm": [0, 0, 14]
+			} }
+	]
+}

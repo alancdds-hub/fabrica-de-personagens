@@ -22,7 +22,7 @@ Funciona igual no PowerShell e no Git Bash (aspas duplas em volta da frase; acen
 | O que posso pedir | `--listar` (temas) e `--listar=perfis`, `regioes`, `pecas`, `cores`, `formas`, `palavras`, `itens`, `etiquetas`, `trajes`, `idades`, `cidades` |
 | Todas as opções | `--ajuda` |
 
-Opções: `--cidade=nome`, `--semente=N`, `--so-mostrar`, `--so-gravar`, `--teste`, `--estrito`, `--parecido=3..6`, `--sem-evitar`, `--saida=json`, `--relatorio=arq.json`, `--receitas=res://pasta`, `--pasta=res://pasta` (onde assar), `--cidades=res://pasta`, `--pacote=pasta`, `--limpar`. Aceita também `--opcao valor`. Mais de uma frase solta é juntada numa só.
+Opções: `--cidade=nome`, `--semente=N`, `--so-mostrar`, `--so-gravar`, `--teste`, `--estrito`, `--parecido=3..6`, `--sem-evitar`, `--saida=json`, `--relatorio=arq.json`, `--receitas=res://pasta`, `--pasta=res://pasta` (onde assar), `--cidades=res://pasta`, `--pacote=pasta`, `--limpar`, `--sem-conferir`. Aceita também `--opcao valor`. Mais de uma frase solta é juntada numa só.
 
 **Código de saída** (como em `assar.gd`): `0` tudo certo (aviso e "não entendi" não mudam o código); `1` algum NPC não saiu (faltou peça, ou a quantidade pedida não coube) ou não assou; `2` pedido errado ou **recusado** (nada foi gravado).
 
@@ -108,7 +108,7 @@ Bases diferentes nunca são parecidas. O lote tenta até 300 vezes achar um NPC 
 | `pedidos/palavras.pedidos.json`, `pedidos/seguranca.pedidos.json` | o dicionário e as listas de recusa, em dado |
 | `testes/testes_pedido.gd` | os testes (`testes/testar_pedido.gd` roda só eles) |
 
-O resultado em JSON (`--saida=json`) traz `ok`, `codigo`, `semente`, `cidade`, `grupos` (o que se entendeu de cada um), `npcs` (uma linha por NPC), `nao_entendi`, `avisos`, `parecidos_inevitaveis`, `incompletos`, `receitas` (caminhos gravados) e `assados`.
+O resultado em JSON (`--saida=json`) traz `ok`, `codigo`, `semente`, `cidade`, `grupos` (o que se entendeu de cada um), `npcs` (uma linha por NPC), `nao_entendi`, `avisos`, `parecidos_inevitaveis`, `incompletos`, `receitas` (caminhos gravados) e `assados`. Cada um de `assados` traz `roupa` (avisos de peça atravessando, vazio se está limpo) e `fotos` (as tiras da [conferência de roupa](RECEITA_NPC.md#conferência-de-roupa); vazio com `--headless`). Aviso de roupa não muda o código de saída.
 
 ## O que a folha de fotos mostra (honestamente)
 

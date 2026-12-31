@@ -115,6 +115,12 @@ Saem `aba_corpo.png` e `aba_busto.png`. O dono também pode ver e mexer com o mo
 
 No alto do editor, **Personagens**; botões **Abrir...**, **Salvar...** e **Assar**. Abrir o editor reescreve o `project.godot` e cria arquivos `.uid`: não faça commit deles.
 
+**Roupa atravessando.** Ao assar, a fábrica confere cada NPC parado, andando, sentado e de braços para cima. Se avisar, veja a foto em `fotos_npcs/conferencia/` (o anel marca o lugar): se incomodar, troque uma das duas peças e asse de novo. O NPC sai mesmo com aviso. Para conferir os que já estão assados, sem mexer neles:
+
+```powershell
+& $godot --path . --script ferramentas/godot/conferir.gd -- npcs
+```
+
 **Mudar.** Edite a receita (só o pedido; o resto fica igual) e asse de novo:
 
 ```powershell
@@ -128,7 +134,7 @@ Com o mesmo `id`, o NPC continua na mesma pasta. Para atualizar o jogo, acrescen
 | Cor do cabelo | `cores.cabelo` **e** `cores.sobrancelha`, `#rrggbb` |
 | Pele, olhos | `cores.pele`, `cores.olhos` |
 | Cor da roupa | `cores.roupa` (gibão, saia da vila, vestido, casaco, camisa do avental), `cores.blusa` (blusa, gola, punhos), `cores.calca` (calça, saia longa, faixa), `cores.couro` (corpete, cinto, bota, sapato) |
-| Outra roupa | `pecas.cima`, `baixo`, `vestido`, `calcado`, `faixa`, `cabeca`, `ombros` (ids em `--listar=pecas`). `vestido` toma o lugar de `cima` e `baixo`. Saia longa (`baixo_f56`) só com `cima_f52`, `f53` ou `f56`; faixa só com a roupa de vila ou o vestido de vila: os outros pares se atravessam, e à mão nada avisa |
+| Outra roupa | `pecas.cima`, `baixo`, `vestido`, `calcado`, `faixa`, `cabeca`, `ombros` (ids em `--listar=pecas`). `vestido` toma o lugar de `cima` e `baixo`. Saia longa (`baixo_f56`) só com `cima_f52`, `f53` ou `f56`; faixa só com a roupa de vila ou o vestido de vila: os outros pares se atravessam já parados, e isso a conferência não garante ver |
 | Outro cabelo | `pecas.cabelo` (ids em `--listar=pecas`, bases `propria_*`) |
 | Feição e tipo de olho | `pecas.rosto` (`rosto_f101` a `105`, `rosto_m101` a `106`) e `pecas.olhos` (`olhos_f101` a `104`, `olhos_m101` a `104`) |
 | Corpo, rosto, altura | `formas` (ids e limites em `--listar=formas`), `altura` (0.88 a 1.12) |

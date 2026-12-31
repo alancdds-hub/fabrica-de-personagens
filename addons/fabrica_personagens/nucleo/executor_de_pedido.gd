@@ -38,7 +38,7 @@ const TEMAS: Dictionary = {
 ## Opções que levam um valor (aceitam --opcao=valor e --opcao valor).
 const COM_VALOR: Array[String] = ["--cidade", "--semente", "--json", "--descricao", "--receitas", "--pasta", "--cidades", "--pacote",
 	"--saida", "--relatorio", "--parecido"]
-const SEM_VALOR: Array[String] = ["--so-mostrar", "--so-gravar", "--teste", "--estrito", "--sem-evitar", "--ajuda", "--limpar"]
+const SEM_VALOR: Array[String] = ["--so-mostrar", "--so-gravar", "--teste", "--estrito", "--sem-evitar", "--ajuda", "--limpar", "--sem-conferir"]
 const USO := "Uso: godot --headless --path . --script ferramentas/godot/pedir.gd -- \"12 camponeses e 2 guardas\" [--cidade=vila_do_moinho] " \
 	+ "[--semente=7] [--teste] [--so-mostrar] [--saida=json]   (todas as opções: --ajuda; o que se pode pedir: --listar)"
 
@@ -169,7 +169,7 @@ func executar(argumentos: PackedStringArray, arvore: SceneTree = null) -> Dictio
 func _ler_argumentos(argumentos: PackedStringArray) -> Dictionary:
 	var o := {"erro": "", "frase": "", "json": "", "cidade": "", "semente": null, "receitas": "", "pasta": "", "cidades": "", "pacote": "",
 		"saida": "texto", "relatorio": "", "parecido": Parecido.LIMITE_PADRAO, "so_mostrar": false, "so_gravar": false, "teste": false,
-		"estrito": false, "sem_evitar": false, "ajuda": false, "limpar": false, "listar": false, "tema": ""}
+		"estrito": false, "sem_evitar": false, "ajuda": false, "limpar": false, "sem_conferir": false, "listar": false, "tema": ""}
 	var frases := PackedStringArray()
 	var i := 0
 	while i < argumentos.size():
@@ -320,6 +320,8 @@ func _assar(caminhos: PackedStringArray, gerador: Gerador, opcoes: Dictionary, a
 	var assador := Assador.new(opcoes["pasta"])
 	var teste: bool = opcoes["teste"]
 	var assar_opcoes := {"teste": teste}
+	if opcoes["sem_conferir"]:
+		assar_opcoes["conferir_roupa"] = false
 	if DisplayServer.get_name() != "headless" and _arvore != null:
 		assar_opcoes["estudio"] = EstudioFotos.new()
 		_arvore.root.add_child(assar_opcoes["estudio"])
@@ -327,7 +329,10 @@ func _assar(caminhos: PackedStringArray, gerador: Gerador, opcoes: Dictionary, a
 	var motivos: Dictionary = {}
 	for i: int in caminhos.size():
 		var r := await assador.assar_arquivo(caminhos[i], assar_opcoes)
-		assados.append({"receita": caminhos[i], "passa": r.passa, "cena": r.cena, "motivos": Array(r.motivos), "avisos": Array(r.avisos)})
+		assados.append({"receita": caminhos[i], "passa": r.passa, "cena": r.cena, "motivos": Array(r.motivos), "avisos": Array(r.avisos),
+			"roupa": Array(r.roupa), "fotos": Array(r.fotos)})
+		if not r.roupa.is_empty():
+			_dizer("%s:\n%s" % [r.nome, "\n".join(r.texto_da_roupa())])
 		if r.passa:
 			ids.append(r.id)
 		else:
@@ -335,6 +340,8 @@ func _assar(caminhos: PackedStringArray, gerador: Gerador, opcoes: Dictionary, a
 				motivos[motivo] = int(motivos.get(motivo, 0)) + 1
 	if assar_opcoes.has("estudio"):
 		(assar_opcoes["estudio"] as Node).queue_free()
+	for folha: String in assador.gravar_folhas():
+		_dizer("FOLHA DA CONFERÊNCIA: %s" % folha)
 	if opcoes["limpar"]:
 		_dizer("Sobras apagadas: %d" % assador.limpar_sobras())
 	if not opcoes["pacote"].is_empty() and not ids.is_empty():
@@ -515,6 +522,7 @@ func _ajuda() -> String:
 		"  --estrito          qualquer coisa não entendida para o pedido (código 2)",
 		"  --parecido=N       de 3 a 6: quantos dos 6 traços iguais dizem \"parecido\" (padrão %d)" % Parecido.LIMITE_PADRAO,
 		"  --sem-evitar       não evita parecidos",
+		"  --sem-conferir     não procura peça atravessando peça ao assar",
 		"  --saida=json       imprime só uma linha de JSON; --relatorio=arq.json grava o JSON num arquivo",
 		"  --receitas=res://x  --pasta=res://x  --cidades=res://x  --pacote=pasta   onde gravar",
 		"  --listar[=tema]    o que se pode pedir: %s" % ", ".join(TEMAS.keys()),

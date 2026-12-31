@@ -68,6 +68,7 @@ func assar(receitas: Array, estudio: EstudioFotos = null, montador: RefCounted =
 		_barra.value = feitos_
 		if feitos_ < quantos and not _assador.cancelado:
 			_texto.text = "Assando %d de %d: %s..." % [feitos_ + 1, quantos, _nome(receitas[feitos_])])
+	_assador.gravar_folhas()
 	_assador = null
 	visible = false
 	_avisar(feitos)
@@ -86,6 +87,10 @@ static func resumo(feitos: Array, pedidos: int, pasta: String) -> String:
 		texto += ". %s boneco de teste: a base não serve para entrega e ele não pode ir num jogo (os arquivos dizem .teste)" % ("É" if prontos.size() == 1 else "%d são" % de_teste.size())
 	if not problemas.is_empty():
 		texto += ". %d não %s" % [problemas.size(), "passou" if problemas.size() == 1 else "passaram"]
+	var com_aviso := prontos.filter(func(r: RefCounted) -> bool: return not (r.get(&"roupa") as PackedStringArray).is_empty())
+	if not com_aviso.is_empty():
+		var fotos: PackedStringArray = com_aviso[0].get(&"fotos")
+		texto += ". Roupa atravessando em %d%s" % [com_aviso.size(), "" if fotos.is_empty() else ": veja as fotos em %s" % ProjectSettings.globalize_path(fotos[0].get_base_dir())]
 	return texto + (" (cancelado)" if cancelou else "")
 
 

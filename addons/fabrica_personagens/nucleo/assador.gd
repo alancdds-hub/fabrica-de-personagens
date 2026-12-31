@@ -29,16 +29,18 @@ const Itens := preload("itens.gd")
 const Procedencia := preload("procedencia.gd")
 const Conferencia := preload("conferencia_de_origem.gd")
 const Entrega := preload("entrega.gd")
+const ConferenciaDeRoupa := preload("conferencia_de_roupa.gd")
 const MolasDoJogo := preload("molas_do_jogo.gd")
 const RostoVivo := preload("../execucao/rosto_vivo.gd")
 const MarcasVivas := preload("../execucao/marcas_vivas.gd")
 const ItensVivos := preload("../execucao/itens_vivos.gd")
 const Npc := preload("../execucao/npc.gd")
 const Retratos := preload("../painel/retratos.gd")
+const FotosDaConferencia := preload("../painel/fotos_da_conferencia.gd")
 const EstudioFotos := preload("../painel/estudio_fotos.gd")
 
 const VERSAO := 1
-## A cada tantos NPCs, varios() esquece os modelos lidos: com muitos, todas as peças ficariam na memória.
+## A cada tantos NPCs, varios() chama esquecer().
 const ESQUECER_A_CADA := 10
 const COMUM := "_comum"
 const COMUM_DE_TESTE := "_comum_teste"
@@ -46,6 +48,7 @@ const ESTOQUE := "estoque.json"
 const ESTOQUE_DE_TESTE := "estoque.teste.json"
 const DESENHOS_E_MARCAS := "desenhos_e_marcas.json"
 const FICHA := ".ficha.json"
+const FOLHA := "folha_"
 const LADO_DA_MAO := {"mao_direita": "Right", "mao_esquerda": "Left"}
 const LICENCAS := {"res://addons/Godot-MToon-Shader/LICENSE": "MToon (shader)", "res://addons/vrm/LICENSE": "godot-vrm (importador)"}
 
@@ -64,6 +67,10 @@ class Resultado:
 	## Por que não saiu.
 	var motivos: PackedStringArray = []
 	var avisos: PackedStringArray = []
+	## Peça que atravessa peça (nucleo/conferencia_de_roupa.gd): é aviso, e não impede o NPC de sair.
+	var roupa: PackedStringArray = []
+	## As fotos da conferência: uma por roupa.
+	var fotos: PackedStringArray = []
 	var milissegundos := 0
 	## Parou porque pediram, e não por problema.
 	var cancelou := false
@@ -81,15 +88,29 @@ class Resultado:
 		linhas.append("  trajes: %d, retratos: %d, %.1f s" % [trajes.size(), retratos.size(), milissegundos / 1000.0])
 		for aviso: String in avisos:
 			linhas.append("  aviso: " + aviso)
+		linhas.append_array(texto_da_roupa())
 		return "\n".join(linhas)
+
+	func texto_da_roupa() -> PackedStringArray:
+		var linhas := PackedStringArray()
+		for aviso: String in roupa:
+			linhas.append("  aviso: " + aviso)
+		if not roupa.is_empty() and not fotos.is_empty():
+			linhas.append("  veja em: %s" % ", ".join(fotos))
+		return linhas
 
 
 ## Onde os NPCs são gravados.
 var pasta: String
 ## Pede para parar: o NPC que está no meio não sai, e os prontos ficam. varios() começa sempre com false.
 var cancelado := false
+## Onde ficam as fotos da conferência de roupa. Fora da pasta dos NPCs: elas não vão para o jogo.
+var pasta_da_conferencia := Configuracao.pasta_fotos().path_join("conferencia")
 var bases: Array[PerfilDeBase] = Configuracao.carregar_bases()
 var conferencia: Conferencia
+var _conferencia_de_roupa: ConferenciaDeRoupa
+## As tiras desta rodada, já reduzidas, para gravar_folhas().
+var _tiras: Array[Image] = []
 var _montadores: Dictionary[String, Montador] = {}
 ## O que já virou arquivo nesta rodada, para não refazer a conta: [recurso original, pasta comum...] -> recurso do arquivo.
 var _feitos: Dictionary = {}
@@ -131,16 +152,22 @@ func varios(receitas: Array, opcoes: Dictionary = {}, ao_andar: Callable = Calla
 		if ao_andar.is_valid():
 			ao_andar.call(lista.size(), receitas.size(), lista[-1])
 		if lista.size() % ESQUECER_A_CADA == 0:
-			_montadores.clear()
-			_feitos.clear()
+			esquecer()
 		await _respirar()
 	return lista
+
+
+## Solta os modelos lidos: com muitos NPCs, todas as peças ficariam na memória.
+func esquecer() -> void:
+	_montadores.clear()
+	_feitos.clear()
 
 
 ## Assa um NPC. `opcoes`:
 ##   "teste": true faz o boneco de teste; false exige a entrega; sem ele, a base decide (PerfilDeBase.entrega).
 ##   "estudio": um EstudioFotos na árvore, para os retratos. Sem ele, ou sem tela, sai sem retratos novos, com aviso.
 ##   "montador": o Montador a usar (o da aba, com as peças já lidas), com as texturas inteiras.
+##   "conferir_roupa": false não procura peça atravessando. Sem ele, confere todo NPC de entrega; o boneco de teste, não.
 func assar(receita: ReceitaNpc, opcoes: Dictionary = {}) -> Resultado:
 	var comeco := Time.get_ticks_msec()
 	var r := Resultado.new()
@@ -187,6 +214,8 @@ func _assar_no_palco(receita: ReceitaNpc, montador: Montador, palco: Node3D, opc
 	if not problema.is_empty():
 		r.barrar(problema)
 		return
+	if _conferir_a_roupa(r.teste, opcoes):
+		await _conferir(personagem, receita, montador, "", pasta_do_npc(receita).get_file(), opcoes.get("estudio"), r)
 	var afastou: float = (Poses.do_projeto() as Poses).aplicar(personagem, receita, perfil, montador.itens).get("afastou", 0.0)
 	var dir := pasta_do_npc(receita)
 	var nome := dir.get_file().trim_suffix("_" + receita.id)
@@ -200,7 +229,7 @@ func _assar_no_palco(receita: ReceitaNpc, montador: Montador, palco: Node3D, opc
 	npc.add_child(personagem)
 
 	for id: String in receita.trajes:
-		var arquivo := await _assar_traje(receita, id, montador, palco, dir, dados["rosto"], r)
+		var arquivo := await _assar_traje(receita, id, montador, palco, dir, dados["rosto"], opcoes, r)
 		if not arquivo.is_empty():
 			dados["trajes"][id] = {"nome": str(receita.trajes[id].get("nome", id.capitalize())), "cena": arquivo}
 			r.trajes.append(id)
@@ -259,11 +288,13 @@ func _parar(r: Resultado) -> bool:
 	return cancelado
 
 
-func _assar_traje(receita: ReceitaNpc, id: String, montador: Montador, palco: Node3D, dir: String, do_rosto: Dictionary, r: Resultado) -> String:
+func _assar_traje(receita: ReceitaNpc, id: String, montador: Montador, palco: Node3D, dir: String, do_rosto: Dictionary, opcoes: Dictionary, r: Resultado) -> String:
 	var vestida := receita_do_traje(receita, id, montador.catalogo.perfil)
 	var personagem := await _montar(vestida, montador, palco, r, id)
 	if personagem == null:
 		return ""
+	if _conferir_a_roupa(r.teste, opcoes):
+		await _conferir(personagem, vestida, montador, id, dir.get_file(), opcoes.get("estudio"), r)
 	(Poses.do_projeto() as Poses).aplicar(personagem, vestida, montador.catalogo.perfil, montador.itens)
 	await _virar_modelo(personagem, vestida, montador.catalogo.perfil, id, do_rosto, r)
 	palco.remove_child(personagem)
@@ -330,6 +361,77 @@ func _montador(base: String) -> Montador:
 ## Um quadro para o editor respirar.
 func _respirar() -> void:
 	await (Engine.get_main_loop() as SceneTree).process_frame
+
+
+# --- Peça atravessando peça ---
+
+## Só confere a roupa de uma receita, a do NPC e a de cada traje, sem assar nem gravar o NPC. `opcoes`: "estudio" e "montador",
+## como em assar(). `passa` diz se deu para conferir; o que achou está em `roupa` e em `fotos`.
+func conferir_roupa(receita: ReceitaNpc, opcoes: Dictionary = {}) -> Resultado:
+	var r := Resultado.new()
+	r.id = receita.id
+	r.nome = str(receita.ficha.get("nome", ""))
+	var montador: Montador = opcoes.get("montador")
+	if montador == null:
+		montador = _montador(receita.base)
+	if montador == null:
+		return r.barrar("a base \"%s\" não existe" % receita.base)
+	receita = ReceitaNpc.de_dicionario(receita.para_dicionario())
+	var palco := Node3D.new()
+	palco.position.y = -1000.0
+	(Engine.get_main_loop() as SceneTree).root.add_child(palco)
+	r.teste = true  # A origem é conferida ao assar, e aqui não sai NPC nenhum.
+	for traje: String in [""] + receita.trajes.keys():
+		var vestida := receita if traje.is_empty() else receita_do_traje(receita, traje, montador.catalogo.perfil)
+		var personagem := await _montar(vestida, montador, palco, r, traje)
+		if personagem != null:
+			await _conferir(personagem, vestida, montador, traje, pasta_do_npc(receita).get_file(), opcoes.get("estudio"), r)
+			personagem.free()
+	r.teste = false
+	palco.queue_free()
+	r.passa = r.motivos.is_empty()
+	return r
+
+
+## Grava as tiras desta rodada em folhas de muitas pessoas, para olhar o lote de uma vez, no lugar das folhas da rodada
+## anterior. Devolve os arquivos; vazio se foi uma tira só (ela já é a foto do NPC) ou nenhuma.
+func gravar_folhas() -> PackedStringArray:
+	var caminhos := PackedStringArray()
+	if _tiras.size() > 1:
+		for arquivo: String in DirAccess.get_files_at(pasta_da_conferencia):
+			if arquivo.begins_with(FOLHA) and arquivo.ends_with(".png") and arquivo.get_basename().trim_prefix(FOLHA).is_valid_int():
+				DirAccess.remove_absolute(pasta_da_conferencia.path_join(arquivo))
+		for folha: Image in FotosDaConferencia.folhas(_tiras):
+			var caminho := pasta_da_conferencia.path_join("%s%d.png" % [FOLHA, caminhos.size() + 1])
+			if folha.save_png(caminho) == OK:
+				caminhos.append(caminho)
+	_tiras.clear()
+	return caminhos
+
+
+static func _conferir_a_roupa(teste: bool, opcoes: Dictionary) -> bool:
+	return opcoes.get("conferir_roupa", not teste)
+
+
+func _conferir(personagem: Node3D, receita: ReceitaNpc, montador: Montador, traje: String, nome: String, estudio: EstudioFotos, r: Resultado) -> void:
+	if _conferencia_de_roupa == null:
+		_conferencia_de_roupa = ConferenciaDeRoupa.new()
+	var achou := _conferencia_de_roupa.conferir(personagem, receita, montador)
+	for aviso: String in achou.avisos():
+		r.roupa.append(aviso if traje.is_empty() else "traje %s: %s" % [traje, aviso])
+	if estudio == null or DisplayServer.get_name() == "headless":
+		return
+	var quem := r.nome if traje.is_empty() else "%s, %s" % [r.nome, traje]
+	# A foto monta outro igual: o que o montador diz tem de continuar sendo deste.
+	var mover := montador.mover_ponto
+	var tira := await FotosDaConferencia.tira(estudio, montador, receita, _conferencia_de_roupa, achou, quem)
+	montador.mover_ponto = mover
+	var caminho := pasta_da_conferencia.path_join(nome + ("" if traje.is_empty() else "__" + traje) + ".png")
+	if tira == null or DirAccess.make_dir_recursive_absolute(pasta_da_conferencia) != OK or tira.save_png(caminho) != OK:
+		r.avisos.append("não consegui gravar a foto da conferência em %s" % caminho)
+		return
+	r.fotos.append(caminho)
+	_tiras.append(FotosDaConferencia.reduzir(tira))
 
 
 # --- O que o jogo lê ---

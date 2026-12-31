@@ -8,7 +8,8 @@ extends SceneTree
 ##   --pasta=res://x    onde gravar (padrão: o ajuste do projeto, res://npcs)
 ##   --pacote=C:/jogo   no fim, copia para essa pasta o que o jogo recebe (os NPCs assados agora)
 ##   --limpar           no fim, apaga malhas e texturas que nenhum NPC da pasta usa mais
-## Sem --headless os retratos também saem (abre uma janela por alguns segundos).
+##   --sem-conferir     não procura peça atravessando peça (a conferência só avisa; o NPC sai do mesmo jeito)
+## Sem --headless saem também os retratos e as fotos da conferência (abre uma janela por alguns segundos).
 ##
 ## Código de saída: 0 = saiu tudo; 1 = algum NPC não saiu (o porquê está no texto); 2 = pedido errado.
 
@@ -28,11 +29,14 @@ func _rodar(pedido: PackedStringArray) -> int:
 	var pacote := ""
 	var teste := false
 	var limpar := false
+	var opcoes := {}
 	for parte: String in pedido:
 		if parte == "--teste":
 			teste = true
 		elif parte == "--limpar":
 			limpar = true
+		elif parte == "--sem-conferir":
+			opcoes["conferir_roupa"] = false
 		elif parte.begins_with("--pasta="):
 			pasta = parte.trim_prefix("--pasta=")
 		elif parte.begins_with("--pacote="):
@@ -50,7 +54,7 @@ func _rodar(pedido: PackedStringArray) -> int:
 		return _pedido_errado(falta)
 
 	var assador := Assador.new(pasta)
-	var opcoes := {"teste": teste}
+	opcoes["teste"] = teste
 	if DisplayServer.get_name() != "headless":
 		opcoes["estudio"] = EstudioFotos.new()
 		root.add_child(opcoes["estudio"])
@@ -65,6 +69,8 @@ func _rodar(pedido: PackedStringArray) -> int:
 			falharam += 1
 			if not teste and Array(r.motivos).any(func(m: String) -> bool: return m.contains("VRoid")):
 				print("  (para um boneco de teste, que não pode ir num jogo, peça com --teste)")
+	for folha: String in assador.gravar_folhas():
+		print("FOLHA DA CONFERÊNCIA: %s" % folha)
 	if limpar:
 		print("Sobras apagadas: %d" % assador.limpar_sobras())
 	if not pacote.is_empty() and not ids.is_empty():
@@ -80,5 +86,5 @@ func _rodar(pedido: PackedStringArray) -> int:
 
 func _pedido_errado(motivo: String) -> int:
 	print("PEDIDO ERRADO: %s" % motivo)
-	print("Uso: godot --headless --path . --script ferramentas/godot/assar.gd -- receitas/ana.npc.json [--teste] [--pasta=res://npcs] [--pacote=pasta] [--limpar]")
+	print("Uso: godot --headless --path . --script ferramentas/godot/assar.gd -- receitas/ana.npc.json [--teste] [--pasta=res://npcs] [--pacote=pasta] [--limpar] [--sem-conferir]")
 	return 2

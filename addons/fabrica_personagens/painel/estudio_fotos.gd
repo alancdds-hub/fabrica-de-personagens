@@ -29,6 +29,8 @@ const RETRATO_OLHOS := 0.2
 const RETRATO_GIRO := 0.2
 
 var _legenda: Label
+## O anel que mostra um lugar na foto de foto_de().
+var _anel: Panel
 
 
 func _init() -> void:
@@ -42,6 +44,15 @@ func _init() -> void:
 	_legenda.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_legenda.add_theme_constant_override(&"outline_size", 4)
 	_janela.add_child(_legenda)
+	_anel = Panel.new()
+	var risco := StyleBoxFlat.new()
+	risco.draw_center = false
+	risco.border_color = Color(1.0, 0.15, 0.75)
+	risco.set_border_width_all(3)
+	risco.set_corner_radius_all(1000)
+	_anel.add_theme_stylebox_override(&"panel", risco)
+	_anel.visible = false
+	_janela.add_child(_anel)
 
 
 ## Corpo inteiro com a legenda embaixo. O personagem passa a ser do estúdio. Com a receita (e os itens do montador), vale
@@ -79,6 +90,29 @@ func foto_retrato(personagem: Node3D, perfil: PerfilDeBase, receita: ReceitaNpc 
 	_inclinacao = 0.0
 	_mover_camera()
 	return await _foto_rgb()
+
+
+## Fica com o personagem para uma série de foto_de(). Quem chama põe a pose, antes de cada foto.
+func receber(personagem: Node3D, perfil: PerfilDeBase, tamanho: Vector2i, receita: ReceitaNpc, itens: Itens) -> void:
+	_preparar(personagem, perfil, tamanho, 25.0, "", receita, itens)
+
+
+## Foto do personagem recebido, na pose em que ele está. `alvo`: o meio do quadro; `giro`: de que lado se olha (0 = de frente,
+## PI = de costas); `meia_altura`: metade do que o quadro mostra, em metros; `anel`: onde fazer um anel, ou Vector3.INF.
+func foto_de(alvo: Vector3, giro: float, inclinacao: float, meia_altura: float, legenda: String, anel := Vector3.INF) -> Image:
+	_legenda.text = legenda
+	_alvo = alvo
+	_giro = giro
+	_inclinacao = inclinacao
+	_distancia = meia_altura / tan(deg_to_rad(_camera.fov * 0.5))
+	_mover_camera()
+	_anel.visible = anel.is_finite()
+	if _anel.visible:
+		_anel.size = Vector2.ONE * _janela.size.y * 0.16
+		_anel.position = _camera.unproject_position(anel) - _anel.size * 0.5
+	var foto := await _foto_rgb()
+	_anel.visible = false
+	return foto
 
 
 ## Retrato de ficha e de diálogo: fundo transparente (RGBA) e o mesmo enquadramento para todos. O quadro mostra 2,6

@@ -37,6 +37,7 @@ const TestesOrigem := preload("res://testes/testes_origem.gd")
 const TestesAssar := preload("res://testes/testes_assar.gd")
 const TestesPedido := preload("res://testes/testes_pedido.gd")
 const TestesPropria := preload("res://testes/testes_propria.gd")
+const TestesConferencia := preload("res://testes/testes_conferencia.gd")
 
 var _falhas := 0
 var _total := 0
@@ -142,6 +143,12 @@ func _initialize() -> void:
 	_falhas += propria.falhas
 	_blocos_terminados += propria.blocos
 	print("BP1.3: ", "; ".join(propria.medidas))
+	# Peça atravessando peça (A22.3).
+	var conferencia := TestesConferencia.new(root)
+	await conferencia.rodar()
+	_total += conferencia.total
+	_falhas += conferencia.falhas
+	_blocos_terminados += conferencia.blocos
 	for perfil: PerfilDeBase in bases:
 		_testar_base(perfil)
 		_testar_sorteio(perfil)
@@ -149,7 +156,7 @@ func _initialize() -> void:
 		_testar_cores(perfil)
 		_testar_pele(perfil)
 	# Um erro de script aborta a função sem derrubar o teste; aqui ele aparece.
-	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + TestesCrianca.BLOCOS + TestesExpressao.BLOCOS + TestesCamadas.BLOCOS + TestesOrigem.BLOCOS + TestesAssar.BLOCOS + TestesPedido.BLOCOS + TestesPropria.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
+	_ok(_blocos_terminados == 16 + TestesFamilia.BLOCOS + TestesRoupas.BLOCOS + TestesPerfis.BLOCOS + TestesFormas.BLOCOS + TestesCorpo.BLOCOS + TestesCrianca.BLOCOS + TestesExpressao.BLOCOS + TestesCamadas.BLOCOS + TestesOrigem.BLOCOS + TestesAssar.BLOCOS + TestesPedido.BLOCOS + TestesPropria.BLOCOS + TestesConferencia.BLOCOS + 5 * bases.size(), "algum bloco de teste parou no meio")
 	print("RESULTADO: %d verificações, %d falhas" % [_total, _falhas])
 	quit(1 if _falhas > 0 else 0)
 

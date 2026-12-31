@@ -70,5 +70,6 @@ python .claude\skills\blender-core\scripts\run_in_blender.py --list
 
 - Olhar foto do Godot, com o MToon; prévia do Blender não basta.
 - Peça ou base mexida: `testes/testar_propria.gd` e as folhas de `testes/foto_base_propria.gd`; miniatura da peça com `ferramentas/godot/previas.gd`.
+- Roupa atravessando em NPC ou receita: `ferramentas/godot/conferir.gd -- <receita ou pasta>`, com foto em `fotos_npcs/conferencia/`. Não vê pano que já nasce furando outro: isso é na folha da peça.
 - Rodar os testes da parte mexida e, se a malha mudou, a conferência de origem.
 - Marcar a etapa no CAMINHO e na FILA. Escrever sempre em português.

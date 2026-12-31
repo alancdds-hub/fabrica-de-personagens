@@ -443,6 +443,7 @@ godot --headless --path . --script ferramentas/godot/assar.gd -- receitas/ana.np
 | `--pasta=res://npcs` | onde gravar; tem de ser dentro do projeto |
 | `--pacote=C:/meu_jogo` | copia para lá tudo o que o jogo recebe. NPC que já estava lá continua |
 | `--limpar` | apaga malhas e texturas que nenhum NPC da pasta usa mais |
+| `--sem-conferir` | não procura peça de roupa atravessando peça ([conferência de roupa](#conferência-de-roupa)) |
 
 Saída 0 = saiu tudo; 1 = algum não saiu; 2 = pedido errado. O texto diz o porquê. Sem `--headless`, abre uma janela por alguns segundos e faz também os retratos.
 
@@ -505,6 +506,25 @@ estoque.pedir({"perfil": "campones", "idade": ["adulto", "velho"], "etiquetas": 
 `pedir` sorteia com a semente entre os que servem e não estão em uso, e devolve o id (`""` = ninguém). `devolver(id)` libera quem foi embora; `em_uso()` e `marcar_em_uso(ids)` vão e voltam do save; `pedir_este(id)` traz um certo; `disponiveis(filtro)` só lista.
 
 **Criança** assada segue a mesma trava, também durante o jogo: só traje infantil completo, e só item, marca e expressão de criança, mesmo que o pedido venha de um estado mexido à mão.
+
+### Conferência de roupa
+
+Ao assar um NPC de entrega, a fábrica procura **peça atravessando peça** no corpo dele e avisa (`nucleo/conferencia_de_roupa.gd`). É só aviso: o NPC sai do mesmo jeito, e os arquivos dele são os mesmos com ou sem a conferência. Boneco de teste só é conferido com a opção `"conferir_roupa": true` do assador.
+
+- **Poses:** a da receita, andando, sentado e de braços para cima (`conferencia/aperto.poses.json`; outra pose não pede código). Cada traje é conferido.
+- **A regra:** o que está tapado por outra camada no corpo sem formas, em repouso, tem de continuar tapado. Se aparece na pose, logo à frente da camada que o tapava, furou. Peças da mesma cor não contam. Pele logo à frente de roupa rente conta sempre.
+- **Lasca pequena não avisa:** até 1,5 cm² (3 sentado, 6 de braços para cima; `lasca_cm2` no arquivo das poses) ou menos de 1 mm de altura.
+- **Fotos** (só sem `--headless`): `fotos_npcs/conferencia/`, uma tira por roupa, com as quatro poses e dois closes com um anel no lugar do defeito, e folhas com 20 roupas cada. Não vão para a pasta do NPC nem para o pacote.
+- **Tempo:** cerca de 1 s por roupa.
+
+```
+godot --path . --script ferramentas/godot/conferir.gd -- receitas/ana.npc.json
+godot --path . --script ferramentas/godot/conferir.gd -- npcs
+```
+
+O `conferir.gd` confere sem assar: uma ou mais receitas, ou todos os NPCs de uma pasta. Saída 0 = nada atravessa; 1 = há o que olhar; 2 = pedido errado. Ele monta com as peças de hoje: NPC assado antes de uma peça mudar só fica igual se for assado de novo.
+
+**O que ela não vê:** cabelo, rosto, emblema e itens (arma, bolsa); outras poses e as animações do jogo; pano que já nasce furando outro no corpo sem formas; peça que fica longe do corpo ou entorta sem furar.
 
 ## Base própria
 
