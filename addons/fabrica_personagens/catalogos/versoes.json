@@ -282,6 +282,61 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 13,
+			"data": "2026-12-31",
+			"novas": {
+				"propria_feminino": [
+					"baixo_f51",
+					"cabeca_f51",
+					"cabeca_f52",
+					"cabeca_f53",
+					"cabeca_f54",
+					"cabeca_f55",
+					"cima_f51",
+					"cima_f52",
+					"cima_f54",
+					"ombros_f51",
+					"vestido_f51"
+				],
+				"propria_masculino": [
+					"baixo_m51",
+					"cabeca_m51",
+					"cabeca_m52",
+					"cabeca_m53",
+					"cabeca_m54",
+					"cabeca_m55",
+					"cima_m51",
+					"cima_m52",
+					"cima_m53",
+					"cima_m54",
+					"ombros_m51",
+					"vestido_m51",
+					"vestido_m52"
+				]
+			},
+			"removidas": {}
+		},
+		{
+			"numero": 14,
+			"data": "2026-12-31",
+			"novas": {
+				"propria_feminino": [
+					"baixo_f56",
+					"calcado_f102",
+					"cima_f53",
+					"cima_f56",
+					"faixa_f101",
+					"vestido_f56"
+				],
+				"propria_masculino": [
+					"calcado_m102",
+					"cima_m56",
+					"faixa_m101"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -2803,6 +2858,255 @@
 					"Propria_Cabelo"
 				],
 				"perfis": []
+			},
+			"baixo_f51": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 23.7,
+				"vertices": 2321,
+				"materiais": [
+					"Propria_baixo_f51_CLOTH",
+					"Propria_baixo_f51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabeca_f51": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 1.3,
+				"vertices": 1634,
+				"materiais": [
+					"Propria_cabeca_f51_CLOTH"
+				],
+				"perfis": [
+					"heroi arqueiro",
+					"heroi necromante",
+					"heroi assassino",
+					"ladrao"
+				]
+			},
+			"cabeca_f52": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1657,
+				"materiais": [
+					"Propria_cabeca_f52_CLOTH"
+				],
+				"perfis": [
+					"heroi mago"
+				]
+			},
+			"cabeca_f53": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1715,
+				"materiais": [
+					"Propria_cabeca_f53_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabeca_f54": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1699,
+				"materiais": [
+					"Propria_cabeca_f54_CLOTH",
+					"Propria_cabeca_f54_FIXO"
+				],
+				"perfis": [
+					"campones",
+					"heroi monge"
+				]
+			},
+			"cabeca_f55": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 1.3,
+				"vertices": 1634,
+				"materiais": [
+					"Propria_cabeca_f55_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote",
+					"chama fiel",
+					"mare fiel"
+				]
+			},
+			"cima_f51": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 25.9,
+				"vertices": 3926,
+				"materiais": [
+					"Propria_cima_f51_CLOTH",
+					"Propria_cima_f51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cima_f52": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 23.3,
+				"vertices": 3631,
+				"materiais": [
+					"Propria_cima_f52_CLOTH",
+					"Propria_cima_f52_FIXO"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro",
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
+			},
+			"cima_f54": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 26.2,
+				"vertices": 3729,
+				"materiais": [
+					"Propria_cima_f54_CLOTH",
+					"Propria_cima_f54_FIXO"
+				],
+				"perfis": [
+					"heroi arqueiro",
+					"heroi assassino",
+					"ladrao"
+				]
+			},
+			"ombros_f51": {
+				"encaixe": "ombros",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.6,
+				"vertices": 1100,
+				"materiais": [
+					"Propria_ombros_f51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro",
+					"heroi necromante",
+					"capanga",
+					"chama lider",
+					"mare lider"
+				]
+			},
+			"vestido_f51": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 29.7,
+				"vertices": 3940,
+				"materiais": [
+					"Propria_vestido_f51_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
+				]
+			},
+			"calcado_f102": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 18.2,
+				"vertices": 1510,
+				"materiais": [
+					"Propria_calcado_f102_CLOTH"
+				],
+				"perfis": []
+			},
+			"faixa_f101": {
+				"encaixe": "faixa",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 352,
+				"materiais": [
+					"Propria_faixa_f101_CLOTH"
+				],
+				"perfis": []
+			},
+			"baixo_f56": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 12.4,
+				"vertices": 1898,
+				"materiais": [
+					"Propria_baixo_f56_CLOTH"
+				],
+				"perfis": []
+			},
+			"cima_f53": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 20.2,
+				"vertices": 3531,
+				"materiais": [
+					"Propria_cima_f53_CLOTH",
+					"Propria_cima_f53_FIXO"
+				],
+				"perfis": []
+			},
+			"cima_f56": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 23.5,
+				"vertices": 3637,
+				"materiais": [
+					"Propria_cima_f56_CLOTH",
+					"Propria_cima_f56_FIXO"
+				],
+				"perfis": []
+			},
+			"vestido_f56": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 28.6,
+				"vertices": 3920,
+				"materiais": [
+					"Propria_vestido_f56_CLOTH"
+				],
+				"perfis": []
 			}
 		},
 		"propria_masculino": {
@@ -3033,6 +3337,253 @@
 				"vertices": 3160,
 				"materiais": [
 					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"baixo_m51": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 23.5,
+				"vertices": 2318,
+				"materiais": [
+					"Propria_baixo_m51_CLOTH",
+					"Propria_baixo_m51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabeca_m51": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 1.0,
+				"vertices": 1634,
+				"materiais": [
+					"Propria_cabeca_m51_CLOTH"
+				],
+				"perfis": [
+					"heroi arqueiro",
+					"heroi necromante",
+					"heroi assassino",
+					"ladrao"
+				]
+			},
+			"cabeca_m52": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1657,
+				"materiais": [
+					"Propria_cabeca_m52_CLOTH"
+				],
+				"perfis": [
+					"heroi mago"
+				]
+			},
+			"cabeca_m53": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1721,
+				"materiais": [
+					"Propria_cabeca_m53_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cabeca_m54": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1699,
+				"materiais": [
+					"Propria_cabeca_m54_CLOTH",
+					"Propria_cabeca_m54_FIXO"
+				],
+				"perfis": [
+					"campones",
+					"heroi monge"
+				]
+			},
+			"cabeca_m55": {
+				"encaixe": "cabeca",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 1.0,
+				"vertices": 1634,
+				"materiais": [
+					"Propria_cabeca_m55_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote",
+					"chama fiel",
+					"mare fiel"
+				]
+			},
+			"cima_m51": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 28.2,
+				"vertices": 3990,
+				"materiais": [
+					"Propria_cima_m51_CLOTH",
+					"Propria_cima_m51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro"
+				]
+			},
+			"cima_m52": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 26.4,
+				"vertices": 3639,
+				"materiais": [
+					"Propria_cima_m52_CLOTH",
+					"Propria_cima_m52_FIXO"
+				],
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi guerreiro",
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi monge",
+					"ladrao",
+					"capanga",
+					"ferreiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
+			},
+			"cima_m53": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 23.0,
+				"vertices": 3573,
+				"materiais": [
+					"Propria_cima_m53_CLOTH",
+					"Propria_cima_m53_FIXO"
+				],
+				"perfis": [
+					"artesao",
+					"ferreiro",
+					"alquimista",
+					"taverneiro"
+				]
+			},
+			"cima_m54": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 28.4,
+				"vertices": 3780,
+				"materiais": [
+					"Propria_cima_m54_CLOTH",
+					"Propria_cima_m54_FIXO"
+				],
+				"perfis": [
+					"heroi arqueiro",
+					"heroi assassino",
+					"ladrao"
+				]
+			},
+			"ombros_m51": {
+				"encaixe": "ombros",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 1.1,
+				"vertices": 1100,
+				"materiais": [
+					"Propria_ombros_m51_FIXO"
+				],
+				"perfis": [
+					"guarda",
+					"heroi guerreiro",
+					"heroi necromante",
+					"capanga",
+					"chama lider",
+					"mare lider"
+				]
+			},
+			"vestido_m51": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 32.1,
+				"vertices": 3964,
+				"materiais": [
+					"Propria_vestido_m51_CLOTH"
+				],
+				"perfis": [
+					"heroi sacerdote",
+					"heroi necromante",
+					"heroi druida",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
+				]
+			},
+			"vestido_m52": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 32.3,
+				"vertices": 3967,
+				"materiais": [
+					"Propria_vestido_m52_CLOTH"
+				],
+				"perfis": [
+					"heroi mago",
+					"heroi necromante",
+					"heroi invocador"
+				]
+			},
+			"calcado_m102": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 16.2,
+				"vertices": 1426,
+				"materiais": [
+					"Propria_calcado_m102_CLOTH"
+				],
+				"perfis": []
+			},
+			"faixa_m101": {
+				"encaixe": "faixa",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 352,
+				"materiais": [
+					"Propria_faixa_m101_CLOTH"
+				],
+				"perfis": []
+			},
+			"cima_m56": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 27.2,
+				"vertices": 3640,
+				"materiais": [
+					"Propria_cima_m56_CLOTH",
+					"Propria_cima_m56_FIXO"
 				],
 				"perfis": []
 			}

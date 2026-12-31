@@ -108,14 +108,18 @@ func _posar(no: Node3D, pose: String) -> void:
 			if osso.contains("Arm"):
 				_poses["so_os_bracos"][osso] = _poses["natural"][osso]
 	no.set_meta(&"pose", pose)
+	por_angulos(no, _poses[pose])
+
+
+static func por_angulos(no: Node3D, angulos: Dictionary) -> void:
 	var desce := INF
 	for esqueleto: Skeleton3D in no.find_children("*", "Skeleton3D", true, false):
 		esqueleto.reset_bone_poses()
-		for osso: String in _poses[pose]:
+		for osso: String in angulos:
 			var i := esqueleto.find_bone(osso)
 			if i < 0:
 				continue
-			var g: Array = _poses[pose][osso]
+			var g: Array = angulos[osso]
 			var giro := Quaternion(Vector3.UP, deg_to_rad(g[1])) * Quaternion(Vector3.RIGHT, deg_to_rad(g[0])) * Quaternion(Vector3.BACK, deg_to_rad(g[2]))
 			var rep := esqueleto.get_bone_global_rest(i).basis.get_rotation_quaternion()
 			esqueleto.set_bone_pose_rotation(i, esqueleto.get_bone_rest(i).basis.get_rotation_quaternion() * rep.inverse() * giro * rep)

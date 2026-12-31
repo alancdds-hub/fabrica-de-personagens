@@ -2,7 +2,8 @@
 
     python ferramentas/blender/propria/catalogo.py [pasta]          (o gerar.py já chama no fim)
 
-O catálogo sai das fichas das peças (o .json ao lado de cada .vrm); as `treino_*` só conferem formas e ficam de fora. Os traços do
+O catálogo sai das fichas das peças (o .json ao lado de cada .vrm); as `treino_*` só conferem formas e ficam de fora. Entram as
+peças de número 101 em diante e as costuradas (51 a 99), que trazem na ficha os retângulos de cor e como o cabelo se ajeita. Os traços do
 rosto saem dos movimentos gravados em cabeca_formas.vrm, que tem os mesmos pontos de cabeca.vrm, no formato de nucleo/formas.gd,
 com o bloco `correcoes`: quanto uma expressão anda a mais quando um traço está ligado (olho grande que pisca, por exemplo).
 Cada feição é uma peça de rosto. O tipo de olho é uma peça sem malha: a `forma` dele está em todos os rostos, e a `textura` é a íris.
@@ -21,6 +22,8 @@ PASTAS = {"f": "feminino", "m": "masculino"}
 ROTULOS = {             # rosto, olhos e cabelo trazem o nome na ficha (medidas.FEICOES, medidas.OLHOS e as LISTA dos penteados)
     "cima_f101": "Blusa, corpete e saia de vila", "baixo_f101": "Calça justa", "calcado_f101": "Bota de cano com dobra",
     "cima_m101": "Camisa e gibão de vila", "baixo_m101": "Calça de vila", "calcado_m101": "Bota de cano com dobra",
+    "calcado_f102": "Sapato de fivela com meia", "calcado_m102": "Sapato de fivela com meia",
+    "faixa_f101": "Faixa de pano na cintura", "faixa_m101": "Faixa de pano na cintura",
 }
 # Pedaço costurado da peça -> (alvo de cor da base, a cor de pintura_roupa.CORES que vira a pedida). O que não está aqui fica como foi
 # pintado. Pedaço de tom mais claro ou mais escuro que essa cor (a dobra da bota, a beira da cava) continua mais claro ou mais escuro.
@@ -32,6 +35,11 @@ ZONAS = {
                   "gibao": ("roupa", "gibao"), "saia": ("roupa", "saia"), "cava": ("roupa", "gibao"), "cinto": ("couro", "cinto")},
     "baixo_m101": {"quadril": ("calca", "calca"), "perna_e": ("calca", "calca"), "perna_d": ("calca", "calca")},
     "calcado_m101": {"cano": ("couro", "cano"), "dobra": ("couro", "cano")},
+    "calcado_f102": {"sapato": ("couro", "sapato")},
+    "calcado_m102": {"sapato": ("couro", "sapato")},
+    # a cor da calça: a da roupa sumiria em cima dela
+    "faixa_f101": {"faixa": ("calca", "faixa"), "no": ("calca", "faixa"), "ponta": ("calca", "faixa")},
+    "faixa_m101": {"faixa": ("calca", "faixa"), "no": ("calca", "faixa"), "ponta": ("calca", "faixa")},
 }
 FOLGA_DA_ZONA = .009            # o pano sangra um pouco para fora do retângulo; a zona vai junto
 
@@ -128,11 +136,13 @@ def pele_coberta(pasta: Path, nome: str) -> float:
         return 0.0
     cru = base64.b64decode(json.loads(m.read_text(encoding="utf-8"))["tapado"])
     v = struct.unpack(f"<{len(cru) // 8}q", cru)
-    return round(100 * sum(x != 0 for x in v) / len(v), 1)
+    return round(100 * sum(x == -1 for x in v) / len(v), 1)        # coberto de todos os lados (os 64 bits)
 
 
 def zonas(ficha: dict) -> list[dict]:
     """Pedaços da textura que recebem cor, com o retângulo contado de cima para baixo, como o Godot lê."""
+    if "zonas" in ficha:                    # roupa costurada: bl_recostura.py já sabe onde pintou cada pano
+        return juntar(ficha["zonas"])
     saida = []
     for r in ficha.get("retangulos", []):
         alvo = ZONAS.get(ficha["nome"], {}).get(r["nome"])
@@ -171,7 +181,7 @@ def juntar(lista):
 def catalogo(pasta: Path, sexo: str):
     rosto = f"rosto_{sexo}101"
     itens = []
-    ordem = ["corpo", "cabeca", *sorted(p.stem for p in pasta.glob("*_[fm]1[0-9][0-9].vrm"))]
+    ordem = ["corpo", "cabeca", *sorted(p.stem for p in pasta.glob("*_[fm]1[0-9][0-9].vrm")), *sorted(p.stem for p in pasta.glob("*_[fm][5-9][0-9].vrm"))]
     for arquivo in ordem:
         ficha = json.loads((pasta / f"{arquivo}.json").read_text(encoding="utf-8"))
         nome = rosto if arquivo == "cabeca" else arquivo
@@ -183,8 +193,9 @@ def catalogo(pasta: Path, sexo: str):
                     malhas=malhas, molas=molas, salto_mm=0.0, pele_coberta_pct=pele_coberta(pasta, arquivo), avisos=[])
         if ficha.get("rotulo") or nome in ROTULOS:
             item["rotulo"] = ficha.get("rotulo") or ROTULOS[nome]
-        if ficha.get("largura"):                    # o quanto a feição alarga o rosto: o cabelo vai junto
-            item["largura"] = ficha["largura"]
+        for campo in ("largura", "cabelo"):         # o quanto a feição alarga o rosto; como o cabelo se ajeita sob a peça
+            if ficha.get(campo):
+                item[campo] = ficha[campo]
         if arquivo != nome:
             item["arquivo"] = f"{arquivo}.vrm"
         z = zonas(ficha)

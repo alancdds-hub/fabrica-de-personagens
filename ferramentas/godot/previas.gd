@@ -35,7 +35,7 @@ func _initialize() -> void:
 					r.pecas[fixo] = base.pecas_fixas[fixo]
 				if encaixe == base.encaixe_dos_olhos:
 					r.pecas.merge(base.pecas_iniciais, true)
-				r.pecas[encaixe] = peca.id
+				r.vestir(encaixe, peca.id, base)        # o vestido tira a parte de cima e a de baixo
 				var destino := peca.caminho_previa
 				DirAccess.make_dir_recursive_absolute(destino.get_base_dir())
 				estudio._preparar(montador.montar(r), base, Vector2i(LADO, LADO) * 2, 25.0, "", r, montador.itens)

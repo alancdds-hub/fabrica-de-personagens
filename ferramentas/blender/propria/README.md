@@ -1,4 +1,4 @@
-# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1, BP1.2, BP2.1 e BP2.2)
+# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1, BP1.2 e BP2.1 a BP2.4)
 
 Tudo nosso, por script. Nada é baixado e **o gerador** não abre nenhum arquivo do VRoid: um vigia o para se alguém tentar. O VRoid serve de molde só em números, medidos à parte por `medir_molde.py` (rosto) e `medir_corpo.py` (corpo).
 
@@ -9,6 +9,9 @@ python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 2
 python ferramentas\blender\propria\gerar.py --sexo f     # só a mulher
 python ferramentas\blender\propria\gerar.py --so rosto   # só as feições e os tipos de olho; o resto da pasta fica como está
 python ferramentas\blender\propria\gerar.py --so cabelo # só os cabelos, uns 4 minutos, numa pasta que já tem o resto
+python ferramentas\blender\propria\gerar.py --so roupa  # só a roupa de roupa.py (de 101 em diante), numa pasta que já tem o corpo
+python ferramentas\blender\propria\gerar.py --so costura # só as 29 peças costuradas (51 a 59), uma por minuto, idem
+python ferramentas\blender\propria\gerar.py --so costura --sexo f --pecas cima_f51,cabeca_f53   # só estas
 python ferramentas\blender\propria\gerar.py --saida C:\tmp\prova   # outra pasta, para comparar
 python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
 python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo m --feicoes 102,103 --olhos 101,104 --vistas 0,38,90
@@ -27,6 +30,9 @@ Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 | `cabelo_*.vrm` | um cabelo por arquivo; os compridos, o rabo e a trança levam ossos que balançam |
 | `corpo.vrm` | corpo liso com mãos e pés; começa na beira do pescoço do rosto. **Só aparece vestido** |
 | `cima_*`, `baixo_*`, `calcado_*` | a roupa de vila: blusa, corpete e saia, ou camisa e gibão; calça; bota |
+| `calcado_*102`, `faixa_*101` | sapato de fivela com meia e faixa de pano com nó (BP2.4) |
+| `baixo_f56`, `vestido_f56`, `cima_*56`, `cima_f53` | costuradas também: saia longa, vestido de vila, casaco de comerciante e avental da mulher (BP2.4) |
+| `cima_*51` a `ombros_*51` e os outros de 51 a 55 | as 24 peças costuradas: armadura, hábito e túnica, camisas, capuzes, chapéus e ombreiras (BP2.3) |
 | `treino_*` | camiseta, calça e tênis simples, só para conferir as formas; não é para o jogo |
 | `catalogo.json` | as peças com nome, encaixe, origem e os pedaços de cor da roupa (`zonas`), no formato que o plugin lê; o rosto é uma peça (`rosto_f101`, `rosto_m101`) |
 | `_formas/*.json` | as formas de cada peça, no formato que `nucleo/formas.gd` já lê |
@@ -56,8 +62,11 @@ Na raiz sai `poses.json`, com as poses de conferência usadas nas fotos.
 
 | Corpo: tronco, pernas, braços, mãos, pés, busto, bumbum e juntas | `medidas_corpo.py`: contornos por altura, em cm a partir do chão |
 | O que cada forma do corpo faz, e os limites | `formas_corpo.py`, `FORMAS` e `andar` |
-| Corte da roupa, folga, comprimento da saia, cano da bota | `roupa.py`: `vila_mulher`, `vila_homem`, `calca`, `bota` |
+| Corte da roupa, folga, comprimento da saia, cano da bota | `roupa.py`: `vila_mulher`, `vila_homem`, `povo_mulher`, `povo_homem`, `calca`, `bota`, `sapato`, `faixa` |
 | Cor e pintura da roupa | `pintura_roupa.py`, `CORES` |
+| Quais peças costuradas existem, com que molde e cores | `../pecas_proprias.json` (as de adulto, de 51 a 59). `"so_propria": true` = só existe nesta base, e o `costura.py` não a faz |
+| Corte e pintura de uma peça costurada | `../bl_moldes_*.py`, os mesmos do `costura.py`: mudar ali muda também a peça do boneco do VRoid. As de `bl_moldes_povo.py` são só daqui |
+| Triângulos de cada peça costurada e o que recebe a cor da receita | `bl_recostura.py`, `TETO` e `PANOS` |
 | Onde cada osso manda | `pesos.py`, `do_lugar`: contas por lugar, iguais na pele e na roupa |
 
 A malha é montada **uma vez**, no rosto neutro, e as formas só movem pontos; mudar uma medida refaz a malha e as formas juntas. Depois de mudar, gere e olhe a folha: olho fechado, boca aberta e os traços em 1 e em -1.
@@ -65,6 +74,8 @@ A malha é montada **uma vez**, no rosto neutro, e as formas só movem pontos; m
 ## Corpo e roupa
 
 A malha do corpo e a da roupa saem das **mesmas linhas e colunas**: a roupa é a superfície do corpo com uma folga. As formas são contas no espaço, aplicadas igual nas duas. Por isso a pele não atravessa o pano, e peça nova feita por este caminho já nasce com formas, pesos e máscara.
+
+As **peças costuradas** (`bl_recostura.py`) vão por outro caminho: os moldes do `costura.py` vestem o nosso corpo, a malha é enxugada até o teto de triângulos, as formas vêm do ponto de pele mais perto e a máscara é calculada como nas outras. Por não serem as linhas do corpo, olhe a folha depois de mexer: `testes/foto_base_propria.gd` com `costura`, `costura_perto`, `povo` ou `povo_perto` (trajes combinados, andando e sentado), e `f` ou `m` no fim. Elas ficam em `fora_do_sorteio` até a BP2.5 conferir os trajes.
 
 Prévia rápida, sem exportar:
 
@@ -126,6 +137,7 @@ Comandos do `foto_propria.gd`: `rostos`, `cabelos`, `folha`, `expressoes`, `vari
 | `corpo.py`, `medidas_corpo.py`, `pesos.py` | a superfície e a malha do corpo, os números e os pesos |
 | `formas_corpo.py` | as 11 formas de adulto de cada sexo |
 | `roupa.py`, `pintura_roupa.py` | corte e pintura das peças |
+| `bl_recostura.py` | costura no nosso corpo as peças dos moldes `../bl_moldes_*.py` (BP2.3 e BP2.4) |
 | `catalogo.py` | escreve o `catalogo.json` e as formas do rosto que o plugin lê (Python puro; roda sozinho no fim do `gerar.py`) |
 | `poses.py` | poses de conferência |
 | `pintura.py` | texturas, pintadas por conta |

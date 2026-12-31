@@ -109,7 +109,8 @@ class Glb:
 
 
 def pele_de(glb: Glb) -> dict:
-    achadas = [p for nome, _, p in glb.primitivas() if "BODY_00_SKIN" in nome]
+    # A pele do VRoid, ou a do nosso corpo (propria/bl_recostura.py).
+    achadas = [p for nome, _, p in glb.primitivas() if "BODY_00_SKIN" in nome or "PROPRIA_CORPO_PELE" in nome]
     if len(achadas) != 1:
         raise RuntimeError(f"{glb.nome}: esperava 1 malha de pele do corpo, achei {len(achadas)}")
     p = achadas[0]

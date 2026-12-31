@@ -105,7 +105,8 @@ def limpar_vrm(caminho: Path) -> dict:
 def ficha(caminho: Path, p, objs, **mais):
     dados = dict(nome=caminho.stem, origem="propria", procedencia="propria_base", feito_por="ferramentas/blender/propria/gerar.py", versao=medidas.VERSAO if caminho.stem.startswith(("cabeca", "cabelo", "rosto")) else medidas_corpo.VERSAO, sexo=p["sexo"],
                  triangulos={o.name: sum(len(q.vertices) - 2 for q in o.data.polygons) for o in objs},
-                 materiais=[s.material.name for o in objs for s in o.material_slots], **mais)
+                 materiais=[s.material.name for o in objs for s in o.material_slots])
+    dados.update(mais)
     c.salvar_json(caminho.with_suffix(".json"), dados)
     return dados
 
@@ -161,7 +162,13 @@ def cabelos(bl, p, r, saida: Path):
         print("RESULTADO_ARQUIVO", nome, d["triangulos"], len(ossos["extras"]), "ossos", (saida / f"{nome}.vrm").stat().st_size)
 
 
-def tudo(bl, p, r, saida: Path, so=""):
+def tudo(bl, p, r, saida: Path, so="", pecas=""):
+    if so == "roupa":
+        import bl_corpo
+        return bl_corpo.exportar(bl, p, r, saida, so_roupa=True)
+    if so == "costura":
+        import bl_recostura
+        return bl_recostura.tudo(bl, p, r, saida, pecas)
     if so != "cabelo":
         for feicao in medidas.FEICOES[p["sexo"]]:
             rostos(bl, p, r, saida, feicao)
@@ -173,3 +180,5 @@ def tudo(bl, p, r, saida: Path, so=""):
     bl_corpo.formas_dos_cabelos(p, r, saida)
     if not so:
         bl_corpo.exportar(bl, p, r, saida)
+        import bl_recostura
+        bl_recostura.tudo(bl, p, r, saida)

@@ -105,9 +105,9 @@
 			{"forma": "torno", "cor": "d8b04a", "secoes": [[0.01, 0.034, 0.008], [0.05, 0.001, 0.001]], "lados": 4, "repete": 8, "posicao": [0, 0, 0.1]},
 			{"forma": "torno", "cor": "b83a4b", "secoes": [[0, 0.022, 0.022], [0.012, 0.001, 0.001]], "lados": 8, "giro": [90, 0, 0], "posicao": [0, 0, 0.102]}
 		]},
-		{"id": "capuz", "nome": "Capuz", "nomes": ["capuz"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m51", "vroid_feminino": "cabeca_f51"}},
-		{"id": "chapeu_de_mago", "nome": "Chapéu de mago", "nomes": ["chapéu pontudo"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m52", "vroid_feminino": "cabeca_f52"}},
-		{"id": "elmo", "nome": "Elmo", "nomes": ["capacete"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m53", "vroid_feminino": "cabeca_f53"}},
-		{"id": "chapeu_de_palha", "nome": "Chapéu de palha", "nomes": ["chapéu"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m54", "vroid_feminino": "cabeca_f54"}}
+		{"id": "capuz", "nome": "Capuz", "nomes": ["capuz"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m51", "vroid_feminino": "cabeca_f51", "propria_masculino": "cabeca_m51", "propria_feminino": "cabeca_f51"}},
+		{"id": "chapeu_de_mago", "nome": "Chapéu de mago", "nomes": ["chapéu pontudo"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m52", "vroid_feminino": "cabeca_f52", "propria_masculino": "cabeca_m52", "propria_feminino": "cabeca_f52"}},
+		{"id": "elmo", "nome": "Elmo", "nomes": ["capacete"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m53", "vroid_feminino": "cabeca_f53", "propria_masculino": "cabeca_m53", "propria_feminino": "cabeca_f53"}},
+		{"id": "chapeu_de_palha", "nome": "Chapéu de palha", "nomes": ["chapéu"], "infantil": true, "encaixe": "cabeca", "peca": {"vroid_masculino": "cabeca_m54", "vroid_feminino": "cabeca_f54", "propria_masculino": "cabeca_m54", "propria_feminino": "cabeca_f54"}}
 	]
 }

@@ -15,17 +15,21 @@ pasta = "propria/masculino"
 arquivo_corpo = "corpo.vrm"
 formato_peca = "{nome}.vrm"
 arquivo_camadas = "propria.camadas.json"
-encaixes = PackedStringArray("rosto", "olhos", "cabelo", "cima", "baixo", "calcado")
+encaixes = PackedStringArray("rosto", "olhos", "cabelo", "cima", "baixo", "calcado", "vestido", "cabeca", "ombros", "faixa")
 rotulos = {
 "rosto": "Rosto",
 "olhos": "Olhos",
 "cabelo": "Cabelo",
 "cima": "Parte de cima",
 "baixo": "Parte de baixo",
-"calcado": "Calçado"
+"calcado": "Calçado",
+"vestido": "Vestido ou túnica",
+"cabeca": "Chapéu ou capuz",
+"ombros": "Ombreiras",
+"faixa": "Faixa"
 }
 conflitos = {
-
+"vestido": ["cima", "baixo"]
 }
 encaixe_do_rosto = "rosto"
 encaixe_dos_olhos = "olhos"
@@ -43,13 +47,18 @@ recortes_miniatura = {
 "cabelo": Rect2i(145, 5, 110, 110),
 "cima": Rect2i(125, 60, 150, 150),
 "baixo": Rect2i(120, 135, 160, 160),
-"calcado": Rect2i(150, 270, 100, 100)
+"calcado": Rect2i(150, 270, 100, 100),
+"vestido": Rect2i(70, 70, 260, 260),
+"cabeca": Rect2i(130, 0, 140, 140),
+"ombros": Rect2i(110, 40, 180, 180),
+"faixa": Rect2i(130, 110, 140, 140)
 }
 trajes = Array[Dictionary]([{
 "encaixes": ["cima", "baixo"],
 "peso": 1.0
 }])
 sempre = PackedStringArray("rosto", "olhos", "cabelo", "calcado")
+fora_do_sorteio = PackedStringArray("vestido_m51", "vestido_m52", "cima_m51", "cima_m52", "cima_m53", "cima_m54", "baixo_m51", "cabeca_m51", "cabeca_m52", "cabeca_m53", "cabeca_m54", "cabeca_m55", "ombros_m51", "cima_m56", "calcado_m102", "faixa_m101")
 ate_catalogo = {
 "rosto_m101": 10,
 "cabelo_m101": 11

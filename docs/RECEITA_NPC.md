@@ -530,6 +530,10 @@ Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no 
 | Rosto, homem | Simples (o de antes; só à mão) | Sereno | Bruto | Fino | Bonachão | Nobre |
 | Olhos, os dois | Amendoado | Redondo | Puxado | Caído | | |
 
+**Roupa costurada (BP2.3, catálogo 13):** 11 peças para a mulher e 13 para o homem (números 51 a 55): armadura, hábito e túnica, camisas, capuzes, chapéus e ombreiras. Três encaixes novos: `vestido` (tira `cima` e `baixo`), `cabeca` (aperta o cabelo por baixo) e `ombros`. Os itens de cabeça (chapéu de palha, chapéu de mago, capuz e elmo) vestem a peça. O sorteio ainda não usa nenhuma, nem o pedido por descrição quando escolhe "o mais próximo": quem as liga é a BP2.5.
+
+**Roupas do povo (BP2.4, catálogo 14):** na mulher, saia longa (`baixo_f56`), vestido de vila (`vestido_f56`), casaco de comerciante (`cima_f56`), camisa e avental de couro (`cima_f53`), sapato com meia (`calcado_f102`) e faixa (`faixa_f101`); no homem, casaco (`cima_m56`), sapato (`calcado_m102`) e faixa (`faixa_m101`). Encaixe novo: `faixa`, na cintura, por cima da roupa. Cores: a saia longa e a faixa pegam `calca`; o sapato, `couro`; o vestido e o casaco, `roupa` (a gola, os punhos e o colete de dentro, `blusa`); a camisa do avental, `roupa`. Combinações conferidas em foto: a saia longa vai com o colete (`cima_f52`), o avental ou o casaco, e não com o corpete da vila, que já tem saia; a faixa vai com a roupa da vila e com o vestido, e não com o que já tem cinto (`cima_*52`, `53`, `54` e `56`). Também fora do sorteio até a BP2.5.
+
 **Criança:** a base própria não tem corpo nem roupa infantil. A caixa Criança fica desligada, com o motivo escrito; lote e família pedindo filho criança são recusados com o motivo; receita adulterada não monta. Vem na BP2.6.
 
 **Medidas do NPC assado:** 23.466 (mulher) e 23.794 (homem) triângulos, 9 superfícies e 9 materiais, 74 ossos e 7 molas com cabelo comprido, 55 ossos e nenhuma mola no homem. O boneco do VRoid vai de 37 a 57 mil triângulos, 15 a 16 materiais e 109 a 142 ossos sem contar os do balanço (189 com eles, e 38 molas, no que a A22 mediu).

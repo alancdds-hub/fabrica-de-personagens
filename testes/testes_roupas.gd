@@ -77,7 +77,8 @@ func _testar_pecas_proprias(bases: Array[PerfilDeBase]) -> void:
 	var lista: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://ferramentas/blender/pecas_proprias.json"))
 	for base: PerfilDeBase in bases:
 		var catalogo := CatalogoPecas.new(base, Configuracao.pasta_personagens())
-		var minhas: Array = lista["pecas"].filter(func(p: Dictionary) -> bool: return p["nome"].contains("_" + base.sexo))
+		var minhas: Array = lista["pecas"].filter(func(p: Dictionary) -> bool:
+			return p["nome"].contains("_" + base.sexo) and not p.get("so_propria", false))
 		for p: Dictionary in minhas:
 			_ok(catalogo.versoes.conhece_peca(base.id, p["nome"]), "%s: fora do versoes.json" % p["nome"])
 		if not catalogo.erro.is_empty() or not CarregadorModelo.falta_importador().is_empty():

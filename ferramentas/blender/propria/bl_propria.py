@@ -486,13 +486,14 @@ def main():
     a.add_argument("--colunas", type=int, default=0)
     a.add_argument("--tamanho", default="420x480")
     a.add_argument("--exportar", action="store_true")
-    a.add_argument("--so", default="", choices=["", "rosto", "cabelo"], help="exportar só os rostos e os olhos, ou só os cabelos")
+    a.add_argument("--so", default="", choices=["", "rosto", "cabelo", "roupa", "costura"], help="exportar só os rostos e os olhos, só os cabelos, só a roupa de roupa.py ou só a costurada")
+    a.add_argument("--pecas", default="", help="com --so costura: só estas peças, separadas por vírgula")
     a.add_argument("--feicoes", default="101", help="prévia: números de medidas.FEICOES, separados por vírgula")
     a.add_argument("--olhos", default="", help="prévia: números de medidas.OLHOS, separados por vírgula; vazio = o olho de antes")
     a.add_argument("--corpo", action="store_true", help="trabalha no corpo e na roupa (bl_corpo.py), e não no rosto e no cabelo")
     a.add_argument("--poses", default="natural", help="corpo: nomes de poses.py, separados por vírgula")
     a.add_argument("--ponto", default="", help="corpo: para onde a câmera olha, em metros, [x, y, z] do Blender")
-    a.add_argument("--roupa", default="", help="corpo: vila ou treino; vazio = manequim pintado")
+    a.add_argument("--roupa", default="", help="corpo: vila, povo ou treino; vazio = manequim pintado")
     a.add_argument("--formas", default="", help="corpo: busto:1+quadril:-1, separadas por vírgula")
     a = a.parse_args(c.argumentos())
     p = medidas.pessoa(a.sexo)
@@ -533,7 +534,7 @@ def main():
         print("RESULTADO_FOTO", a.previa)
     if a.exportar:
         import bl_exportar
-        bl_exportar.tudo(sys.modules[__name__], p, r, saida, so=a.so)
+        bl_exportar.tudo(sys.modules[__name__], p, r, saida, so=a.so, pecas=a.pecas)
 
 
 def montar_cabelo(p, r, nome, arm, largura=None):

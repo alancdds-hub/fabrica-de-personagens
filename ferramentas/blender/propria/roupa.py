@@ -1,4 +1,4 @@
-"""A roupa de vila e a roupa de treino, por contas, em cima das grades do nosso corpo (sem Blender e sem abrir arquivo).
+"""A roupa de vila, o sapato, a faixa e a roupa de treino, por contas, em cima das grades do nosso corpo (sem Blender e sem abrir arquivo).
 
 Cada peça nasce das linhas e colunas do corpo, levada para `folga` cm acima da pele (`Corpo.assentar`), esticada onde o pano não
 acompanha a pele (entre os seios, na virilha) e com beira virada para dentro. As formas do corpo usam a mesma conta
@@ -279,6 +279,37 @@ def suaviza_o_pe(q, g, de):
     return novo + [g[-1]]
 
 
+def voltas_do_pe(q, s, de, pe, bico, ante):
+    """O pé do calçado, da volta `de` até a sola: pela normal da pele, com folga menor no bico. `ante` = a volta logo acima."""
+    k, g = q.k, []
+    for r in range(de, len(k.P[s]) - 2):
+        i = k.P[s][r]
+        p = k.v[i] + q.nk[i] * pe
+        grande = k.m["juntas"]["dedos_do_pe"][1] / 9.2
+        p[:, 2] += bico * suave(3, 10, p[:, 1] / grande) * (1 - .35 * suave(11, 14, p[:, 1] / grande))      # bico redondo e com altura
+        if r == len(k.P[s]) - 3:
+            p[:, 2] = 1.5
+            p[:, 1] += (pe - .05) * suave(8, 14, p[:, 1] / grande)
+            meio = np.array([q.v[i] for i in ante]) * .45 + p * .55
+            q_bico = suave(9, 14, meio[:, 1] / grande)
+            meio += np.stack([0 * q_bico, 1.8 * pe * q_bico, .54 * bico * q_bico], 1)
+            g.append(q.novos(meio))
+        p[:, 2] = np.maximum(p[:, 2], 1.35)
+        g.append(q.novos(p))
+        ante = g[-1]
+    return g
+
+
+def encurtar_o_pe(q, s, g, encurta):
+    """Chega o bico para trás e afina, a partir do tornozelo."""
+    tx, ty, tz = q.k.m["juntas"]["tornozelo"]
+    for i in np.unique(np.concatenate(g)):
+        p = q.v[i]
+        d, baixo = p[1] - ty, suave(tz + 1, tz - 5, p[2])
+        p[1] = ty + d * (1 - encurta) if d > 0 else ty + d * (1 - .8 * encurta * baixo)
+        p[0] = s * tx + (p[0] - s * tx) * (1 - encurta * (.55 * baixo + .55 * suave(5, 14, d)))
+
+
 def bota(k, nome, cano=13.7, folga=(.75, .75), dobra=True, pe=.55, encurta=0.0, bico=1.4, solado=.45, vira=1.05):
     """Bota de cano, com dobra, bico arredondado e sola no chão. `cano` = volta da perna onde ela começa. `pe` = folga no pé;
     `encurta` = parte do comprimento que sai do peito do pé ao bico (o pé, sempre escondido, não muda); `bico` = altura a mais no
@@ -289,28 +320,9 @@ def bota(k, nome, cano=13.7, folga=(.75, .75), dobra=True, pe=.55, encurta=0.0, 
         u0 = 0 if s == 1 else .5
         voltas = [cano, *[r for r in range(int(cano) + 1, ini + 1)]]
         g = list(q.tubo(k.P[s], voltas, np.interp(voltas, [cano, ini], folga)))
-        for r in range(ini + 1, len(k.P[s]) - 2):            # o pé: pela normal da pele, com folga menor no bico
-            i = k.P[s][r]
-            p = k.v[i] + q.nk[i] * pe
-            grande = k.m["juntas"]["dedos_do_pe"][1] / 9.2
-            p[:, 2] += bico * suave(3, 10, p[:, 1] / grande) * (1 - .35 * suave(11, 14, p[:, 1] / grande))      # bico redondo e com altura
-            if r == len(k.P[s]) - 3:
-                p[:, 2] = 1.5
-                p[:, 1] += (pe - .05) * suave(8, 14, p[:, 1] / grande)
-                ante = np.array([q.v[i] for i in g[-1]])
-                meio = ante * .45 + p * .55
-                q_bico = suave(9, 14, meio[:, 1] / grande)
-                meio += np.stack([0 * q_bico, 1.8 * pe * q_bico, .54 * bico * q_bico], 1)
-                g.append(q.novos(meio))
-            p[:, 2] = np.maximum(p[:, 2], 1.35)
-            g.append(q.novos(p))
-        if encurta:                                          # chega o bico para trás e afina, a partir do tornozelo
-            tx, ty, tz = k.m["juntas"]["tornozelo"]
-            for i in np.unique(np.concatenate(g[ini - int(cano) + 1:])):
-                p = q.v[i]
-                d, baixo = p[1] - ty, suave(tz + 1, tz - 5, p[2])
-                p[1] = ty + d * (1 - encurta) if d > 0 else ty + d * (1 - .8 * encurta * baixo)
-                p[0] = s * tx + (p[0] - s * tx) * (1 - encurta * (.55 * baixo + .55 * suave(5, 14, d)))
+        g += voltas_do_pe(q, s, ini + 1, pe, bico, g[-1])
+        if encurta:
+            encurtar_o_pe(q, s, g[ini - int(cano) + 1:], encurta)
         g = np.array(suaviza_o_pe(q, g, ini - int(cano) - 1))
         dentro = q.beira(g[0], (0, 0, -.5), .45)
         q._grade(np.concatenate([[dentro], g]), "calcado_" + l, (u0 + .01, .22, u0 + .49, .99), 18, nome="cano")
@@ -319,6 +331,75 @@ def bota(k, nome, cano=13.7, folga=(.75, .75), dobra=True, pe=.55, encurta=0.0, 
             q._grade(d, "calcado_" + l, (u0 + .01, .12, u0 + .49, .20), 18, nome="dobra")
         sola(q, s, g[-1], (u0 + .01, .01, u0 + .49, .10), sai=solado)
     q.dentro_da_pele(perna=(int(np.ceil(cano)) + 1, len(k.P[1])))
+    return q
+
+
+def sapato(k, nome, liga, meia, pe=.30, encurta=.19, bico=.75, solado=.24):
+    """Sapato fechado, baixo, com fivela, e a meia que sobe até debaixo do joelho por cima da calça, presa por uma liga.
+    `liga` = volta da perna onde a meia começa; `meia` = folga dela [(volta, cm)], maior que a da calça enquanto ela vai por baixo."""
+    q = Peca(k, nome, "calcado")
+    ini = k.n_perna - 1                                      # a volta do tornozelo
+    f = lambda r: np.interp(r, *zip(*meia))
+    for s, l in ((1, "e"), (-1, "d")):
+        u0 = 0 if s == 1 else .5
+        voltas = [liga, *range(int(liga) + 1, ini + 1)]
+        m = list(q.tubo(k.P[s], voltas, f(voltas)))
+        for r in range(ini + 1, ini + 4):                    # entra no sapato, rente ao pé
+            i = k.P[s][r]
+            m.append(q.novos(k.v[i] + q.nk[i] * .10))
+        encurtar_o_pe(q, s, m[len(voltas):], encurta)
+        q._grade(np.array([q.beira(m[0], (0, 0, -.4), f(liga) - .1), *m]), "calcado_" + l, (u0 + .01, .46, u0 + .49, .99), 18, nome="meia")
+        fl = f(liga)
+        q._grade(q.tubo(k.P[s], [liga + .05, liga, liga + .55, liga + .6], [fl - .1, fl + .32, fl + .32, fl - .1]), "calcado_" + l,
+                 (u0 + .01, .39, u0 + .49, .44), 18, nome="liga")
+        g = voltas_do_pe(q, s, ini + 2, pe, bico, m[-1])
+        encurtar_o_pe(q, s, g, encurta)
+        g = np.array(suaviza_o_pe(q, g, 0))
+        q._grade(np.concatenate([[q.beira(g[0], (0, 0, -.5), .45)], g]), "calcado_" + l, (u0 + .01, .12, u0 + .49, .37), 18, nome="sapato")
+        sola(q, s, g[-1], (u0 + .01, .01, u0 + .49, .10), sai=solado)
+    q.dentro_da_pele(perna=(int(np.ceil(liga)) + 1, len(k.P[1])))
+    return q
+
+
+def faixa(k, nome, meio=16.6, alta=1.05, folga=2.5, lado=.62, cai=15.0):
+    """Faixa de pano amarrada na cintura, por cima da roupa de vila ou do vestido, com o nó e as duas pontas do lado esquerdo.
+    `meio` e `alta`: linha do tronco e meia altura; `lado`: ângulo do nó a partir da frente; `cai`: comprimento das pontas em cm."""
+    q = Peca(k, nome, "faixa")
+    r0 = meio + .30 * np.cos(ANG - lado)                     # desce um pouco para o lado do nó
+    aneis = []
+    for u, f in ((-1, -1.3), (-1, -.1), (-.55, .25), (0, .05), (.5, .3), (1, 0), (1, -1.3)):
+        aneis.append(q.novos(q.linha(k.T, r0 + alta * u, folga + f)[0]))
+    q._grade(np.array(aneis), "tronco", (.01, .70, .99, .99), 16, nome="faixa")
+
+    def fora(ang, z, f):
+        """O ponto a `f` cm da pele, na altura z, para o lado `ang`."""
+        d = np.stack([np.sin(ang), np.cos(ang), 0 * ang], -1)
+        p = d * 1.0 + [0, .5, 0]
+        p[..., 2] = z
+        for _ in range(40):
+            p = p + d * np.clip(f - k.campo(p), -1.5, 1.5)[..., None] * .8
+        return p
+
+    zn = float(q.linha(k.T, meio, 0)[0][int(round(lado / (2 * PI) * N)), 2]) - .6
+    # nó: meia almofada, com a beira afundada na faixa
+    v, u = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(-1, 1, 7), indexing="ij")
+    alto = np.sqrt(np.clip(1 - np.maximum(np.abs(u), np.abs(v)) ** 2.6, 0, 1))
+    p = fora(lado + u * .19 * (1 - .22 * v ** 2), zn - v * 3.0, folga - .5 + 2.0 * alto)
+    q._grade(np.array([q.novos(x) for x in p]), "tronco", (.01, .52, .24, .67), 0, fecha=False, nome="no")
+    zq = k.m["juntas"]["quadril"][2]
+    for i, (abre, comp) in enumerate(((-.11, cai), (.12, cai * .84))):
+        t = np.linspace(0, 1, 9)
+        zs = zn - 1.5 - t * comp
+        zs[np.abs(zs - zq).argmin()] = zq                    # as formas pedem um ponto na altura do quadril
+        larg = 1.5 + 1.1 * t
+        linhas = []
+        for z, w, x in zip(zs, larg, t):
+            r = np.hypot(*fora(np.array([lado]), z, folga)[0, :2])
+            a = lado + abre * (.35 + x) + np.array([-1, -.4, .4, 1]) * w / r
+            linhas.append(q.novos(fora(a, z, folga + .5 + 1.5 * suave(0, .5, x) + .35 * np.array([0, 1, -.4, .5]) + .3 * i)))
+        g = np.array(linhas)
+        q._grade(g, "tronco", ((.27, .02, .47, .67), (.50, .02, .70, .67))[i], 0, fecha=False, nome="ponta")
+        q.saia += [int(j) for j in g.ravel()]
     return q
 
 
@@ -410,7 +491,7 @@ def vila_homem(k):
     q.esticar(np.unique(C[6:14][C[6:14] >= 0]), [(C, True)], 4, .4)
     q._grade(np.concatenate([[q.beira(C[0], (0, 0, -.3), .55)], C]), "tronco", RET["sobre"], 16, lambda r, c: r > 0 and q.furo(lg)(r - 1, c), nome="gibao")
     # a cava desce com o ombro: em cima do braço a beira encosta na camisa, e só embaixo abre para o braço mexer
-    CAVA = np.array([.62, .42, .36, .42, .62, .90, 1.25, 1.55, 1.75, 1.85, 1.85, 1.85, 1.85, 1.70, 1.45, 1.05])
+    CAVA = np.array([.62, .42, .36, .42, .50, .62, .85, 1.20, 1.60, 1.85, 1.85, 1.85, 1.85, 1.70, 1.45, 1.05])
     for s in (1, -1):                                        # a cava, com a beira sobre o ombro
         b = q.beira_do_furo(C, lg, s)
         p, _ = q.linha(k.B[s], .38, CAVA)
@@ -443,4 +524,15 @@ def treino(k):
     return [q, calca(k, "treino_baixo", [(120, .45), (90, .5), (60, .55), (40, .5), (14, .5)], 19, 18.6), bota(k, "treino_calcado", 18.6, (.6, .6), False)]
 
 
+def povo_mulher(k):
+    return [sapato(k, "calcado_f102", 10.6, [(10.6, .85), (15, .62), (17, .40), (20, .30)]), faixa(k, "faixa_f101")]
+
+
+def povo_homem(k):
+    return [sapato(k, "calcado_m102", 12.5, [(12.5, 1.25), (14, 1.05), (15, .80), (17, .50), (20, .35)]),
+            faixa(k, "faixa_m101", meio=16.9, alta=1.0, folga=2.6)]
+
+
 VILA = {"f": vila_mulher, "m": vila_homem}
+POVO = {"f": povo_mulher, "m": povo_homem}
+CONJUNTOS = {"vila": lambda k, sexo: VILA[sexo](k), "treino": lambda k, sexo: treino(k), "povo": lambda k, sexo: POVO[sexo](k)}

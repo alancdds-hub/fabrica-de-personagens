@@ -33,7 +33,8 @@ PADRAO = re.compile(r"^(" + "|".join(separar.TIPOS) + r")_([fm])(5[1-9]|[6-9]\d)
 
 
 def ler_lista() -> list[dict]:
-    pecas = json.loads(LISTA.read_text(encoding="utf-8"))["pecas"]
+    # "so_propria": peça que só a base própria tem (quem costura é o propria/bl_recostura.py).
+    pecas = [p for p in json.loads(LISTA.read_text(encoding="utf-8"))["pecas"] if not p.get("so_propria")]
     for p in pecas:
         m = PADRAO.match(p["nome"])
         if not m:

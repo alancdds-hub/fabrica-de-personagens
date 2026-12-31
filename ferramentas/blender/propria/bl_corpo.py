@@ -142,9 +142,9 @@ _pecas = {}
 
 
 def pecas(p, k, qual):
-    """As peças prontas de "vila" ou de "treino", feitas uma vez só."""
+    """As peças prontas de um dos roupa.CONJUNTOS ("vila", "povo" ou "treino"), feitas uma vez só."""
     if (p["sexo"], qual) not in _pecas:
-        _pecas[p["sexo"], qual] = [q.pronta() for q in (roupa.VILA[p["sexo"]] if qual == "vila" else roupa.treino)(k)]
+        _pecas[p["sexo"], qual] = [q.pronta() for q in roupa.CONJUNTOS[qual](k, p["sexo"])]
     return _pecas[p["sexo"], qual]
 
 
@@ -167,6 +167,8 @@ def vestir(bl, p, k, arm, qual, valores=None):
     """O corpo, sem os triângulos que a roupa tapa, e as peças."""
     valores = valores or {}
     ps = pecas(p, k, qual)
+    if qual == "povo":                             # sapato e faixa são por cima da roupa de vila
+        ps = [q for q in pecas(p, k, "vila") if q.encaixe != "calcado"] + ps
     tapado = np.any([q.esconde for q in ps], 0)
     fica = ~tapado[k.tri].all(1)
     v, n = mover(k.v, k.normais(), k.tri, valores, k)
@@ -183,7 +185,7 @@ def vestir(bl, p, k, arm, qual, valores=None):
 
 def material_do_pano(bl, q):
     im = bl.imagem("propria_" + q.nome, pintura_roupa.pintar(q))
-    return bl.material(f"Propria_{q.nome}_CLOTH", im, (1, 1, 1), (.72, .70, .80), (.20, .13, .16), dois_lados=q.encaixe == "cima", grosso=.0007)
+    return bl.material(f"Propria_{q.nome}_CLOTH", im, (1, 1, 1), (.72, .70, .80), (.20, .13, .16), dois_lados=q.encaixe in ("cima", "faixa"), grosso=.0007)
 
 
 def camera(co, p, arquivo, giro, bl, alto=0.0, campo=1.86, alvo=None, tamanho=(520, 940), luz="estudio", silhueta=False):
@@ -278,8 +280,9 @@ def _gravar(caminho: Path, dados):
     caminho.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
 
 
-def formas_da_peca(caminho: Path, sexo, k, v=None, tri=None, quadril=None, outras=None):
-    """_formas/<peça>.json. Sem malha (cabelo), só a posição anda. `outras` = {forma: o que cada ponto anda, em cm}."""
+def formas_da_peca(caminho: Path, sexo, k, v=None, tri=None, quadril=None, outras=None, solto=None):
+    """_formas/<peça>.json. Sem malha (cabelo), só a posição anda. `outras` = {forma: o que cada ponto anda, em cm}.
+    `solto` = quanto cada ponto de `v` acompanha o corpo (0 a 1)."""
     superficies = {}
     for material, p in _pontos(caminho):
         i = _de_quem(p, v) if v is not None else None
@@ -290,8 +293,11 @@ def formas_da_peca(caminho: Path, sexo, k, v=None, tri=None, quadril=None, outra
             if sexo not in sexos:
                 continue
             d = formas_corpo.andar(nome, p, k) if v is None else formas_corpo.andar_a_saia(nome, v, k, np.full(len(v), -1) if quadril is None else quadril)[i]
+            n = formas_corpo.virar(nome, v, tri, k, quadril)[i] if v is not None else np.zeros_like(d)
+            if solto is not None:
+                d, n = d * solto[i][:, None], n * solto[i][:, None]
             if np.abs(d).max() > 2e-3:
-                guardadas[nome] = _empacotar(d, formas_corpo.virar(nome, v, tri, k, quadril)[i] if v is not None else np.zeros_like(d))
+                guardadas[nome] = _empacotar(d, n)
         for nome, andar in (outras or {}).items():
             guardadas[nome] = _empacotar(andar(p), np.zeros_like(p))
         superficies[f"{material}|{len(p)}"] = guardadas
@@ -317,8 +323,8 @@ def formas_dos_cabelos(p, r, saida: Path):
         formas_da_peca(saida / f"{nome}.vrm", p["sexo"], k, outras=com_o_rosto if cabelo.acompanha(nome) else None)
 
 
-def exportar(bl, p, r, saida: Path):
-    """corpo.vrm, as peças da vila e as de treino, com ficha, formas e máscara de cada uma."""
+def exportar(bl, p, r, saida: Path, so_roupa=False):
+    """corpo.vrm e as peças de roupa.py, com ficha, formas e máscara de cada uma. `so_roupa`: sem refazer o corpo, que já está na pasta."""
     import bl_comum as c
     from bl_exportar import ficha, limpar_vrm
     k = novo_corpo(p, r)
@@ -339,20 +345,26 @@ def exportar(bl, p, r, saida: Path):
         pesar(ob, pesos.do_corpo(k))
         return ob
 
+    corpo_vrm = saida / "corpo.vrm"
+    if so_roupa and not corpo_vrm.exists():
+        raise RuntimeError(f"falta {corpo_vrm}: gere o corpo antes (gerar.py sem --so)")
     formas = {n: dict(nome=x[3], minimo=x[1], maximo=x[2], menos=x[4], mais=x[5]) for n, x in formas_corpo.FORMAS.items() if p["sexo"] in x[0]}
-    corpo_vrm = gravar("corpo", fazer_corpo, formas=formas, altura=[.88, 1.12], regioes={n: [round(x, 4) for x in u] for n, u in corpo_.UV.items()},
-                       partes={n: int((k.parte == n).sum()) for n in sorted(set(k.parte))}, cores=dict(pele=p["cores"]["pele"]))
-    formas_da_peca(corpo_vrm, p["sexo"], k, k.v, k.tri)
-    for qual in ("vila", "treino"):
+    if not so_roupa:
+        corpo_vrm = gravar("corpo", fazer_corpo, formas=formas, altura=[.88, 1.12], regioes={n: [round(x, 4) for x in u] for n, u in corpo_.UV.items()},
+                           partes={n: int((k.parte == n).sum()) for n in sorted(set(k.parte))}, cores=dict(pele=p["cores"]["pele"]))
+        formas_da_peca(corpo_vrm, p["sexo"], k, k.v, k.tri)
+    for qual in roupa.CONJUNTOS:
         for q in pecas(p, k, qual):
             def fazer_peca(arm, q=q):
                 ob = objeto(q.nome, q.v, q.tri, q.uvt, np.zeros(len(q.tri), int), q.n, [material_do_pano(bl, q)], arm)
                 pesar(ob, q.w)
                 return ob
-            caminho = gravar(q.nome, fazer_peca, encaixe=q.encaixe, uso="vila" if qual == "vila" else "só conferência das formas", cores=pintura_roupa.CORES[q.nome],
+            caminho = gravar(q.nome, fazer_peca, encaixe=q.encaixe, uso=qual if qual != "treino" else "só conferência das formas", cores=pintura_roupa.CORES[q.nome],
                              regioes=sorted(set(q.parte.tolist())), retangulos=[dict(nome=m["nome"], uv=[round(x, 4) for x in m["ret"]]) for m in q.mapas])
             formas_da_peca(caminho, p["sexo"], k, q.v, q.tri, q.quadril)
             mascara_da_peca(caminho, q, corpo_vrm, k)
+    if so_roupa:
+        return
     # a pessoa inteira num .blend, para abrir e olhar (não é usado por nada)
     c.cena_vazia()
     arm = bl.esqueleto(p, r)

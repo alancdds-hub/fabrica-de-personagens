@@ -22,6 +22,10 @@ CORES = {
     "cima_m101": dict(camisa="eee6d6", gola="f7f1e4", manga="eee6d6", punho="f7f1e4", gibao="5c6b43", saia="5c6b43", faixa="3f4b2e", cinto="6d4429", fivela="d3b063", cava="3f4b2e", cordao="d9c39a"),
     "baixo_m101": dict(calca="6f5a48", costura="54432f"),
     "calcado_m101": dict(cano="4b372c", dobra="6b5140", sola="2a1f1a", costura="32241c", fivela="c9a75a"),
+    "calcado_f102": dict(sapato="6b4230", meia="e6dcc8", liga="7d3b3b", sola="33231c", costura="452a1e", fivela="d9b566"),
+    "calcado_m102": dict(sapato="4a362c", meia="d8ccb4", liga="5a4630", sola="2a1f1a", costura="2f211a", fivela="c9a75a"),
+    "faixa_f101": dict(faixa="a8443c", franja="e3c98f"),
+    "faixa_m101": dict(faixa="93382f", franja="d9c39a"),
     "treino_cima": dict(camiseta="7f9fbe", manga="7f9fbe", faixa="5f7f9f"),
     "treino_baixo": dict(calca="4d5565", costura="3b4250"),
     "treino_calcado": dict(cano="6a4a55", sola="e9e6df", costura="4a333c"),
@@ -149,6 +153,28 @@ def pintar(q, cores=None, lado=1024):
         t.risco("cinto", esc(k["cinto"], .74), lambda u, d, tt: np.maximum(faixa(.75, .9, .05)(u, d, tt), faixa(-.9, -.75, .05)(u, d, tt)))
         t.risco("cinto", k["fivela"], lambda u, d, tt: (np.maximum(np.abs(u - .5) / .030, np.abs(d - tt / 2) / 1.25) < 1) * (np.maximum(np.abs(u - .5) / .020, np.abs(d - tt / 2) / .72) > 1))
         t.risco("cinto", k["fivela"], lambda u, d, tt: (np.abs(u - .505) < .012) * (np.abs(d - tt / 2) < .16))
+    elif n in ("calcado_f102", "calcado_m102"):
+        t.pano("meia", k["meia"], .05, 4)
+        t.risco("meia", esc(k["meia"], .86), lambda u, d, tt: suave(.55, .95, np.cos(u * 2 * np.pi * 26)) * .35)      # canelado
+        t.pano("liga", k["liga"])
+        t.pano("sapato", k["sapato"])
+        t.risco("sapato", k["costura"], faixa(-99, .32, .06), .8)
+        bico = lambda u, d, tt: suave(.30, .22, np.abs(u - .25) - .10 * np.clip((d / tt - .55) / .45, 0, 1))
+        t.risco("sapato", k["costura"], e(faixa(.62 * 9.0, .62 * 9.0 + .22, .06), bico), .8)
+        # tira com fivela no peito do pé (u = .25 é o bico)
+        t.risco("sapato", esc(k["sapato"], .72), e(faixa(.9, 2.7, .08), lambda u, d, tt: suave(.21, .19, np.abs(u - .25))))
+        t.risco("sapato", k["fivela"], lambda u, d, tt: (np.maximum(np.abs(u - .25) / .050, np.abs(d - 1.8) / 1.25) < 1) * (np.maximum(np.abs(u - .25) / .030, np.abs(d - 1.8) / .72) > 1))
+        t.pano("sola", k["sola"])
+    elif "faixa" in n:
+        t.pano("faixa", k["faixa"])
+        # pregas enviesadas, como pano torcido em volta da cintura
+        t.risco("faixa", esc(k["faixa"], .74), lambda u, d, tt: suave(.80, .98, np.cos(2 * np.pi * (d / 1.9 + 1.5 * np.sin(2 * np.pi * u)))) * .8)
+        t.pano("no", k["faixa"])
+        t.risco("no", esc(k["faixa"], .70), lambda u, d, tt: suave(.75, .97, np.cos(2 * np.pi * (u * 3 + .10 * np.sin(d)))) * .8)
+        t.pano("ponta", k["faixa"])
+        t.risco("ponta", esc(k["faixa"], .74), lambda u, d, tt: suave(.80, .98, np.cos(2 * np.pi * u * 2.5)) * suave(.9, .2, d / tt) * .8)
+        t.risco("ponta", k["franja"], faixa(-3.6, -3.1, .06))
+        t.risco("ponta", k["franja"], lambda u, d, tt: faixa(-2.1, 0, .06)(u, d, tt) * suave(-.5, .1, np.cos(2 * np.pi * u * 9)))
     elif "baixo" in n:
         t.pano("quadril", k["calca"])
         t.risco("quadril", k["costura"], traco(.5, .0018))

@@ -4,6 +4,9 @@
     python ferramentas/blender/propria/gerar.py --sexo f         só a mulher
     python ferramentas/blender/propria/gerar.py --so rosto       só as feições e os tipos de olho, sem cabelo, corpo nem roupa
     python ferramentas/blender/propria/gerar.py --so cabelo     só os cabelos (numa pasta que já tem o resto)
+    python ferramentas/blender/propria/gerar.py --so roupa      só a roupa de roupa.py (101 em diante), numa pasta que já tem o corpo
+    python ferramentas/blender/propria/gerar.py --so costura    só a roupa de ../pecas_proprias.json (51 a 59), costurada no corpo
+    python ferramentas/blender/propria/gerar.py --so costura --sexo f --pecas cima_f51,cabeca_f52   só estas
     python ferramentas/blender/propria/gerar.py --previa a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
                                                                  só uma foto rápida, sem gravar modelo
 
@@ -29,9 +32,12 @@ def main() -> int:
     a.add_argument("--sexo", choices=["f", "m"])
     a.add_argument("--saida", default=str(RAIZ / "personagens" / "propria"), help="outra pasta, para provar que sai igual")
     a.add_argument("--previa", help="só uma foto: o que vier depois (--vistas, --luzes, --feicoes, --olhos, --tracos, --expressoes, --cabelo) vai para o Blender")
-    a.add_argument("--so", choices=["rosto", "cabelo"], help="só uma parte; o resto da pasta fica como está")
+    a.add_argument("--so", choices=["rosto", "cabelo", "roupa", "costura"], help="só uma parte; o resto da pasta fica como está")
+    a.add_argument("--pecas", help="com --so costura: só estas peças, separadas por vírgula")
     a.add_argument("--blender")
     a, resto = a.parse_known_args()
+    if a.pecas and a.so != "costura":
+        sys.exit("--pecas só vale junto com --so costura")
     blender = separar.achar_blender(a.blender)
     falhas = 0
     for s in [a.sexo] if a.sexo else ["f", "m"]:
@@ -40,7 +46,7 @@ def main() -> int:
             foto = Path(a.previa).resolve()
             cmd += ["--previa", str(foto if a.sexo else foto.with_stem(f"{foto.stem}_{s}")), *resto]
         else:
-            cmd += ["--exportar", *(["--so", a.so] if a.so else [])]
+            cmd += ["--exportar", *(["--so", a.so] if a.so else []), *(["--pecas", a.pecas] if a.pecas else [])]
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         for linha in p.stdout.splitlines():
             if linha.startswith(("RESULTADO_", "Traceback", "  File", "RuntimeError", "Error")) or (p.returncode and "Error" in linha):

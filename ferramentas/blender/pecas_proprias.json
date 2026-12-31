@@ -46,6 +46,11 @@
   {"nome": "calcado_f71", "rotulo": "Sapato infantil fechado com meia", "molde": "infantil.calcado", "infantil": true, "opcoes": {"couro": "8a5a3a"}},
   {"nome": "calcado_m71", "rotulo": "Sapato infantil fechado com meia", "molde": "infantil.calcado", "infantil": true, "opcoes": {"couro": "8a5a3a"}},
   {"nome": "calcado_f72", "rotulo": "Bota infantil", "molde": "infantil.calcado", "infantil": true, "opcoes": {"couro": "7a5136", "cano": 0.15}},
-  {"nome": "calcado_m72", "rotulo": "Bota infantil", "molde": "infantil.calcado", "infantil": true, "opcoes": {"couro": "7a5136", "cano": 0.15}}
- ]
+  {"nome": "calcado_m72", "rotulo": "Bota infantil", "molde": "infantil.calcado", "infantil": true, "opcoes": {"couro": "7a5136", "cano": 0.15}},
+  {"nome": "baixo_f56", "rotulo": "Saia longa", "molde": "povo.saia_longa", "so_propria": true, "opcoes": {}, "folga_mascara": 0.3},
+  {"nome": "vestido_f56", "rotulo": "Vestido de vila", "molde": "povo.vestido_de_vila", "so_propria": true, "opcoes": {}, "folga_mascara": 0.3},
+  {"nome": "cima_f56", "rotulo": "Casaco de comerciante", "molde": "povo.casaco", "so_propria": true, "opcoes": {}},
+  {"nome": "cima_m56", "rotulo": "Casaco de comerciante", "molde": "povo.casaco", "so_propria": true, "opcoes": {}},
+  {"nome": "cima_f53", "rotulo": "Camisa e avental de couro", "molde": "camisa.avental", "so_propria": true, "opcoes": {"abre": 0.06}}
+]
 }

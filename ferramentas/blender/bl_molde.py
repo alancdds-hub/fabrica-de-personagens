@@ -6,6 +6,7 @@ Não rode sozinho: é a biblioteca do bl_costura.py e do bl_moldes_*.py. A ideia
     placa de armadura são grades. Isso dá malha limpa, UV sem conta e pintura em centímetros.
   - O corpo só serve de manequim: dele saem medidas (contorno em cada altura) e os pesos dos ossos. Nenhum
     vértice do VRoid entra na peça.
+  - O manequim pode ser o do VRoid (Manequim) ou o nosso corpo (propria/bl_recostura.py): os moldes são os mesmos.
   - Eixos do Blender com VRM: z para cima, -y é a frente, +x é a esquerda do personagem.
 """
 from __future__ import annotations
@@ -64,16 +65,20 @@ class Manequim:
         for v in me.vertices:
             for g in v.groups:
                 self.W[v.index, g.group] = g.weight
-        self.W /= np.maximum(self.W.sum(1, keepdims=True), 1e-9)
-        self.bvh = BVHTree.FromPolygons(self.P.tolist(), self.F.tolist())
         self.cab = {b.name.replace("J_Bip_", ""): np.array(b.head_local) for b in self.arm.data.bones}
-        braco = self._peso("UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb")
-        self.braco = braco
-        self.sem_braco = braco < 0.5
         fr = self.rosto.data
         self.PR = np.array([v.co for v in fr.vertices], dtype=float)
         fr.calc_loop_triangles()
-        self.bvh_rosto = BVHTree.FromPolygons(self.PR.tolist(), [tuple(t.vertices) for t in fr.loop_triangles])
+        self.medir([tuple(t.vertices) for t in fr.loop_triangles])
+
+    def medir(self, faces_do_rosto) -> None:
+        """Tudo o que os moldes leem, a partir de P, F, W, ossos, cab (nomes "L_UpperArm"...) e PR."""
+        self.W /= np.maximum(self.W.sum(1, keepdims=True), 1e-9)
+        self.bvh = BVHTree.FromPolygons(self.P.tolist(), self.F.tolist())
+        braco = self._peso("UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb")
+        self.braco = braco
+        self.sem_braco = braco < 0.5
+        self.bvh_rosto = BVHTree.FromPolygons(self.PR.tolist(), faces_do_rosto)
         # Alturas de referência; tudo nos moldes se apoia nelas, para servir aos dois corpos.
         self.z_tornozelo = self.cab["L_Foot"][2]
         self.z_joelho = self.cab["L_LowerLeg"][2]
@@ -88,6 +93,14 @@ class Manequim:
         self.x_mao = self.cab["L_Hand"][0]
         self.z_pescoco = self.cab["C_Neck"][2]
         self.altura = self.PR[:, 2].max()
+
+    def grupo(self, osso: str) -> str:
+        """Nome do grupo de pesos na malha, a partir do nome usado aqui (o esqueleto nosso tem outros nomes)."""
+        return osso
+
+    def material(self, nome: str, parte: str, imagem) -> bpy.types.Material:
+        """Material de um pedaço da peça; `parte` é "CLOTH" (pega a cor da receita) ou "FIXO"."""
+        return material_mtoon(f"Fabrica_{nome}_{parte}", imagem)
 
     def _peso(self, *partes: str) -> np.ndarray:
         cols = [i for i, n in enumerate(self.ossos) if any(p in n for p in partes)]
@@ -552,7 +565,7 @@ def montar_malha(m: Manequim, nome: str, grades: list[Grade], lado: int, imagem)
     me.polygons.foreach_set("use_smooth", [x[0] for x in lisas_boas])
     me.polygons.foreach_set("material_index", [x[1] for x in lisas_boas])
     for n in materiais:
-        me.materials.append(material_mtoon(f"Fabrica_{nome}_{n}", imagem))
+        me.materials.append(m.material(nome, n, imagem))
     ob = bpy.data.objects.new(nome, me)
     bpy.context.scene.collection.objects.link(ob)
     pesos[pesos < 0.01] = 0.0
@@ -562,7 +575,7 @@ def montar_malha(m: Manequim, nome: str, grades: list[Grade], lado: int, imagem)
     for i, osso in enumerate(m.ossos):
         quem = np.nonzero(pesos[:, i])[0]
         if len(quem):
-            vg = ob.vertex_groups.new(name=osso)
+            vg = ob.vertex_groups.new(name=m.grupo(osso))
             for q in quem:
                 vg.add([int(q)], float(pesos[q, i]), "REPLACE")
     ob.parent = m.arm

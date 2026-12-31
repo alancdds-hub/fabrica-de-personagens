@@ -507,12 +507,15 @@ func _roupa(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase
 
 
 ## O mesmo, para a roupa: serve a peça com aquele nome em qualquer encaixe (a saia da nossa roupa de vila vem com a parte de cima);
-## sem nenhuma, a do mesmo lugar do corpo, com aviso.
+## sem nenhuma, a do mesmo lugar do corpo, com aviso. A mais próxima é uma escolha automática, como o sorteio: peça reservada
+## (fora_do_sorteio) só entra por nome ou por id.
 func _roupa_mais_proxima(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase, pedido: Dictionary, i: int, desloca: int) -> void:
 	var tags := _voc.tags_de_pecas("roupas")
 	var ids: Array[String] = []
+	var livres := func(encaixe: String) -> Array[String]:
+		return _do_encaixe(cat, encaixe).filter(func(id: String) -> bool: return not base.fora_do_sorteio.has(id))
 	var lugar: String = pedido["encaixe"]
-	if not base.encaixes.has(lugar):
+	if not base.encaixes.has(lugar) or livres.call(lugar).is_empty():
 		lugar = base.trajes[0]["encaixes"][0] if not base.trajes.is_empty() else base.encaixes[0]
 	for encaixe: String in base.encaixes:
 		for id: String in _do_encaixe(cat, encaixe):
@@ -520,7 +523,7 @@ func _roupa_mais_proxima(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base:
 				ids.append(id)
 	var tem := not ids.is_empty()
 	if not tem:
-		ids = _do_encaixe(cat, lugar)
+		ids = livres.call(lugar)
 	if ids.is_empty():
 		_aviso(g, "não há peça para «%s» instalada nesta base" % pedido["texto"])
 		return

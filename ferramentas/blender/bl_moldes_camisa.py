@@ -117,10 +117,25 @@ class Camisa:
         d = np.linalg.norm(P[..., None, :] - self.tr.anel, axis=-1).min(-1)
         return (minimo + (altura - minimo) * suave(0.0, 0.05, d)) * self.k
 
-    def colete(self, nome: str, z_de: float, altura: float, ret, abertura=None, ate: int = 0, **k) -> Grade:
+    def tirar_do_tronco(self, meia, z_ate: float, dentro: bool) -> None:
+        """Apaga o pano que outra camada tapa, da barra até z_ate: `dentro` da faixa da frente, ou fora dela.
+        meia(linha, z) = meia largura dessa faixa, em colunas a contar do meio da frente."""
+        c, colunas = self.corpo, np.arange(self.n) + 0.5
+        primeira = int(np.argmax(c.faces.any(1)))
+        for l in range(primeira, c.nl - 1):
+            z = float(c.em(c.P, l + 0.5, float(self.n // 2))[2])
+            if z > z_ate:
+                break
+            some = (np.abs(colunas - self.n // 2) < meia(l + 0.5, z)) == dentro
+            c.faces[l, some] = False
+            if l == primeira:
+                self.barra.faces[:, some] = False
+
+    def colete(self, nome: str, z_de: float, altura: float, ret, abertura=None, ate: int = 0, na_cava: float = 0.0025, **k) -> Grade:
         """Veste sem manga na malha do tronco: de z_de até `ate` linhas abaixo da gola, com a cava no lugar.
         abertura(z) = meia largura aberta na frente, em metros. Sem ela, a veste é fechada (coluna 0 = costas).
-        Com ela, a coluna 0 é a beira esquerda da frente e a volta termina na beira direita."""
+        Com ela, a coluna 0 é a beira esquerda da frente e a volta termina na beira direita.
+        na_cava = quanto a beira da cava sobe da camisa; com 0 ela encosta na manga (casaco)."""
         c, n, meio = self.corpo, self.n, self.n // 2
         l0 = int(round(float(np.min(c.linha_em_z(z_de)))))
         l1 = c.nl - 1 - ate
@@ -138,7 +153,7 @@ class Camisa:
                 volta[:14] = np.linspace(beira, 13, 14)
                 volta[-14:] = n - volta[:14][::-1]
                 colunas[i] = volta + meio
-        h = self.altura_na_cava(linhas[:, None], colunas, altura)
+        h = self.altura_na_cava(linhas[:, None], colunas, altura, na_cava)
         if abertura is not None:
             h = h.copy()
             h[:, 0] = h[:, -1] = 0.0035 * self.k
@@ -387,7 +402,8 @@ def linho_com_colete(m: Manequim, op: dict):
 # ----------------------------------------------------------------------------- artesão
 
 def avental(m: Manequim, op: dict):
-    """Camisa de mangas arregaçadas com avental de couro até o joelho (ferreiro, artesão, taverneiro)."""
+    """Camisa de mangas arregaçadas com avental de couro até o joelho (ferreiro, artesão, taverneiro). `abre` = quanto o avental
+    se afasta das pernas embaixo; com mais, cabe uma saia longa por baixo."""
     k = m.altura / 1.738
     pano, cor = rgb(op.get("pano", "cfcabb")), rgb(op.get("couro", "8a5f3f"))
     c = Camisa(m, m.z_virilha - 0.020 * k, folga=0.014, abre=(0.020, 0.018), onda=0.006, onda_manga=0.06,
@@ -401,29 +417,35 @@ def avental(m: Manequim, op: dict):
     z_q = m.z_quadril
     quadril = m.contorno(z_q, float(c.centro(z_q)), ang) + 0.036 * k
     molde = Tronco(m, z_av, lambda z, a: 0.026 * k, nc=n, passo=0.05 * k, folga_ombro=0.020 * k, mangas=False,
-                   forma=lambda z, a, r: r if z >= z_q else np.maximum(quadril + 0.02 * k * (z_q - z) / (z_q - z_av), r - 0.01))
+                   forma=lambda z, a, r: r if z >= z_q else np.maximum(quadril + op.get("abre", 0.02) * k * (z_q - z) / (z_q - z_av), r - 0.01))
     g0 = Grade("molde", tubo(molde.P), ret=(0, 0, 8, 8))
     g0.W = alisar_pesos(pesos_da_saia(m, g0.P, m.pesos_perto(g0.P, sem=SEM_MAO + ("Arm",)), z_q + 0.02, z_q - 0.09), 4)
     l0, l1 = 0.0, float(g0.linha_em_z(m.z_peito + 0.045 * k, meio))
     ls = np.linspace(l0, l1, 22)
     zs = g0.em(g0.P, ls, np.full(22, float(meio)))[:, 2]
-    larg = curva(zs, [(z_av, 15.5), (z_q, 18.5), (m.z_cintura, 18.0), (m.z_cintura + 0.07 * k, 11.5), (m.z_peito, 9.0),
-                      (m.z_peito + 0.05 * k, 8.0)])
+    largura = [(z_av, 15.5), (z_q, 18.5), (m.z_cintura, 18.0), (m.z_cintura + 0.07 * k, 11.5), (m.z_peito, 9.0), (m.z_peito + 0.05 * k, 8.0)]
+    larg = curva(zs, largura)
     d = np.linspace(-1, 1, 21)[None]
     canto = 0.55 * suave(1.6, 0.0, ls)[:, None] * np.abs(d) ** 4  # cantos de baixo arredondados
     av = faixa_sobre(g0, "avental", ls[:, None] + canto, meio + d * larg[:, None], 0.003 * k, (0, 1004, 1000, 1040), borda=0.0006)
     av.fixo = True
     c.grades.append(av)
-    costas = Grade("avental_dentro", av.P - av.normais() * 0.004 * k, ret=(1100, 1300, 200, 200), inverter=True)
-    costas.W, costas.fixo = av.W.copy(), True
-    c.grades.append(costas)
+    costas = None
+    if "abre" in op:
+        # Afastado das pernas, o avental deixa a camisa passar, e o forro o fura no corpo largo: sai o pano que ele tapa, e o forro.
+        c.tirar_do_tronco(lambda l, z: float(curva(z, largura)) - 2.5, m.z_cintura + 0.02 * k, dentro=True)
+    else:
+        costas = Grade("avental_dentro", av.P - av.normais() * 0.004 * k, ret=(1100, 1300, 200, 200), inverter=True)
+        costas.W, costas.fixo = av.W.copy(), True
+        c.grades.append(costas)
     # Alça do pescoço: sai de um canto do peito, passa atrás da nuca e volta.
     lt = float(c.linha(float(av.P[-1, 1, 2])))
     topo = c.corpo.nl - 1.0
     lado = float(larg[-1]) - 0.8
-    volta = [(lt - 0.35, meio + lado), (lt + 1.2, meio + lado * 1.03), (topo - 1.6, meio + 9.5), (topo - 1.15, meio + 17), (topo - 1.0, meio + 28),
+    ponta = lt - (1.6 if "abre" in op else 0.35)                  # no busto a camisa some antes: a alça entra atrás do peito
+    volta = [(ponta, meio + lado), (lt + 1.2, meio + lado * 1.03), (topo - 1.6, meio + 9.5), (topo - 1.15, meio + 17), (topo - 1.0, meio + 28),
              (topo - 0.95, meio + 40), (topo - 1.0, meio + 52), (topo - 1.15, meio + 63), (topo - 1.6, meio + 70.5),
-             (lt + 1.2, meio + 80 - lado * 1.03), (lt - 0.35, meio + 80 - lado)]
+             (lt + 1.2, meio + 80 - lado * 1.03), (ponta, meio + 80 - lado)]
     alca = c.tira("alca", volta, 0.0105, 0.010, (1404, 852, 80, 1100), passos=48)
     alca.fixo = True
     cinto(c, m.z_cintura - 0.012 * k, 0.013, 0.024 * k, (1490, 852, 550, 50), rgb("6a4630"))
@@ -467,7 +489,8 @@ def avental(m: Manequim, op: dict):
     for u in (-1, 1):  # rebites
         x.joia(t.circulo(x.X - u * 0.080 * k, dz - 0.053 * k, 0.0045 * k), 0.003, t.COBRE)
         x.joia(np.hypot(da_beira(x) - 0.020 * k, x.Vf - 0.020 * k) - 0.0060 * k, 0.004, t.COBRE)
-    couro(c.tela(costas, cor * 0.55), cor * 0.55)
+    if costas is not None:
+        couro(c.tela(costas, cor * 0.55), cor * 0.55)
     al = couro(c.tela(alca, cor * 0.80), cor * 0.80, 6)
     meia = alca.U.max(1).mean()
     al.vezes(rgb("5f3f30"), suave(0.6, 1.0, np.abs(al.U) / meia) * 0.7)

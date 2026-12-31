@@ -23,8 +23,9 @@ const Gerador := preload("res://addons/fabrica_personagens/nucleo/gerador_de_ped
 const Familia := preload("res://addons/fabrica_personagens/nucleo/familia.gd")
 const AjusteCabelo := preload("res://addons/fabrica_personagens/nucleo/ajuste_cabelo.gd")
 const Resumo := preload("res://testes/resumo_antigo.gd")
+const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
 
-const BLOCOS := 11
+const BLOCOS := 13
 ## O que o sorteio e as famílias davam no catálogo 10, antes das feições e dos tipos de olho (testes/gerar_resumo_antigo.gd).
 ## Se isto mudar, a semente antiga dá outra pessoa: não troque o número, ache o que mudou.
 const SORTEIOS_DO_10 := "4000 d0ed9a4182333cdbee6192e66624a82d"
@@ -32,6 +33,15 @@ const FAMILIAS_DO_10 := "120 47a154e48009dd3b3e6678c429257f67"
 ## O mesmo para o catálogo 11, antes dos cabelos novos.
 const SORTEIOS_DO_11 := "4000 2183c77261584baa2f1277366e875d54"
 const FAMILIAS_DO_11 := "120 867eddafb3dac5f7c47751b437447a30"
+## O mesmo para o catálogo 12, antes da roupa costurada no corpo próprio.
+const SORTEIOS_DO_12 := "4000 64fed81b66de965b46b7c9e81ac438f0"
+const FAMILIAS_DO_12 := "120 835e540aead8677c69ea7a93f9731e65"
+## O mesmo para o catálogo 13, antes das roupas do povo.
+const SORTEIOS_DO_13 := "4000 1621e505736141c912d80684e34a863a"
+const FAMILIAS_DO_13 := "120 f9921ee8c6522b78f7b4f9641ef05711"
+## Teto de triângulos de uma peça costurada, por encaixe (ferramentas/blender/propria/bl_recostura.py).
+const TRIANGULOS_DA_COSTURA := {"vestido": 6500, "cima": 6000, "baixo": 4000, "cabeca": 2800, "ombros": 1900}
+const TRIANGULOS_DO_POVO := {"calcado": 2600, "faixa": 600}
 ## Orçamento de um cabelo (docs/PLANO_BASE_PROPRIA.md).
 const TRIANGULOS_DO_CABELO := 8000
 const PASTA := "res://npcs/_teste_propria"
@@ -77,6 +87,8 @@ func rodar() -> void:
 	await _testar_entrega()
 	await _testar_feicoes_e_olhos()
 	await _testar_cabelos()
+	await _testar_costura()
+	await _testar_povo()
 	_apagar(PASTA)
 	Configuracao.bonecos_de_teste = antes
 	await _raiz.get_tree().process_frame
@@ -383,6 +395,8 @@ func _testar_pedidos() -> void:
 	_ok(g.receitas[0].pecas["cima"] == "cima_f101" and g.receitas[0].pecas["cabelo"] in ["cabelo_f104", "cabelo_f106", "cabelo_f108"] and g.avisos.is_empty(), "saia e cabelo comprido existem: %s" % [g.avisos])
 	g = gerar.call("uma mulher de vestido azul e cabelo de coque")
 	_ok(g.avisos.size() == 1 and g.receitas[0].pecas.has("cima") and g.receitas[0].pecas["cabelo"] == "cabelo_f107", "vestido avisa e usa o mais próximo; coque existe: %s" % [g.avisos])
+	g = gerar.call("uma mulher de casaco")
+	_ok(g.receitas[0].pecas["cima"] == "cima_f101" and not g.receitas[0].pecas.has("vestido"), "o mais próximo não usa peça reservada: %s" % [g.receitas[0].pecas])
 	g = gerar.call("uma mulher de chiquinhas")
 	_ok(g.avisos.size() == 1 and g.receitas[0].pecas.has("cabelo"), "penteado que não temos avisa e usa o mais próximo: %s" % [g.avisos])
 	g = gerar.call("um homem de cabelo comprido")
@@ -555,6 +569,190 @@ func _testar_cabelos() -> void:
 		var feito := await Assador.new(PASTA).assar(r)
 		_ok(feito.passa, "%s passa na entrega: %s" % [id, feito.texto()])
 	blocos += 1
+
+
+# --- Bloco 12: roupa costurada no corpo próprio (BP2.3) ---
+
+func _testar_costura() -> void:
+	var todas := Configuracao.carregar_bases()
+	_ok(Resumo.sorteios(todas, 12) == SORTEIOS_DO_12, "os sorteios do catálogo 12 mudaram")
+	_ok(Resumo.familias(todas, 12) == FAMILIAS_DO_12, "as famílias do catálogo 12 mudaram")
+	var lista: Array = JSON.parse_string(FileAccess.get_file_as_string("res://ferramentas/blender/pecas_proprias.json"))["pecas"]
+	var nossas: Array = lista.filter(func(p: Dictionary) -> bool: return not p.get("infantil", false)).map(func(p: Dictionary) -> String: return p["nome"])
+	_ok(nossas.size() == 29, "são 29 peças de adulto para costurar (%d)" % nossas.size())
+	for sexo: String in _montadores:
+		var montador := _montadores[sexo]
+		var catalogo := montador.catalogo
+		var base := _base(sexo)
+		var pele_toda := _faces_do_corpo(catalogo)
+		for id: String in nossas.filter(func(n: String) -> bool: return n.get_slice("_", 1).begins_with(sexo)):
+			var encaixe := id.get_slice("_", 0)
+			var peca := catalogo.peca(id)
+			if peca == null:
+				_ok(false, "%s: %s não está no catálogo" % [sexo, id])
+				continue
+			_ok(peca.encaixe == encaixe and peca.procedencia == "propria_costura" and base.fora_do_sorteio.has(id), "%s: no encaixe %s, com origem de costura e fora do sorteio" % [id, encaixe])
+			var r := _vestida(sexo, [id])
+			var no := montador.montar(r)
+			_ok(montador.avisos.is_empty(), "%s: monta sem aviso: %s" % [id, montador.avisos])
+			var triangulos := _triangulos_do_encaixe(no, encaixe)
+			_ok(triangulos > 0 and triangulos <= TRIANGULOS_DA_COSTURA[encaixe], "%s: %d triângulos" % [id, triangulos])
+			if encaixe == "vestido":
+				_ok(_triangulos_do_encaixe(no, "cima") == 0 and _triangulos_do_encaixe(no, "baixo") == 0, "%s: não leva a roupa da vila por baixo" % id)
+				_ok(_triangulos_do_corpo(montador, r) < pele_toda, "%s: esconde a pele que cobre" % id)
+			no.free()
+			if encaixe in ["cima", "vestido", "baixo"]:
+				var larga := _vestida(sexo, [id])
+				larga.formas.assign({"corpo_quadril": 1.0, "corpo_coxas": 1.0})
+				_ok(_pontos_do_encaixe(montador, larga, encaixe) != _pontos_do_encaixe(montador, r, encaixe), "%s: acompanha o corpo" % id)
+		# Chapéu e elmo vão com a cabeça: o corpo largo não entorta a aba.
+		var com_aba := _vestida(sexo, ["cabeca_%s54" % sexo])
+		var com_aba_larga := _vestida(sexo, ["cabeca_%s54" % sexo])
+		com_aba_larga.formas.assign({"corpo_ombros": 1.0, "corpo_peso": 1.0})
+		_ok(_pontos_do_encaixe(montador, com_aba_larga, "cabeca") == _pontos_do_encaixe(montador, com_aba, "cabeca"), "%s: o chapéu não anda com o corpo" % sexo)
+		# Peça de cabeça ajeita o cabelo por baixo.
+		var com_chapeu := _vestida(sexo, ["cabeca_%s52" % sexo])
+		var no := montador.montar(com_chapeu)
+		var sem := montador.montar(_vestida(sexo, []))
+		_ok(_cabelo_de(no).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] != _cabelo_de(sem).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "%s: o chapéu aperta o cabelo" % sexo)
+		no.free()
+		sem.free()
+		# A cor da receita pega o pano e não o resto.
+		var pintada := _vestida(sexo, ["cima_%s52" % sexo])
+		pintada.cores["blusa"] = Color("#a02020")
+		no = montador.montar(pintada)
+		var material := _materiais(no)["Propria_cima_%s52_CLOTH" % sexo] as ShaderMaterial
+		_ok(material.get_shader_parameter(&"pano_quantas") != null and int(material.get_shader_parameter(&"pano_quantas")) > 0, "%s: a camisa de linho aceita cor no pano" % sexo)
+		no.free()
+		# O chapéu escolhido como item veste a peça costurada.
+		var item := _receita(sexo)
+		ValoresModulos.escrever(item.modulos, "equipamento", "cabeca_topo", "chapeu_de_palha")
+		no = montador.montar(item)
+		_ok(_triangulos_do_encaixe(no, "cabeca") > 0, "%s: o item chapéu de palha aparece: %s" % [sexo, montador.avisos])
+		no.free()
+	var sorteados := Lote.new().gerar({"quantidade": 60, "semente": 12})
+	_ok(sorteados.all(func(r: ReceitaNpc) -> bool: return not r.pecas.values().any(func(id: Variant) -> bool: return nossas.has(id))), "nenhuma costurada sai no sorteio antes da BP2.5")
+	# A armadura inteira e o hábito passam na conferência de origem.
+	_apagar(PASTA)
+	var conjuntos := {"f": ["cima_f51", "baixo_f51", "ombros_f51", "cabeca_f53"], "m": ["vestido_m51", "cabeca_m51"]}
+	for sexo: String in _montadores:
+		var r := _vestida(sexo, conjuntos[sexo])
+		r.id = "0123456789ba" if sexo == "f" else "0123456789bb"
+		var solto := _montadores[sexo].montar(r)
+		medidas.append("%s, costurada: %s" % [sexo, _medir(solto)])
+		solto.free()
+		var feito := await Assador.new(PASTA).assar(r)
+		_ok(feito.passa, "%s: %s passa na entrega: %s" % [sexo, conjuntos[sexo], feito.texto()])
+	blocos += 1
+
+
+# --- Bloco 13: roupas do povo (BP2.4) ---
+
+## O sapato e a faixa saem de roupa.py; a saia longa, o vestido, o casaco e o avental já passaram um a um no bloco 12.
+func _testar_povo() -> void:
+	var todas := Configuracao.carregar_bases()
+	_ok(Resumo.sorteios(todas, 13) == SORTEIOS_DO_13, "os sorteios do catálogo 13 mudaram")
+	_ok(Resumo.familias(todas, 13) == FAMILIAS_DO_13, "as famílias do catálogo 13 mudaram")
+	var trajes := {
+		"f": [["faixa_f101", "calcado_f102"], ["baixo_f56", "cima_f52", "calcado_f102"], ["baixo_f56", "cima_f53", "calcado_f102"],
+			["vestido_f56", "faixa_f101", "calcado_f102"], ["cima_f56", "baixo_f56", "calcado_f102"]],
+		"m": [["faixa_m101", "calcado_m102"], ["cima_m56", "calcado_m102"]],
+	}
+	_apagar(PASTA)
+	for sexo: String in _montadores:
+		var montador := _montadores[sexo]
+		var base := _base(sexo)
+		for id: String in ["calcado_%s102" % sexo, "faixa_%s101" % sexo]:
+			var encaixe := id.get_slice("_", 0)
+			var peca := montador.catalogo.peca(id)
+			_ok(peca != null and peca.encaixe == encaixe and base.encaixes.has(encaixe) and base.fora_do_sorteio.has(id), "%s: no encaixe %s e fora do sorteio" % [id, encaixe])
+			if peca == null:
+				continue
+			var no := montador.montar(_vestida(sexo, [id]))
+			var triangulos := _triangulos_do_encaixe(no, encaixe)
+			_ok(triangulos > 0 and triangulos <= TRIANGULOS_DO_POVO[encaixe], "%s: %d triângulos" % [id, triangulos])
+			no.free()
+			var larga := _vestida(sexo, [id])
+			larga.formas.assign({"corpo_quadril": 1.0, "corpo_peso": 1.0, "corpo_panturrilhas": 1.0})
+			_ok(_pontos_do_encaixe(montador, larga, encaixe) != _pontos_do_encaixe(montador, _vestida(sexo, [id]), encaixe), "%s: acompanha o corpo" % id)
+		# Cada peça nova aceita a cor da sua zona.
+		var com_cor := {"calcado_%s102" % sexo: "couro", "faixa_%s101" % sexo: "calca", "cima_%s56" % sexo: "roupa"}
+		if sexo == "f":
+			com_cor.merge({"baixo_f56": "calca", "vestido_f56": "roupa", "cima_f53": "roupa"})
+		for id: String in com_cor:
+			var pintada := _vestida(sexo, [id])
+			pintada.cores[com_cor[id]] = Color("#2050a0")
+			var no := montador.montar(pintada)
+			var material := _materiais(no).get("Propria_%s_CLOTH" % id) as ShaderMaterial
+			var quantas: Variant = material.get_shader_parameter(&"pano_quantas") if material != null else null
+			_ok(quantas != null and int(quantas) > 0, "%s: aceita a cor de %s" % [id, com_cor[id]])
+			no.free()
+		for i: int in trajes[sexo].size():
+			var traje: Array = trajes[sexo][i]
+			var r := _vestida(sexo, traje)
+			r.id = "0123456789%s%d" % ["c" if sexo == "f" else "d", i]
+			var no := montador.montar(r)
+			_ok(montador.avisos.is_empty(), "%s monta sem aviso: %s" % [traje, montador.avisos])
+			if i == trajes[sexo].size() - 1:
+				medidas.append("%s, povo: %s" % [sexo, _medir(no)])
+			no.free()
+			var feito := await Assador.new(PASTA).assar(r)
+			_ok(feito.passa, "%s passa na entrega: %s" % [traje, feito.texto()])
+	blocos += 1
+
+
+## A receita completa com estas peças costuradas; o vestido toma o lugar da parte de cima e de baixo.
+func _vestida(sexo: String, ids: Array) -> ReceitaNpc:
+	var r := _receita(sexo)
+	for id: String in ids:
+		r.pecas[id.get_slice("_", 0)] = id
+		if id.begins_with("vestido"):
+			r.pecas.erase("cima")
+			r.pecas.erase("baixo")
+	return r
+
+
+static func _malhas_do_encaixe(no: Node3D, encaixe: String) -> Array:
+	return no.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
+		return m.visible and m.mesh != null and m.get_meta(Camadas.META_ENCAIXE, "") == encaixe)
+
+
+static func _triangulos_do_encaixe(no: Node3D, encaixe: String) -> int:
+	var total_de_triangulos := 0
+	for m: MeshInstance3D in _malhas_do_encaixe(no, encaixe):
+		for s: int in m.mesh.get_surface_count():
+			total_de_triangulos += (m.mesh as ArrayMesh).surface_get_array_index_len(s) / 3
+	return total_de_triangulos
+
+
+## Triângulos do corpo inteiro, como o catálogo diz.
+static func _faces_do_corpo(catalogo: CatalogoPecas) -> int:
+	var dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(catalogo.pasta.path_join("catalogo.json")))
+	for item: Dictionary in dados["pecas"]:
+		if item["tipo"] == "corpo":
+			return int(item["malhas"].values()[0]["faces"])
+	return 0
+
+
+## Triângulos de pele que ficaram: a máscara apaga os tapados.
+static func _triangulos_do_corpo(montador: Montador, r: ReceitaNpc) -> int:
+	var no := montador.montar(r)
+	var quantos := 0
+	for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh != null and m.mesh.surface_get_material(0).resource_name.contains("Propria_Corpo"):
+			quantos = (m.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+	no.free()
+	return quantos
+
+
+static func _pontos_do_encaixe(montador: Montador, r: ReceitaNpc, encaixe: String) -> PackedVector3Array:
+	var no := montador.montar(r)
+	var pontos := PackedVector3Array()
+	for m: MeshInstance3D in _malhas_do_encaixe(no, encaixe):
+		for s: int in m.mesh.get_surface_count():
+			pontos.append_array(m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX])
+	no.free()
+	return pontos
 
 
 ## Os pontos do cabelo `id` numa receita com esta feição e estes traços.

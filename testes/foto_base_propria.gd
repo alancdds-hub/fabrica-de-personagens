@@ -2,7 +2,7 @@ extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
 ##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos|
-##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo [f|m] [semente]
+##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -16,6 +16,7 @@ const Expressoes := preload("res://addons/fabrica_personagens/nucleo/expressoes.
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
 const Conferencia := preload("res://addons/fabrica_personagens/nucleo/conferencia_de_origem.gd")
 const TestesPropria := preload("res://testes/testes_propria.gd")
+const FotoCorpo := preload("res://testes/foto_corpo.gd")
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 
 const TONS: Array[String] = ["f7dcc8", "ecc3a0", "b57d56", "6b4330"]
@@ -46,12 +47,31 @@ const MARCAS: Array = [["sem marca", {}, "corpo"], ["sujeira 0,5", {"sujeira": 0
 	["sujeira 1, pernas", {"sujeira": 1.0}, "pernas"], ["ferido", {"ferido": 1.0}, "corpo"], ["cicatriz", {"cicatriz": 1.0, "cicatriz_costurada": 1.0}, "braco"],
 	["desgaste", {"desgaste": 1.0}, "corpo"], ["luto", {"luto": 1.0}, "corpo"], ["festa", {"festa": 1.0}, "corpo"], ["caído", {"caido": 1.0}, "corpo"]]
 
+## [legenda, peças]: como as roupas da BP2.4 se combinam. O que não está aqui é o da vila.
+const TRAJES_DO_POVO := {
+	"f": [
+		["vila, faixa e sapato", ["faixa_f101", "calcado_f102"]],
+		["saia longa e colete", ["baixo_f56", "cima_f52", "calcado_f102"]],
+		["saia longa e avental", ["baixo_f56", "cima_f53", "calcado_f102"]],
+		["vestido de vila", ["vestido_f56", "calcado_f102"]],
+		["casaco", ["cima_f56", "calcado_f102"]],
+		["casaco e saia longa", ["cima_f56", "baixo_f56", "calcado_f102"]],
+	],
+	"m": [
+		["vila, faixa e sapato", ["faixa_m101", "calcado_m102"]],
+		["casaco e sapato", ["cima_m56", "calcado_m102"]],
+		["casaco e bota", ["cima_m56"]],
+	],
+}
+
 var _estudio: EstudioFotos
 var _bases: Dictionary[String, PerfilDeBase] = {}
 var _montadores: Dictionary[String, Montador] = {}
 var _semente := 3
 ## Recebe o personagem montado, antes da foto.
 var _mudar_pronto := Callable()
+## Nome de uma pose de personagens/propria/poses.json, no lugar da pose da receita: "passo", "sentado"...
+var _corpo_em := ""
 
 
 func _initialize() -> void:
@@ -92,6 +112,9 @@ func _foto(r: ReceitaNpc, jeito := "corpo", legenda := "", celula := Vector2i(36
 	if _mudar_pronto.is_valid():
 		_mudar_pronto.call(personagem)
 	_estudio._preparar(personagem, _bases[r.sexo], celula * 2, 25.0, "", r, montador.itens)
+	if not _corpo_em.is_empty():
+		var poses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Configuracao.pasta_personagens().path_join("propria/poses.json")))
+		FotoCorpo.por_angulos(personagem, poses[_corpo_em])
 	_estudio._legenda.text = legenda
 	_estudio._legenda.add_theme_font_size_override(&"font_size", 32)
 	_estudio._legenda.position = Vector2(0.0, celula.y * 2 - 56.0)
@@ -397,6 +420,89 @@ func _por_chapeu(no: Node3D, qual: String, ajuste: Dictionary) -> void:
 		malha.material_override = pano
 		preso.add_child(malha)
 		malha.transform = esqueleto.get_bone_global_rest(esqueleto.find_bone("Head")).affine_inverse() * Transform3D(Basis.IDENTITY, ponto if i == 1 else Vector3.ZERO)
+
+
+## A roupa costurada (51 a 55), quatro fotos por peça (frente, 3/4, costas e o corpo largo), e no fim o conjunto de armadura de cada sexo.
+func _costura(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in _costuradas(sexo):
+			var alto := id.begins_with("cabeca") or id.begins_with("ombros")
+			var r := _com_peca(sexo, PackedStringArray([id]))
+			for giro: float in [0.0, 0.75, PI - 0.35]:
+				fotos.append(await _foto(r, "cima" if alto else "corpo", _rotulo(sexo, id) if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(300, 500), {}, giro))
+			r.formas.merge(_largo(sexo), true)
+			fotos.append(await _foto(r, "cima" if alto else "corpo", "corpo largo", Vector2i(300, 500), {}, 0.55))
+	for sexo: String in sexos:
+		var armadura := PackedStringArray(["cima_%s51" % sexo, "baixo_%s51" % sexo, "ombros_%s51" % sexo, "cabeca_%s53" % sexo])
+		for largo: bool in [false, true]:
+			var r := _com_peca(sexo, armadura)
+			if largo:
+				r.formas.merge(_largo(sexo), true)
+			for giro: float in [0.0, 0.75, PI / 2.0, PI - 0.35]:
+				fotos.append(await _foto(r, "corpo", "armadura" + (", corpo largo" if largo else ""), Vector2i(300, 500), {}, giro))
+	return _juntar(fotos, 8)
+
+
+func _largo(sexo: String) -> Dictionary:
+	return {"corpo_busto" if sexo == "f" else "corpo_peito": 1.0, "corpo_quadril": 1.0, "corpo_coxas": 1.0, "corpo_peso": 0.8, "corpo_ombros": 0.8}
+
+
+## De perto, do busto para cima e do quadril para baixo: onde as camadas costumam se atravessar.
+func _costura_perto(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in _costuradas(sexo):
+			if id.begins_with("cabeca"):
+				continue
+			var r := _com_peca(sexo, PackedStringArray([id]))
+			var baixo := id.begins_with("baixo")
+			for giro: float in [0.45, PI - 0.6]:
+				fotos.append(await _foto(r, "pernas" if baixo else "cima", _rotulo(sexo, id), Vector2i(400, 460), {}, giro))
+	return _juntar(fotos, 6)
+
+
+## Os trajes do povo (BP2.4): frente, 3/4, costas, corpo largo, andando e sentado.
+func _povo(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for traje: Array in TRAJES_DO_POVO[sexo]:
+			var r := _com_peca(sexo, PackedStringArray(traje[1]))
+			for giro: float in [0.0, 0.75, PI - 0.35]:
+				fotos.append(await _foto(r, "corpo", traje[0], Vector2i(300, 500), {}, giro))
+			for pose: String in ["passo", "sentado"]:
+				_corpo_em = pose
+				fotos.append(await _foto(r, "corpo", pose, Vector2i(300, 500), {}, 0.9))
+			_corpo_em = ""
+			r.formas.merge(_largo(sexo), true)
+			fotos.append(await _foto(r, "corpo", "corpo largo", Vector2i(300, 500), {}, 0.55))
+	return _juntar(fotos, 6)
+
+
+func _povo_perto(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for traje: Array in TRAJES_DO_POVO[sexo]:
+			var r := _com_peca(sexo, PackedStringArray(traje[1]))
+			for vista: Array in [["cima", 0.35], ["cima", PI - 0.5], ["pernas", 0.35], ["pernas", PI - 0.5]]:
+				fotos.append(await _foto(r, vista[0], traje[0], Vector2i(400, 460), {}, vista[1]))
+	return _juntar(fotos, 4)
+
+
+func _costuradas(sexo: String) -> Array:
+	return Array(_bases[sexo].fora_do_sorteio).filter(func(id: String) -> bool: return _montadores[sexo].catalogo.peca(id) != null)
+
+
+func _com_peca(sexo: String, ids: PackedStringArray) -> ReceitaNpc:
+	var r := _com_cabelo(sexo, "cabelo_%s103" % sexo)
+	r.pose = "natural"
+	for id: String in ids:
+		var encaixe := id.get_slice("_", 0)
+		r.pecas[encaixe] = id
+		if encaixe == "vestido":
+			r.pecas.erase("cima")
+			r.pecas.erase("baixo")
+	return r
 
 
 ## De corpo inteiro, de frente e de costas, os cabelos que balançam, depois de as molas andarem um segundo; busto e ombros no máximo.
