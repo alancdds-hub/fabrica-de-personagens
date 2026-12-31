@@ -268,7 +268,7 @@ func _testar_nao_entendi() -> void:
 	_ok(a["nao_entendi"].any(func(t: String) -> bool: return t.contains("camaleão")), "cita a palavra desconhecida")
 	var b := _frase("um homem de cabelo comprdio")
 	_ok(b["nao_entendi"].any(func(t: String) -> bool: return t.contains("comprdio") and t.contains("quis dizer")), "erro de digitação: dá a sugestão (%s)" % [b["nao_entendi"]])
-	var c: Dictionary = _frase("uma mulher de armadura, luvas e óculos")["grupos"][0]
+	var c: Dictionary = _frase("um homem de barba, luvas e óculos")["grupos"][0]
 	_ok(c["avisos"].size() >= 3 and c["avisos"].all(func(t: String) -> bool: return t.contains("mais próximo")), "peça que não existe: aviso com a mais próxima: %s" % [c["avisos"]])
 	var d: Dictionary = _frase("uma mulher de busto")["grupos"][0]
 	_ok(not d["nao_entendi"].is_empty(), "«busto» sem dizer como: avisa")
@@ -570,7 +570,7 @@ func _testar_comando() -> void:
 	_ok(i["codigo"] == 0 and not i["dados"]["nao_entendi"].is_empty() and i["texto"].contains("NÃO ENTENDI"), "palavra desconhecida aparece em NÃO ENTENDI (código 0)")
 	var j: Dictionary = await rodar.call(["um homem de camaleão azul", "--so-mostrar", "--estrito"] + onde)
 	_ok(j["codigo"] == 2, "--estrito: o que não se entende para o pedido (código 2)")
-	var k: Dictionary = await rodar.call(["uma mulher de armadura", "--so-mostrar"] + onde)
+	var k: Dictionary = await rodar.call(["uma mulher de óculos", "--so-mostrar"] + onde)
 	_ok(k["codigo"] == 0 and k["texto"].contains("mais próximo"), "peça que não existe: aviso com a mais próxima")
 	# Perfil que não existe no catálogo de peças/ pedido torto.
 	var l: Dictionary = await rodar.call(["0 camponeses", "--so-mostrar"] + onde)

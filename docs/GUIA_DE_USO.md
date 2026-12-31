@@ -240,12 +240,12 @@ Depois: `player.add_animation_library(&"", para_o_npc(load("res://andar.res")))`
 
 ## 5. O que ainda não existe
 
-- **Roupa:** uma roupa de vila por sexo. Guarda, nobre e mago vestem a mesma, em outras cores. "Roupa de festa" e "de trabalho" são a mesma em outras cores. Vestido, armadura, luva, avental e óculos não há: o pedido avisa e usa o mais próximo.
+- **Roupa:** há roupa de vila, avental, casaco, vestido (só de mulher), saia longa, armadura, hábito, capuz e chapéu, e cada ofício veste a sua. Calça há um modelo só por sexo, fora o da armadura. Luva e óculos não há: o pedido avisa.
 - **Cabelo:** seis de mulher (curto, comprido ondulado, médio, rabo de cavalo, coque e trança) e seis de homem (curto, raspado, bagunçado, médio, comprido e preso), além de `careca`. Chiquinhas, espetado e barba não há. Mulher "de cabelo raspado" sai careca.
 - **Criança:** a base própria não tem. `"3 crianças"` é aceito, mas grava receitas do **boneco de teste** (VRoid), que o assar recusa (código 1): não peça.
 - **Animações** e gestos: nenhum.
 - **Altura** varia pouco (0,88 a 1,12), e "forte", "busto" e "feio" mudam pouco vistos de longe: a roupa cobre.
-- **Defeitos conhecidos:** a camisa aparece um pouco entre o gibão e a manga; sentado, a barra do gibão some na coxa.
+- **Defeitos conhecidos:** sentado, a barra do gibão some na coxa, as pontas da faixa entram um pouco no pano de baixo e a frente do casaco dobra no colo.
 
 `--teste` faz bonecos com peças do VRoid, só para olhar: **não podem ir para um jogo**.
 

@@ -34,6 +34,48 @@ trajes = Array[Dictionary]([{
 "cima": ["cima_f05", "cima_f52", "cima_m05", "cima_m52"],
 "baixo": ["baixo_f01", "baixo_f02", "baixo_m01", "baixo_m02"]
 }
+}, {
+"encaixes": ["cima", "baixo", "calcado", "cabeca"],
+"peso": 2.0,
+"fonte": "propria",
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f54", "cima_m54"],
+"baixo": ["baixo_f101", "baixo_m101"],
+"calcado": ["calcado_f101", "calcado_m101"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo", "calcado", "cabeca"],
+"peso": 2.0,
+"fonte": "propria",
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f52", "cima_m52"],
+"baixo": ["baixo_f101", "baixo_m101"],
+"calcado": ["calcado_f101", "calcado_m101"],
+"cabeca": ["cabeca_f51", "cabeca_m51"]
+}
+}, {
+"encaixes": ["cima", "baixo", "calcado"],
+"peso": 1.0,
+"fonte": "propria",
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f52", "cima_m52"],
+"baixo": ["baixo_f101", "baixo_m101"],
+"calcado": ["calcado_f101", "calcado_m101"]
+}
+}, {
+"encaixes": ["cima", "baixo", "calcado"],
+"peso": 0.5,
+"fonte": "propria",
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f101", "cima_m101"],
+"baixo": ["baixo_f101", "baixo_m101"],
+"calcado": ["calcado_f101", "calcado_m101"]
+}
 }])
 pecas = {
 "cabelo": ["cabelo_f07", "cabelo_f08", "cabelo_f09", "cabelo_f12", "cabelo_m02", "cabelo_m03", "cabelo_m04"],

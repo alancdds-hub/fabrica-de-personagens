@@ -25,7 +25,7 @@ const AjusteCabelo := preload("res://addons/fabrica_personagens/nucleo/ajuste_ca
 const Resumo := preload("res://testes/resumo_antigo.gd")
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
 
-const BLOCOS := 13
+const BLOCOS := 14
 ## O que o sorteio e as famílias davam no catálogo 10, antes das feições e dos tipos de olho (testes/gerar_resumo_antigo.gd).
 ## Se isto mudar, a semente antiga dá outra pessoa: não troque o número, ache o que mudou.
 const SORTEIOS_DO_10 := "4000 d0ed9a4182333cdbee6192e66624a82d"
@@ -39,6 +39,13 @@ const FAMILIAS_DO_12 := "120 835e540aead8677c69ea7a93f9731e65"
 ## O mesmo para o catálogo 13, antes das roupas do povo.
 const SORTEIOS_DO_13 := "4000 1621e505736141c912d80684e34a863a"
 const FAMILIAS_DO_13 := "120 f9921ee8c6522b78f7b4f9641ef05711"
+## O mesmo para o catálogo 14, antes de a roupa nova entrar no sorteio (BP2.5).
+const SORTEIOS_DO_14 := "4000 202a66a7a8ec1240ef359c9ae3e8bdbc"
+const FAMILIAS_DO_14 := "120 e43fa357b267e145edf30243d686a5c1"
+## Os 60 moradores de uma cidade (BP2.5): [perfil, classe, quantos]; perfil vazio é quem não tem ofício.
+const MORADORES: Array = [["", "", 14], ["campones", "", 12], ["guarda", "", 6], ["artesao", "", 5], ["taverneiro", "", 3],
+	["ferreiro", "", 3], ["nobre", "", 3], ["joalheiro", "", 2], ["alquimista", "", 2], ["capanga", "", 2], ["ladrao", "", 2],
+	["chama", "fiel", 2], ["mare", "fiel", 2], ["agiota", "", 1], ["heroi", "sacerdote", 1]]
 ## Teto de triângulos de uma peça costurada, por encaixe (ferramentas/blender/propria/bl_recostura.py).
 const TRIANGULOS_DA_COSTURA := {"vestido": 6500, "cima": 6000, "baixo": 4000, "cabeca": 2800, "ombros": 1900}
 const TRIANGULOS_DO_POVO := {"calcado": 2600, "faixa": 600}
@@ -89,6 +96,7 @@ func rodar() -> void:
 	await _testar_cabelos()
 	await _testar_costura()
 	await _testar_povo()
+	_testar_liberadas()
 	_apagar(PASTA)
 	Configuracao.bonecos_de_teste = antes
 	await _raiz.get_tree().process_frame
@@ -339,7 +347,8 @@ func _testar_sorteio() -> void:
 			for id: String in base.formas:
 				_ok(float(soma[id]) <= base.teto_no_sorteio(id, soma) + 0.011, "%s: %s dentro do limite de soma (%.2f)" % [sexo, id, soma[id]])
 			_ok(r.altura >= 0.88 and r.altura <= 1.12 and not r.e_crianca(), "%s: altura e idade de adulto" % sexo)
-			_ok(["cima", "baixo", "calcado", "rosto", "olhos"].all(func(e: String) -> bool: return r.pecas.has(e)), "%s: roupa inteira, rosto e olhos no sorteio" % sexo)
+			_ok((r.pecas.has("vestido") or r.pecas.has("cima") and r.pecas.has("baixo")) and ["calcado", "rosto", "olhos"].all(
+				func(e: String) -> bool: return r.pecas.has(e)), "%s: roupa inteira, rosto e olhos no sorteio: %s" % [sexo, r.pecas])
 		var de_novo := Lote.new().gerar({"quantidade": 40, "sexo": sexo, "semente": 77})
 		_ok(range(40).all(func(i: int) -> bool: return Lote.assinatura(lista[i]) == Lote.assinatura(de_novo[i])), "%s: a mesma semente dá a mesma gente" % sexo)
 		# A mão continua livre: o que a pessoa pôs não é segurado.
@@ -392,11 +401,16 @@ func _testar_pedidos() -> void:
 	_ok(npc.cores["calca"].to_html(false) == "2a282c" and npc.cores["couro"].to_html(false) == "2a282c" and npc.cores["roupa"].to_html(false) == "8f2f2e", "cada peça com a sua cor: %s" % [npc.cores])
 	_ok(not "\n".join(g.avisos).contains("uma só"), "sem o aviso de cor única: %s" % [g.avisos])
 	g = gerar.call("uma mulher de saia azul e cabelo comprido")
-	_ok(g.receitas[0].pecas["cima"] == "cima_f101" and g.receitas[0].pecas["cabelo"] in ["cabelo_f104", "cabelo_f106", "cabelo_f108"] and g.avisos.is_empty(), "saia e cabelo comprido existem: %s" % [g.avisos])
+	_ok((g.receitas[0].pecas["cima"] == "cima_f101" or g.receitas[0].pecas["baixo"] == "baixo_f56") and g.receitas[0].pecas["cabelo"] in ["cabelo_f104", "cabelo_f106", "cabelo_f108"] and g.avisos.is_empty(), "saia e cabelo comprido existem: %s %s" % [g.receitas[0].pecas, g.avisos])
 	g = gerar.call("uma mulher de vestido azul e cabelo de coque")
-	_ok(g.avisos.size() == 1 and g.receitas[0].pecas.has("cima") and g.receitas[0].pecas["cabelo"] == "cabelo_f107", "vestido avisa e usa o mais próximo; coque existe: %s" % [g.avisos])
-	g = gerar.call("uma mulher de casaco")
-	_ok(g.receitas[0].pecas["cima"] == "cima_f101" and not g.receitas[0].pecas.has("vestido"), "o mais próximo não usa peça reservada: %s" % [g.receitas[0].pecas])
+	_ok(g.avisos.is_empty() and g.receitas[0].pecas.get("vestido", "") == "vestido_f56" and not g.receitas[0].pecas.has("cima") and g.receitas[0].pecas["cabelo"] == "cabelo_f107", "vestido de vila e coque existem: %s %s" % [g.receitas[0].pecas, g.avisos])
+	for pedido: Array in [["uma mulher de casaco", "cima", "cima_f56"], ["uma mulher de armadura", "cima", "cima_f51"],
+			["um homem de avental", "cima", "cima_m53"], ["um homem de sapato", "calcado", "calcado_m102"], ["uma mulher de faixa", "faixa", "faixa_f101"]]:
+		g = gerar.call(pedido[0])
+		var vestidas: Dictionary = g.receitas[0].pecas
+		_ok(vestidas.get(pedido[1], "") == pedido[2] and g.avisos.is_empty() and _sem_par_proibido(g.receitas[0]), "%s: %s %s" % [pedido[0], vestidas, g.avisos])
+	g = gerar.call("um homem de vestido")
+	_ok(not g.receitas[0].pecas.has("vestido") and g.avisos.size() == 1, "o mais próximo fica na roupa de morador, sem hábito: %s %s" % [g.receitas[0].pecas, g.avisos])
 	g = gerar.call("uma mulher de chiquinhas")
 	_ok(g.avisos.size() == 1 and g.receitas[0].pecas.has("cabelo"), "penteado que não temos avisa e usa o mais próximo: %s" % [g.avisos])
 	g = gerar.call("um homem de cabelo comprido")
@@ -411,7 +425,7 @@ func _testar_pedidos() -> void:
 	g = gerar.call("uma mulher de bumbum grande e panturrilhas grossas, 1,80 m")
 	_ok(g.receitas[0].formas["corpo_gluteo"] > 0.3 and g.receitas[0].formas["corpo_panturrilhas"] > 0.3 and is_equal_approx(g.receitas[0].altura, 1.12), "formas novas e altura em metros: %s %.2f" % [g.receitas[0].formas, g.receitas[0].altura])
 	g = gerar.call("uma mulher com roupa de festa")
-	_ok(g.receitas[0].trajes.has("festa") and g.receitas[0].trajes["festa"].has("cores"), "roupa de festa: a mesma em outras cores")
+	_ok(g.receitas[0].trajes.has("festa") and g.receitas[0].trajes["festa"].has("cores") and g.receitas[0].trajes["festa"]["pecas"].get("vestido", "") == "vestido_f56", "roupa de festa: vestido e sapato, em cores de festa: %s" % [g.receitas[0].trajes])
 	var saida: Dictionary = await Executor.new().executar(PackedStringArray(["2 crianças de cabelo loiro e corpo forte", "--so-mostrar"]))
 	_ok(saida["codigo"] != 0, "descrever criança continua recusado")
 	blocos += 1
@@ -591,7 +605,7 @@ func _testar_costura() -> void:
 			if peca == null:
 				_ok(false, "%s: %s não está no catálogo" % [sexo, id])
 				continue
-			_ok(peca.encaixe == encaixe and peca.procedencia == "propria_costura" and base.fora_do_sorteio.has(id), "%s: no encaixe %s, com origem de costura e fora do sorteio" % [id, encaixe])
+			_ok(peca.encaixe == encaixe and peca.procedencia == "propria_costura" and int(base.desde_catalogo.get(id, 0)) == 15, "%s: no encaixe %s, com origem de costura e no sorteio do 15 em diante" % [id, encaixe])
 			var r := _vestida(sexo, [id])
 			var no := montador.montar(r)
 			_ok(montador.avisos.is_empty(), "%s: monta sem aviso: %s" % [id, montador.avisos])
@@ -630,8 +644,8 @@ func _testar_costura() -> void:
 		no = montador.montar(item)
 		_ok(_triangulos_do_encaixe(no, "cabeca") > 0, "%s: o item chapéu de palha aparece: %s" % [sexo, montador.avisos])
 		no.free()
-	var sorteados := Lote.new().gerar({"quantidade": 60, "semente": 12})
-	_ok(sorteados.all(func(r: ReceitaNpc) -> bool: return not r.pecas.values().any(func(id: Variant) -> bool: return nossas.has(id))), "nenhuma costurada sai no sorteio antes da BP2.5")
+	var sorteados := Lote.new().gerar({"quantidade": 60, "semente": 12, "catalogo": 14})
+	_ok(sorteados.all(func(r: ReceitaNpc) -> bool: return not r.pecas.values().any(func(id: Variant) -> bool: return nossas.has(id))), "nenhuma costurada sai no sorteio do catálogo 14")
 	# A armadura inteira e o hábito passam na conferência de origem.
 	_apagar(PASTA)
 	var conjuntos := {"f": ["cima_f51", "baixo_f51", "ombros_f51", "cabeca_f53"], "m": ["vestido_m51", "cabeca_m51"]}
@@ -665,7 +679,7 @@ func _testar_povo() -> void:
 		for id: String in ["calcado_%s102" % sexo, "faixa_%s101" % sexo]:
 			var encaixe := id.get_slice("_", 0)
 			var peca := montador.catalogo.peca(id)
-			_ok(peca != null and peca.encaixe == encaixe and base.encaixes.has(encaixe) and base.fora_do_sorteio.has(id), "%s: no encaixe %s e fora do sorteio" % [id, encaixe])
+			_ok(peca != null and peca.encaixe == encaixe and base.encaixes.has(encaixe) and int(base.desde_catalogo.get(id, 0)) == 15, "%s: no encaixe %s e no sorteio do 15 em diante" % [id, encaixe])
 			if peca == null:
 				continue
 			var no := montador.montar(_vestida(sexo, [id]))
@@ -699,6 +713,120 @@ func _testar_povo() -> void:
 			var feito := await Assador.new(PASTA).assar(r)
 			_ok(feito.passa, "%s passa na entrega: %s" % [traje, feito.texto()])
 	blocos += 1
+
+
+# --- Bloco 14: a roupa nova no sorteio (BP2.5) ---
+
+func _testar_liberadas() -> void:
+	var todas := Configuracao.carregar_bases()
+	_ok(Resumo.sorteios(todas, 14) == SORTEIOS_DO_14, "os sorteios do catálogo 14 mudaram")
+	_ok(Resumo.familias(todas, 14) == FAMILIAS_DO_14, "as famílias do catálogo 14 mudaram")
+	var perfis := Configuracao.carregar_perfis_de_sorteio()
+	for sexo: String in _montadores:
+		var montador := _montadores[sexo]
+		var catalogo := montador.catalogo
+		var base := _base(sexo)
+		_ok(base.fora_do_sorteio.is_empty() and catalogo.versoes.atual() >= 15, "%s: nada reservado, catálogo 15" % sexo)
+		for id: String in base.desde_catalogo:
+			var peca := catalogo.peca(id)
+			_ok(peca != null and not Sorteador.ids_do_sorteio(catalogo, peca.encaixe, 14).has(id)
+				and Sorteador.ids_do_sorteio(catalogo, peca.encaixe, 0).has(id), "%s: no sorteio do 15 em diante" % id)
+		for id: String in base.nao_combinam:
+			_ok(catalogo.peca(id) != null and base.nao_combinam[id].all(func(outra: String) -> bool: return catalogo.peca(outra) != null), "%s: os pares proibidos existem" % id)
+		# Todo perfil (e quem não tem ofício) sai vestido por inteiro, sem par proibido, e cada roupa diferente monta sem aviso.
+		var roupas := {}
+		var usadas := {}
+		for perfil_npc: Variant in [null] + Array(perfis):
+			var do_perfil := {}
+			for semente: int in 60:
+				var r := ReceitaNpc.new()
+				r.usar_base(base)
+				r.catalogo = catalogo.versoes.atual()
+				var s := Sorteador.sortear(r, semente * 131 + 7, catalogo, perfil_npc)
+				var roupa := _roupa_de(s)
+				do_perfil[str(roupa)] = true
+				roupas[str(roupa)] = s
+				for id: String in roupa.values():
+					usadas[id] = true
+				var inteira := roupa.has("vestido") != (roupa.has("cima") and roupa.has("baixo")) and roupa.has("calcado")
+				_ok(inteira and _sem_par_proibido(s), "%s %s: roupa inteira e sem par proibido: %s" % [sexo, perfil_npc.id if perfil_npc != null else "livre", roupa])
+			_ok(do_perfil.size() >= 2, "%s %s: mais de uma roupa (%d)" % [sexo, perfil_npc.id if perfil_npc != null else "livre", do_perfil.size()])
+		for chave: String in roupas:
+			var no := montador.montar(roupas[chave])
+			_ok(no != null and montador.avisos.is_empty(), "%s: monta sem aviso: %s %s" % [sexo, chave, montador.avisos])
+			if no != null:
+				no.free()
+		for id: String in base.desde_catalogo:
+			_ok(usadas.has(id), "%s: algum perfil usa" % id)
+		# Traje escrito com id errado sumiria calado: todo id dos trajes próprios do sexo existe, no encaixe certo.
+		for perfil_npc: Variant in perfis:
+			for traje: Dictionary in perfil_npc.trajes:
+				if traje.get("fonte", "") != "propria":
+					continue
+				for encaixe: String in traje["pecas"]:
+					for id: String in traje["pecas"][encaixe]:
+						if id.get_slice("_", 1).begins_with(sexo):
+							var peca := catalogo.peca(id)
+							_ok(peca != null and peca.encaixe == encaixe and traje["encaixes"].has(encaixe), "%s: traje pede %s em %s" % [perfil_npc.id, id, encaixe])
+		# Peça travada que nenhum traje do perfil aceita: o resto vem da roupa de morador, sem par proibido.
+		if sexo == "f":
+			var guarda: Variant = perfis.filter(func(p: Variant) -> bool: return p.id == "guarda")[0]
+			for semente: int in 20:
+				var r := ReceitaNpc.new()
+				r.usar_base(base)
+				r.catalogo = catalogo.versoes.atual()
+				r.pecas["baixo"] = "baixo_f56"
+				r.travar("baixo", true)
+				var s := Sorteador.sortear(r, semente, catalogo, guarda)
+				_ok(s.pecas["baixo"] == "baixo_f56" and s.pecas.has("cima") and _sem_par_proibido(s), "guarda de saia longa travada: %s" % [s.pecas])
+		# Variações não vestem armadura em morador nem juntam par proibido.
+		var lote := Lote.new()
+		var original := lote.gerar({"quantidade": 1, "sexo": sexo, "semente": 4})[0]
+		original.pecas["cima"] = "cima_%s52" % sexo
+		original.pecas["baixo"] = "baixo_f56" if sexo == "f" else "baixo_m101"
+		original.pecas.erase("vestido")
+		original.pecas.erase("faixa")
+		_ok(lote.iniciar_variacoes(original, 60, 9), "%s: varia: %s" % [sexo, lote.erro])
+		var npc := lote.proximo()
+		while npc != null:
+			_ok(_sem_par_proibido(npc) and not npc.pecas.values().any(func(id: String) -> bool: return id.right(2) in ["51", "54"]), "%s: variação de morador: %s" % [sexo, npc.pecas])
+			npc = lote.proximo()
+	# 60 moradores, sem dois parecidos.
+	var lote := Lote.new()
+	var gente := moradores(lote, 2)
+	var tracos := gente.map(func(r: ReceitaNpc) -> Dictionary: return Parecido.tracos(r))
+	var pares := Parecido.pares_parecidos(tracos)
+	_ok(gente.size() == 60 and lote.sem_jeito.is_empty() and pares.is_empty(), "60 moradores sem dois parecidos: %d, %s" % [gente.size(), pares])
+	_ok(gente.all(func(r: ReceitaNpc) -> bool: return r.base.begins_with("propria_") and _sem_par_proibido(r)), "os 60 na base própria, sem par proibido")
+	var vistas := {}
+	for r: ReceitaNpc in gente:
+		vistas[str(r.sexo, _roupa_de(r))] = true
+	medidas.append("60 moradores: %d roupas diferentes" % vistas.size())
+	blocos += 1
+
+
+## Os 60 de MORADORES, com o lote evitando parecidos, como o pedido faz. Usado também por foto_base_propria.gd.
+static func moradores(lote: Lote, semente: int) -> Array[ReceitaNpc]:
+	lote.conhecer([])
+	var lista: Array[ReceitaNpc] = []
+	for i: int in MORADORES.size():
+		var grupo: Array = MORADORES[i]
+		lista.append_array(lote.gerar({"quantidade": grupo[2], "perfil": grupo[0], "classe": grupo[1], "semente": semente * 100 + i}))
+	return lista
+
+
+static func _roupa_de(r: ReceitaNpc) -> Dictionary:
+	var roupa := {}
+	for encaixe: String in ["cima", "baixo", "vestido", "calcado", "cabeca", "ombros", "faixa"]:
+		if r.pecas.has(encaixe):
+			roupa[encaixe] = r.pecas[encaixe]
+	return roupa
+
+
+func _sem_par_proibido(r: ReceitaNpc) -> bool:
+	var base := _base(r.sexo)
+	var ids := r.pecas.values()
+	return ids.all(func(id: String) -> bool: return base.combina(id, ids))
 
 
 ## A receita completa com estas peças costuradas; o vestido toma o lugar da parte de cima e de baixo.

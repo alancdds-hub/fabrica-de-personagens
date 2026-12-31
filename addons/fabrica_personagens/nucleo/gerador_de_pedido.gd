@@ -507,13 +507,18 @@ func _roupa(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase
 
 
 ## O mesmo, para a roupa: serve a peça com aquele nome em qualquer encaixe (a saia da nossa roupa de vila vem com a parte de cima);
-## sem nenhuma, a do mesmo lugar do corpo, com aviso. A mais próxima é uma escolha automática, como o sorteio: peça reservada
-## (fora_do_sorteio) só entra por nome ou por id.
+## sem nenhuma, a do mesmo lugar do corpo, com aviso. A mais próxima é uma escolha automática, como o sorteio: fica na roupa de
+## morador (os trajes da base); o resto só entra por nome ou por id. Nome sem tag ("vestido") é qualquer roupa de morador dele.
 func _roupa_mais_proxima(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase, pedido: Dictionary, i: int, desloca: int) -> void:
 	var tags := _voc.tags_de_pecas("roupas")
 	var ids: Array[String] = []
 	var livres := func(encaixe: String) -> Array[String]:
-		return _do_encaixe(cat, encaixe).filter(func(id: String) -> bool: return not base.fora_do_sorteio.has(id))
+		var do_morador := Sorteador.pecas_dos_trajes_da_base(cat, encaixe)
+		return _do_encaixe(cat, encaixe).filter(func(id: String) -> bool:
+			if base.fora_do_sorteio.has(id):
+				return false
+			# O que se sorteia em todo traje (cabelo, calçado) não precisa estar escrito num.
+			return do_morador.has(id) or (do_morador.is_empty() and base.sempre.has(encaixe)))
 	var lugar: String = pedido["encaixe"]
 	if not base.encaixes.has(lugar) or livres.call(lugar).is_empty():
 		lugar = base.trajes[0]["encaixes"][0] if not base.trajes.is_empty() else base.encaixes[0]
@@ -524,6 +529,7 @@ func _roupa_mais_proxima(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base:
 	var tem := not ids.is_empty()
 	if not tem:
 		ids = livres.call(lugar)
+		tem = pedido["tag"].is_empty() and lugar == pedido["encaixe"] and not ids.is_empty()
 	if ids.is_empty():
 		_aviso(g, "não há peça para «%s» instalada nesta base" % pedido["texto"])
 		return
@@ -631,6 +637,8 @@ func _trajes(npc: ReceitaNpc, g: Dictionary) -> void:
 			_aviso(g, "traje «%s»: as peças dele não estão instaladas nesta base; ficou sem" % id)
 			continue
 		npc.trajes[id] = {"nome": str(def.get("nome", id.capitalize())), "pecas": pecas}
+		if not base.pecas_fixas.is_empty() and not cores.is_empty():
+			npc.trajes[id]["cores"] = _uma_cor_de_cada(cores, npc.semente)
 
 
 static func _uma_cor_de_cada(cores: Dictionary, semente: int) -> Dictionary:

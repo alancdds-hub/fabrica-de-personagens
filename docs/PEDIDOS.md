@@ -28,7 +28,7 @@ Opções: `--cidade=nome`, `--semente=N`, `--so-mostrar`, `--so-gravar`, `--test
 
 **Origem:** desde a BP1.3 o pedido usa a **base própria**, e o que sai pode ir para um jogo: `pedir.gd -- "6 camponeses e 2 guardas" --cidade=Vila` assa, confere a origem e termina com código 0. Com `--teste` ele usa as peças do VRoid e faz o boneco de teste, que não pode ir num jogo. A conferência de origem não foi afrouxada.
 
-**Peças da base própria:** ainda são uma roupa de vila por sexo, com seis cabelos por sexo ([quais são](PROPORCOES_ROSTO.md#cabelos-bp22)): peça por "curto", "médio", "comprido", "ondulado", "rabo de cavalo", "coque", "trança", "preso", "raspado" ou "bagunçado". Pedido do que ainda não existe **avisa e usa o mais próximo**: `ainda não tenho «vestido» nesta base; usei o mais próximo: cima_f101 (blusa, camisa, colete, saia, tunica)`. No cabelo, o comprimento pesa mais que o resto. "Roupa de festa" e "de trabalho" são a mesma roupa em outras cores, com aviso.
+**Peças da base própria:** seis cabelos por sexo ([quais são](PROPORCOES_ROSTO.md#cabelos-bp22)): peça por "curto", "médio", "comprido", "ondulado", "rabo de cavalo", "coque", "trança", "preso", "raspado" ou "bagunçado". Roupa (BP2.5): além da de vila, peça por "vestido", "saia", "casaco", "colete", "camisa", "túnica", "sapato", "bota", "avental", "armadura", "hábito", "faixa" ou "ombreira", conforme o sexo. Pedido do que ainda não existe **avisa e usa o mais próximo**, sempre entre as roupas de morador. No cabelo, o comprimento pesa mais que o resto. "Roupa de festa" e "de trabalho" trocam as peças (festa: vestido ou casaco, com sapato; trabalho: avental) e as cores.
 
 **Cor por peça:** na base própria, `calça preta, botas marrons e camisa branca` pinta cada uma. No boneco do VRoid a cor é uma só para a roupa toda.
 
@@ -50,7 +50,7 @@ Frase simples: o que se diz vira valor por um **dicionário em arquivo de dado**
 - **O que não foi pedido** sai do sorteio do perfil, como no lote. O que foi pedido fica **travado** na receita.
 - Cada valor respeita o mínimo e o máximo da base: `--listar=formas` mostra os limites. Passou do limite: usa o limite e **avisa**.
 
-**O que não se entende aparece**, nunca some calado: `NÃO ENTENDI: «camaleão»: não conheço a palavra`, com sugestão quando é erro de digitação (`«comprdio»: quis dizer «comprido»?`). Peça que o catálogo não tem (armadura, luva, avental, óculos, barba) dá **aviso com a mais próxima**. Com `--estrito` qualquer "não entendi" para o pedido (código 2).
+**O que não se entende aparece**, nunca some calado: `NÃO ENTENDI: «camaleão»: não conheço a palavra`, com sugestão quando é erro de digitação (`«comprdio»: quis dizer «comprido»?`). Peça que o catálogo não tem (luva, óculos, barba) dá **aviso**. Com `--estrito` qualquer "não entendi" para o pedido (código 2).
 
 ### O mesmo pedido em JSON (mais seguro para uma IA preencher)
 
@@ -83,7 +83,7 @@ Campos do pedido: `cidade`, `semente`, `npcs` (lista). Campos de cada item: `qua
 
 1. mesma peça de cabelo; 2. cor do cabelo próxima; 3. pele próxima; 4. mesma roupa (conjunto, vestido, cima e baixo) com cor próxima; 5. corpo igual (nenhuma forma difere 0,30 ou mais, altura a menos de 0,04 e mesma idade); 6. rosto igual (formas `rosto_*` a menos de 0,30).
 
-Na **base própria** vale mais uma regra: se os quatro primeiros (cabelo, cor do cabelo, pele e roupa) são iguais, já são parecidos, porque é o que se vê de longe. São umas 25 formas e uma roupa só: por corpo e rosto quase ninguém sairia repetido na conta, e sairia na tela.
+Na **base própria** vale mais uma regra: se os quatro primeiros (cabelo, cor do cabelo, pele e roupa) são iguais, já são parecidos, porque é o que se vê de longe. São umas 25 formas: por corpo e rosto quase ninguém sairia repetido na conta, e sairia na tela.
 
 Bases diferentes nunca são parecidas. O lote tenta até 300 vezes achar um NPC não parecido; se não achar (pedido apertado demais, poucas peças), **sai o menos parecido e o resultado avisa**: `não deu para evitar que «X» fique parecido com «Y» (iguais: ...)`. Nunca trava. `--sem-evitar` desliga.
 
@@ -117,6 +117,6 @@ O resultado em JSON (`--saida=json`) traz `ok`, `codigo`, `semente`, `cidade`, `
 
 - Peça nova da base própria precisa das tags dela em `cabelos.pecas` ou `roupas.pecas` do dicionário (as de número 101 em diante); sem tag, ninguém a pede pelo nome.
 - Criança na base própria (vem na BP2.6): `3 crianças` só assa com `--teste`. Sem ele, o comando grava as receitas do boneco do VRoid e o assar as recusa (código 1).
-- Barba, óculos, luva, armadura e avental: não há no catálogo.
+- Barba, óculos e luva: não há no catálogo. Armadura, vestido e avental há desde a BP2.5 (o avental do homem e o da mulher são camisa com avental).
 - Peso em quilos e "sem X" (tirar algo) não se entendem: o resultado diz.
 - Busto e bumbum se pedem como `busto`, `peito` e `bumbum`. Na base própria o bumbum e as panturrilhas têm forma só deles, e dá para pedir boca, orelhas e sobrancelhas; no VRoid o bumbum mexe no quadril.

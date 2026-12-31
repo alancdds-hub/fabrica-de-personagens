@@ -71,7 +71,8 @@ extends Resource
 @export var pecas_iniciais: Dictionary = {}
 
 @export_group("Sorteio")
-## Tipos de traje que o sorteio escolhe: {"encaixes": ["cima", "baixo"], "peso": 2.0}.
+## Tipos de traje que o sorteio escolhe: {"encaixes": ["cima", "baixo"], "peso": 2.0}. Aceita "pecas" (encaixe -> ids que o
+## traje usa; sem isso, todas), "desde_catalogo" e "ate_catalogo", como os trajes dos perfis. É o traje de quem não tem perfil.
 @export var trajes: Array[Dictionary] = []
 ## Encaixes sorteados em todo traje, quando não brigam com ele.
 @export var sempre: PackedStringArray = []
@@ -79,6 +80,12 @@ extends Resource
 @export var fora_do_sorteio: PackedStringArray = []
 ## Peça -> última versão do catálogo em que o sorteio ainda a usa. Semente antiga continua dando a peça, e no painel ela segue.
 @export var ate_catalogo: Dictionary = {}
+## Peça -> primeira versão do catálogo em que o sorteio a usa: é como uma peça reservada entra sem mudar semente antiga. No
+## painel e nas receitas ela vale desde que existe.
+@export var desde_catalogo: Dictionary = {}
+## Peça -> peças que nenhuma escolha automática (sorteio, variação, pedido) junta com ela: saia longa por cima de saia, faixa
+## por cima de cinto. Vale nos dois sentidos. À mão, é livre.
+@export var nao_combinam: Dictionary = {}
 
 ## Somas que o sorteio não deixa passar, para o corpo continuar natural: {"se": forma, "ate": {outra: valor}}. Com `se` em 1,
 ## `outra` vai no máximo até `valor`; com `se` em 0, até o limite dela; no meio, no meio. A mão continua livre.
@@ -254,6 +261,14 @@ func alvo_do_material(nome_material: String) -> String:
 		if not trecho.is_empty() and nome_material.contains(trecho):
 			return alvo
 	return ""
+
+
+## A peça pode ir junto de todas as outras (nao_combinam)?
+func combina(id: String, outras: Array) -> bool:
+	for outra: Variant in outras:
+		if (nao_combinam.get(id, []) as Array).has(outra) or (nao_combinam.get(outra, []) as Array).has(id):
+			return false
+	return true
 
 
 ## Vale nos dois sentidos, mesmo que o .tres só liste um deles.

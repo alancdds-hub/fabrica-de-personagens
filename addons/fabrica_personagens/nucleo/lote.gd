@@ -457,8 +457,12 @@ func _variar() -> ReceitaNpc:
 		for i: int in mini(1 + _rng.randi() % MUDANCAS_POR_VARIACAO, restantes.size()):
 			var escolhida: Dictionary = restantes.pop_at(_rng.randi() % restantes.size())
 			if escolhida.has("peca"):
-				var ids: PackedStringArray = escolhida["ids"]
-				npc.pecas[escolhida["peca"]] = ids[_rng.randi() % ids.size()]
+				var outras := npc.pecas.duplicate()
+				outras.erase(escolhida["peca"])
+				var base: PerfilDeBase = _trabalho["base"]
+				var ids := Array(escolhida["ids"]).filter(func(id: String) -> bool: return base.combina(id, outras.values()))
+				if not ids.is_empty():
+					npc.pecas[escolhida["peca"]] = ids[_rng.randi() % ids.size()]
 			else:
 				var tons: PackedColorArray = escolhida["tons"]
 				_pintar(npc, escolhida["cor"], tons[_rng.randi() % tons.size()])

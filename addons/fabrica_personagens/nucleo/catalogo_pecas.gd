@@ -185,6 +185,11 @@ func aposentada(id: String, versao: int) -> bool:
 	return perfil.ate_catalogo.has(id) and (versao if versao > 0 else versoes.atual()) > int(perfil.ate_catalogo[id])
 
 
+## O sorteio já usa a peça nesta versão do catálogo (0 = a de hoje)? Antes disso ela só se escolhe à mão.
+func liberada(id: String, versao: int) -> bool:
+	return (versao if versao > 0 else versoes.atual()) >= int(perfil.desde_catalogo.get(id, 0))
+
+
 ## Esta base já tinha peças naquela versão do catálogo? Base sem registro, sim.
 func existia_na_versao(versao: int) -> bool:
 	return versao <= 0 or not versoes.conhece_base(perfil.id) or Array(perfil.encaixes).any(

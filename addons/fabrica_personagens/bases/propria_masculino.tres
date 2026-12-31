@@ -55,10 +55,72 @@ recortes_miniatura = {
 }
 trajes = Array[Dictionary]([{
 "encaixes": ["cima", "baixo"],
-"peso": 1.0
+"peso": 1.0,
+"ate_catalogo": 14
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 3.0,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_m101"],
+"baixo": ["baixo_m101"]
+}
+}, {
+"encaixes": ["cima", "baixo", "faixa"],
+"peso": 1.5,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_m101"],
+"baixo": ["baixo_m101"],
+"faixa": ["faixa_m101"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 2.0,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_m52"],
+"baixo": ["baixo_m101"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.5,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_m53"],
+"baixo": ["baixo_m101"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_m56"],
+"baixo": ["baixo_m101"]
+}
 }])
 sempre = PackedStringArray("rosto", "olhos", "cabelo", "calcado")
-fora_do_sorteio = PackedStringArray("vestido_m51", "vestido_m52", "cima_m51", "cima_m52", "cima_m53", "cima_m54", "baixo_m51", "cabeca_m51", "cabeca_m52", "cabeca_m53", "cabeca_m54", "cabeca_m55", "ombros_m51", "cima_m56", "calcado_m102", "faixa_m101")
+desde_catalogo = {
+"vestido_m51": 15,
+"vestido_m52": 15,
+"cima_m51": 15,
+"cima_m52": 15,
+"cima_m53": 15,
+"cima_m54": 15,
+"baixo_m51": 15,
+"cabeca_m51": 15,
+"cabeca_m52": 15,
+"cabeca_m53": 15,
+"cabeca_m54": 15,
+"cabeca_m55": 15,
+"ombros_m51": 15,
+"cima_m56": 15,
+"calcado_m102": 15,
+"faixa_m101": 15
+}
+nao_combinam = {
+"faixa_m101": ["cima_m51", "cima_m52", "cima_m53", "cima_m54", "cima_m56", "vestido_m51", "vestido_m52"]
+}
 ate_catalogo = {
 "rosto_m101": 10,
 "cabelo_m101": 11

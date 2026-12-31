@@ -2,7 +2,7 @@ extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
 ##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos|
-##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto [f|m] [semente]
+##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|moradores [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -11,6 +11,7 @@ const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
 const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
+const Parecido := preload("res://addons/fabrica_personagens/nucleo/parecido.gd")
 const Camadas := preload("res://addons/fabrica_personagens/nucleo/camadas.gd")
 const Expressoes := preload("res://addons/fabrica_personagens/nucleo/expressoes.gd")
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
@@ -489,8 +490,54 @@ func _povo_perto(sexos: Array) -> Image:
 	return _juntar(fotos, 4)
 
 
+## Cada roupa que o sorteio pode dar (quem não tem ofício e cada perfil), uma vez: frente, 3/4 e perfil, com o nome de um
+## perfil que a usa.
+func _trajes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	var perfis: Array = [null]
+	perfis.append_array(Configuracao.carregar_perfis_de_sorteio())
+	for sexo: String in sexos:
+		var vistas := {}
+		for perfil_npc: Variant in perfis:
+			for semente: int in 120:
+				var r := ReceitaNpc.new()
+				r.usar_base(_bases[sexo])
+				r.catalogo = _montadores[sexo].catalogo.versoes.atual()
+				var s := Sorteador.sortear(r, semente * 131 + 7, _montadores[sexo].catalogo, perfil_npc)
+				var chave := str(TestesPropria._roupa_de(s))
+				if vistas.has(chave):
+					continue
+				vistas[chave] = true
+				s.formas.clear()
+				s.altura = 1.0
+				s.idade = ""
+				s.expressao = ""
+				s.pose = "natural"
+				s.decalques = []
+				var nome: String = "morador" if perfil_npc == null else perfil_npc.nome
+				print(sexo, " ", nome, ": ", chave)
+				for giro: float in [0.0, 0.75, PI / 2.0]:
+					fotos.append(await _foto(s, "corpo", nome if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(300, 500), {}, giro))
+	return _juntar(fotos, 9)
+
+
+## Os 60 moradores de testes_propria.gd (MORADORES), com o ofício na legenda.
+func _moradores(_sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	var lote := Lote.new()
+	var gente := TestesPropria.moradores(lote, _semente)
+	for r: ReceitaNpc in gente:
+		var oficio := " ".join([r.perfil, r.classe]).strip_edges()
+		fotos.append(await _foto(r, "corpo", "%s%s" % [r.ficha.get("nome", "").get_slice(" ", 0), "" if oficio.is_empty() else ", " + oficio], Vector2i(300, 500)))
+	var tracos := gente.map(func(r: ReceitaNpc) -> Dictionary: return Parecido.tracos(r))
+	print("MORADORES ", gente.size(), ", pares parecidos: ", Parecido.pares_parecidos(tracos), ", sem jeito: ", lote.sem_jeito)
+	return _juntar(fotos, 10)
+
+
 func _costuradas(sexo: String) -> Array:
-	return Array(_bases[sexo].fora_do_sorteio).filter(func(id: String) -> bool: return _montadores[sexo].catalogo.peca(id) != null)
+	return _bases[sexo].desde_catalogo.keys().filter(func(id: String) -> bool:
+		var peca := _montadores[sexo].catalogo.peca(id)
+		return peca != null and peca.procedencia == "propria_costura")
 
 
 func _com_peca(sexo: String, ids: PackedStringArray) -> ReceitaNpc:

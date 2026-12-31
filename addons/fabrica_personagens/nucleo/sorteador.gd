@@ -142,6 +142,10 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 	var perfil := catalogo.perfil
 	var versao := maxi(r.catalogo, INFANTIL_DESDE_CATALOGO) if infantil else r.catalogo
 	var trajes := _trajes(catalogo, perfil_npc, versao, infantil)
+	# Peça travada que nenhum traje do perfil aceita (guarda de saia longa): vale o traje de quem não tem perfil.
+	if perfil_npc != null and not perfil.nao_combinam.is_empty() \
+			and not trajes.any(func(t: Dictionary) -> bool: return _serve(r, t, catalogo)):
+		trajes = _trajes(catalogo, null, versao, infantil)
 	for t: Dictionary in trajes:
 		t["peso"] = pesos.do_traje(t)
 	var traje := _escolher_traje(r, [rng.randf(), rng.randf()], trajes, catalogo)
@@ -162,6 +166,7 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 			ids = traje["ids"][encaixe]
 		else:
 			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {}, versao, infantil)
+		ids = _que_combinam(perfil, ids, r.pecas.values())
 		if not ids.is_empty():
 			r.pecas[encaixe] = pesos.escolher(ids, numero)
 
@@ -173,34 +178,59 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 		infantil: bool = false) -> Array[Dictionary]:
 	var prontos: Array[Dictionary] = []
 	if perfil_npc != null:
-		for traje: Dictionary in _trajes_da_epoca(catalogo, perfil_npc, versao):
-			var ids := {}
-			var completo := true
-			for encaixe: String in traje.get("encaixes", []):
-				var lista: Variant = traje.get("pecas", {}).get(encaixe, [])
-				ids[encaixe] = _so_os_da_lista(_ids(catalogo, encaixe, versao, infantil), lista)
-				completo = completo and not ids[encaixe].is_empty()
-			if completo and not ids.is_empty():
+		for traje: Dictionary in _trajes_do_perfil(catalogo, perfil_npc, versao):
+			var ids := _ids_do_traje(catalogo, traje, versao, infantil)
+			if not ids.is_empty() and _completo(ids):
 				prontos.append({"encaixes": traje["encaixes"], "peso": traje.get("peso", 1.0), "ids": ids})
 		if not prontos.is_empty():
 			return prontos
-	for traje: Dictionary in catalogo.perfil.trajes:
-		if traje.get("encaixes", []).any(func(e: String) -> bool: return not catalogo.tem_encaixe(e, versao)):
-			continue
-		var ids := {}
-		for encaixe: String in traje.get("encaixes", []):
-			ids[encaixe] = _ids(catalogo, encaixe, versao, infantil)
-		# Criança não sai pela metade: só traje com peça infantil em todos os encaixes.
-		if not infantil or ids.values().all(func(lista: PackedStringArray) -> bool: return not lista.is_empty()):
+	for traje: Dictionary in _trajes_da_base(catalogo, versao):
+		var ids := _ids_do_traje(catalogo, traje, versao, infantil)
+		# Traje com peças escritas, e o de criança, não saem pela metade.
+		if (not infantil and not traje.has("pecas")) or _completo(ids):
 			prontos.append({"encaixes": traje.get("encaixes", []), "peso": traje.get("peso", 1.0), "ids": ids})
 	return prontos
 
 
+## Encaixe -> os ids que o traje pode usar nele.
+static func _ids_do_traje(catalogo: CatalogoPecas, traje: Dictionary, versao: int, infantil: bool) -> Dictionary:
+	var ids := {}
+	for encaixe: String in traje.get("encaixes", []):
+		var todos := _ids(catalogo, encaixe, versao, infantil)
+		ids[encaixe] = _so_os_da_lista(todos, traje["pecas"].get(encaixe, [])) if traje.has("pecas") else todos
+	return ids
+
+
+static func _completo(ids: Dictionary) -> bool:
+	return ids.values().all(func(lista: PackedStringArray) -> bool: return not lista.is_empty())
+
+
+## Os trajes da base que valem na versão pedida do catálogo (0 = a de hoje) e só pedem encaixes que já existiam nela.
+static func _trajes_da_base(catalogo: CatalogoPecas, versao: int) -> Array[Dictionary]:
+	var epoca := versao if versao > 0 else catalogo.versoes.atual()
+	return catalogo.perfil.trajes.filter(func(traje: Dictionary) -> bool:
+		return _vale_na_epoca(traje, epoca) and not traje.get("encaixes", []).any(
+			func(e: String) -> bool: return not catalogo.tem_encaixe(e, versao)))
+
+
 ## Os trajes do perfil que valem na versão pedida do catálogo (0 = a de hoje). "ate_catalogo" aposenta um traje
 ## quando chega roupa melhor, e "desde_catalogo" faz o contrário: assim o perfil muda sem mexer nas sementes
-## antigas.
-static func _trajes_da_epoca(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao: int) -> Array[Dictionary]:
-	return perfil_npc.trajes.filter(_vale_na_epoca.bind(versao if versao > 0 else catalogo.versoes.atual()))
+## antigas. Traje com "fonte" só vale nas bases daquela fonte; havendo algum, os trajes sem fonte (escritos para outra
+## arte) não entram nela.
+static func _trajes_do_perfil(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao: int) -> Array[Dictionary]:
+	var epoca := versao if versao > 0 else catalogo.versoes.atual()
+	var da_epoca := perfil_npc.trajes.filter(_vale_na_epoca.bind(epoca))
+	var proprios := da_epoca.filter(func(t: Dictionary) -> bool: return t.get("fonte", "") == catalogo.perfil.fonte)
+	return proprios if not proprios.is_empty() else da_epoca.filter(func(t: Dictionary) -> bool: return not t.has("fonte"))
+
+
+## Os ids que podem ir junto das peças já vestidas (PerfilDeBase.nao_combinam).
+static func _que_combinam(perfil: PerfilDeBase, ids: PackedStringArray, vestidas: Array) -> PackedStringArray:
+	var saida := PackedStringArray()
+	for id: String in ids:
+		if perfil.combina(id, vestidas):
+			saida.append(id)
+	return saida
 
 
 ## Vale para traje, item e emblema do perfil.
@@ -237,9 +267,11 @@ static func _pelo_peso(trajes: Array[Dictionary], fracao: float) -> Dictionary:
 ## Tem o que vestir e não briga com nenhuma peça travada.
 static func _serve(r: ReceitaNpc, traje: Dictionary, catalogo: CatalogoPecas) -> bool:
 	var travadas: Array = []
+	var pecas_travadas: Array = []
 	for encaixe: String in catalogo.perfil.encaixes:
 		if r.travado(encaixe) and r.pecas.has(encaixe):
 			travadas.append(encaixe)
+			pecas_travadas.append(r.pecas[encaixe])
 	var tem := false
 	for encaixe: String in traje.get("encaixes", []):
 		if _briga(catalogo.perfil, encaixe, travadas):
@@ -247,7 +279,10 @@ static func _serve(r: ReceitaNpc, traje: Dictionary, catalogo: CatalogoPecas) ->
 		if r.travado(encaixe):
 			tem = tem or r.pecas.has(encaixe)
 		else:
-			tem = tem or not traje["ids"][encaixe].is_empty()
+			var ids: PackedStringArray = traje["ids"][encaixe]
+			if not ids.is_empty() and _que_combinam(catalogo.perfil, ids, pecas_travadas).is_empty():
+				return false
+			tem = tem or not ids.is_empty()
 	return tem
 
 
@@ -388,7 +423,7 @@ static func ids_do_sorteio(catalogo: CatalogoPecas, encaixe: String, versao: int
 static func _ids(catalogo: CatalogoPecas, encaixe: String, versao: int, infantil: bool = false) -> PackedStringArray:
 	var ids := PackedStringArray()
 	for id: String in catalogo.ids_da_versao(encaixe, versao):
-		if catalogo.aposentada(id, versao):
+		if catalogo.aposentada(id, versao) or not catalogo.liberada(id, versao):
 			continue
 		# Peça infantil é só de criança, e criança só usa peça infantil.
 		if not catalogo.perfil.fora_do_sorteio.has(id) and catalogo.serve(id, infantil):
@@ -403,9 +438,20 @@ static func opcoes_de_peca(catalogo: CatalogoPecas, encaixe: String, perfil_npc:
 	var permitidas := []
 	if perfil_npc != null:
 		permitidas.append_array(perfil_npc.pecas.get(encaixe, []))
-		for traje: Dictionary in _trajes_da_epoca(catalogo, perfil_npc, versao):
+		for traje: Dictionary in _trajes_do_perfil(catalogo, perfil_npc, versao):
 			permitidas.append_array(traje.get("pecas", {}).get(encaixe, []))
+	else:
+		# Sem perfil, a variação fica na roupa de morador: armadura e hábito só à mão ou pelo perfil.
+		permitidas.append_array(pecas_dos_trajes_da_base(catalogo, encaixe, versao))
 	return _ids_do_perfil(catalogo, encaixe, {encaixe: permitidas}, versao, infantil)
+
+
+## As peças do encaixe que os trajes da base escrevem, na versão pedida; vazio se nenhum escreve.
+static func pecas_dos_trajes_da_base(catalogo: CatalogoPecas, encaixe: String, versao: int = 0) -> Array:
+	var saida := []
+	for traje: Dictionary in _trajes_da_base(catalogo, versao):
+		saida.append_array(traje.get("pecas", {}).get(encaixe, []))
+	return saida
 
 
 ## Os ids da lista que o perfil permite no encaixe; sem lista (ou sem nenhum desta base), todos.

@@ -55,10 +55,89 @@ recortes_miniatura = {
 }
 trajes = Array[Dictionary]([{
 "encaixes": ["cima", "baixo"],
-"peso": 1.0
+"peso": 1.0,
+"ate_catalogo": 14
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 3.0,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f101"],
+"baixo": ["baixo_f101"]
+}
+}, {
+"encaixes": ["cima", "baixo", "faixa"],
+"peso": 1.5,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f101"],
+"baixo": ["baixo_f101"],
+"faixa": ["faixa_f101"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 2.0,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f52"],
+"baixo": ["baixo_f56"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.5,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f53"],
+"baixo": ["baixo_f56"]
+}
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 1.0,
+"desde_catalogo": 15,
+"pecas": {
+"cima": ["cima_f56"],
+"baixo": ["baixo_f56"]
+}
+}, {
+"encaixes": ["vestido"],
+"peso": 2.0,
+"desde_catalogo": 15,
+"pecas": {
+"vestido": ["vestido_f56"]
+}
+}, {
+"encaixes": ["vestido", "faixa"],
+"peso": 1.0,
+"desde_catalogo": 15,
+"pecas": {
+"vestido": ["vestido_f56"],
+"faixa": ["faixa_f101"]
+}
 }])
 sempre = PackedStringArray("rosto", "olhos", "cabelo", "calcado")
-fora_do_sorteio = PackedStringArray("vestido_f51", "cima_f51", "cima_f52", "cima_f54", "baixo_f51", "cabeca_f51", "cabeca_f52", "cabeca_f53", "cabeca_f54", "cabeca_f55", "ombros_f51", "baixo_f56", "vestido_f56", "cima_f56", "cima_f53", "calcado_f102", "faixa_f101")
+desde_catalogo = {
+"vestido_f51": 15,
+"cima_f51": 15,
+"cima_f52": 15,
+"cima_f54": 15,
+"baixo_f51": 15,
+"cabeca_f51": 15,
+"cabeca_f52": 15,
+"cabeca_f53": 15,
+"cabeca_f54": 15,
+"cabeca_f55": 15,
+"ombros_f51": 15,
+"baixo_f56": 15,
+"vestido_f56": 15,
+"cima_f56": 15,
+"cima_f53": 15,
+"calcado_f102": 15,
+"faixa_f101": 15
+}
+nao_combinam = {
+"baixo_f56": ["cima_f101", "cima_f51", "cima_f54"],
+"faixa_f101": ["cima_f51", "cima_f52", "cima_f53", "cima_f54", "cima_f56", "vestido_f51"]
+}
 ate_catalogo = {
 "cabelo_f101": 11,
 "cabelo_f102": 11

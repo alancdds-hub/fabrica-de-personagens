@@ -17,6 +17,7 @@ extends Resource
 @export var ordem: int = 0
 ## Como os trajes do PerfilDeBase, mais as peças que servem em cada encaixe:
 ## {"encaixes": ["cima", "baixo"], "peso": 2.0, "pecas": {"cima": [...], "baixo": [...]}}
+## Com "fonte" ("propria"), o traje só vale nas bases dessa fonte; havendo algum, os trajes sem fonte não entram nelas.
 @export var trajes: Array[Dictionary] = []
 ## encaixe -> ids, para o que não está no traje (cabelo e calçado). Encaixe fora daqui usa todas.
 @export var pecas: Dictionary = {}

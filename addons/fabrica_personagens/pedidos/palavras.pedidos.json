@@ -194,7 +194,12 @@
 			"saia": { "encaixe": "baixo", "tag": "saia", "palavras": ["saia", "saias"] },
 			"bota": { "encaixe": "calcado", "tag": "bota", "pinta": "couro", "palavras": ["bota", "botas", "botina", "botinas"] },
 			"sapato": { "encaixe": "calcado", "tag": "sapato", "pinta": "couro", "palavras": ["sapato", "sapatos"] },
-			"sandalia": { "encaixe": "calcado", "tag": "sandalia", "pinta": "couro", "palavras": ["sandalia", "sandalias", "salto", "sapato de salto"] }
+			"sandalia": { "encaixe": "calcado", "tag": "sandalia", "pinta": "couro", "palavras": ["sandalia", "sandalias", "salto", "sapato de salto"] },
+			"armadura": { "encaixe": "cima", "tag": "armadura", "palavras": ["armadura", "armaduras", "cota de malha", "peitoral de aco", "placas"] },
+			"avental": { "encaixe": "cima", "tag": "avental", "palavras": ["avental", "aventais"] },
+			"faixa": { "encaixe": "faixa", "tag": "faixa", "pinta": "calca", "palavras": ["faixa", "faixas", "faixa na cintura"] },
+			"ombreira": { "encaixe": "ombros", "tag": "ombreira", "palavras": ["ombreira", "ombreiras"] },
+			"habito": { "encaixe": "vestido", "tag": "habito", "palavras": ["habito", "habitos", "batina"] }
 		},
 		"pecas": {
 			"cima_f01": ["colete", "blusa", "tunica"], "cima_f02": ["blusa"], "cima_f03": ["camisa"], "cima_f04": ["camisa"],
@@ -206,12 +211,14 @@
 			"calcado_f01": ["bota"], "calcado_f02": ["bota"], "calcado_f03": ["sapato"], "calcado_f04": ["sandalia"],
 			"calcado_m01": ["bota"], "calcado_m02": ["bota"], "calcado_m03": ["sapato"], "calcado_m04": ["sandalia"],
 			"cima_f101": ["blusa", "camisa", "colete", "saia", "tunica"], "cima_m101": ["camisa", "blusa", "colete", "tunica"],
-			"baixo_f101": ["calca"], "baixo_m101": ["calca"], "calcado_f101": ["bota"], "calcado_m101": ["bota"]
+			"baixo_f101": ["calca"], "baixo_m101": ["calca"], "calcado_f101": ["bota"], "calcado_m101": ["bota"],
+			"cima_f51": ["armadura"], "cima_m51": ["armadura"], "cima_f52": ["camisa", "colete", "blusa"], "cima_m52": ["camisa", "colete", "blusa"],
+			"cima_f53": ["avental", "camisa"], "cima_m53": ["avental", "camisa"], "cima_f54": ["colete", "tunica"], "cima_m54": ["colete", "tunica"], "cima_f56": ["casaco"], "cima_m56": ["casaco"],
+			"baixo_f56": ["saia"], "vestido_f56": ["vestido"], "vestido_f51": ["habito"], "vestido_m51": ["habito"], "vestido_m52": ["tunica"],
+			"calcado_f102": ["sapato"], "calcado_m102": ["sapato"], "faixa_f101": ["faixa"], "faixa_m101": ["faixa"], "ombros_f51": ["ombreira"], "ombros_m51": ["ombreira"]
 		},
 		"nao_existem": {
-			"armadura": { "palavras": ["armadura", "cota de malha", "peitoral de aco", "placas"], "mais_proxima": "roupa escura e o perfil guarda" },
 			"luva": { "palavras": ["luva", "luvas"], "mais_proxima": "nenhuma: luva ainda não existe como peça" },
-			"avental": { "palavras": ["avental"], "mais_proxima": "vestido de criada, onde a base tem vestido; senão, a roupa de vila" },
 			"oculos": { "palavras": ["oculos"], "mais_proxima": "nenhuma: óculos ainda não existem" },
 			"barba": { "palavras": ["barba", "barbudo", "bigode", "barbada"], "mais_proxima": "nenhuma: barba vem com a A20 parte 2" }
 		}
@@ -258,8 +265,8 @@
 				"m": { "roupa": ["#2b3a5c", "#6e2430", "#3a2f4c", "#2c5146"], "blusa": ["#fbf5ea"], "calca": ["#2c2a32"], "couro": ["#2b211d"] }
 			},
 			"pecas": {
-				"f": { "vestido": ["vestido_f02", "vestido_f03", "vestido_f04", "vestido_f05"], "calcado": ["calcado_f04", "calcado_f03"] },
-				"m": { "conjunto": ["conjunto_m02", "conjunto_m03", "conjunto_m06"], "calcado": ["calcado_m04", "calcado_m03"] }
+				"f": { "vestido": ["vestido_f02", "vestido_f03", "vestido_f04", "vestido_f05", "vestido_f56"], "calcado": ["calcado_f04", "calcado_f03", "calcado_f102"] },
+				"m": { "conjunto": ["conjunto_m02", "conjunto_m03", "conjunto_m06"], "cima": ["cima_m56"], "calcado": ["calcado_m04", "calcado_m03", "calcado_m102"] }
 			}
 		},
 		"trabalho": {
@@ -270,8 +277,8 @@
 				"m": { "roupa": ["#7b6248", "#5c6243", "#6a6660"], "blusa": ["#d9ccb2"], "calca": ["#5b4a3a"], "couro": ["#4b3426"] }
 			},
 			"pecas": {
-				"f": { "cima": ["cima_f03", "cima_f04", "cima_f05"], "baixo": ["baixo_f01", "baixo_f02", "baixo_f03"], "calcado": ["calcado_f01", "calcado_f03"] },
-				"m": { "cima": ["cima_m03", "cima_m04", "cima_m05"], "baixo": ["baixo_m01", "baixo_m02", "baixo_m03"], "calcado": ["calcado_m01", "calcado_m03"] }
+				"f": { "cima": ["cima_f03", "cima_f04", "cima_f05", "cima_f53"], "baixo": ["baixo_f01", "baixo_f02", "baixo_f03", "baixo_f56"], "calcado": ["calcado_f01", "calcado_f03", "calcado_f101"] },
+				"m": { "cima": ["cima_m03", "cima_m04", "cima_m05", "cima_m53"], "baixo": ["baixo_m01", "baixo_m02", "baixo_m03", "baixo_m101"], "calcado": ["calcado_m01", "calcado_m03", "calcado_m101"] }
 			}
 		}
 	},

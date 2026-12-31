@@ -2128,7 +2128,9 @@ func _testar_perfis(perfil: PerfilDeBase) -> void:
 		var permitidas: Dictionary[String, Array] = {}
 		var listas: Array[Dictionary] = [perfil_npc.pecas]
 		for traje: Dictionary in perfil_npc.trajes:
-			listas.append(traje["pecas"])
+			# Traje de outra fonte não entra nesta base; os ids dos da base própria são conferidos em testes_propria.
+			if traje.get("fonte", perfil.fonte) == perfil.fonte:
+				listas.append(traje["pecas"])
 		for lista: Dictionary in listas:
 			for encaixe: String in lista:
 				for id: String in lista[encaixe]:
