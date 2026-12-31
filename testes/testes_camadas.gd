@@ -2,6 +2,7 @@ extends RefCounted
 ## Testes da A20 (parte 1): camadas na receita, marcas no estado, trava de criança, sementes antigas, sorteio moderado, PNG do
 ## usuário, o arquivo de execução sozinho, a montagem e a aba. Chamado pelo testar.gd, ou sozinho por testar_camadas.gd.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
@@ -48,7 +49,7 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 	_testar_receita(bases)
 	_testar_estado()
 	_testar_crianca(bases)
-	_testar_sementes_antigas(bases)
+	await Apoio.com_os_bonecos(_testar_sementes_antigas)
 	_testar_sorteio(bases)
 	_testar_png()
 	_testar_montagem(bases)
@@ -104,7 +105,7 @@ func _testar_dados(bases: Array[PerfilDeBase]) -> void:
 		for id: String in d.dados["desenhos"]:
 			var desenho := d.desenho(id)
 			# O boneco do VRoid não tem as medidas do rosto; a base própria tem (testes_propria.gd).
-			if desenho.get("tipo", "") in SorteioDeCamadas.TIPO_DESDE or id == "rastro_de_lagrima":
+			if not base.entrega and (desenho.get("tipo", "") in SorteioDeCamadas.TIPO_DESDE or id == "rastro_de_lagrima"):
 				_ok(desenho.has("svg") and not Desenhos.tem_onde(desenho, da_base["lugares"]), "%s: o desenho de rosto %s não tem onde ficar" % [base.id, id])
 				continue
 			_ok(desenho.has("svg") and desenho["tela"].size() == 4 and desenho["lugares"].size() > 0
@@ -409,12 +410,20 @@ func _testar_montagem(bases: Array[PerfilDeBase]) -> void:
 		_ok(_pontos(marcas, "roupa", MarcasVivas.TRONCO) > 100 and _pontos(marcas, "roupa", MarcasVivas.BRACO_E) == 0, "%s: o bordado fica só na roupa" % base.id)
 		for no: Node in npc.find_children("*", "MeshInstance3D", true, false):
 			for s: int in no.mesh.get_surface_count():
-				if MarcasVivas.parte_da_superficie(no.mesh, s, base.dados_das_camadas()["materiais"]).is_empty():
+				var parte := MarcasVivas.parte_da_superficie(no.mesh, s, base.dados_das_camadas()["materiais"])
+				if parte.is_empty():
 					continue
 				var material := no.get_active_material(s) as ShaderMaterial
 				var original := (liso.find_child(String(no.name), true, false) as MeshInstance3D).get_active_material(s) as ShaderMaterial
+				# Em texto: a mesma cor pode vir como Color (do pintor) ou Vector4 (do arquivo da peça).
+				var mesma_cor := str(material.get_shader_parameter(&"_Color")) == str(original.get_shader_parameter(&"_Color"))
+				if parte == "rosto":
+					_ok(material.get_shader_parameter(&"camada_textura") == null and mesma_cor, "%s: rosto sem desenho fica como estava" % base.id)
+					continue
+				# Na base própria o shader do pano já lê camadas para ter cor; o que muda é haver o que pintar.
 				_ok(material.get_shader_parameter(&"camada_textura") != null and "camadas.gdshaderinc" in material.shader.code
-					and material.get_shader_parameter(&"_Color") == original.get_shader_parameter(&"_Color") and not "camadas.gdshaderinc" in original.shader.code,
+					and mesma_cor and original.get_shader_parameter(&"camada_textura") == null
+					and (base.entrega or not "camadas.gdshaderinc" in original.shader.code),
 					"%s: %s %d lê as camadas e guarda a cor que tinha" % [base.id, no.name, s])
 		# A posição de repouso não muda com forma.
 		var gordo := _copia(com)
@@ -540,7 +549,11 @@ func _testar_aba(bases: Array[PerfilDeBase]) -> void:
 	painel.ao_abrir()
 	painel.mudar_camadas("limpar", [])
 	var c: Dictionary = painel.camadas_aba.controles()
-	_ok(c["tipo"].item_count == 2 and c["desenho"].item_count >= 6 and c["marcas"].get_child_count() == 9, "a aba lista só o que esta base tem onde pôr: tatuagens, bordados e as 8 marcas do corpo")
+	# O rosto da base própria tem onde pôr mais 5 tipos de desenho, e a marca de choro. A última linha das marcas é o botão que tira todas.
+	var propria: bool = painel._perfil.entrega
+	var marcas_do_adulto := 10 if propria else 9
+	_ok(c["tipo"].item_count == (7 if propria else 2) and c["desenho"].item_count >= 6 and c["marcas"].get_child_count() == marcas_do_adulto,
+		"a aba lista só o que esta base tem onde pôr: %d tipos e %d marcas" % [c["tipo"].item_count, c["marcas"].get_child_count() - 1])
 	var montado := painel.previa.personagem()
 	var passos: int = desfazer.historico.size()
 	c["desenho"].select(_indice(c["desenho"], "tatuagem_lua"))
@@ -592,11 +605,14 @@ func _testar_aba(bases: Array[PerfilDeBase]) -> void:
 		painel.sortear()
 	_ok(painel.receita.decalques == travadas and painel.receita.travado(ReceitaNpc.TRAVA_DAS_CAMADAS), "com o cadeado, sortear não troca as camadas")
 	painel._mudar("criança", Infancia.virar_crianca(_copia(painel.receita), painel._catalogo))
-	_ok(painel.receita.e_crianca() and painel.receita.decalques.is_empty() and c["por"].disabled and c["marcas"].get_child_count() == 5, "criança: sem camadas, e só as 4 marcas dela")
+	_ok(painel.receita.e_crianca() and painel.receita.decalques.is_empty() and c["marcas"].get_child_count() == 5, "criança: sem camadas, e só as 4 marcas dela")
+	# Só a base própria tem onde pôr o que é de criança: sardas e pintas.
+	var tipos := range(c["tipo"].item_count).map(func(i: int) -> String: return c["tipo"].get_item_metadata(i))
+	_ok(c["por"].disabled != propria and tipos == (["sardas", "pintas"] if propria else []), "criança: só sardas e pintas para pôr: %s" % [tipos])
 	painel.mudar_camadas("à força", [TATUAGEM.duplicate(), {"desenho": "barba_cheia", "lugar": "queixo"}])
 	_ok(painel.receita.decalques.is_empty(), "criança: nem pedindo direto")
 	desfazer.desfazer()
-	_ok(painel.receita.decalques == travadas and c["marcas"].get_child_count() == 9, "Ctrl+Z volta o adulto com as camadas dele")
+	_ok(painel.receita.decalques == travadas and c["marcas"].get_child_count() == marcas_do_adulto, "Ctrl+Z volta o adulto com as camadas dele")
 	painel.reler_desenhos()
 	_ok(_no_das_marcas(painel.previa.personagem()) != null, "reler os desenhos não tira as camadas da prévia")
 	_raiz.remove_child(painel)

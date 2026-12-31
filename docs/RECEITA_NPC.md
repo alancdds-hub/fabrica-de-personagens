@@ -526,6 +526,25 @@ O `conferir.gd` confere sem assar: uma ou mais receitas, ou todos os NPCs de uma
 
 **O que ela não vê:** cabelo, rosto, emblema e itens (arma, bolsa); outras poses e as animações do jogo; pano que já nasce furando outro no corpo sem formas; peça que fica longe do corpo ou entorta sem furar.
 
+## Converter receita antiga
+
+Receita com `base` `vroid_*` abre como sempre, mas não vira NPC de jogo. O conversor a passa para a base própria (`nucleo/conversor_de_receita.gd`; a tabela das peças é `bases/vroid.conversao.json`, e trocar um par não pede código).
+
+```
+godot --headless --path . --script ferramentas/godot/converter.gd -- receitas            (só mostra)
+godot --headless --path . --script ferramentas/godot/converter.gd -- receitas --gravar   (grava)
+```
+
+- **Fica igual:** `id`, ficha, parentesco, perfil, região, idade, altura, etiquetas, módulos, itens, emblema, camadas, pose, expressão, travas do que continua existindo e as cores da pessoa. Peça nossa que já existia (armadura, colete, hábito, infantis) é a mesma.
+- **Muda, com uma linha de aviso cada:** peça do VRoid vira a nossa mais parecida, com a cor que se via; rosto e olhos, que lá vinham no corpo, entram como `rosto_f101` ou `rosto_m102` e olho amendoado; forma fora do limite da base nova é presa; conjunto vira peças soltas.
+- **O que não tem par sai, com aviso.** Nada se troca calado.
+- **`catalogo`** passa a ser o de hoje: a semente antiga não recria mais a pessoa, e a receita, sim.
+- **Com `--gravar`,** a receita de antes fica em `_antigas/`, ao lado, e as cidades em que o NPC mora são postas em dia. Rodar de novo não faz nada: a receita já é da base própria.
+- **Precisa das peças das duas bases** no PC. Sem as do VRoid, a criança perde a roupa que tinha e ganha outra infantil completa, com aviso.
+- **Depois:** `conferir.gd` na receita, e assar de novo o NPC que já estava assado.
+
+Saída 0 = deu certo; 1 = alguma receita não foi convertida; 2 = pedido errado.
+
 ## Base própria
 
 Bases `propria_feminino` e `propria_masculino` (BP1.3), as que a aba e o `pedir.gd` usam primeiro. As do VRoid ficam no fim da lista e servem só de boneco de teste. O arquivo da base (`bases/*.tres`, campos explicados em `nucleo/perfil_de_base.gd`) diz tudo o que é dela:

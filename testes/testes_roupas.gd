@@ -3,6 +3,7 @@ extends RefCounted
 ## pontos de encaixe e o emblema de guilda.
 ## Chamado pelo testar.gd, ou sozinho por testar_roupas.gd.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd")
@@ -32,7 +33,7 @@ var blocos := 0
 
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
-	_testar_sementes_antigas(bases)
+	await Apoio.com_os_bonecos(_testar_sementes_antigas)
 	_testar_pecas_proprias(bases)
 	_testar_cabelo_no_chapeu(bases)
 	_testar_itens(bases)
@@ -99,6 +100,7 @@ func _testar_pecas_proprias(bases: Array[PerfilDeBase]) -> void:
 					r.vestir(encaixe, "%s_%s71" % [encaixe, base.sexo], base)
 			r.vestir(peca.encaixe, id, base)
 			r.cores["roupa"] = Color("8fa6cc")
+			Apoio.vestir_o_que_falta(r, base)
 			var npc := montador.montar(r)
 			_ok(npc != null and montador.avisos.is_empty(), "%s: montou sem aviso: %s" % [id, montador.avisos])
 			var malha := npc.find_child(id, true, false) as MeshInstance3D
@@ -115,8 +117,9 @@ func _testar_pecas_proprias(bases: Array[PerfilDeBase]) -> void:
 					if original.resource_name.contains("_CLOTH"):
 						_ok(tinta != null and tinta.next_pass != null, "%s: recebe a cor da roupa, com contorno MToon" % id)
 					else:
-						_ok(original.resource_name.contains("_FIXO") and tinta == null, "%s: %s não muda de cor" % [
-							id, original.resource_name])
+						# Na base própria a cor pode vir numa cópia do material, com a tinta que ele já tinha.
+						_ok(original.resource_name.contains("_FIXO") and (tinta == null or (base.entrega and tinta.get_shader_parameter(&"_Color")
+							== (original as ShaderMaterial).get_shader_parameter(&"_Color"))), "%s: %s não muda de cor" % [id, original.resource_name])
 			npc.free()
 	blocos += 1
 
@@ -211,6 +214,7 @@ func _testar_itens(bases: Array[PerfilDeBase]) -> void:
 func _testar_itens_presos(montador: Montador, base: PerfilDeBase) -> void:
 	var sem := ReceitaNpc.new()
 	sem.usar_base(base)
+	Apoio.vestir_o_que_falta(sem, base)
 	var campos := {"mao_direita": "Espada", "mao_esquerda": "Escudo", "capa": "Mochila", "cabeca_topo": "Elmo", "botas": "Espada"}
 	var com := _com_campos(sem, campos)
 	_ok(montador.muda(sem, com) and not montador.muda(com, _com_campos(sem, campos)), "%s: item novo pede montar de novo" % base.id)
@@ -294,9 +298,12 @@ func _testar_emblemas(bases: Array[PerfilDeBase]) -> void:
 
 
 func _testar_emblema_na_roupa(montador: Montador, base: PerfilDeBase, r: ReceitaNpc) -> void:
-	montador.montar(r).free()
-	_ok(montador.avisos.size() == 1 and montador.avisos[0].contains("não há roupa"), "%s: sem roupa, avisa: %s" % [base.id, montador.avisos])
+	# Na base própria ninguém fica sem roupa: o montador veste antes de pôr o emblema.
+	if not base.entrega:
+		montador.montar(r).free()
+		_ok(montador.avisos.size() == 1 and montador.avisos[0].contains("não há roupa"), "%s: sem roupa, avisa: %s" % [base.id, montador.avisos])
 	r.vestir("vestido", "vestido_%s51" % base.sexo, base)
+	Apoio.vestir_o_que_falta(r, base)
 	for lugar: String in base.lugares_de_emblema:
 		r.emblema["lugar"] = lugar
 		var npc := montador.montar(r)

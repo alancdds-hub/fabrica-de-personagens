@@ -4,6 +4,7 @@ extends RefCounted
 ## Chamado pelo testar.gd, ou sozinho por testar_crianca.gd, com as bases do VRoid; testes_propria.gd roda os mesmos com as
 ## nossas. O catálogo sem roupa infantil está em testes_familia.gd.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd")
@@ -41,10 +42,8 @@ func _init(raiz: Node = null) -> void:
 
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
-	if bases[0].entrega:
-		blocos += 1  # As sementes antigas da base própria são conferidas em testes_propria.gd.
-	else:
-		_testar_sementes_antigas(bases)
+	# As da base própria são conferidas em testes_propria.gd.
+	await Apoio.com_os_bonecos(_testar_sementes_antigas)
 	for base: PerfilDeBase in bases:
 		var montador := Montador.new(CatalogoPecas.new(base, Configuracao.pasta_personagens()))
 		montador.lado_maximo_textura = 64

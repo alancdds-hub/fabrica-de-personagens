@@ -41,6 +41,7 @@ A tabela abaixo nasceu para o boneco do VRoid. Numa receita com `base` `propria_
 - Cor por peça: `cores.roupa`, `cores.blusa`, `cores.calca`, `cores.couro`.
 - Criança: existe (peças 71 a 74, com a roupa completa); veja **Criança**, abaixo. Sem `rosto` nem `olhos` em `pecas`.
 - Depois de mudar, asse de novo: [GUIA_DE_USO](GUIA_DE_USO.md#3-ver-e-mudar-um-npc).
+- **Receita antiga** (`base` `vroid_*`) não vira NPC de jogo. Pedido para "passar para a base nova": não troque a base à mão; rode o [conversor](RECEITA_NPC.md#converter-receita-antiga).
 
 ## Pedido → campo
 

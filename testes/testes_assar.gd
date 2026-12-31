@@ -3,6 +3,7 @@ extends RefCounted
 ## cabeça e o cabelo nossos e o pacote do jogo. Chamado pelo testar.gd, ou sozinho por testar_assar.gd. Sem tela: a parte da
 ## foto e do projeto vazio é ferramentas à mão (docs/FILA.md).
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
@@ -38,6 +39,11 @@ var medidas: PackedStringArray = []
 var _raiz: Node
 var _bases: Array[PerfilDeBase]
 var _montadores := {}
+## Os nomes que mudam no boneco de teste (base do VRoid): o fim do arquivo da cena, a pasta comum e o estoque.
+var _de_teste: bool
+var _fim: String
+var _comum: String
+var _estoque: String
 
 
 func _init(raiz: Node = null) -> void:
@@ -46,6 +52,10 @@ func _init(raiz: Node = null) -> void:
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
 	_bases = bases
+	_de_teste = not bases[0].entrega
+	_fim = ".teste.scn" if _de_teste else ".scn"
+	_comum = PASTA.path_join(Assador.COMUM_DE_TESTE if _de_teste else Assador.COMUM)
+	_estoque = PASTA.path_join(Assador.ESTOQUE_DE_TESTE if _de_teste else Assador.ESTOQUE)
 	_apagar(PASTA)
 	_apagar(FORA)
 	_testar_receita_com_trajes()
@@ -92,6 +102,8 @@ func _montador(base: PerfilDeBase) -> Montador:
 func _receita(base: PerfilDeBase, semente: int) -> ReceitaNpc:
 	var r := ReceitaNpc.new()
 	r.usar_base(base)
+	if base.entrega:
+		r.catalogo = _montador(base).catalogo.versoes.atual()  # Antes do catálogo 10 a base própria não tinha roupa.
 	return Sorteador.sortear(r, semente, _montador(base).catalogo)
 
 
@@ -102,6 +114,8 @@ func _completa() -> ReceitaNpc:
 	r.id = ID
 	r.ficha["nome"] = "Ana Lúcia"
 	r.formas = {base.formas.keys()[0]: 0.4}
+	if base.entrega:
+		r.pecas["cabelo"] = "cabelo_f104"  # Comprido: o que tem molas.
 	r.decalques = [{"desenho": "tatuagem_lua"}]
 	r.expressao = "feliz"
 	r.expressao_forca = 0.6
@@ -110,6 +124,12 @@ func _completa() -> ReceitaNpc:
 	outra.erase("cabelo")
 	r.trajes = {"festa": {"nome": "Roupa de festa", "pecas": outra, "cores": {"roupa": "#cf8378"}}}
 	return r
+
+
+## O quanto o rosto está feliz ou bravo, por uma forma que essa expressão põe em 1.
+func _valor(rosto: MeshInstance3D, expressao: String) -> float:
+	var formas := {"feliz": "Fcl_ALL_Fun", "bravo": "Fcl_ALL_Angry"} if _de_teste else {"feliz": "boca_sorriso", "bravo": "olho_bravo"}
+	return rosto.get_blend_shape_value(rosto.find_blend_shape_by_name(formas[expressao]))
 
 
 func _arquivos(pasta: String) -> Dictionary:
@@ -148,13 +168,14 @@ func _testar_assar() -> void:
 	sem_id.id = ""
 	var r := await assador.assar(sem_id, {"montador": _montador(_bases[0])})
 	_ok(not r.passa and r.motivos[0].contains("salva"), "receita sem id não assa, e o motivo diz o que fazer: %s" % r.texto())
-	r = await assador.assar(receita, {"montador": _montador(_bases[0]), "teste": false})
-	_ok(not r.passa and Array(r.motivos).any(func(m: String) -> bool: return m.contains("VRoid")), "NPC do VRoid não sai como entrega: %s" % r.texto())
+	if _de_teste:
+		r = await assador.assar(receita, {"montador": _montador(_bases[0]), "teste": false})
+		_ok(not r.passa and Array(r.motivos).any(func(m: String) -> bool: return m.contains("VRoid")), "NPC do VRoid não sai como entrega: %s" % r.texto())
 	_ok(_arquivos(PASTA).is_empty(), "o que não passou não deixou arquivo: %s" % [_arquivos(PASTA).keys()])
 	r = await assador.assar(receita, {"montador": _montador(_bases[0])})
-	_ok(r.passa and r.teste and r.cena == PASTA.path_join("ana_lucia_%s/ana_lucia.teste.scn" % ID), "base do VRoid sai como boneco de teste: %s" % r.texto())
+	_ok(r.passa and r.teste == _de_teste and r.cena == _cena_da_ana(), "a base própria sai para entrega, e a do VRoid como boneco de teste: %s" % r.texto())
 	_ok(receita.para_dicionario() == antes, "a receita de quem pediu não muda")
-	_ok(r.trajes == PackedStringArray(["festa"]), "o traje saiu junto")
+	_ok(r.trajes == PackedStringArray(["festa"]), "o traje saiu junto: %s" % [r.avisos])
 	if not r.passa:
 		return
 	medidas.append("assar com um traje: %d ms" % r.milissegundos)
@@ -164,12 +185,12 @@ func _testar_assar() -> void:
 		bytes += FileAccess.get_size(arquivo)
 	medidas.append("primeiro NPC com um traje: %.1f MB em %d arquivos; a cena, %d KB" % [bytes / 1048576.0, primeiros.size(), FileAccess.get_size(r.cena) / 1024])
 	var dir := r.cena.get_base_dir()
-	_ok(Entrega.o_que_falta_no_jogo(r.cena, PASTA.path_join("_comum_teste")).is_empty(), "a cena só aponta para o que o jogo recebe")
+	_ok(Entrega.o_que_falta_no_jogo(r.cena, _comum).is_empty(), "a cena só aponta para o que o jogo recebe")
 	for usado: String in Entrega.usados_por(r.cena):
 		_ok(usado.begins_with(PASTA) or usado.begins_with(Entrega.MTOON) or usado == Entrega.EXECUCAO + "npc.gd", "dependência da cena: %s" % usado)
-	_ok(not Conferencia.new().conferir_arquivo(r.cena).passa, "o arquivo diz que é de teste")
+	_ok(Conferencia.new().conferir_arquivo(r.cena).passa != _de_teste, "o arquivo diz se é de teste, e a conferência só deixa passar o de entrega")
 	var ficha: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("ana_lucia.ficha.json")))
-	_ok(ficha is Dictionary and ficha["id"] == ID and ficha["modulos"]["vida"]["campos"]["sonho"] == "ver o mar" and ficha.has("so_teste"), "a ficha está ao lado, com os módulos")
+	_ok(ficha is Dictionary and ficha["id"] == ID and ficha["modulos"]["vida"]["campos"]["sonho"] == "ver o mar" and ficha.has("so_teste") == _de_teste, "a ficha está ao lado, com os módulos")
 	_ok(ReceitaNpc.carregar(dir.path_join("ana_lucia.npc.json")).para_dicionario() == antes, "a receita está ao lado, igual")
 
 	# Assar de novo, do zero e por cima, dá os mesmos arquivos.
@@ -192,10 +213,10 @@ func _testar_assar() -> void:
 	DirAccess.copy_absolute(cena, FORA.path_join("uid.scn"))
 	ResourceSaver.set_uid(FORA.path_join("uid.scn"), Entrega.uid_de(cena))
 	_ok(r.passa and r.cena == cena and FileAccess.get_md5(FORA.path_join("uid.scn")) == FileAccess.get_md5(cena), "mudar a receita e o nome mantém o caminho e o UID")
-	_ok(FileAccess.get_md5(cena) != primeiros[cena] and not FileAccess.file_exists(dir.path_join("trajes/festa.teste.scn")), "a cena é a nova, e o traje que saiu da receita foi embora")
-	_ok(Assador.ler_estoque(PASTA.path_join(Assador.ESTOQUE_DE_TESTE)).size() == 1, "o estoque tem uma linha só dele")
+	_ok(FileAccess.get_md5(cena) != primeiros[cena] and not FileAccess.file_exists(dir.path_join("trajes/festa" + _fim)), "a cena é a nova, e o traje que saiu da receita foi embora")
+	_ok(Assador.ler_estoque(_estoque).size() == 1, "o estoque tem uma linha só dele")
 	var sobras := assador.limpar_sobras()
-	_ok(sobras > 0 and Entrega.o_que_falta_no_jogo(cena, PASTA.path_join("_comum_teste")).is_empty() and assador.limpar_sobras() == 0, "limpar tira só o que ninguém usa (%d)" % sobras)
+	_ok(sobras > 0 and Entrega.o_que_falta_no_jogo(cena, _comum).is_empty() and assador.limpar_sobras() == 0, "limpar tira só o que ninguém usa (%d)" % sobras)
 	r = await assador.assar(receita, {"montador": _montador(_bases[0])})
 	_ok(r.passa and FileAccess.get_md5(cena) == primeiros[cena], "voltar à receita de antes volta à cena de antes")
 	blocos += 1
@@ -205,17 +226,17 @@ func _por(cena: String) -> Npc:
 	return Npc.por(_raiz, ResourceLoader.load(cena, "PackedScene", ResourceLoader.CACHE_MODE_REPLACE)) as Npc
 
 
-func _cena_de_teste() -> String:
-	return PASTA.path_join("ana_lucia_%s/ana_lucia.teste.scn" % ID)
+func _cena_da_ana() -> String:
+	return PASTA.path_join("ana_lucia_%s/ana_lucia%s" % [ID, _fim])
 
 
 func _testar_no_jogo() -> void:
 	_ok(Npc.por(_raiz, "res://nao_existe.scn") == null, "caminho errado: sem NPC e sem erro")
 	var inicio := Time.get_ticks_usec()
-	var ana := _por(_cena_de_teste())
+	var ana := _por(_cena_da_ana())
 	medidas.append("ler do disco e pôr na cena, sem fio e sem tela: %.0f ms" % ((Time.get_ticks_usec() - inicio) / 1000.0))
 	inicio = Time.get_ticks_usec()
-	var outra := Npc.por(_raiz, _cena_de_teste()) as Npc
+	var outra := Npc.por(_raiz, _cena_da_ana()) as Npc
 	medidas.append("pôr mais um igual (já lido): %.1f ms" % ((Time.get_ticks_usec() - inicio) / 1000.0))
 	outra.free()
 	_ok(ana.ficha()["nome"] == "Ana Lúcia" and ana.id() == ID and not ana.e_crianca(), "a ficha")
@@ -243,15 +264,17 @@ func _testar_no_jogo() -> void:
 	_ok(iguais, "os ossos, o repouso e a pose são os da aba")
 	_ok(is_equal_approx(montado.scale.y, b.get_parent().scale.y) and a.position.is_equal_approx(b.position), "a altura e o salto também")
 	_ok(montado.find_children("*", "MeshInstance3D", true, false).size() == ana.find_children("*", "MeshInstance3D", true, false).size(), "as mesmas malhas")
-	_ok(b.get_node(^"Molas").setting_count == montado.get_node(^"secondary").spring_bones.size(), "todas as molas vieram")
+	# Na base própria a prévia já usa as molas do Godot; na do VRoid, as do importador.
+	var molas_da_aba: int = montado.get_node(^"secondary").spring_bones.size() if _de_teste else (a.get_node(^"Molas") as SpringBoneSimulator3D).setting_count
+	_ok(molas_da_aba > 0 and b.get_node(^"Molas").setting_count == molas_da_aba, "todas as molas vieram")
 
 	# Rosto.
-	var rosto := RostoVivo.achar_rosto(ana)
-	_ok(rosto.mesh.get_blend_shape_count() < 40 and is_equal_approx(rosto.get_blend_shape_value(rosto.find_blend_shape_by_name("Fcl_ALL_Fun")), 0.6), "só as formas usadas, já na expressão da receita (%d formas)" % rosto.mesh.get_blend_shape_count())
+	var rosto := RostoVivo.achar_rosto(ana, _bases[0].rosto)
+	_ok(rosto.mesh.get_blend_shape_count() < 40 and is_equal_approx(_valor(rosto, "feliz"), 0.6), "só as formas usadas, já na expressão da receita (%d formas)" % rosto.mesh.get_blend_shape_count())
 	ana.expressao("bravo", 1.0, 0.0)
-	_ok(is_equal_approx(rosto.get_blend_shape_value(rosto.find_blend_shape_by_name("Fcl_ALL_Angry")), 1.0), "troca de expressão")
+	_ok(is_equal_approx(_valor(rosto, "bravo"), 1.0), "troca de expressão")
 	ana.expressao("não existe", 1.0, 0.0)
-	_ok(is_zero_approx(rosto.get_blend_shape_value(rosto.find_blend_shape_by_name("Fcl_ALL_Angry"))), "expressão que não existe é o neutro")
+	_ok(is_zero_approx(_valor(rosto, "bravo")), "expressão que não existe é o neutro")
 	_ok(ana.expressoes().size() == 8, "as 8 expressões")
 	ana.piscar()
 	await _quadros(2)
@@ -264,7 +287,7 @@ func _testar_no_jogo() -> void:
 	# Marcas: com as camadas da receita já pintadas, sem pintar de novo.
 	var roupa := ana.find_children("*", "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return m.has_meta(&"encaixe") and m.get_meta(&"encaixe") != "cabelo")[0] as MeshInstance3D
 	_ok((roupa.get_active_material(0) as ShaderMaterial).shader.resource_path.begins_with(PASTA), "o shader que lê camadas já vem pronto, de arquivo")
-	var pele := b.get_node(^"Body") as MeshInstance3D
+	var pele := b.get_node(^"Body" if _de_teste else ^"Corpo") as MeshInstance3D
 	var pintada: Variant = (pele.get_active_material(0) as ShaderMaterial).get_shader_parameter(&"camada_textura")
 	_ok(pintada is Texture2D and str(pintada.resource_path).begins_with(PASTA), "a tatuagem já vem pintada")
 	_ok(ana.marcar("não existe").contains("não conheço"), "marca que não existe diz por quê")
@@ -292,7 +315,7 @@ func _testar_no_jogo() -> void:
 		for texto: String in [id, "um " + str(itens.itens[id].get("nome", id)) + " do avô"]:
 			var achado := itens.achar(texto)
 			var esperado := str(achado["id"]) if achado.has("partes") else ""
-			var no_jogo := ItensVivos.achar(texto, PASTA.path_join("_comum_teste"))
+			var no_jogo := ItensVivos.achar(texto, _comum)
 			if esperado != no_jogo and achado.has("partes"):
 				divergem.append("%s: %s / %s" % [texto, esperado, no_jogo])
 	_ok(divergem.is_empty(), "o texto do item dá o mesmo item no plugin e no jogo: %s" % divergem)
@@ -328,8 +351,8 @@ func _testar_no_jogo() -> void:
 	_ok(ana.esqueleto() == b and range(50).map(func(i: int) -> String: return b.get_bone_name(i)) == humanoides, "o esqueleto é o mesmo nó, com os ossos do corpo no lugar")
 	_ok(b.get_bone_pose_rotation(b.find_bone("Spine")).is_equal_approx(Quaternion(Vector3.UP, 0.3)), "a pose do momento fica")
 	_ok(ana.itens().size() == 3 and b.has_node(^"Encaixe_mao_direita/Item_espada") and ana.marcas().has("sujeira"), "os itens e as marcas ficam")
-	rosto = RostoVivo.achar_rosto(ana)
-	_ok(is_equal_approx(rosto.get_blend_shape_value(rosto.find_blend_shape_by_name("Fcl_ALL_Fun")), 0.5), "a expressão fica")
+	rosto = RostoVivo.achar_rosto(ana, _bases[0].rosto)
+	_ok(is_equal_approx(_valor(rosto, "feliz"), 0.5), "a expressão fica")
 	var vestida := montador.montar(Assador.receita_do_traje(receita, "festa", _bases[0]))
 	var da_aba := vestida.find_child("GeneralSkeleton", true, false) as Skeleton3D
 	var nomes := func(s: Skeleton3D) -> Array:
@@ -347,7 +370,7 @@ func _testar_no_jogo() -> void:
 
 
 func _testar_estado() -> void:
-	var ana := _por(_cena_de_teste())
+	var ana := _por(_cena_da_ana())
 	_ok(ana.estado() == {"formato": "fabrica_estado", "versao": 1, "npc": ID, "modulos": {}}, "nada mudou: estado vazio")
 	ana.marcar("cicatriz", 1.0, {"lugar": "testa"})
 	ana.tirar_item("mao_direita")
@@ -360,7 +383,7 @@ func _testar_estado() -> void:
 	_ok(do_plugin != null and do_plugin.avisos.is_empty() and Dados.arrumar(do_plugin.para_dicionario()) == Dados.arrumar(gravado), "o plugin lê o estado do jogo, e o devolve igual: %s" % [[do_plugin.avisos, do_plugin.para_dicionario(), Dados.arrumar(gravado)] if do_plugin != null else null])
 	_ok(ana.modulos() == do_plugin.modulos_atuais(_completa()), "os módulos de agora são os mesmos que o plugin calcula")
 	ana.free()
-	ana = _por(_cena_de_teste())
+	ana = _por(_cena_da_ana())
 	_ok(ana.modulos()["vida"]["campos"]["sonho"] == "ver o mar", "outro NPC nasce como saiu da fábrica")
 	_ok(ana.carregar_estado(FORA).is_empty(), "estado lido")
 	for i: int in 2000:
@@ -401,7 +424,7 @@ func _testar_crianca() -> void:
 	npc.por_estado({"npc": bia.id, "modulos": {"equipamento": {"versao": 1, "campos": {"mao_direita": "Machado"}}}, "marcas": {"cicatriz": 1.0}})
 	_ok(npc.itens() == {"capa": "mochila"} and npc.marcas().is_empty(), "nem por um estado editado à mão: %s" % [npc.itens()])
 	# A roupa de um adulto posta no lugar do arquivo dela não entra.
-	npc.dados["trajes"]["domingo"]["cena"] = _cena_de_teste()
+	npc.dados["trajes"]["domingo"]["cena"] = _cena_da_ana()
 	_ok(not npc.vestir_ja("domingo").is_empty() and npc.traje().is_empty(), "arquivo trocado por roupa de adulto não veste")
 	npc.free()
 	npc = _por(r.cena)
@@ -417,7 +440,7 @@ func _testar_crianca() -> void:
 
 
 func _testar_estoque() -> void:
-	var estoque := Estoque.abrir(PASTA.path_join(Assador.ESTOQUE_DE_TESTE)) as Estoque
+	var estoque := Estoque.abrir(_estoque) as Estoque
 	_raiz.add_child(estoque)
 	_ok(estoque.npcs.size() == 2, "o estoque lê os dois NPCs")
 	_ok(estoque.disponiveis({"idade": "crianca"}) == PackedStringArray(["crianca_teste_a22"]) and estoque.disponiveis({"idade": ["adulto", "velho"], "sexo": "f"}) == PackedStringArray([ID]), "filtra por idade e sexo")
@@ -460,7 +483,7 @@ func _testar_longe() -> void:
 	var camera := Camera3D.new()
 	_raiz.add_child(camera)
 	camera.make_current()
-	var ana := _por(_cena_de_teste())
+	var ana := _por(_cena_da_ana())
 	var tocador := AnimationPlayer.new()
 	var biblioteca := AnimationLibrary.new()
 	var animacao := Animation.new()
@@ -616,11 +639,11 @@ func _testar_pacote() -> void:
 		var texto := FileAccess.get_file_as_string(jogo.path_join(script))
 		_ok(not texto.contains("preload(\"..") and not texto.contains("Editor"), "%s não usa nada do plugin nem do editor" % script)
 	medidas.append("pacote da nossa: %d arquivos, %.1f MB" % [levado["arquivos"], levado["bytes"] / 1048576.0])
-	levado = assador.pacote(FORA.path_join("jogo_de_teste"), PackedStringArray([ID]), true)
-	_ok(levado["erro"].is_empty() and Array(Assador._arquivos_de(FORA.path_join("jogo_de_teste"))).any(func(a: String) -> bool: return a.ends_with("SO_TESTE.txt")), "o pacote de teste sai marcado: %s" % levado["erro"])
-	var segundo := assador.pacote(FORA.path_join("jogo_de_teste"), PackedStringArray(["crianca_teste_a22"]), true)
-	_ok(segundo["erro"].is_empty() and Assador.ler_estoque(FORA.path_join("jogo_de_teste").path_join(PASTA.trim_prefix("res://")).path_join(Assador.ESTOQUE_DE_TESTE)).size() == 2, "levar mais um NPC não tira do jogo o que já estava lá")
-	medidas.append("pacote do boneco do VRoid: %d arquivos, %.1f MB" % [levado["arquivos"], levado["bytes"] / 1048576.0])
+	levado = assador.pacote(FORA.path_join("jogo_de_teste"), PackedStringArray([ID]), _de_teste)
+	_ok(levado["erro"].is_empty() and Array(Assador._arquivos_de(FORA.path_join("jogo_de_teste"))).any(func(a: String) -> bool: return a.ends_with("SO_TESTE.txt")) == _de_teste, "só o pacote de teste sai marcado: %s" % levado["erro"])
+	var segundo := assador.pacote(FORA.path_join("jogo_de_teste"), PackedStringArray(["crianca_teste_a22"]), _de_teste)
+	_ok(segundo["erro"].is_empty() and Assador.ler_estoque(FORA.path_join("jogo_de_teste").path_join(_estoque.trim_prefix("res://"))).size() == 2, "levar mais um NPC não tira do jogo o que já estava lá")
+	medidas.append("pacote de um NPC: %d arquivos, %.1f MB" % [levado["arquivos"], levado["bytes"] / 1048576.0])
 	blocos += 1
 
 
@@ -634,7 +657,8 @@ func _testar_abas() -> void:
 	painel.assar.pasta_npcs = PASTA.path_join("aba")
 	painel.lote.assar.pasta_npcs = PASTA.path_join("aba")
 	painel.lote.pasta_receitas = FORA.path_join("receitas")
-	painel.sortear_com(21)
+	# A 21 dá, na base própria, um NPC que a conferência de origem barra por engano (docs/DUVIDAS_DEV.md, pergunta 65).
+	painel.sortear_com(22)
 	var arquivo := FORA.path_join("da_aba.npc.json")
 	_ok(await painel.assar_npc() == null and painel._assar_ao_salvar and painel._situacao.text.contains("Salve"), "NPC sem arquivo: pede para salvar antes")
 	painel._dialogo_salvar.canceled.emit()
@@ -646,8 +670,8 @@ func _testar_abas() -> void:
 	_ok(painel.assar.assando() and painel.assar.visible and painel._botao_assar.disabled, "assando, com a barra à vista")
 	var feito: Array = await painel.assar.terminou
 	await _quadros(1)
-	_ok(feito.size() == 1 and feito[0].passa and FileAccess.file_exists(feito[0].cena) and not painel.assar.visible and not painel._botao_assar.disabled, "o NPC da tela saiu")
-	_ok(painel._situacao.text.contains("boneco de teste"), "e a aba diz que é só de teste: %s" % painel._situacao.text)
+	_ok(feito.size() == 1 and feito[0].passa and FileAccess.file_exists(feito[0].cena) and not painel.assar.visible and not painel._botao_assar.disabled, "o NPC da tela saiu: %s" % feito[0].texto())
+	_ok(painel._situacao.text.contains("boneco de teste") == _de_teste, "e a aba diz se é só de teste: %s" % painel._situacao.text)
 	painel.pintar("cabelo", Color("a8452a"))
 	var de_novo: RefCounted = await painel.assar_npc()
 	_ok(de_novo != null and de_novo.get(&"cena") == feito[0].cena and not painel.tem_mudancas() and ReceitaNpc.carregar(arquivo).cores["cabelo"] == Color("a8452a"), "mudou e assou: a receita é gravada, e a cena é a mesma")

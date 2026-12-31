@@ -69,6 +69,7 @@ func _rodar(pedido: PackedStringArray) -> int:
 			falharam += 1
 			if not teste and Array(r.motivos).any(func(m: String) -> bool: return m.contains("VRoid")):
 				print("  (para um boneco de teste, que não pode ir num jogo, peça com --teste)")
+				print("  (se a receita é antiga, da base do VRoid, passe-a para a base própria: ferramentas/godot/converter.gd -- <receita>)")
 	for folha: String in assador.gravar_folhas():
 		print("FOLHA DA CONFERÊNCIA: %s" % folha)
 	if limpar:

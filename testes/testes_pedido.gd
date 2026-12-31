@@ -4,6 +4,7 @@ extends RefCounted
 ## o que precisa do importador só roda se ele existir.
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
+const Apoio := preload("res://testes/apoio.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc.gd")
 const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
@@ -76,6 +77,7 @@ var falhas := 0
 var blocos := 0
 var medidas: PackedStringArray = []
 var _voc: Vocabulario
+var _base: PerfilDeBase
 var _raiz: Node
 
 
@@ -84,6 +86,7 @@ func _init(raiz: Node = null) -> void:
 
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
+	_base = bases[0]
 	_apagar(PASTA)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PASTA))
 	_voc = Vocabulario.do_projeto(true)
@@ -390,21 +393,22 @@ func _testar_gerador() -> void:
 	_ok(homem != null and homem.idade == "velho" and homem.travado("idade"), "70 anos: velho, e travado")
 	_ok(homem != null and ValoresModulos.valor(homem.modulos, "equipamento", "mao_direita") == "espada" and ValoresModulos.valor(homem.modulos, "equipamento", "mao_esquerda") == "escudo", "itens pedidos: %s" % [homem.modulos if homem else "?"])
 	var f := _gerar("uma mulher de 1,40 m", 3)
-	_ok(f.receitas.size() == 1 and absf(f.receitas[0].altura - 1.0) > 0.0 and f.receitas[0].altura >= 0.9, "1,40 m (abaixo do mínimo da base): %s" % [f.receitas[0].altura if not f.receitas.is_empty() else "?"])
+	_ok(f.receitas.size() == 1 and is_equal_approx(f.receitas[0].altura, _base.limites_da_altura().x), "1,40 m (abaixo do mínimo da base): %s" % [f.receitas[0].altura if not f.receitas.is_empty() else "?"])
 	_ok(not f.avisos.is_empty(), "altura fora do que a base aceita: avisa")
 	var g := _gerar("uma mulher de vestido azul e bota", 4)
 	var m: ReceitaNpc = g.receitas[0] if not g.receitas.is_empty() else null
 	_ok(m != null and m.pecas.has("vestido") and m.pecas.has("calcado"), "vestido e bota: %s" % [m.pecas if m else "?"])
-	_ok(m != null and m.cores["roupa"].to_html(false) == "8fa6cc", "vestido azul: cor da roupa")
+	_ok(m != null and m.cores["roupa"].to_html(false) == ("39527a" if _base.entrega else "8fa6cc"), "vestido azul: cor da roupa: %s" % (m.cores["roupa"].to_html(false) if m else "?"))
 	var h := _gerar("uma mulher careca", 4)
 	_ok(not h.receitas.is_empty() and not h.receitas[0].pecas.has("cabelo") and h.receitas[0].travado("cabelo"), "careca: sem peça de cabelo, travado")
 	var i := _gerar("uma mulher de roupa de festa", 8)
 	_ok(not i.receitas.is_empty() and i.receitas[0].trajes.has("festa") and i.receitas[0].trajes["festa"]["pecas"].has("vestido"), "traje extra de festa: %s" % [i.receitas[0].trajes if not i.receitas.is_empty() else "?"])
 	var j := _gerar("2 homens de roupa de trabalho", 9)
 	_ok(j.receitas.size() == 2 and j.receitas.all(func(r: ReceitaNpc) -> bool: return r.trajes.has("trabalho")), "traje de trabalho nos dois")
-	var k := _gerar('{"npcs":[{"sexo":"f","pecas":{"cabelo":"cabelo_f05"},"formas":{"corpo_busto":0.5},"nome":"Dalva","profissao":"parteira","frase":"Respira fundo."}]}', 2, Parecido.LIMITE_PADRAO, null, true)
+	var cabelo := Apoio.peca(_base, "cabelo", "05")
+	var k := _gerar('{"npcs":[{"sexo":"f","pecas":{"cabelo":"%s"},"formas":{"corpo_busto":0.5},"nome":"Dalva","profissao":"parteira","frase":"Respira fundo."}]}' % cabelo, 2, Parecido.LIMITE_PADRAO, null, true)
 	var dalva: ReceitaNpc = k.receitas[0] if not k.receitas.is_empty() else null
-	_ok(dalva != null and dalva.pecas.get("cabelo") == "cabelo_f05" and dalva.formas.get("corpo_busto") == 0.5, "peça e forma por id")
+	_ok(dalva != null and dalva.pecas.get("cabelo") == cabelo and dalva.formas.get("corpo_busto") == 0.5, "peça e forma por id")
 	_ok(dalva != null and dalva.ficha["nome"] == "Dalva" and dalva.ficha["profissao"] == "parteira" and dalva.ficha["frase"] == "Respira fundo.", "nome, profissão e frase pedidos")
 	var l := _gerar('{"npcs":[{"sexo":"f","pecas":{"cabelo":"cabelo_nao_existe"}}]}', 2, Parecido.LIMITE_PADRAO, null, true)
 	_ok(Array(l.avisos).any(func(t: String) -> bool: return t.contains("cabelo_nao_existe")), "peça que não existe: avisa e diz as que existem")
@@ -464,8 +468,13 @@ func _testar_parecidos() -> void:
 	_ok(p_com <= p_sem, "evitar nunca piora: %d com x %d sem" % [p_com, p_sem])
 	_ok(p_com == 0 or com2["sem_jeito"] > 0, "se sobrou par parecido, o pedido avisou que não deu para evitar")
 	# Sem jeito de verdade: tudo travado. Não trava, sai, e avisa.
-	var formas_zero := '{"corpo_peso":0.0,"corpo_musculo":0.0,"corpo_barriga":0.0,"corpo_ombros":0.0,"corpo_busto":0.0,"corpo_bracos":0.0,"corpo_cintura":0.0,"corpo_quadril":0.0,"corpo_coxas":0.0,"rosto_fino":0.0,"rosto_mandibula":0.0,"rosto_queixo":0.0,"rosto_macas":0.0,"rosto_nariz":0.0,"rosto_olhos":0.0,"peso_geral":0.0}'
-	var rigido := '{"npcs":[{"quantidade":6,"sexo":"f","idade":"adulto","altura":"media","cores":{"pele":"clara","cabelo":"preto"},"pecas":{"cabelo":"cabelo_f05","vestido":"vestido_f01"},"formas":%s}]}' % formas_zero
+	var formas_zero := {"peso_geral": 0.0}
+	for forma: String in _base.formas:
+		formas_zero[forma] = 0.0
+	var pecas := {"cabelo": Apoio.peca(_base, "cabelo", "05"), "vestido": Apoio.peca(_base, "vestido", "01")}
+	if _base.entrega:
+		pecas.merge({"rosto": "rosto_f101", "olhos": "olhos_f101"})
+	var rigido := '{"npcs":[{"quantidade":6,"sexo":"f","idade":"adulto","altura":"media","cores":{"pele":"clara","cabelo":"preto"},"pecas":%s,"formas":%s}]}' % [JSON.stringify(pecas), JSON.stringify(formas_zero)]
 	var impossivel := _gerar(rigido, 5, Parecido.LIMITE_PADRAO, null, true)
 	_ok(impossivel.receitas.size() >= 2 and impossivel.receitas.size() <= 6, "pedido que deixa todos parecidos não trava: saíram %d" % impossivel.receitas.size())
 	_ok(impossivel.parecidos_inevitaveis.size() >= 1 and Array(impossivel.avisos).any(func(t: String) -> bool: return t.contains("não deu para evitar")), "e avisa que não deu para evitar (%d avisos)" % impossivel.parecidos_inevitaveis.size())
@@ -546,10 +555,15 @@ func _testar_comando() -> void:
 	_ok(c["codigo"] == 0 and cidade2.moradores.size() == 9 and c["dados"]["moradores_antes"] == 5, "pedido novo na mesma cidade: soma aos que já moram (%d)" % cidade2.moradores.size())
 	var receita_gravada: ReceitaNpc = ReceitaNpc.carregar(b["dados"]["receitas"][0])
 	_ok(receita_gravada != null and not receita_gravada.id.is_empty(), "a receita gravada abre e tem id")
-	# Sem --teste, sem entrega: grava e explica por que não assou (código 1).
+	# Sem --teste: a base própria assa para entrega; a do VRoid não sai, e o comando grava e explica por quê (código 1).
 	var d: Dictionary = await rodar.call(["2 camponeses", "--semente=10"] + onde)
-	_ok(d["codigo"] == 1 and _arquivos(receitas) == 5 + 4 + 2 and d["dados"]["gravado"], "sem --teste: grava as receitas e sai com 1")
-	_ok(d["texto"].contains("VRoid") or d["texto"].contains("importador") or d["texto"].contains("não assou"), "...e explica por quê: %s" % d["texto"].right(300))
+	_ok(_arquivos(receitas) == 5 + 4 + 2 and d["dados"]["gravado"], "sem --teste: grava as receitas")
+	if _base.entrega and CarregadorModelo.falta_importador().is_empty():
+		_ok(d["codigo"] == 0 and d["dados"]["assados"].size() == 2 and d["dados"]["assados"].all(func(a: Dictionary) -> bool: return a["passa"]),
+			"sem --teste: os 2 saem para entrega: %s" % d["texto"].right(300))
+	else:
+		_ok(d["codigo"] == 1, "sem --teste e sem entrega: sai com 1")
+		_ok(d["texto"].contains("VRoid") or d["texto"].contains("importador") or d["texto"].contains("não assou"), "...e explica por quê: %s" % d["texto"].right(300))
 	# Com --teste assa um boneco (se há o importador).
 	if CarregadorModelo.falta_importador().is_empty() and FileAccess.file_exists(Lote.new().catalogo(Lote.new().bases[0]).caminho_corpo()):
 		var e: Dictionary = await rodar.call(["1 camponesa", "--semente=11", "--teste"] + onde)

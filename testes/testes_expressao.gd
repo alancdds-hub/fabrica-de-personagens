@@ -3,6 +3,7 @@ extends RefCounted
 ## antigas iguais, o arquivo de execução sozinho e o custo por NPC.
 ## Chamado pelo testar.gd, ou sozinho por testar_expressao.gd.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
@@ -45,7 +46,7 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 	_testar_dados(bases)
 	_testar_receita(bases)
 	_testar_sorteio(bases)
-	_testar_sementes_antigas(bases)
+	await Apoio.com_os_bonecos(_testar_sementes_antigas)
 	_testar_poses(bases)
 	_testar_rosto_vivo(bases)
 	_testar_aba(bases)
@@ -80,6 +81,22 @@ func _vazia(base: PerfilDeBase, versao: int = 8) -> ReceitaNpc:
 
 func _copia(r: ReceitaNpc) -> ReceitaNpc:
 	return ReceitaNpc.de_dicionario(r.para_dicionario())
+
+
+## As expressões que valem no rosto deste NPC: as do plugin ou, na base própria, as dela.
+func _da_base(npc: Node3D, base: PerfilDeBase) -> Dictionary:
+	return _expressoes().para_o_rosto() if base.rosto.is_empty() else _expressoes().para_a_base(base.rosto, Expressoes.formas_do_modelo(npc, base.rosto))
+
+
+## A forma que mais mexe no rosto feliz, e o quanto.
+func _do_feliz(expressoes: Dictionary) -> Array:
+	var formas: Dictionary = expressoes["feliz"]["formas"]
+	var maior: String = formas.keys().reduce(func(a: String, b: String) -> String: return a if formas[a] >= formas[b] else b)
+	return [maior, float(formas[maior])]
+
+
+func _valor(rosto: MeshInstance3D, forma: String) -> float:
+	return rosto.get_blend_shape_value(rosto.find_blend_shape_by_name(forma))
 
 
 func _poses() -> Poses:
@@ -129,12 +146,15 @@ func _testar_dados(bases: Array[PerfilDeBase]) -> void:
 		if catalogo == null:
 			continue
 		var r := _vazia(b)
-		r.vestir("cabelo", "cabelo_%s05" % b.sexo, b)
+		r.vestir("cabelo", Apoio.peca(b, "cabelo", "05"), b)
 		var npc := Montador.new(catalogo).montar(r)
 		var nomes := Expressoes.formas_do_modelo(npc)
-		_ok(nomes.size() == 57, "%s: o rosto tem as 57 formas (tem %d)" % [b.id, nomes.size()])
-		for e: Dictionary in expressoes.lista():
-			_ok(expressoes.conferir(str(e["id"]), nomes).is_empty(), "%s: %s" % [b.id, expressoes.conferir(str(e["id"]), nomes)])
+		_ok(nomes.size() >= 20 if b.entrega else nomes.size() == 57, "%s: o rosto tem todas as formas (tem %d)" % [b.id, nomes.size()])
+		var desta := Expressoes.new([])
+		desta.expressoes.assign(_da_base(npc, b))
+		_ok(desta.expressoes.size() == 8, "%s: as 8 expressões servem no rosto" % b.id)
+		for id: String in desta.expressoes:
+			_ok(desta.conferir(id, nomes).is_empty(), "%s: %s" % [b.id, desta.conferir(id, nomes)])
 		npc.free()
 	# Expressão nova é só dado: um arquivo com 3 linhas, sem código.
 	var pasta := "user://a19_expressoes"
@@ -419,33 +439,40 @@ func _testar_rosto_vivo(bases: Array[PerfilDeBase]) -> void:
 		if catalogo == null:
 			continue
 		var montador := Montador.new(catalogo)
+		var piscam: Array = base.rosto.get("piscar", ["Fcl_EYE_Close"])
+		var fecha: String = piscam[0]
+		# Os olhos giram até o limite da base, com a folga da diagonal.
+		var teto_dos_olhos := Vector2(base.rosto["limite_dos_olhos"][0], base.rosto["limite_dos_olhos"][1]).length() + 0.5 if base.rosto.has("limite_dos_olhos") else 31.0
 		var r := Sorteador.sortear(_vazia(base, 7), 40, catalogo)
 		var normal := montador.montar(r)
 		var deformada := _copia(r)
-		deformada.formas = {"rosto_fino": 1.0, "rosto_olhos_grandes": 0.8}
+		deformada.formas = {"rosto_fino": 1.0, ("rosto_olhos" if base.entrega else "rosto_olhos_grandes"): 0.8}
 		var npc := montador.montar(deformada)
-		var rosto_normal := RostoVivo.achar_rosto(normal)
-		var rosto_malha := RostoVivo.achar_rosto(npc)
+		var rosto_normal := RostoVivo.achar_rosto(normal, base.rosto)
+		var rosto_malha := RostoVivo.achar_rosto(npc, base.rosto)
 		var vertices_antes := _vertices(npc)
 		if _raiz != null:
 			_raiz.add_child(npc)
-		var vivo := RostoVivo.para(npc, todas, 7) as RostoVivo
+		var delas := _da_base(npc, base) if base.entrega else todas
+		var do_feliz := _do_feliz(delas)
+		var quantas: int = rosto_malha.mesh.get_blend_shape_count()
+		var vivo := RostoVivo.para(npc, delas, 7, base.rosto) as RostoVivo
 		_ok(vivo != null and vivo.get_parent() == npc, "%s: o rosto vivo entra no modelo" % base.id)
-		var forma_piscar := rosto_malha.find_blend_shape_by_name("Fcl_EYE_Close")
+		var forma_piscar := rosto_malha.find_blend_shape_by_name(fecha)
 		# Expressões: cada uma põe as suas formas, na intensidade pedida.
-		for id: String in todas:
+		for id: String in delas:
 			vivo.expressao(id, 1.0, 0.0)
 			var certo := true
-			for nome: String in todas[id]["formas"]:
-				var esperado := float(todas[id]["formas"][nome])
+			for nome: String in delas[id]["formas"]:
+				var esperado := float(delas[id]["formas"][nome])
 				certo = certo and absf(rosto_malha.get_blend_shape_value(rosto_malha.find_blend_shape_by_name(nome)) - esperado) < 0.001
 			_ok(certo, "%s: a expressão %s põe as formas dela" % [base.id, id])
 			vivo.expressao(id, 0.5, 0.0)
 			var metade := true
-			for nome: String in todas[id]["formas"]:
-				if nome == "Fcl_EYE_Close":
+			for nome: String in delas[id]["formas"]:
+				if nome in piscam:
 					continue
-				metade = metade and absf(rosto_malha.get_blend_shape_value(rosto_malha.find_blend_shape_by_name(nome)) - float(todas[id]["formas"][nome]) * 0.5) < 0.001
+				metade = metade and absf(rosto_malha.get_blend_shape_value(rosto_malha.find_blend_shape_by_name(nome)) - float(delas[id]["formas"][nome]) * 0.5) < 0.001
 			_ok(metade, "%s: %s pela metade põe a metade" % [base.id, id])
 		vivo.expressao("neutro", 1.0, 0.0)
 		var soma := 0.0
@@ -455,10 +482,10 @@ func _testar_rosto_vivo(bases: Array[PerfilDeBase]) -> void:
 		# Transição: com tempo, chega aos poucos.
 		vivo.expressao("feliz", 1.0, 0.2)
 		vivo.call(&"_process", 0.05)
-		var meio := rosto_malha.get_blend_shape_value(rosto_malha.find_blend_shape_by_name("Fcl_ALL_Fun"))
+		var meio := _valor(rosto_malha, do_feliz[0]) / float(do_feliz[1])
 		for passo: int in 20:
 			vivo.call(&"_process", 0.05)
-		var fim := rosto_malha.get_blend_shape_value(rosto_malha.find_blend_shape_by_name("Fcl_ALL_Fun"))
+		var fim := _valor(rosto_malha, do_feliz[0]) / float(do_feliz[1])
 		_ok(meio > 0.05 and meio < 0.95 and absf(fim - 1.0) < 0.01, "%s: a expressão chega aos poucos (%.2f e %.2f)" % [base.id, meio, fim])
 		# Piscar: fecha e abre, não desfaz as formas do rosto e não passa de 1.
 		vivo.expressao("neutro", 1.0, 0.0)
@@ -473,7 +500,7 @@ func _testar_rosto_vivo(bases: Array[PerfilDeBase]) -> void:
 				picos += 1
 			fechado_no_fim = valor
 		_ok(picos >= 4 and picos <= 16 and maior <= 1.0, "%s: pisca de tempos em tempos (%d vezes em 30 s)" % [base.id, picos])
-		_ok(_vertices(npc) == vertices_antes and rosto_malha.mesh.get_blend_shape_count() == 57, "%s: piscar não desfaz as formas do rosto (a malha deformada é a mesma, com as 57 expressões)" % base.id)
+		_ok(_vertices(npc) == vertices_antes and rosto_malha.mesh.get_blend_shape_count() == quantas, "%s: piscar não desfaz as formas do rosto (a malha deformada é a mesma, com todas as expressões)" % base.id)
 		_ok(vertices_antes != _vertices(normal), "%s: e o rosto deformado é mesmo diferente do normal" % base.id)
 		# Expressão com olho fechado e piscar juntos não passam de 1; rindo não pisca.
 		vivo.expressao("cansado", 1.0, 0.0)
@@ -506,14 +533,14 @@ func _testar_rosto_vivo(bases: Array[PerfilDeBase]) -> void:
 			vivo.olhar_ja()
 			maior_olho = maxf(maior_olho, maxf(_angulo_do_osso(esqueleto, "LeftEye"), _angulo_do_osso(esqueleto, "RightEye")))
 			maior_cabeca = maxf(maior_cabeca, _angulo_do_osso(esqueleto, "Head"))
-		_ok(maior_olho <= 31.0 and maior_olho > 5.0, "%s: os olhos giram no máximo 31 graus (giraram %.1f)" % [base.id, maior_olho])
+		_ok(maior_olho <= teto_dos_olhos and maior_olho > 5.0, "%s: os olhos giram no máximo %.0f graus (giraram %.1f)" % [base.id, teto_dos_olhos, maior_olho])
 		_ok(maior_cabeca <= 17.0 and maior_cabeca > 2.0, "%s: a cabeça acompanha pouco (%.1f graus)" % [base.id, maior_cabeca])
 		vivo.olhar_para(cabeca + Vector3(0, 0, -3))
 		vivo.olhar_ja()
 		_ok(_angulo_do_osso(esqueleto, "LeftEye") < 1.0 and _angulo_do_osso(esqueleto, "Head") < 1.0, "%s: ponto atrás de quem olha: volta ao centro, sem torcer" % base.id)
 		vivo.olhar_na_direcao(80.0, 0.0)
 		vivo.olhar_ja()
-		_ok(_angulo_do_osso(esqueleto, "LeftEye") <= 31.0, "%s: olhar numa direção também respeita o limite" % base.id)
+		_ok(_angulo_do_osso(esqueleto, "LeftEye") <= teto_dos_olhos, "%s: olhar numa direção também respeita o limite" % base.id)
 		vivo.parar_de_olhar()
 		vivo.olhar_ja()
 		_ok(_angulo_do_osso(esqueleto, "LeftEye") < 0.1 and _angulo_do_osso(esqueleto, "Head") < 0.1, "%s: parar de olhar devolve os olhos e a cabeça" % base.id)
@@ -548,17 +575,17 @@ func _testar_rosto_vivo(bases: Array[PerfilDeBase]) -> void:
 			if _raiz != null:
 				_raiz.add_child(modelo)
 			modelos.append(modelo)
-			vivos.append(RostoVivo.para(modelo, todas, 1000 + n * 17) as RostoVivo)
+			vivos.append(RostoVivo.para(modelo, delas, 1000 + n * 17, base.rosto) as RostoVivo)
 		var malhas: Array[MeshInstance3D] = []
 		for v: RostoVivo in vivos:
-			malhas.append(RostoVivo.achar_rosto(v.get_parent()))
+			malhas.append(RostoVivo.achar_rosto(v.get_parent(), base.rosto))
 		var primeiro: Array[float] = []
 		for n: int in 12:
 			primeiro.append(-1.0)
 		for quadro: int in 60 * 12:
 			for n: int in 12:
 				vivos[n].call(&"_process", 1.0 / 60.0)
-				if primeiro[n] < 0.0 and malhas[n].get_blend_shape_value(malhas[n].find_blend_shape_by_name("Fcl_EYE_Close")) > 0.5:
+				if primeiro[n] < 0.0 and _valor(malhas[n], fecha) > 0.5:
 					primeiro[n] = quadro / 60.0
 		var distintos: Dictionary = {}
 		for n: int in 12:
@@ -567,15 +594,15 @@ func _testar_rosto_vivo(bases: Array[PerfilDeBase]) -> void:
 		# E o mesmo NPC (mesma semente) pisca sempre igual.
 		var m1 := montador.montar(r)
 		var m2 := montador.montar(r)
-		var v1 := RostoVivo.para(m1, todas, 99) as RostoVivo
-		var v2 := RostoVivo.para(m2, todas, 99) as RostoVivo
-		var f1 := RostoVivo.achar_rosto(m1)
-		var f2 := RostoVivo.achar_rosto(m2)
+		var v1 := RostoVivo.para(m1, delas, 99, base.rosto) as RostoVivo
+		var v2 := RostoVivo.para(m2, delas, 99, base.rosto) as RostoVivo
+		var f1 := RostoVivo.achar_rosto(m1, base.rosto)
+		var f2 := RostoVivo.achar_rosto(m2, base.rosto)
 		var igual := true
 		for quadro: int in 60 * 10:
 			v1.call(&"_process", 1.0 / 60.0)
 			v2.call(&"_process", 1.0 / 60.0)
-			igual = igual and f1.get_blend_shape_value(f1.find_blend_shape_by_name("Fcl_EYE_Close")) == f2.get_blend_shape_value(f2.find_blend_shape_by_name("Fcl_EYE_Close"))
+			igual = igual and _valor(f1, fecha) == _valor(f2, fecha)
 		_ok(igual, "%s: a mesma semente pisca sempre igual" % base.id)
 		# Custo: 132 NPCs (12 personagens e 120 monstros do A32), parados, piscando e olhando.
 		var custo := _medir_custo(vivos)
@@ -669,19 +696,20 @@ func _testar_aba(bases: Array[PerfilDeBase]) -> void:
 	var passos: int = desfazer.historico.size()
 	c["expressao"].item_selected.emit(_indice(c["expressao"], "feliz"))
 	_ok(painel.receita.expressao == "feliz" and desfazer.historico.size() == passos + 1, "escolher a expressão muda a receita, em um passo do Ctrl+Z")
-	var rosto := RostoVivo.achar_rosto(painel.previa.personagem())
-	var divertido := rosto.get_blend_shape_value(rosto.find_blend_shape_by_name("Fcl_ALL_Fun"))
+	var do_feliz := _do_feliz(_da_base(npc, base))
+	var rosto := RostoVivo.achar_rosto(painel.previa.personagem(), base.rosto)
+	var divertido := _valor(rosto, do_feliz[0]) / float(do_feliz[1])
 	_ok(divertido > 0.9, "a prévia mostra a expressão (%.2f)" % divertido)
 	c["forca"].value = 0.5
 	_ok(is_equal_approx(painel.receita.expressao_forca, 0.5) and is_equal_approx(c["forca_numero"].value, 0.5), "a força muda a receita e o número")
-	rosto = RostoVivo.achar_rosto(painel.previa.personagem())
-	_ok(absf(rosto.get_blend_shape_value(rosto.find_blend_shape_by_name("Fcl_ALL_Fun")) - 0.5) < 0.02, "a prévia acompanha a força")
+	rosto = RostoVivo.achar_rosto(painel.previa.personagem(), base.rosto)
+	_ok(absf(_valor(rosto, do_feliz[0]) / float(do_feliz[1]) - 0.5) < 0.02, "a prévia acompanha a força")
 	desfazer.desfazer()
 	_ok(is_equal_approx(painel.receita.expressao_forca, 1.0) and painel.receita.expressao == "feliz" and is_equal_approx(c["forca"].value, 1.0), "Ctrl+Z volta a força e os controles")
 	desfazer.desfazer()
 	_ok(painel.receita.expressao.is_empty() and c["expressao"].selected == _indice(c["expressao"], "neutro"), "Ctrl+Z volta ao neutro")
-	rosto = RostoVivo.achar_rosto(painel.previa.personagem())
-	_ok(rosto.get_blend_shape_value(rosto.find_blend_shape_by_name("Fcl_ALL_Fun")) == 0.0, "e o rosto da prévia volta ao neutro, sem sobra")
+	rosto = RostoVivo.achar_rosto(painel.previa.personagem(), base.rosto)
+	_ok(_valor(rosto, do_feliz[0]) == 0.0, "e o rosto da prévia volta ao neutro, sem sobra")
 	desfazer.refazer()
 	desfazer.refazer()
 	# Pose: não remonta, o Ctrl+Z volta.

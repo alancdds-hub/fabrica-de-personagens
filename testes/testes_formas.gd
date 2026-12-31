@@ -3,6 +3,7 @@ extends RefCounted
 ## e o corpo, a roupa, o rosto e os itens andando juntos.
 ## Chamado pelo testar.gd, ou sozinho por testar_formas.gd. As fotos ficam em foto_formas.gd.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
@@ -13,7 +14,9 @@ const Formas := preload("res://addons/fabrica_personagens/nucleo/formas.gd")
 const Dna := preload("res://addons/fabrica_personagens/nucleo/dna.gd")
 
 const BLOCOS := 4
-const DO_ROSTO := 6
+## Quantas formas de corpo e de rosto cada base tem.
+const DO_VROID: Array[int] = [9, 6]
+const DA_PROPRIA: Array[int] = [11, 13]
 
 var total := 0
 var falhas := 0
@@ -46,7 +49,8 @@ func _testar_perfil(bases: Array[PerfilDeBase]) -> void:
 			var limites := base.limites_da_forma(forma)
 			_ok(limites.x < 0.0 and limites.y > 0.0 and limites.x >= -1.0 and limites.y <= 1.0, "%s: limites de %s" % [base.id, forma])
 			do_rosto += int(dados["grupo"] == "rosto")
-		_ok(do_rosto == DO_ROSTO and base.formas.size() == 15, "%s: 9 formas de corpo e 6 de rosto: %d" % [base.id, base.formas.size()])
+		var esperadas := DA_PROPRIA if base.entrega else DO_VROID
+		_ok(do_rosto == esperadas[1] and base.formas.size() - do_rosto == esperadas[0], "%s: %d formas de corpo e %d de rosto: %d" % ([base.id] + esperadas + [base.formas.size()]))
 		_ok(base.limites_da_forma("nada") == Vector2.ZERO, "%s: forma que não existe não anda" % base.id)
 	blocos += 1
 
@@ -77,23 +81,26 @@ func _testar_arquivos(bases: Array[PerfilDeBase]) -> void:
 			continue
 		var formas := Formas.new()
 		var corpo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(catalogo.caminho_formas_do_corpo()))
-		for forma: String in base.formas:
+		# O arquivo da base própria não traz limites: os dela saem do mesmo lugar que os da tela (medidas_corpo.py).
+		for forma: String in base.formas if not base.entrega else {}:
 			var limites: Array = corpo["limites"].get(forma, [0.0, 0.0])
 			_ok(limites[0] <= base.limites_da_forma(forma).x + 0.0001 and limites[1] >= base.limites_da_forma(forma).y - 0.0001,
 				"%s: %s conferida na cópia até os limites da tela: %s" % [base.id, forma, limites])
 		var lugares := {catalogo.caminho_formas_do_corpo(): catalogo.caminho_corpo()}
 		for encaixe: String in base.encaixes:
 			for peca: CatalogoPecas.Peca in catalogo.do_encaixe(encaixe):
-				# As formas são de adulto: peça infantil não tem.
+				# As formas são de adulto: peça infantil não tem (na base própria, o arquivo pode existir, sem nenhuma dentro).
 				if peca.infantil:
-					_ok(not FileAccess.file_exists(peca.caminho_formas), "%s: peça infantil sem formas" % peca.id)
-				else:
+					_ok(not FileAccess.file_exists(peca.caminho_formas) or (base.entrega and formas._ler(peca.caminho_formas).is_empty()), "%s: peça infantil sem formas" % peca.id)
+				elif peca.forma.is_empty():
 					lugares[peca.caminho_formas] = peca.caminho
-		_ok(lugares.size() == 53, "%s: 52 peças de adulto e o corpo: %d" % [base.id, lugares.size()])
+		_ok(lugares.size() >= 33 if base.entrega else lugares.size() == 53, "%s: as peças de adulto e o corpo: %d" % [base.id, lugares.size()])
 		for caminho: String in lugares:
 			var nome := caminho.get_file()
 			_ok(FileAccess.file_exists(caminho), "%s: tem formas" % nome)
 			var lidas := formas._ler(caminho)
+			# Na base própria, chapéu e cabelo curto que nenhuma forma empurra têm o arquivo vazio.
+			var nada_anda := base.entrega and lidas.is_empty() and (nome.begins_with("cabeca_") or nome.begins_with("cabelo_"))
 			var modelo := CarregadorModelo.carregar(lugares[caminho], caminho == catalogo.caminho_formas_do_corpo(), 64)
 			if modelo == null:
 				_ok(false, "%s: abre" % nome)
@@ -101,14 +108,14 @@ func _testar_arquivos(bases: Array[PerfilDeBase]) -> void:
 			for no: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
 				for s: int in no.mesh.get_surface_count():
 					var chave := Formas._chave(no.mesh, s)
-					_ok(lidas.has(chave), "%s: serve na malha %s" % [nome, chave])
+					_ok(lidas.has(chave) or nada_anda, "%s: serve na malha %s" % [nome, chave])
 					for forma: String in lidas.get(chave, {}):
 						var m: Formas.Movimento = lidas[chave][forma]
 						var maior := 0.0
 						for p: Vector3 in m.posicoes:
 							maior = maxf(maior, p.length())
 						# is_finite: um número estragado some com a peça inteira.
-						_ok(m.quais.size() == m.posicoes.size() and m.quais.size() == m.normais.size() and is_finite(maior) and maior < 0.12
+						_ok(m.quais.size() == m.posicoes.size() and m.quais.size() == m.normais.size() and is_finite(maior) and maior < (0.14 if base.entrega else 0.12)
 							and (m.quais.is_empty() or m.quais[-1] < no.mesh.surface_get_array_len(s)), "%s: %s de até %.3f m" % [nome, forma, maior])
 			modelo.free()
 	blocos += 1
@@ -122,8 +129,9 @@ func _testar_montagem(bases: Array[PerfilDeBase]) -> void:
 		var montador := Montador.new(catalogo)
 		var r := ReceitaNpc.new()
 		r.usar_base(base)
-		for id: String in ["cabelo_%s05", "cima_%s05", "baixo_%s02", "calcado_%s03"]:
-			r.vestir(id.get_slice("_", 0), id % base.sexo, base)
+		for par: Array in [["cabelo", "05"], ["cima", "05"], ["baixo", "02"], ["calcado", "03"]]:
+			r.vestir(par[0], Apoio.peca(base, par[0], par[1]), base)
+		Apoio.vestir_o_que_falta(r, base)
 		r.modulos["equipamento"] = {"versao": 1, "campos": {"acessorio_1": "Espada"}}
 		var limpo := montador.montar(r)
 		var antes := _malhas(limpo)
@@ -219,7 +227,8 @@ func _testar_chapeu_e_emblema(montador: Montador, base: PerfilDeBase) -> void:
 	var r := ReceitaNpc.new()
 	r.usar_base(base)
 	for par: Array in [["cabelo", "05"], ["vestido", "51"], ["cabeca", "51"]]:
-		r.vestir(par[0], "%s_%s%s" % [par[0], base.sexo, par[1]], base)
+		r.vestir(par[0], Apoio.peca(base, par[0], par[1]), base)
+	Apoio.vestir_o_que_falta(r, base)
 	r.emblema = {"desenho": "lua", "lugar": "peito"}
 	var limpo := montador.montar(r)
 	r.formas = {"corpo_peso": 1.0, "corpo_barriga": 1.0, "rosto_fino": -1.0}

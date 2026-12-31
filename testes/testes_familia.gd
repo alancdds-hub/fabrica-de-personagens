@@ -3,6 +3,7 @@ extends RefCounted
 ##   godot --headless --path . --script testes/testar_familia.gd
 ## Os que precisam das peças e do importador são pulados sem a pasta personagens/.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo_pecas.gd")
@@ -65,7 +66,7 @@ func catalogo_de(perfil: PerfilDeBase) -> CatalogoPecas:
 
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
-	_testar_ouro(bases)
+	await Apoio.com_os_bonecos(_testar_ouro)
 	_testar_receita_nova()
 	_testar_trava_de_crianca(bases)
 	await _testar_trava_na_tela(bases)
@@ -324,7 +325,7 @@ func _testar_trava_na_tela(bases: Array[PerfilDeBase]) -> void:
 	raiz.add_child(painel)
 	painel.ao_abrir()
 	ok(painel._caixa_crianca.disabled and painel._aviso_crianca.visible
-		and painel._aviso_crianca.text == TravaCrianca.EXPLICACAO,
+		and painel._aviso_crianca.text == TravaCrianca.explicacao(bases[0]),
 		"sem peça infantil, a opção Criança aparece desligada com a explicação")
 	painel.marcar_crianca(true)
 	ok(not painel.receita.e_crianca(), "sem peça infantil, a tela não liga criança")
@@ -471,7 +472,7 @@ func _testar_familia(bases: Array[PerfilDeBase]) -> void:
 
 	# Mesma semente, outros pais, outra roupa dos pais: o filho muda só no que vem dos pais.
 	var outros := _pais(bases)
-	outros[0].pecas["cima"] = "cima_f01"
+	outros[0].pecas["cima"] = Apoio.peca(bases[0], "cima", "01")
 	outros[0].ficha["nome"] = "Ana Souza"
 	var f1: ReceitaNpc = Familia.gerar(_vazia(bases[0], catalogos[bases[0].id]), pais, 9, catalogos[bases[0].id], bases)
 	var f2: ReceitaNpc = Familia.gerar(_vazia(bases[0], catalogos[bases[0].id]), outros, 9, catalogos[bases[0].id], bases)
@@ -484,9 +485,16 @@ func _testar_familia(bases: Array[PerfilDeBase]) -> void:
 		== ["npc_bbbbbbbb", "npc_aaaaaaaa"], "a ordem dos pais fica no parentesco")
 
 	# Sexo diferente do dos pais: o penteado vira o mais parecido da base do filho.
-	var cabelos_f := ["cabelo_f05", "cabelo_f08", "cabelo_f15", "cabelo_f11"]
 	var esperados_m := {"cabelo_f05": "cabelo_m07", "cabelo_f08": "cabelo_m03", "cabelo_f15": "cabelo_m05", "cabelo_f11": "cabelo_m02"}
-	for cabelo_f: String in cabelos_f:
+	var do_homem := "cabelo_m07"
+	var da_filha := "cabelo_f05"
+	var das_maes: Array[String] = ["cabelo_f05", "cabelo_f12"]
+	if bases[0].entrega:
+		esperados_m = {"cabelo_f101": "cabelo_m102", "cabelo_f105": "cabelo_m104", "cabelo_f107": "cabelo_m105"}
+		do_homem = "cabelo_m103"
+		da_filha = "cabelo_f107"
+		das_maes = ["cabelo_f102", "cabelo_f105"]
+	for cabelo_f: String in esperados_m:
 		var maes := _pais(bases, 0, 0)
 		maes[0].pecas["cabelo"] = cabelo_f
 		maes[1].pecas["cabelo"] = cabelo_f
@@ -497,22 +505,22 @@ func _testar_familia(bases: Array[PerfilDeBase]) -> void:
 			contagem[filho.pecas["cabelo"]] = int(contagem.get(filho.pecas["cabelo"], 0)) + 1
 		var parecido: String = esperados_m[cabelo_f]
 		ok(int(contagem.get(parecido, 0)) >= 120, "filho de %s ganha o parecido da base dele (%s): %s" % [cabelo_f, parecido, contagem])
-	# E ao contrário: pai com cabelo_m07 e filha mulher.
+	# E ao contrário: pais homens e filha mulher.
 	var homens := _pais(bases, 1, 1)
-	homens[0].pecas["cabelo"] = "cabelo_m07"
-	homens[1].pecas["cabelo"] = "cabelo_m07"
+	homens[0].pecas["cabelo"] = do_homem
+	homens[1].pecas["cabelo"] = do_homem
 	var cat_f: CatalogoPecas = catalogos[bases[0].id]
-	var f05 := 0
+	var parecidas := 0
 	for semente: int in 200:
-		f05 += int(Familia.gerar(_vazia(bases[0], cat_f), homens, semente, cat_f, bases).pecas["cabelo"] == "cabelo_f05")
-	ok(f05 >= 120, "filha de pais com cabelo_m07 ganha o cabelo_f05 (%d de 200)" % f05)
+		parecidas += int(Familia.gerar(_vazia(bases[0], cat_f), homens, semente, cat_f, bases).pecas["cabelo"] == da_filha)
+	ok(parecidas >= 120, "filha de pais com %s ganha o %s (%d de 200)" % [do_homem, da_filha, parecidas])
 	# Mesma base: o penteado do pai, ele mesmo.
 	var mesmos := _pais(bases, 0, 0)
-	mesmos[0].pecas["cabelo"] = "cabelo_f05"
-	mesmos[1].pecas["cabelo"] = "cabelo_f12"
+	mesmos[0].pecas["cabelo"] = das_maes[0]
+	mesmos[1].pecas["cabelo"] = das_maes[1]
 	var iguais := 0
 	for semente: int in 200:
-		iguais += int(Familia.gerar(_vazia(bases[0], cat_f), mesmos, semente, cat_f, bases).pecas["cabelo"] in ["cabelo_f05", "cabelo_f12"])
+		iguais += int(Familia.gerar(_vazia(bases[0], cat_f), mesmos, semente, cat_f, bases).pecas["cabelo"] in das_maes)
 	ok(iguais >= 120, "na mesma base o filho herda o penteado de um dos pais (%d de 200)" % iguais)
 
 	# Travas valem sobre a herança.
@@ -520,14 +528,14 @@ func _testar_familia(bases: Array[PerfilDeBase]) -> void:
 	var travada := _vazia(bases[0], cat0)
 	travada.cores["pele"] = Color("#123456")
 	travada.travar("cor:pele", true)
-	travada.pecas["cabelo"] = "cabelo_f09"
+	travada.pecas["cabelo"] = das_maes[1]
 	travada.travar("cabelo", true)
 	travada.ficha["nome"] = "Nome Fixo"
 	travada.travar("ficha:nome", true)
 	var fixo := true
 	for semente: int in 40:
 		var filho := Familia.gerar(travada, pais, semente, cat0, bases)
-		fixo = fixo and filho.cores["pele"] == Color("#123456") and filho.pecas["cabelo"] == "cabelo_f09" and filho.ficha["nome"] == "Nome Fixo"
+		fixo = fixo and filho.cores["pele"] == Color("#123456") and filho.pecas["cabelo"] == das_maes[1] and filho.ficha["nome"] == "Nome Fixo"
 	ok(fixo, "cor, penteado e nome travados continuam")
 	# Perfil e região valem para a roupa, como em qualquer adulto.
 	var guarda := Lote.new().perfil_de_sorteio("guarda", "")
@@ -652,7 +660,8 @@ func _testar_familia_de_crianca(bases: Array[PerfilDeBase]) -> void:
 	var pelado := _catalogos_com_infantis(bases, 0)
 	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pelado["pasta"])
 	var recusa := Lote.new()
-	ok(recusa.gerar({"quantidade": 3, "pais": pais, "idade": "crianca"}).is_empty() and recusa.erro == TravaCrianca.EXPLICACAO,
+	ok(recusa.gerar({"quantidade": 3, "pais": pais, "idade": "crianca"}).is_empty()
+		and recusa.erro.contains("gerar.py --so infantil" if bases[0].entrega else TravaCrianca.EXPLICACAO),
 		"filho criança sem peça infantil é recusado com a explicação: %s" % recusa.erro)
 	ProjectSettings.set_setting(Configuracao.PASTA_PERSONAGENS, pasta_real)
 	apagar_pasta(pelado["pasta"])

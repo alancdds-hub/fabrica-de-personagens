@@ -3,13 +3,12 @@ extends SceneTree
 ##   godot --headless --path . --script testes/testar_origem.gd
 ## Com "-- arquivo.scn" confere um arquivo e diz se passa.
 
-const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
+const Apoio := preload("res://testes/apoio.gd")
 const Conferencia := preload("res://addons/fabrica_personagens/nucleo/conferencia_de_origem.gd")
 const TestesOrigem := preload("res://testes/testes_origem.gd")
 
 
 func _initialize() -> void:
-	Configuracao.bonecos_de_teste = true  # Estes testes são da base do VRoid; os da base própria estão em testes_propria.gd.
 	await process_frame
 	var arquivos := OS.get_cmdline_user_args()
 	if not arquivos.is_empty():
@@ -26,7 +25,7 @@ func _initialize() -> void:
 		quit(1 if reprovados > 0 else 0)
 		return
 	var t := TestesOrigem.new()
-	t.rodar(Configuracao.carregar_bases())
+	await Apoio.com_os_bonecos(t.rodar)  # É a conferência que barra o VRoid.
 	print("FOLGA das nossas (1 = barraria): ", t.folga)
 	print("TEMPO: ", ", ".join(t.tempos))
 	print("RESULTADO: %d verificações, %d falhas, %d de %d blocos" % [t.total, t.falhas, t.blocos, TestesOrigem.BLOCOS])

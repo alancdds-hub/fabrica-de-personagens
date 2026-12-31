@@ -3,6 +3,7 @@ extends RefCounted
 ## com formas e idade, sementes antigas iguais e a aba "Corpo".
 ## Chamado pelo testar.gd, ou sozinho por testar_corpo.gd.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd")
@@ -47,7 +48,7 @@ func _init(raiz: Node = null) -> void:
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
 	_testar_dados(bases)
-	_testar_sementes_antigas(bases)
+	await Apoio.com_os_bonecos(_testar_sementes_antigas)
 	_testar_valores(bases)
 	_testar_cores_e_receita(bases)
 	_testar_sorteio(bases)
@@ -385,7 +386,8 @@ func _testar_sorteio(bases: Array[PerfilDeBase]) -> void:
 		_ok(contagem["jovem"] > 30 and contagem[""] > 120 and contagem["velho"] > 20, "%s: jovens, adultos e velhos: %s" % [base.id, contagem])
 		_ok(contagem[""] > contagem["jovem"] and contagem["jovem"] > contagem["velho"], "%s: mais adultos que jovens, mais jovens que velhos: %s" % [base.id, contagem])
 		_ok(com_formas >= 290 and vistos.size() > 250, "%s: cada NPC tem o seu corpo (%d de 300 com forma, %d corpos)" % [base.id, com_formas, vistos.size()])
-		_ok(maior <= 0.5, "%s: com moderação: a maior forma sorteada é %.2f" % [base.id, maior])
+		# As feições da base própria são feitas para ir mais longe: até 0.9 (`sorteio_do_corpo` da base).
+		_ok(maior <= (0.9 if base.entrega else 0.5), "%s: com moderação: a maior forma sorteada é %.2f" % [base.id, maior])
 		_ok(alturas.min() < 0.99 and alturas.max() > 1.0 and alturas.max() - alturas.min() >= 0.05, "%s: alturas variam" % base.id)
 
 		# Mesma semente, mesmo corpo; outra semente, outro.
@@ -547,8 +549,9 @@ func _testar_montagem(bases: Array[PerfilDeBase]) -> void:
 			continue
 		var montador := Montador.new(catalogo)
 		var r := _vazia(base)
-		for id: String in ["cabelo_%s05", "cima_%s05", "baixo_%s02", "calcado_%s03"]:
-			r.vestir(id.get_slice("_", 0), id % base.sexo, base)
+		for par: Array in [["cabelo", "05"], ["cima", "05"], ["baixo", "02"], ["calcado", "03"]]:
+			r.vestir(par[0], Apoio.peca(base, par[0], par[1]), base)
+		Apoio.vestir_o_que_falta(r, base)
 		r.cores = {"cabelo": Color("3d2a22"), "roupa": Color("cf8378")}
 		var normal := montador.montar(r)
 		_ok(normal.scale == Vector3.ONE and not montador.muda(r, _copia(r)), "%s: sem altura, escala 1 e nada a montar de novo" % base.id)

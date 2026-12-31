@@ -2,6 +2,7 @@ extends RefCounted
 ## Testes da A18.0, parte 2: perfis só como dado, itens e emblema no sorteio, etiquetas e silhueta.
 ## Chamado pelo testar.gd, ou sozinho por testar_perfis.gd.
 
+const Apoio := preload("res://testes/apoio.gd")
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
 const PerfilDeSorteio := preload("res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd")
@@ -35,6 +36,8 @@ const MARCA_DA_CLASSE := {
 	"heroi druida": ["galhada"], "heroi assassino": ["laminas_cruzadas"], "heroi monge": ["vara"],
 	"heroi invocador": ["circulo_runico"],
 }
+## Na base própria a túnica do mago sai sem chapéu; ali ele se reconhece pelo cajado, que nenhuma outra classe leva.
+const MARCA_DO_MAGO_PROPRIO := "cajado"
 const PERFIL_INVENTADO := """[gd_resource type="Resource" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://addons/fabrica_personagens/nucleo/perfil_de_sorteio.gd" id="1"]
@@ -48,8 +51,8 @@ trajes = Array[Dictionary]([{
 "encaixes": ["cima", "baixo", "cabeca"],
 "peso": 1.0,
 "pecas": {
-"cima": ["cima_f04", "cima_m04"],
-"baixo": ["baixo_f02", "baixo_m02"],
+"cima": ["cima_f04", "cima_m04", "cima_f101", "cima_m101"],
+"baixo": ["baixo_f02", "baixo_m02", "baixo_f101", "baixo_m101"],
 "cabeca": ["cabeca_f54", "cabeca_m54"]
 }
 }])
@@ -63,7 +66,8 @@ emblemas = Array[Dictionary]([{
 "peso": 1.0
 }])
 paletas = {
-"roupa": ["#8fa6cc", "#ffffff"]
+"roupa": ["#8fa6cc", "#ffffff"],
+"pano": ["#8fa6cc", "#ffffff"]
 }
 sobrenomes = PackedStringArray("do Farol")
 profissoes_f = PackedStringArray("faroleira")
@@ -84,7 +88,7 @@ func _init(raiz: Node) -> void:
 
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
-	_testar_sementes_antigas(bases)
+	await Apoio.com_os_bonecos(_testar_sementes_antigas)
 	_testar_dados_dos_perfis(bases)
 	_testar_perfil_inventado(bases)
 	_testar_itens_no_sorteio(bases)
@@ -211,16 +215,19 @@ func _testar_dados_dos_perfis(bases: Array[PerfilDeBase]) -> void:
 
 	# A marca de cada classe sai sempre, e não sai nas outras.
 	for base: PerfilDeBase in bases:
-		for nome: String in MARCA_DA_CLASSE:
+		var marcas := MARCA_DA_CLASSE.duplicate(true)
+		if base.entrega:
+			marcas["heroi mago"].append(MARCA_DO_MAGO_PROPRIO)
+		for nome: String in marcas:
 			var p := perfil_chamado(nome)
 			var sem_marca := 0
 			var de_outra := {}
 			for semente: int in 60:
 				var r := _sorteado(base, p, semente * 31)
 				var leva := r.pecas.values() + r.sorteados.values()
-				sem_marca += int(not MARCA_DA_CLASSE[nome].any(func(id: String) -> bool: return leva.has(id)))
-				for outra: String in MARCA_DA_CLASSE:
-					if outra != nome and MARCA_DA_CLASSE[outra].any(func(id: String) -> bool: return leva.has(id)):
+				sem_marca += int(not marcas[nome].any(func(id: String) -> bool: return leva.has(id)))
+				for outra: String in marcas:
+					if outra != nome and marcas[outra].any(func(id: String) -> bool: return leva.has(id)):
 						de_outra[outra] = true
 			_ok(sem_marca == 0 and de_outra.is_empty(), "%s/%s: a silhueta é só dela (%d sem marca, com a de %s)" % [
 				base.id, nome, sem_marca, de_outra.keys()])
@@ -287,7 +294,7 @@ func _testar_itens_no_sorteio(bases: Array[PerfilDeBase]) -> void:
 		var r := _sorteado(base, guerreiro, 3)
 		_ok(not _na_mao(r).is_empty() and not _na_mao(r, "mao_esquerda").is_empty() and r.sorteados.size() == 2, "o guerreiro sai armado")
 		var lida := ReceitaNpc.de_dicionario(JSON.parse_string(JSON.stringify(r.para_dicionario())))
-		_ok(lida.para_dicionario() == r.para_dicionario() and lida.avisos.is_empty(), "ida e volta no arquivo")
+		_ok(JSON.stringify(lida.para_dicionario(), "", true) == JSON.stringify(r.para_dicionario(), "", true) and lida.avisos.is_empty(), "ida e volta no arquivo")
 		var do_dna: ReceitaNpc = Dna.decodificar(Dna.codificar(r, bases), bases)["receita"]
 		_ok(do_dna.modulos == r.modulos and do_dna.sorteados == r.sorteados, "ida e volta no DNA: %s" % [do_dna.para_dicionario()])
 
@@ -358,10 +365,11 @@ func _testar_etiquetas(bases: Array[PerfilDeBase]) -> void:
 	_ok(conhecidas.erros.is_empty() and conhecidas.etiquetas.size() >= 8, "etiquetas lidas: %s" % [conhecidas.erros])
 	var ids := {"": true}
 	ids.merge(Itens.new().itens)
-	# As etiquetas citam peças das duas fontes, e estes testes rodam só com os bonecos do VRoid.
+	# As etiquetas citam peças das duas fontes.
+	var com_bonecos := Configuracao.bonecos_de_teste
 	Configuracao.bonecos_de_teste = false
 	var todas := Configuracao.carregar_bases()
-	Configuracao.bonecos_de_teste = true
+	Configuracao.bonecos_de_teste = com_bonecos
 	for base: PerfilDeBase in todas:
 		for encaixe: String in base.encaixes:
 			for id: String in _catalogo(base).ids_da_versao(encaixe, _catalogo(base).versoes.atual()):
@@ -399,7 +407,7 @@ func _testar_etiquetas(bases: Array[PerfilDeBase]) -> void:
 		var solto := func(r: ReceitaNpc) -> bool: return Etiquetas.do_projeto()._estilos.get(r.pecas["cabelo"], PackedStringArray()).has("desalinhado")
 		var na_mao := func(r: ReceitaNpc) -> bool: return not _na_mao(r).is_empty()
 		for caso: Array in [["vaidosa", null, viva, 1], ["desleixado", null, solto, 1], ["discreta", null, viva, -1],
-				["temida", perfil_chamado("capanga"), escura, 1], ["humilde", campones, na_mao, -1]]:
+				["temida", null if base.entrega else perfil_chamado("capanga"), escura, 1], ["humilde", campones, na_mao, -1]]:
 			var antes: int = conta.call(caso[1], [], caso[2])
 			var depois: int = conta.call(caso[1], [caso[0]], caso[2])
 			if antes == 0:

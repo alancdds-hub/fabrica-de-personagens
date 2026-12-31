@@ -142,6 +142,13 @@ Com o mesmo `id`, o NPC continua na mesma pasta. Para atualizar o jogo, acrescen
 | Nome, ofício, frase | `ficha.nome`, `ficha.profissao`, `ficha.frase` |
 | Cara e postura | `expressao`, `pose` |
 
+**Receita antiga** (com `"base": "vroid_..."`): o NPC não sai para o jogo enquanto não passar para a base própria. O primeiro comando só mostra o que mudaria; o segundo grava, e a receita de antes fica em `receitas/_antigas/`. Depois confira e asse de novo.
+
+```powershell
+& $godot --headless --path . --script ferramentas/godot/converter.gd -- receitas
+& $godot --headless --path . --script ferramentas/godot/converter.gd -- receitas --gravar
+```
+
 **Nunca mude `id` nem `catalogo`.** Grave em UTF-8 (no PowerShell 5.1, `Get-Content -Encoding utf8` e `Set-Content -Encoding utf8`, senão os acentos estragam). **Variação:** copie a receita com outro nome, **apague a linha `"id"`**, mude 2 ou 3 coisas e asse: ela ganha id próprio. O resto dos pedidos: [COMANDOS_RECEITA](COMANDOS_RECEITA.md).
 
 ## 4. No jogo, sem o plugin
