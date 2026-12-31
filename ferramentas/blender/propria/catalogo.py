@@ -5,6 +5,7 @@
 O catálogo sai das fichas das peças (o .json ao lado de cada .vrm); as `treino_*` só conferem formas e ficam de fora. Os traços do
 rosto saem dos movimentos gravados em cabeca_formas.vrm, que tem os mesmos pontos de cabeca.vrm, no formato de nucleo/formas.gd,
 com o bloco `correcoes`: quanto uma expressão anda a mais quando um traço está ligado (olho grande que pisca, por exemplo).
+Cada feição é uma peça de rosto. O tipo de olho é uma peça sem malha: a `forma` dele está em todos os rostos, e a `textura` é a íris.
 """
 from __future__ import annotations
 
@@ -17,8 +18,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 PASTAS = {"f": "feminino", "m": "masculino"}
-ROTULOS = {
-    "rosto_f101": "Rosto da mulher 1", "rosto_m101": "Rosto do homem 1",
+ROTULOS = {             # os rostos e os olhos trazem o nome na ficha (medidas.FEICOES e OLHOS)
     "cabelo_f101": "Curto na altura do queixo", "cabelo_f102": "Comprido solto", "cabelo_m101": "Curto de lado",
     "cima_f101": "Blusa, corpete e saia de vila", "baixo_f101": "Calça justa", "calcado_f101": "Bota de cano com dobra",
     "cima_m101": "Camisa e gibão de vila", "baixo_m101": "Calça de vila", "calcado_m101": "Bota de cano com dobra",
@@ -77,9 +77,9 @@ def empacotar(d) -> list:
     return [len(quais), base64.b64encode(zlib.compress(cru, 9)).decode("ascii")]
 
 
-def formas_do_rosto(pasta: Path, nome: str):
-    j, binario = ler_vrm(pasta / "cabeca_formas.vrm")
-    liso, _ = ler_vrm(pasta / "cabeca.vrm")
+def formas_do_rosto(pasta: Path, nome: str, arquivo: str):
+    j, binario = ler_vrm(pasta / f"{arquivo}_formas.vrm")
+    liso, _ = ler_vrm(pasta / f"{arquivo}.vrm")
     malha = j["meshes"][0]
     nomes = malha["extras"]["targetNames"]
     contagem = [(q["material"], liso["accessors"][q["attributes"]["POSITION"]]["count"]) for q in liso["meshes"][0]["primitives"]]
@@ -87,11 +87,11 @@ def formas_do_rosto(pasta: Path, nome: str):
     for q, igual in zip(malha["primitives"], contagem):
         n = j["accessors"][q["attributes"]["POSITION"]]["count"]
         if (q["material"], n) != igual:
-            raise SystemExit(f"{pasta.name}: cabeca.vrm e cabeca_formas.vrm têm pontos diferentes")
+            raise SystemExit(f"{pasta.name}: {arquivo}.vrm e {arquivo}_formas.vrm têm pontos diferentes")
         chave = f"{j['materials'][q['material']]['name']}|{n}"
         superficies[chave], correcoes[chave] = {}, {}
         for alvo, forma in zip(q["targets"], nomes):
-            if not forma.startswith("rosto_") and "@" not in forma:
+            if not forma.startswith(("rosto_", "olhos_")) and "@" not in forma:
                 continue
             pacote = empacotar(pontos(j, binario, alvo["POSITION"]))
             if not pacote[0]:
@@ -171,18 +171,19 @@ def juntar(lista):
 
 def catalogo(pasta: Path, sexo: str):
     rosto = f"rosto_{sexo}101"
-    formas_do_rosto(pasta, rosto)
     itens = []
     ordem = ["corpo", "cabeca", *sorted(p.stem for p in pasta.glob("*_[fm]1[0-9][0-9].vrm"))]
     for arquivo in ordem:
         ficha = json.loads((pasta / f"{arquivo}.json").read_text(encoding="utf-8"))
         nome = rosto if arquivo == "cabeca" else arquivo
         tipo = {"corpo": "corpo", "cabeca": "rosto"}.get(arquivo, ficha.get("encaixe", arquivo.split("_")[0]))
+        if tipo == "rosto":
+            formas_do_rosto(pasta, nome, arquivo)
         malhas, molas = medidas(pasta / f"{arquivo}.vrm")
         item = dict(versao=1, nome=nome, tipo=tipo, sexo=sexo, origem="propria", procedencia=ficha["procedencia"], feito_por=ficha["feito_por"],
                     malhas=malhas, molas=molas, salto_mm=0.0, pele_coberta_pct=pele_coberta(pasta, arquivo), avisos=[])
-        if nome in ROTULOS:
-            item["rotulo"] = ROTULOS[nome]
+        if ficha.get("rotulo") or nome in ROTULOS:
+            item["rotulo"] = ficha.get("rotulo") or ROTULOS[nome]
         if arquivo != nome:
             item["arquivo"] = f"{arquivo}.vrm"
         z = zonas(ficha)
@@ -191,6 +192,11 @@ def catalogo(pasta: Path, sexo: str):
         itens.append(item)
         if not (pasta / "_formas" / f"{nome}.json").exists():      # cabelo que nenhuma forma do corpo empurra
             gravar(pasta / "_formas" / f"{nome}.json", dict(versao=1, nome=nome, superficies={}), True)
+    for caminho in sorted(pasta.glob("olhos_[fm]1[0-9][0-9].json")):
+        ficha = json.loads(caminho.read_text(encoding="utf-8"))
+        itens.append(dict(versao=1, nome=ficha["nome"], tipo="olhos", sexo=sexo, origem="propria", procedencia=ficha["procedencia"],
+                          feito_por=ficha["feito_por"], malhas={}, molas=0, salto_mm=0.0, pele_coberta_pct=0.0, avisos=[], rotulo=ficha["rotulo"],
+                          forma=ficha["forma"], textura=ficha["textura"], material=ficha["material"]))
     gravar(pasta / "catalogo.json", dict(sexo=sexo, pecas=itens))
     print("RESULTADO_CATALOGO", sexo, len(itens), "peças;", "zonas de cor:", {i["nome"]: len(i["zonas"]) for i in itens if "zonas" in i})
 

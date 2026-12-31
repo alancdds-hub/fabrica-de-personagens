@@ -82,6 +82,7 @@ static func gerar(vazia: ReceitaNpc, pais: Array, semente: int, catalogo: Catalo
 		_herdar_cor(filho, "sobrancelha", "cabelo", a, b, sorteios["cabelo"], bases)
 	if tira_penteado < CHANCE_DE_PENTEADO and not filho.travado("cabelo"):
 		_herdar_penteado(filho, a, b, de_qual_penteado, catalogo, bases)
+	_herdar_rosto(filho, a, b, catalogo)
 	if not filho.travado(ReceitaNpc.trava_de_ficha("nome")):
 		_dar_sobrenome(filho, a, b, de_qual_sobrenome)
 	_herdar_modulos(filho, a, b, definicoes)
@@ -185,6 +186,26 @@ static func _herdar_penteado(filho: ReceitaNpc, a: ReceitaNpc, b: ReceitaNpc, so
 		if not escolhida.is_empty():
 			filho.pecas["cabelo"] = escolhida
 			return
+
+
+## O tipo de olho vem de um dos pais (os números são os mesmos nos dois sexos). A feição vem do pai da mesma base, metade das
+## vezes. Só do catálogo em que a base ganhou os tipos de olho em diante, e cada coisa com o seu número: o resto não muda.
+static func _herdar_rosto(filho: ReceitaNpc, a: ReceitaNpc, b: ReceitaNpc, catalogo: CatalogoPecas) -> void:
+	var perfil := catalogo.perfil
+	if perfil.encaixe_dos_olhos.is_empty() or filho.e_crianca() or not catalogo.tem_encaixe(perfil.encaixe_dos_olhos, filho.catalogo):
+		return
+	for encaixe: String in [perfil.encaixe_dos_olhos, perfil.encaixe_do_rosto]:
+		var numero := Sorteador._numero_do_campo(filho.semente, "familia:" + encaixe)
+		if filho.travado(encaixe) or (encaixe == perfil.encaixe_do_rosto and (numero >> 1) % 2 == 0):
+			continue
+		var servem := Sorteador.ids_do_sorteio(catalogo, encaixe, filho.catalogo)
+		for pai: ReceitaNpc in ([a, b] if numero % 2 == 0 else [b, a]):
+			var id: String = pai.pecas.get(encaixe, "")
+			if encaixe == perfil.encaixe_dos_olhos:
+				id = id.replace("_" + pai.sexo, "_" + filho.sexo)
+			if servem.has(id):
+				filho.pecas[encaixe] = id
+				break
 
 
 static func _penteado_para(filho: ReceitaNpc, pai: ReceitaNpc, id: String, catalogo: CatalogoPecas,

@@ -56,6 +56,7 @@ A tabela abaixo nasceu para o boneco do VRoid. Numa receita com `base` `propria_
 | "mais alto", "mais baixo" | `altura` (1 = como veio; 0,9 a 1,1; um passo = 0,05). Escala o personagem inteiro |
 | "mais velho", "uns 70 anos", "mais novo", "volta ao normal" | `idade`: `"velho"`, `"jovem"`; tirar o campo (ou `"adulto"`) volta ao NPC como foi feito, sem perder nada. O cabelo e a sobrancelha viram grisalho ou branco sozinhos ao montar: a `cores.cabelo` da receita não muda, então voltar ao normal traz a cor de volta. Para "mais velho ainda": some `formas` de rosto e corpo à mão. "Quando era criança": veja **Criança**, abaixo |
 | "nariz maior", "rosto mais fino", "queixo comprido" | `formas`: `rosto_nariz`, `rosto_fino`, `rosto_queixo`, `rosto_mandibula`, `rosto_macas`, `rosto_olhos` (os dois últimos são sutis) |
+| "outro rosto", "cara de bruto", "olhos puxados" (base própria) | `pecas.rosto` e `pecas.olhos`: feição e tipo de olho, que combinam à vontade ([nomes e números](RECEITA_NPC.md#base-própria)). Tirar `pecas.olhos` volta ao olho que veio no rosto |
 | "tira o sapato", "careca" | apague o encaixe de `pecas` |
 | "põe um vestido" | `pecas.vestido`, e apague `cima`, `baixo` e `conjunto` |
 | "põe calça e camisa" | `pecas.cima` e `pecas.baixo`, e apague `vestido` e `conjunto` |

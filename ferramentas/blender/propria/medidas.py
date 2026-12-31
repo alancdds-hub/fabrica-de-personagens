@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import copy
 
+from superficie import EZ, W, YF, ZF, ZS
+
 VERSAO = "bp1.1b"
 
 ANEIS_F = [
@@ -93,6 +95,85 @@ MASCULINO = dict(
 
 PESSOAS = {"f": FEMININO, "m": MASCULINO}
 
+# ------------------------------------------------------------------ feições (BP2.1): cada uma é uma peça de rosto
+# "101" é o rosto aprovado, sem mudança nenhuma: as receitas antigas dependem dele. As outras partem dele com `tracos` (os de TRACOS,
+# somados na medida) e com os números trocados de cada grupo. O cabelo não segue a feição: maçã muito larga (acima de uns .5) fura as
+# mechas do lado do rosto. O pescoço (anéis 16 a 20) e os ossos são os mesmos em todas.
+# "desenho" é o que pintura.py acrescenta na pele, de 0 a 1: lado do nariz, narinas, filtro, maçã, sulco, olheira, órbita e queixo.
+FEICOES = {
+    "f": {
+        "101": dict(rotulo="Serena"),
+        "102": dict(rotulo="Delicada", tracos={"rosto_fino": .55, "rosto_queixo": -.30, "rosto_macas": -.10},
+                    olho=dict(x=3.24, z=9.15), nariz=dict(z=6.05, sai=1.05, largo=.56, arrebita=.32), boca=dict(z=3.55, l=1.36, canto=.34, labio=.95),
+                    sobrancelha=dict(z=12.20, arco=.82, sobe=-.10, grossura=.15, comp=3.80), desenho=dict(narinas=.35)),
+        "103": dict(rotulo="Marcante", tracos={"rosto_mandibula": .55, "rosto_macas": .75, "rosto_queixo": .15},
+                    olho=dict(x=3.36, z=9.40), nariz=dict(z=5.80, sai=1.50, largo=.70, ponte=.80, arrebita=.06), boca=dict(z=3.55, l=2.00, canto=.20, labio=1.05),
+                    sobrancelha=dict(z=11.95, arco=.42, sobe=.55, grossura=.27, comp=4.30), relevo=dict(labio=.24, covinha=.18),
+                    desenho=dict(lado_do_nariz=.40, narinas=.45, maca=.45, filtro=.35)),
+        "104": dict(rotulo="Redonda", tracos={"rosto_fino": -.60, "rosto_queixo": -.55, "rosto_macas": -.35, "rosto_mandibula": .35},
+                    olho=dict(x=3.44, z=9.10), nariz=dict(z=5.95, sai=1.08, largo=.86, ponte=.02, arrebita=.24), boca=dict(z=3.45, l=1.58, canto=.38, labio=1.00),
+                    sobrancelha=dict(x0=1.85, z=12.00, arco=.70, sobe=-.32, grossura=.23, comp=3.50), relevo=dict(labio=.22, covinha=0.0),
+                    desenho=dict(narinas=.45)),
+        "105": dict(rotulo="Nobre", tracos={"rosto_fino": .30, "rosto_queixo": .45, "rosto_macas": .35},
+                    olho=dict(x=3.22, z=9.55), nariz=dict(z=5.75, sai=1.58, largo=.60, ponte=1.10, arrebita=-.04), boca=dict(z=3.40, l=1.74, canto=.10, labio=.70),
+                    sobrancelha=dict(z=12.45, arco=.95, sobe=.30, grossura=.17, comp=4.35), relevo=dict(covinha=.20),
+                    desenho=dict(lado_do_nariz=.50, narinas=.40, maca=.35, olheira=.30, filtro=.30)),
+    },
+    "m": {
+        "101": dict(rotulo="Simples (o de antes)"),
+        "102": dict(rotulo="Sereno", tracos={"rosto_macas": .25, "rosto_mandibula": .10},
+                    nariz=dict(largo=.78, sai=1.62), boca=dict(l=1.95, labio=.75), sobrancelha=dict(grossura=.35, arco=.50), relevo=dict(labio=.20),
+                    desenho=dict(lado_do_nariz=.70, narinas=.70, filtro=.50, maca=.55, olheira=.45, orbita=.60, queixo=.50)),
+        "103": dict(rotulo="Bruto", tracos={"rosto_mandibula": .75, "rosto_macas": .40, "rosto_fino": -.25},
+                    olho=dict(x=3.34, z=10.15), nariz=dict(z=6.20, sai=1.70, largo=1.00, ponte=.95, arrebita=.0), boca=dict(z=3.80, l=2.25, canto=.02, labio=.70),
+                    sobrancelha=dict(x0=1.10, z=11.45, arco=.22, sobe=.62, grossura=.48, comp=4.70), relevo=dict(supercilio=.42, covinha=.34, labio=.20),
+                    desenho=dict(lado_do_nariz=.85, narinas=.85, filtro=.50, maca=.80, sulco=.55, olheira=.50, orbita=.90, queixo=.85)),
+        "104": dict(rotulo="Fino", tracos={"rosto_fino": .62, "rosto_mandibula": -.10, "rosto_queixo": .10},
+                    olho=dict(x=3.26, z=10.15), nariz=dict(z=6.50, sai=1.40, largo=.60, ponte=.55, arrebita=.20), boca=dict(z=3.90, l=1.66, canto=.24, labio=.85),
+                    sobrancelha=dict(x0=1.45, z=12.05, arco=.62, sobe=.40, grossura=.25, comp=4.20), relevo=dict(supercilio=.10, labio=.20),
+                    desenho=dict(lado_do_nariz=.50, narinas=.55, filtro=.40, maca=.35, orbita=.35, queixo=.25)),
+        "105": dict(rotulo="Bonachão", tracos={"rosto_fino": -.90, "rosto_queixo": -.50, "rosto_macas": -.20},
+                    olho=dict(x=3.52, z=10.10), nariz=dict(z=6.30, sai=1.62, largo=1.12, ponte=.35, arrebita=.22), boca=dict(z=3.80, l=2.20, canto=.42, labio=1.00),
+                    sobrancelha=dict(x0=1.60, z=12.10, arco=.70, sobe=.02, grossura=.42, comp=4.00), relevo=dict(covinha=.05, labio=.22),
+                    desenho=dict(lado_do_nariz=.45, narinas=.75, filtro=.40, maca=.20, sulco=.60, olheira=.30, orbita=.35, queixo=.40)),
+        "106": dict(rotulo="Nobre", tracos={"rosto_queixo": .60, "rosto_macas": .40, "rosto_fino": .30},
+                    olho=dict(x=3.28, z=10.50), nariz=dict(z=6.05, sai=1.92, largo=.70, ponte=1.20, arrebita=-.05), boca=dict(z=3.75, l=1.86, canto=.06, labio=.55),
+                    sobrancelha=dict(x0=1.30, z=12.15, arco=.72, sobe=.80, grossura=.30, comp=4.55), relevo=dict(supercilio=.30, covinha=.36),
+                    desenho=dict(lado_do_nariz=.80, narinas=.60, filtro=.45, maca=.90, sulco=.35, olheira=.55, orbita=.75, queixo=.55)),
+    },
+}
+
+# ------------------------------------------------------------------ tipos de olho (BP2.1): servem em qualquer feição
+# Cada um troca números do olho e do cílio e tem um desenho de íris (pintura.iris). O lugar do olho (x, z) é da feição.
+# "topo" e "base" são o contorno das pálpebras (rosto.TOPO e BASE). "plano" traz o canto de fora do olho para a frente (cm) e "vira"
+# menor deixa a íris mais de frente: é o que mantém aberto, no três quartos, o olho do outro lado do rosto.
+REDONDO = dict(topo=[(0, .02), (.05, .40), (.16, .76), (.32, .97), (.48, 1.0), (.66, .96), (.83, .74), (.95, .36), (1, .05)],
+               base=[(0, -.02), (.07, .34), (.22, .78), (.45, 1.0), (.66, .97), (.84, .68), (.96, .28), (1, -.05)])
+PUXADO = dict(topo=[(0, .02), (.07, .28), (.20, .62), (.40, .90), (.60, 1.0), (.78, .92), (.91, .62), (.97, .28), (1, .05)],
+              base=[(0, -.02), (.10, .30), (.28, .74), (.46, .98), (.64, .90), (.84, .50), (.96, .16), (1, -.05)])
+CAIDO = dict(topo=[(0, .02), (.05, .30), (.16, .70), (.33, .97), (.50, .99), (.69, .82), (.85, .52), (.96, .20), (1, .05)],
+             base=[(0, -.02), (.09, .18), (.27, .56), (.52, .90), (.74, 1.0), (.89, .72), (.97, .26), (1, -.05)])
+OLHOS = {
+    "f": {
+        "101": dict(rotulo="Amendoado", iris=1, olho=dict(vira=.72, plano=.80)),
+        "102": dict(rotulo="Redondo", iris=2, olho=dict(vira=.72, plano=.80, l=2.12, cima=2.12, baixo=1.52, inclina=.05, iris=1.90, iris_alto=1.16, iris_z=.12, **REDONDO),
+                    cilio=dict(grosso=.38, rabo=(.46, .30), vinco=.38)),
+        "103": dict(rotulo="Puxado", iris=3, olho=dict(vira=.72, plano=.85, l=2.34, cima=1.56, baixo=1.05, inclina=.19, iris=1.50, iris_alto=1.16, iris_z=.12, **PUXADO),
+                    cilio=dict(grosso=.44, rabo=(.80, .42), vinco=.34)),
+        "104": dict(rotulo="Caído", iris=4, olho=dict(vira=.72, plano=.80, l=2.26, cima=1.68, baixo=1.36, inclina=-.02, iris=1.62, iris_alto=1.16, iris_z=.08, **CAIDO),
+                    cilio=dict(grosso=.38, rabo=(.60, .02), vinco=.46)),
+    },
+    "m": {
+        "101": dict(rotulo="Amendoado", iris=1, olho=dict(vira=.72, plano=.80), cilio=dict(grosso=.34, baixo=.055)),
+        "102": dict(rotulo="Redondo", iris=2, olho=dict(vira=.72, plano=.80, l=2.04, cima=1.78, baixo=1.22, inclina=.05, iris=1.66, iris_z=.10, **REDONDO),
+                    cilio=dict(grosso=.30, rabo=(.32, .10), baixo=.055)),
+        "103": dict(rotulo="Puxado", iris=3, olho=dict(vira=.72, plano=.85, l=2.24, cima=1.20, baixo=.78, inclina=.17, iris=1.28, iris_z=.10, **PUXADO),
+                    cilio=dict(grosso=.36, rabo=(.56, .20), baixo=.055, vinco=.30)),
+        "104": dict(rotulo="Caído", iris=4, olho=dict(vira=.72, plano=.80, l=2.16, cima=1.32, baixo=1.02, inclina=-.02, iris=1.42, iris_z=.06, **CAIDO),
+                    cilio=dict(grosso=.32, rabo=(.44, -.02), baixo=.06, vinco=.42)),
+    },
+}
+
 # ------------------------------------------------------------------ expressões: 20 formas, com nomes nossos
 # Cada forma muda números do olho (por lado), da sobrancelha e da boca. Quem usa: rosto.py.
 FORMAS_DE_EXPRESSAO = {
@@ -145,8 +226,44 @@ CORRECOES = {
 }
 
 
-def pessoa(sexo: str) -> dict:
-    return copy.deepcopy(PESSOAS[sexo])
+# O tipo de olho muda o contorno, então toda expressão do olho ganha uma correção para cada tipo.
+EXPRESSOES_DO_OLHO = tuple(nome for nome, d in FORMAS_DE_EXPRESSAO.items() if "olho" in d)
+
+
+def pessoa(sexo: str, feicao: str = "101") -> dict:
+    """Os números de uma feição. O "101" sai igual aos blocos FEMININO e MASCULINO."""
+    p = copy.deepcopy(PESSOAS[sexo])
+    f = FEICOES[sexo][feicao]
+    for nome, valor in f.get("tracos", {}).items():
+        somar_traco(p, nome, valor)
+    for grupo in ("olho", "nariz", "boca", "sobrancelha", "relevo"):
+        p[grupo].update(f.get(grupo, {}))
+    p["feicao"], p["desenho"] = feicao, dict(f.get("desenho", {}))
+    return p
+
+
+def somar_traco(p: dict, nome: str, v: float) -> None:
+    """Soma `v` vezes o traço nos números de `p` (anéis, nariz, olho...)."""
+    t = TRACOS[nome]
+    for chave, col in (("w", W), ("zf", ZF), ("yf", YF), ("zs", ZS), ("ez", EZ)):
+        for i, d in t.get(chave, {}).items():
+            p["aneis"][i][col] += v * d
+    for grupo in ("nariz", "olho", "boca", "orelha"):
+        for k, d in t.get(grupo, {}).items():
+            p[grupo][k] += v * d
+    for k, d in t.get("sobr", {}).items():
+        p["sobrancelha"][{"dz": "z"}.get(k, k)] += v * d
+    p["relevo"]["maca"] += v * t.get("maca", 0.0)
+    if "torto" in t:
+        p["torto"] = p.get("torto", 0.0) + v * t["torto"]
+
+
+def com_olhos(p: dict, tipo: str) -> dict:
+    """Troca o olho de `p` pelo do tipo pedido, no mesmo lugar do rosto."""
+    d = OLHOS[p["sexo"]][tipo]
+    p["olho"].update(d.get("olho", {}))
+    p["cilio"].update(d.get("cilio", {}))
+    return p
 
 
 def srgb(h: str) -> tuple[float, float, float]:

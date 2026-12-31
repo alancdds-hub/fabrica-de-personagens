@@ -20,8 +20,14 @@ const Executor := preload("res://addons/fabrica_personagens/nucleo/executor_de_p
 const Pedido := preload("res://addons/fabrica_personagens/nucleo/pedido.gd")
 const Vocabulario := preload("res://addons/fabrica_personagens/nucleo/vocabulario.gd")
 const Gerador := preload("res://addons/fabrica_personagens/nucleo/gerador_de_pedido.gd")
+const Familia := preload("res://addons/fabrica_personagens/nucleo/familia.gd")
+const Resumo := preload("res://testes/resumo_antigo.gd")
 
-const BLOCOS := 9
+const BLOCOS := 10
+## O que o sorteio e as famílias davam no catálogo 10, antes das feições e dos tipos de olho (testes/gerar_resumo_antigo.gd).
+## Se isto mudar, a semente antiga dá outra pessoa: não troque o número, ache o que mudou.
+const SORTEIOS_DO_10 := "4000 d0ed9a4182333cdbee6192e66624a82d"
+const FAMILIAS_DO_10 := "120 47a154e48009dd3b3e6678c429257f67"
 const PASTA := "res://npcs/_teste_propria"
 const PECAS := {
 	"f": {"rosto": "rosto_f101", "cabelo": "cabelo_f102", "cima": "cima_f101", "baixo": "baixo_f101", "calcado": "calcado_f101"},
@@ -63,6 +69,7 @@ func rodar() -> void:
 	_testar_criancas()
 	await _testar_pedidos()
 	await _testar_entrega()
+	await _testar_feicoes_e_olhos()
 	_apagar(PASTA)
 	Configuracao.bonecos_de_teste = antes
 	await _raiz.get_tree().process_frame
@@ -143,7 +150,7 @@ func _testar_dados() -> void:
 func _testar_sempre_vestido() -> void:
 	for sexo: String in _montadores:
 		var montador := _montadores[sexo]
-		_ok(montador.catalogo.versoes.atual() == 10, "%s: catálogo 10" % sexo)
+		_ok(montador.catalogo.versoes.atual() >= 11, "%s: catálogo 11 ou mais novo" % sexo)
 		_ok(not montador.catalogo.existia_na_versao(9) and montador.catalogo.existia_na_versao(10), "%s: nos catálogos 1 a 9 ela não existe" % sexo)
 		var vazia := ReceitaNpc.new()
 		vazia.usar_base(_base(sexo))
@@ -313,7 +320,7 @@ func _testar_sorteio() -> void:
 			for id: String in base.formas:
 				_ok(float(soma[id]) <= base.teto_no_sorteio(id, soma) + 0.011, "%s: %s dentro do limite de soma (%.2f)" % [sexo, id, soma[id]])
 			_ok(r.altura >= 0.88 and r.altura <= 1.12 and not r.e_crianca(), "%s: altura e idade de adulto" % sexo)
-			_ok(["cima", "baixo", "calcado", "rosto"].all(func(e: String) -> bool: return r.pecas.has(e)), "%s: roupa inteira no sorteio" % sexo)
+			_ok(["cima", "baixo", "calcado", "rosto", "olhos"].all(func(e: String) -> bool: return r.pecas.has(e)), "%s: roupa inteira, rosto e olhos no sorteio" % sexo)
 		var de_novo := Lote.new().gerar({"quantidade": 40, "sexo": sexo, "semente": 77})
 		_ok(range(40).all(func(i: int) -> bool: return Lote.assinatura(lista[i]) == Lote.assinatura(de_novo[i])), "%s: a mesma semente dá a mesma gente" % sexo)
 		# A mão continua livre: o que a pessoa pôs não é segurado.
@@ -419,6 +426,83 @@ func _testar_entrega() -> void:
 		_ok(not Entrega.gravar(no, do_vroid, PASTA.path_join("vroid_%s.scn" % base.sexo)).passa and not FileAccess.file_exists(PASTA.path_join("vroid_%s.scn" % base.sexo)), "%s: recusado na entrega" % base.id)
 		no.free()
 	blocos += 1
+
+
+# --- Bloco 10: feições e tipos de olho (BP2.1) ---
+
+func _testar_feicoes_e_olhos() -> void:
+	var todas := Configuracao.carregar_bases()
+	_ok(Resumo.sorteios(todas, 10) == SORTEIOS_DO_10, "os sorteios do catálogo 10 mudaram")
+	_ok(Resumo.familias(todas, 10) == FAMILIAS_DO_10, "as famílias do catálogo 10 mudaram")
+	for sexo: String in _montadores:
+		var montador := _montadores[sexo]
+		var catalogo := montador.catalogo
+		var antes := Sorteador.ids_do_sorteio(catalogo, "rosto", 10)
+		var agora := Sorteador.ids_do_sorteio(catalogo, "rosto", 0)
+		_ok(antes == PackedStringArray(["rosto_%s101" % sexo]), "%s: no catálogo 10 só há o rosto de antes: %s" % [sexo, antes])
+		_ok(agora.size() == 5 and agora.has("rosto_m101") == false, "%s: 5 feições no sorteio de hoje: %s" % [sexo, agora])
+		_ok(catalogo.do_encaixe("rosto").size() == (5 if sexo == "f" else 6), "%s: e o rosto de antes segue no painel" % sexo)
+		_ok(not catalogo.tem_encaixe("olhos", 10) and Sorteador.ids_do_sorteio(catalogo, "olhos", 0).size() == 4, "%s: 4 tipos de olho, que não havia no 10" % sexo)
+		# Sem o tipo de olho, a receita de antes fica com a malha e a íris de antes.
+		var velha := montador.montar(_receita(sexo))
+		var malha_velha := _rosto_de(velha)
+		_ok(not malha_velha.has_meta(Montador.Pintor.META_TEXTURAS), "%s: receita sem olhos não troca nada" % sexo)
+		var iris_velha: Texture2D = _materiais(velha)["Propria_Olhos_IRIS"].get_shader_parameter(&"_MainTex")
+		var vistos := {}
+		for feicao: String in agora:
+			for olho: String in Sorteador.ids_do_sorteio(catalogo, "olhos", 0):
+				var r := _receita(sexo)
+				r.pecas["rosto"] = feicao
+				r.pecas["olhos"] = olho
+				var no := montador.montar(r)
+				var malha := _rosto_de(no)
+				_ok(montador.avisos.is_empty() and malha != null, "%s com %s monta sem aviso: %s" % [feicao, olho, montador.avisos])
+				vistos[hash(malha.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])] = true
+				_ok(_materiais(no)["Propria_Olhos_IRIS"].get_shader_parameter(&"_MainTex") != iris_velha, "%s: a íris é a do tipo de olho" % olho)
+				_ok(_nomes_de_forma(malha) == _nomes_de_forma(malha_velha), "%s com %s: as mesmas formas de expressão do rosto de antes" % [feicao, olho])
+				no.free()
+		_ok(vistos.size() == agora.size() * 4, "%s: cada par de feição e olho é um rosto diferente (%d)" % [sexo, vistos.size()])
+		velha.free()
+		# Todo rosto tem a forma de cada tipo de olho.
+		for peca: CatalogoPecas.Peca in catalogo.do_encaixe("rosto"):
+			var formas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(peca.caminho_formas))
+			var texto := JSON.stringify(formas)
+			for olho: CatalogoPecas.Peca in catalogo.do_encaixe("olhos"):
+				_ok(texto.contains('"%s"' % olho.forma), "%s tem a forma %s" % [peca.id, olho.forma])
+		# O traje troca a roupa, não a pessoa.
+		var vestida := _receita(sexo)
+		vestida.pecas["rosto"] = agora[2]
+		vestida.pecas["olhos"] = "olhos_%s103" % sexo
+		vestida.trajes = {"festa": {"pecas": {"cima": PECAS[sexo]["cima"]}, "cores": {}}}
+		var de_festa := Assador.receita_do_traje(vestida, "festa", _base(sexo))
+		_ok(de_festa.pecas["rosto"] == agora[2] and de_festa.pecas["olhos"] == "olhos_%s103" % sexo, "%s: o traje guarda feição e olhos: %s" % [sexo, de_festa.pecas])
+	# Filhos puxam o tipo de olho de um dos pais, no catálogo de hoje.
+	var pais := [_receita("f"), _receita("m")]
+	pais[0].pecas["olhos"] = "olhos_f103"
+	pais[1].pecas["olhos"] = "olhos_m104"
+	var irmaos := Lote.new().gerar({"quantidade": 8, "idade": "jovem", "pais": pais, "semente": 9})
+	_ok(irmaos.size() == 8 and irmaos.all(func(f: ReceitaNpc) -> bool: return str(f.pecas["olhos"]).right(3) in ["103", "104"]), "filhos com os olhos de um dos pais: %s" % [irmaos.map(func(f: ReceitaNpc) -> String: return f.pecas.get("olhos", ""))])
+	# Um NPC com feição e olho novos também é assado e aceito.
+	_apagar(PASTA)
+	for sexo: String in _montadores:
+		var r := _receita(sexo)
+		r.id = "0123456789ad" if sexo == "f" else "0123456789ae"
+		r.pecas["rosto"] = "rosto_%s103" % sexo
+		r.pecas["olhos"] = "olhos_%s103" % sexo
+		var feito := await Assador.new(PASTA).assar(r)
+		_ok(feito.passa, "%s: feição e olho novos passam na entrega: %s" % [sexo, feito.texto()])
+	blocos += 1
+
+
+static func _rosto_de(no: Node3D) -> MeshInstance3D:
+	for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		if m.find_blend_shape_by_name(&"boca_sorriso") >= 0:
+			return m
+	return null
+
+
+static func _nomes_de_forma(malha: MeshInstance3D) -> Array:
+	return range(malha.mesh.get_blend_shape_count()).map(func(i: int) -> StringName: return (malha.mesh as ArrayMesh).get_blend_shape_name(i))
 
 
 static func _medir(no: Node3D) -> String:

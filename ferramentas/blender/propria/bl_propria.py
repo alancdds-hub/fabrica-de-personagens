@@ -409,17 +409,16 @@ def folha(arquivos, colunas, destino):
 
 
 # ---------------------------------------------------------------- montar
-def montar_rosto(p, r, arm, tracos=None, expressao=None):
-    f = p["sexo"] == "f"
+def montar_rosto(p, r, arm, tracos=None, expressao=None, olhos=None):
     cores = {k: medidas.srgb(h) for k, h in p["cores"].items()}
     sombra = medidas.sombra_da_pele(cores["pele"])
     mats = [
         material(rosto.MATERIAIS[0], imagem("propria_pele", pintura.pele(p)), cores["pele"], sombra, (.36, .19, .17), grosso=.00055),
         material(rosto.MATERIAIS[1], imagem("propria_detalhe", pintura.detalhe(p)), (1, 1, 1), (.90, .88, .92), dois_lados=True),
-        material(rosto.MATERIAIS[2], bpy.data.images.get("propria_iris") or imagem("propria_iris", pintura.iris()), cores["olhos"], tuple(x * .92 for x in cores["olhos"])),
+        material(rosto.MATERIAIS[2], bpy.data.images.get("propria_iris") or imagem("propria_iris", pintura.iris(medidas.OLHOS[p["sexo"]][olhos]["iris"] if olhos else 1)), cores["olhos"], tuple(x * .92 for x in cores["olhos"])),
         material(rosto.MATERIAIS[3], bpy.data.images.get("branca") or imagem("branca", pintura.branca()), cores["sobrancelha"], tuple(x * .86 for x in cores["sobrancelha"]), dois_lados=True),
     ]
-    partes = r.montar(tracos, expressao)
+    partes = r.montar(tracos, expressao, olhos)
     ob = objeto("Face", partes, mats, p, arm)
 
     def osso(q):
@@ -458,6 +457,14 @@ def formas_no_rosto(ob, p, r, partes, tracos=False):
             for ex in medidas.CORRECOES[nome]:
                 g = [np.concatenate([q["v"] for q in r.montar({nome: s}, {ex: 1.0})]) - np.concatenate([q["v"] for q in r.montar({nome: s}, None)]) for s in (1.0, -1.0)]
                 por(f"{ex}@{nome}", base + (g[0] - g[1]) / 2)
+        # tipo de olho: liga ou não liga, então a diferença é exata, e a correção também
+        juntas = lambda *a: np.concatenate([q["v"] for q in r.montar(*a)])
+        for tipo in medidas.OLHOS[p["sexo"]]:
+            nome = f"olhos_{p['sexo']}{tipo}"
+            parado = juntas(None, None, tipo)
+            por(nome, parado)
+            for ex in medidas.EXPRESSOES_DO_OLHO:
+                por(f"{ex}@{nome}", base + (juntas(None, {ex: 1.0}, tipo) - parado) - (juntas(None, {ex: 1.0}) - base))
 
 
 def triangulos(ob):
@@ -479,6 +486,9 @@ def main():
     a.add_argument("--colunas", type=int, default=0)
     a.add_argument("--tamanho", default="420x480")
     a.add_argument("--exportar", action="store_true")
+    a.add_argument("--so", default="", choices=["", "rosto"], help="exportar só os rostos e os olhos")
+    a.add_argument("--feicoes", default="101", help="prévia: números de medidas.FEICOES, separados por vírgula")
+    a.add_argument("--olhos", default="", help="prévia: números de medidas.OLHOS, separados por vírgula; vazio = o olho de antes")
     a.add_argument("--corpo", action="store_true", help="trabalha no corpo e na roupa (bl_corpo.py), e não no rosto e no cabelo")
     a.add_argument("--poses", default="natural", help="corpo: nomes de poses.py, separados por vírgula")
     a.add_argument("--ponto", default="", help="corpo: para onde a câmera olha, em metros, [x, y, z] do Blender")
@@ -494,11 +504,15 @@ def main():
         return bl_corpo.main(sys.modules[__name__], a, p, r, saida)
     ler = lambda s: {q.split(":")[0]: float(q.split(":")[1]) for q in s.split("+") if q}
     if a.previa:
-        casos = [(t, e) for t in (a.tracos.split(",") if a.tracos else [""]) for e in (a.expressoes.split(",") if a.expressoes else [""])]
+        casos = [(q, o, t, e) for q in a.feicoes.split(",") for o in a.olhos.split(",") for t in (a.tracos.split(",") if a.tracos else [""])
+                 for e in (a.expressoes.split(",") if a.expressoes else [""])]
         fotos = []
-        for i, (t, e) in enumerate(casos):
+        for i, (q, o, t, e) in enumerate(casos):
             c.cena_vazia()
-            objs = [montar_rosto(p, r, None, ler(t), ler(e))[0]]
+            if p["feicao"] != q:
+                p = medidas.pessoa(a.sexo, q)
+                r = rosto.Rosto(p)
+            objs = [montar_rosto(p, r, None, ler(t), ler(e), o or None)[0]]
             pb, mb = busto(p, p["cores_do_busto"])
             objs.append(objeto("Busto", pb, mb, p, None))
             if a.cabelo:
@@ -515,7 +529,7 @@ def main():
         print("RESULTADO_FOTO", a.previa)
     if a.exportar:
         import bl_exportar
-        bl_exportar.tudo(sys.modules[__name__], p, r, saida)
+        bl_exportar.tudo(sys.modules[__name__], p, r, saida, so=a.so)
 
 
 def montar_cabelo(p, r, nome, arm):

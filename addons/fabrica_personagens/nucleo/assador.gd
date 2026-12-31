@@ -291,13 +291,13 @@ func _gravar(no: Node3D, receita: ReceitaNpc, caminho: String, de: String, r: Re
 			r.avisos.append(aviso)
 
 
-## A receita do NPC com a roupa do traje: as peças dele no lugar das da receita, menos o cabelo, e o resto igual. Itens nas
+## A receita do NPC com a roupa do traje: as peças dele no lugar das da receita, menos o cabelo, o rosto e os olhos, e o resto igual. Itens nas
 ## mãos e nas costas não são do traje: o jogo os guarda ao trocar.
 static func receita_do_traje(receita: ReceitaNpc, id: String, perfil: PerfilDeBase) -> ReceitaNpc:
 	var traje: Dictionary = receita.trajes[id]
 	var d := receita.para_dicionario()
 	var pecas := {}
-	for encaixe: String in [perfil.encaixe_do_cabelo, perfil.encaixe_do_rosto]:
+	for encaixe: String in [perfil.encaixe_do_cabelo, perfil.encaixe_do_rosto, perfil.encaixe_dos_olhos]:
 		if receita.pecas.has(encaixe):
 			pecas[encaixe] = receita.pecas[encaixe]
 	pecas.merge(traje["pecas"], true)

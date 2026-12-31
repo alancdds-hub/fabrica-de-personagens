@@ -53,6 +53,7 @@ def pele(pessoa: dict, lado: int = 1024) -> np.ndarray:
     fim = 17.15 - 3.0 * suave(.35, 2.0, aa)
     q = suave(fim + .10, fim - .04, t) * suave(13.70, 13.95, t) * suave(2.05, 1.95, aa)
     cor = _mistura(cor, (.90, .76, .71), q * .85)
+    cor = _desenho_do_rosto(cor, p, x, z, frente & (z > -.5))
     # orelha: concha e dobra mais escuras
     m = (v > .868) & (u < .16)
     pp, qq = (u - .01) / .13, (v - .93) / .115
@@ -61,6 +62,72 @@ def pele(pessoa: dict, lado: int = 1024) -> np.ndarray:
     s = np.maximum(s, suave(.16, .05, np.abs(r - .88)) * suave(-1.2, -.5, ang) * .8)
     cor = np.where(m[..., None], _mistura(np.ones_like(cor), (.83, .62, .57), np.clip(suave(.22, .55, s), 0, 1)), cor)
     return np.concatenate([np.clip(cor, 0, 1), np.ones((lado, lado, 1))], 2)
+
+
+def _faixa(x, z, pontos, grosso, macio=.05):
+    """1 dentro de uma linha que passa pelos pontos (x, z), com pontas finas; `grosso` é a meia-largura no meio (cm)."""
+    pts = np.array(pontos, float)
+    q = np.linspace(0, 1, 24)
+    k = np.linspace(0, 1, len(pts))
+    cx, cz = np.interp(q, k, pts[:, 0]), np.interp(q, k, pts[:, 1])
+    perto, onde = np.full(x.shape, 9.0), np.zeros(x.shape)
+    for i in range(len(q) - 1):
+        dx, dz = cx[i + 1] - cx[i], cz[i + 1] - cz[i]
+        s = np.clip(((x - cx[i]) * dx + (z - cz[i]) * dz) / (dx * dx + dz * dz), 0, 1)
+        d = np.hypot(x - cx[i] - s * dx, z - cz[i] - s * dz)
+        onde = np.where(d < perto, q[i] + s * (q[i + 1] - q[i]), onde)
+        perto = np.minimum(perto, d)
+    w = grosso * np.sin(np.pi * np.clip(onde, .02, .98)) ** .6
+    return suave(w + macio, w - macio * .4, perto)
+
+
+def _desenho_do_rosto(cor, p, x, z, frente):
+    """Os detalhes de uma feição (medidas.FEICOES, "desenho"): sombras de borda limpa e traços finos. Sem nada pedido, não muda um ponto."""
+    d = p.get("desenho") or {}
+    if not d:
+        return cor
+    ax, o, n, b = np.abs(x), p["olho"], p["nariz"], p["boca"]
+    sombra, traco = (.90, .74, .68), (.66, .43, .38)
+
+    def por(nome, q, para, forca):
+        nonlocal cor
+        if d.get(nome):
+            cor = _mistura(cor, para, np.clip(q, 0, 1) * frente * d[nome] * forca)
+
+    dentro = o["x"] - o["l"]                # o canto de dentro do olho
+    # lado do nariz: uma cunha no alto, junto do canto do olho, e outra em cima da asa; no meio a linha do dorso se perde
+    k = np.clip((z - n["z"] + .1) / (o["z"] + .3 - n["z"]), 0, 1)
+    dorso = n["largo"] * (.80 - .22 * np.sin(np.pi * k)) + .06 * k
+    larga = .16 + .46 * k ** 1.6
+    q = suave(dorso - .05, dorso + .05, ax) * suave(dorso + larga + .16, dorso + larga * .45, ax)
+    q = q * np.maximum(suave(.60, .95, k), .55 * suave(.34, .06, k)) * suave(n["z"] - .15, n["z"] + .30, z) * suave(o["z"] + 1.1, o["z"] + .2, z)
+    por("lado_do_nariz", q, sombra, .55)
+    # órbita: a sombra funda entre a sobrancelha e o canto de dentro
+    q = np.exp(-(((ax - dentro - .15) / .55) ** 2) - ((z - o["z"] - .75) / .75) ** 2)
+    por("orbita", suave(.30, .70, q), sombra, .60)
+    # narinas e a volta da asa
+    q = suave(1.15, .80, np.hypot((ax - n["largo"] * .46) / (n["largo"] * .26), (z - n["z"] + .60) / .095))
+    por("narinas", q, traco, .95)
+    q = _faixa(ax, z, [(n["largo"] * 1.02, n["z"] + .22), (n["largo"] * 1.22, n["z"] - .08), (n["largo"] * 1.02, n["z"] - .42)], .035)
+    por("narinas", q, traco, .55)
+    # filtro: o risco curto acima do lábio
+    q = np.exp(-((x / .19) ** 2) - ((z - b["z"] - .78) / .24) ** 2)
+    por("filtro", q, sombra, .80)
+    # maçã: a face afunda embaixo do osso, com as bordas macias, para não parecer mancha
+    borda = b["z"] + .75 + (ax - 3.6) * .82
+    q = suave(borda + .35, borda - .45, z) * suave(borda - 2.6, borda - .5, z) * suave(3.2, 5.0, ax) * suave(7.0, 5.2, ax)
+    por("maca", q, sombra, .34)
+    # sulco: da asa do nariz ao canto da boca
+    q = _faixa(ax, z, [(n["largo"] + .62, n["z"] - .30), (b["l"] * .86 + .42, (n["z"] + b["z"]) / 2 - .05), (b["l"] + .48, b["z"] + .15)], .045)
+    por("sulco", q, traco, .42)
+    # olheira: um traço curto embaixo da pálpebra, do canto de dentro para fora
+    z0 = o["z"] - o["baixo"]
+    q = _faixa(ax, z, [(dentro + .35, z0 + .22 - .13 * o["l"]), (dentro + 1.15, z0 - .30), (dentro + 2.2, z0 - .42)], .035)
+    por("olheira", q, traco, .50)
+    # queixo: a curva do osso, embaixo da sombra do lábio
+    q = _faixa(x, z, [(-.75, 1.62), (-.42, 1.32), (0, 1.22), (.42, 1.32), (.75, 1.62)], .05, .10)
+    por("queixo", q, sombra, .80)
+    return cor
 
 
 def detalhe(pessoa: dict, lado: int = 256) -> np.ndarray:
@@ -83,8 +150,11 @@ def detalhe(pessoa: dict, lado: int = 256) -> np.ndarray:
     return px
 
 
-def iris(lado: int = 512) -> np.ndarray:
-    """Cinza com um toque de cor: aro e topo escuros, luz embaixo, raios e pupila. A cor do olho multiplica isto."""
+def iris(desenho: int = 1, lado: int = 512) -> np.ndarray:
+    """Cinza com um toque de cor: aro e topo escuros, luz embaixo, raios e pupila. A cor do olho multiplica isto.
+    1 = a aprovada; 2 = pupila grande e meia-lua clara; 3 = pupila fina, aro forte e raios marcados; 4 = clara e lisa, de aro fino."""
+    if desenho != 1:
+        return _iris_nova(desenho, lado)
     y, x = np.mgrid[0:lado, 0:lado]
     x, y = (x + .5) / lado * 2 - 1, (y + .5) / lado * 2 - 1      # y para cima
     r = np.hypot(x, y)
@@ -99,6 +169,30 @@ def iris(lado: int = 512) -> np.ndarray:
     pup = suave(1.10, .94, np.hypot(x / .33, (y + .01) / .40))
     cor = np.clip(_mistura(cor, (.10, .07, .12), pup * .96), 0, 1)
     return np.concatenate([cor, np.ones((lado, lado, 1))], 2)
+
+
+def _iris_nova(desenho: int, lado: int) -> np.ndarray:
+    # topo = quanto o alto escurece; aro = (onde começa, força); pupila = (largura, altura); lua = (força, espessura); raios = (quantos, força)
+    d = {2: dict(topo=.66, aro=(.84, .80), pupila=(.44, .50), lua=(.95, .16), raios=(14, .16), bolhas=.75),
+         3: dict(topo=.80, aro=(.72, .95), pupila=(.21, .46), lua=(.55, .12), raios=(30, .62), bolhas=0.0),
+         4: dict(topo=.50, aro=(.89, .70), pupila=(.27, .31), lua=(.80, .30), raios=(0, 0.0), bolhas=0.0)}[desenho]
+    y, x = np.mgrid[0:lado, 0:lado]
+    x, y = (x + .5) / lado * 2 - 1, (y + .5) / lado * 2 - 1
+    r, ang = np.hypot(x, y), np.arctan2(y, x)
+    cor = np.array([.62, .62, .66]) + (np.array([1.0, 1.0, .95]) - [.62, .62, .66]) * suave(.45, -.75, y)[..., None]
+    # meia-lua clara embaixo, por dentro do aro
+    lua = suave(d["lua"][1], d["lua"][1] * .45, np.abs(r - .64)) * suave(-.10, -.45, y)
+    cor = _mistura(cor, (1.60, 1.55, 1.35), lua * d["lua"][0])
+    if d["raios"][0]:
+        raio = (.5 + .5 * np.cos(ang * d["raios"][0] + 1.2 * np.sin(ang * 4))) ** 2 * suave(.30, .52, r) * suave(.92, .74, r)
+        cor = _mistura(cor, (1.45, 1.40, 1.22), raio * d["raios"][1] * suave(.55, -.2, y))
+    cor = _mistura(cor, (.28, .25, .34), suave(-.10, .66, y) * d["topo"])
+    cor = _mistura(cor, (.18, .15, .22), suave(d["aro"][0], d["aro"][0] + .10, r) * d["aro"][1])
+    cor = _mistura(cor, (.10, .07, .12), suave(1.10, .94, np.hypot(x / d["pupila"][0], (y - .02) / d["pupila"][1])) * .96)
+    if d["bolhas"]:
+        for cx, cz, raio in ((-.30, -.56, .10), (.02, -.68, .07), (.34, -.50, .055)):
+            cor = _mistura(cor, (1.8, 1.8, 1.7), suave(raio, raio * .7, np.hypot(x - cx, y - cz)) * d["bolhas"])
+    return np.concatenate([np.clip(cor, 0, 1), np.ones((lado, lado, 1))], 2)
 
 
 def branca(lado: int = 8) -> np.ndarray:

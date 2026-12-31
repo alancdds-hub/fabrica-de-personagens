@@ -11,6 +11,8 @@ const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 
 const LADO := 400
+## Encaixe -> [altura do meio da foto acima do osso da cabeça, meia altura da foto], em metros: de perto, sem recorte no painel.
+const DE_PERTO := {"rosto": [0.085, 0.135], "olhos": [0.085, 0.062]}
 
 
 func _initialize() -> void:
@@ -31,6 +33,8 @@ func _initialize() -> void:
 				r.usar_base(base)
 				for fixo: String in base.pecas_fixas:
 					r.pecas[fixo] = base.pecas_fixas[fixo]
+				if encaixe == base.encaixe_dos_olhos:
+					r.pecas.merge(base.pecas_iniciais, true)
 				r.pecas[encaixe] = peca.id
 				var destino := peca.caminho_previa
 				DirAccess.make_dir_recursive_absolute(destino.get_base_dir())
@@ -40,6 +44,11 @@ func _initialize() -> void:
 				estudio._inclinacao = 0.0
 				estudio._giro = 0.25
 				estudio._distancia = base.altura_m * 0.563 / tan(deg_to_rad(12.5))
+				if DE_PERTO.has(encaixe):
+					var esqueleto := estudio.find_child(base.nome_esqueleto, true, false) as Skeleton3D
+					var cabeca := esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(base.osso_cabeca)).origin
+					estudio._alvo = cabeca + Vector3(0.0, DE_PERTO[encaixe][0], 0.0)
+					estudio._distancia = DE_PERTO[encaixe][1] / tan(deg_to_rad(12.5))
 				estudio._mover_camera()
 				var foto: Image = await estudio._foto_rgb()
 				foto.resize(LADO, LADO, Image.INTERPOLATE_LANCZOS)

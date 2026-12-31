@@ -231,6 +231,34 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 11,
+			"data": "2026-12-30",
+			"novas": {
+				"propria_feminino": [
+					"olhos_f101",
+					"olhos_f102",
+					"olhos_f103",
+					"olhos_f104",
+					"rosto_f102",
+					"rosto_f103",
+					"rosto_f104",
+					"rosto_f105"
+				],
+				"propria_masculino": [
+					"olhos_m101",
+					"olhos_m102",
+					"olhos_m103",
+					"olhos_m104",
+					"rosto_m102",
+					"rosto_m103",
+					"rosto_m104",
+					"rosto_m105",
+					"rosto_m106"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -2594,6 +2622,98 @@
 					"Propria_cima_f101_CLOTH"
 				],
 				"perfis": []
+			},
+			"rosto_f102": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3353,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"rosto_f103": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3383,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"rosto_f104": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3368,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"rosto_f105": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3376,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"olhos_f101": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
+				"perfis": []
+			},
+			"olhos_f102": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
+				"perfis": []
+			},
+			"olhos_f103": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
+				"perfis": []
+			},
+			"olhos_f104": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
+				"perfis": []
 			}
 		},
 		"propria_masculino": {
@@ -2653,6 +2773,112 @@
 				"materiais": [
 					"Propria_cima_m101_CLOTH"
 				],
+				"perfis": []
+			},
+			"rosto_m102": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3468,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"rosto_m103": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3475,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"rosto_m104": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3441,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"rosto_m105": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3470,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"rosto_m106": {
+				"encaixe": "rosto",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3476,
+				"materiais": [
+					"Propria_Rosto_PELE",
+					"Propria_Rosto_DETALHE",
+					"Propria_Olhos_IRIS",
+					"Propria_Rosto_SOBRANCELHA"
+				],
+				"perfis": []
+			},
+			"olhos_m101": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
+				"perfis": []
+			},
+			"olhos_m102": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
+				"perfis": []
+			},
+			"olhos_m103": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
+				"perfis": []
+			},
+			"olhos_m104": {
+				"encaixe": "olhos",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 0,
+				"materiais": [],
 				"perfis": []
 			}
 		}

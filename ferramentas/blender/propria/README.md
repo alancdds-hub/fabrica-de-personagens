@@ -1,14 +1,16 @@
-# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1 e BP1.2)
+# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1, BP1.2 e BP2.1)
 
 Tudo nosso, por script. Nada é baixado e **o gerador** não abre nenhum arquivo do VRoid: um vigia o para se alguém tentar. O VRoid serve de molde só em números, medidos à parte por `medir_molde.py` (rosto) e `medir_corpo.py` (corpo).
 
 ## Gerar
 
 ```powershell
-python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 6 minutos e meio
+python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 22 minutos (16 são dos rostos)
 python ferramentas\blender\propria\gerar.py --sexo f     # só a mulher
+python ferramentas\blender\propria\gerar.py --so rosto   # só as feições e os tipos de olho; o resto da pasta fica como está
 python ferramentas\blender\propria\gerar.py --saida C:\tmp\prova   # outra pasta, para comparar
 python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
+python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo m --feicoes 102,103 --olhos 101,104 --vistas 0,38,90
 ```
 
 Depois de gerar com peça nova ou mudada: `ferramentas/godot/registrar_catalogo.gd` (só peça nova) e `ferramentas/godot/previas.gd` (miniaturas da aba, com janela). O gerador não precisa da pasta do VRoid.
@@ -19,6 +21,8 @@ Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 |---|---|
 | `cabeca.vrm` | rosto, olhos e as 20 formas de expressão, no esqueleto definitivo de 54 ossos |
 | `cabeca_formas.vrm` | a mesma cabeça com os 13 traços e as correções `expressão@traço` |
+| `rosto_f102.vrm` a `rosto_f105.vrm`, `rosto_m102.vrm` a `rosto_m106.vrm` | as outras feições, cada uma com o seu `_formas.vrm`. A 101 é a `cabeca.vrm` |
+| `olhos_f101.png` a `olhos_f104.png` (e `m`) | a íris de cada tipo de olho. A forma do olho está em `_formas/rosto_*.json`, com o nome `olhos_f101` etc. |
 | `cabelo_*.vrm` | um cabelo por arquivo; o comprido leva 12 ossos que balançam |
 | `corpo.vrm` | corpo liso com mãos e pés; começa na beira do pescoço do rosto. **Só aparece vestido** |
 | `cima_*`, `baixo_*`, `calcado_*` | a roupa de vila: blusa, corpete e saia, ou camisa e gibão; calça; bota |
@@ -35,6 +39,10 @@ Na raiz sai `poses.json`, com as poses de conferência usadas nas fotos.
 | Quero mudar | Onde |
 |---|---|
 | Olho, sobrancelha, nariz, boca, orelha, cores de fábrica | `medidas.py`, blocos `FEMININO` e `MASCULINO` (em cm; queixo em z = 0) |
+| Uma feição (contorno, sobrancelha, nariz, boca e pintura) | `medidas.py`, `FEICOES`: parte do rosto 101 e diz só o que muda. A 101 é o rosto aprovado e não se mexe |
+| Um tipo de olho | `medidas.py`, `OLHOS`: contorno, inclinação, tamanho, íris, `vira` e `plano`. Vale para todas as feições |
+| O olho do lado de lá, visto em 3/4 | `medidas.py`, `OLHOS`, `plano`: quantos cm o canto de fora vem para a frente. 0 segue a curva do rosto; perto de 0,8 o olho continua aberto de longe |
+| Sombra pintada do rosto (lado do nariz, órbita, maçã, queixo) | `medidas.py`, `desenho` de cada feição; quem pinta é `pintura.py`, `_desenho_do_rosto`. Sem `desenho`, a pintura é a de antes |
 | Contorno da cabeça e do pescoço | `medidas.py`, `ANEIS_F` e `ANEIS_M`: anéis do topo (0) à base do pescoço (20) |
 | Força de um traço do bonito ao feio | `medidas.py`, `TRACOS` (valor da forma em 1; em -1 é o contrário) |
 | Uma forma de expressão | `medidas.py`, `FORMAS_DE_EXPRESSAO` |
@@ -101,7 +109,9 @@ Na prévia, uma vista com `s` no fim (`--vistas 0,38,90,90s`) sai em silhueta pr
 godot --path . --script testes/foto_propria.gd -- C:\tmp\a.png rostos
 ```
 
-Comandos: `rostos`, `cabelos`, `folha`, `expressoes`, `variacoes`, `tracos`, `olhar`, `sombra` e `antes_depois` (este compara com a versão 1, guardada em `personagens/propria_rosto_v1`). `expressoes`, `variacoes` e `antes_depois` aceitam `f` ou `m` no fim. As medidas de referência estão em [docs/PROPORCOES_ROSTO.md](../../../docs/PROPORCOES_ROSTO.md).
+Feições e tipos de olho, montados pelo plugin: `testes/foto_base_propria.gd` com `antes_depois`, `feicoes`, `olhos`, `pares` (todas as feições com todos os olhos) ou `expressoes_dos_olhos`, e `f` ou `m` no fim.
+
+Comandos do `foto_propria.gd`: `rostos`, `cabelos`, `folha`, `expressoes`, `variacoes`, `tracos`, `olhar`, `sombra` e `antes_depois` (este compara com a versão 1, guardada em `personagens/propria_rosto_v1`). `expressoes`, `variacoes` e `antes_depois` aceitam `f` ou `m` no fim. As medidas de referência estão em [docs/PROPORCOES_ROSTO.md](../../../docs/PROPORCOES_ROSTO.md).
 
 ## Arquivos
 

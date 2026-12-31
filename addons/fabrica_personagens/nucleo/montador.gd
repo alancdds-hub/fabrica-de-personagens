@@ -116,6 +116,11 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var chapeus: Array[Dictionary] = []
 	var roupas: Array[MeshInstance3D] = []
 	var valores := Formas.valores_de(receita, catalogo.perfil)
+	# O rosto leva também a forma do tipo de olho, que é uma peça sem malha: só se deforma no fim, com tudo sabido.
+	var valores_do_rosto := valores.duplicate()
+	var rostos: Array[MeshInstance3D] = []
+	var formas_do_rosto := ""
+	var texturas := {}
 
 	for encaixe: String in catalogo.perfil.encaixes:
 		if not pecas.has(encaixe):
@@ -136,6 +141,14 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		if not briga.is_empty():
 			avisos.append("%s: não combina com %s, ficou de fora" % [encaixe, briga])
 			continue
+		if not info.forma.is_empty():
+			valores_do_rosto[info.forma] = 1.0
+			if pintor.guardar_textura(info.id, info.caminho_textura, lado_maximo_textura):
+				texturas[info.material] = info.id
+			else:
+				avisos.append("%s: não consegui abrir a textura de %s" % [encaixe, info.id])
+			vestidos.append(encaixe)
+			continue
 		var peca := _ler_peca(info)
 		if peca == null:
 			avisos.append("%s: não consegui abrir %s" % [encaixe, info.id])
@@ -143,12 +156,16 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		var cabelo_de_adulto := crianca and not info.infantil
 		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas, _escala_da_cabeca if cabelo_de_adulto else 1.0)
 		for malha: MeshInstance3D in malhas:
-			malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
+			if encaixe != catalogo.perfil.encaixe_do_rosto:
+				malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
 			malha.set_meta(Camadas.META_ENCAIXE, encaixe)
 			malha.set_meta(Procedencia.META, Procedencia.etiqueta(info.id, info.procedencia))
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
 			cabelos = malhas
-		elif encaixe != catalogo.perfil.encaixe_do_rosto:
+		elif encaixe == catalogo.perfil.encaixe_do_rosto:
+			rostos = malhas
+			formas_do_rosto = info.caminho_formas
+		else:
 			roupas.append_array(malhas)
 		if AjusteCabelo.serve(info.cabelo):
 			chapeus.append(info.cabelo)
@@ -159,6 +176,10 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		mascaras.append(info.caminho_mascara)
 		salto_mm = maxf(salto_mm, info.salto_mm)
 
+	for malha: MeshInstance3D in rostos:
+		malha.mesh = formas.aplicar(malha.mesh, formas_do_rosto, valores_do_rosto)
+		if not texturas.is_empty():
+			malha.set_meta(Pintor.META_TEXTURAS, texturas)
 	if crianca:
 		# Peça que não abriu ou brigou com outra também conta como faltando.
 		var falta := catalogo.perfil.falta_na_roupa_infantil(vestidos)
@@ -280,7 +301,7 @@ func preparar_um(receita: ReceitaNpc) -> bool:
 	var pecas := receita.pecas if crianca else _com_as_fixas(itens.pecas_de(receita, catalogo.perfil), false)
 	for encaixe: String in pecas:
 		var info := catalogo.para_vestir(encaixe, pecas[encaixe], crianca)
-		if info != null and _serve(info, crianca) and not _pecas.has(info.id):
+		if info != null and info.forma.is_empty() and _serve(info, crianca) and not _pecas.has(info.id):
 			return _ler_peca(info) != null
 	return false
 

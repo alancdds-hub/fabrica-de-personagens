@@ -102,17 +102,22 @@ def limpar_vrm(caminho: Path) -> dict:
 
 
 def ficha(caminho: Path, p, objs, **mais):
-    dados = dict(nome=caminho.stem, origem="propria", procedencia="propria_base", feito_por="ferramentas/blender/propria/gerar.py", versao=medidas.VERSAO if caminho.stem.startswith(("cabeca", "cabelo")) else medidas_corpo.VERSAO, sexo=p["sexo"],
+    dados = dict(nome=caminho.stem, origem="propria", procedencia="propria_base", feito_por="ferramentas/blender/propria/gerar.py", versao=medidas.VERSAO if caminho.stem.startswith(("cabeca", "cabelo", "rosto")) else medidas_corpo.VERSAO, sexo=p["sexo"],
                  triangulos={o.name: sum(len(q.vertices) - 2 for q in o.data.polygons) for o in objs},
                  materiais=[s.material.name for o in objs for s in o.material_slots], **mais)
     c.salvar_json(caminho.with_suffix(".json"), dados)
     return dados
 
 
-def tudo(bl, p, r, saida: Path, cabelos=()):
-    for nome, com_tracos in (("cabeca", False), ("cabeca_formas", True)):
+def rostos(bl, base, r_base, saida: Path, feicao: str):
+    """Os dois arquivos de uma feição: o que o plugin abre e o que traz os traços e os tipos de olho (só para catalogo.py).
+    O esqueleto é sempre o da feição 101, que é o do corpo: osso do olho em outro lugar deslocaria a íris."""
+    p = medidas.pessoa(base["sexo"], feicao)
+    r = r_base if feicao == base["feicao"] else rosto.Rosto(p)
+    liso = "cabeca" if feicao == "101" else f"rosto_{base['sexo']}{feicao}"
+    for nome, com_tracos in ((liso, False), (f"{liso}_formas", True)):
         c.cena_vazia()
-        arm = bl.esqueleto(p, r)
+        arm = bl.esqueleto(base, r_base)
         ob, partes = bl.montar_rosto(p, r, arm)
         bl.formas_no_rosto(ob, p, r, partes, com_tracos)
         objs = [ob]
@@ -120,10 +125,32 @@ def tudo(bl, p, r, saida: Path, cabelos=()):
         limpar_vrm(saida / f"{nome}.vrm")
         d = ficha(saida / f"{nome}.vrm", p, objs, formas=[k.name for k in ob.data.shape_keys.key_blocks[1:]], limite_do_olhar=rosto.LIMITE_DO_OLHAR,
                   tracos={k: {"menos": v["menos"], "mais": v["mais"]} for k, v in medidas.TRACOS.items()} if com_tracos else {},
-                  cores=p["cores"])
+                  cores=p["cores"], encaixe="rosto", rotulo=medidas.FEICOES[p["sexo"]][feicao]["rotulo"])
         print("RESULTADO_ARQUIVO", nome, d["triangulos"], len(d["formas"]), "formas", (saida / f"{nome}.vrm").stat().st_size)
-        if not com_tracos:
+        if not com_tracos and feicao == "101":
             bpy.ops.wm.save_as_mainfile(filepath=str(saida / "cabeca.blend"), check_existing=False)
+
+
+def olhos(bl, p, saida: Path):
+    """Cada tipo de olho é uma forma (já nos rostos) e um desenho de íris, sem malha própria."""
+    for tipo, d in medidas.OLHOS[p["sexo"]].items():
+        nome = f"olhos_{p['sexo']}{tipo}"
+        c.cena_vazia()
+        im = bl.imagem(nome, bl.pintura.iris(d["iris"]))
+        im.filepath_raw = str(saida / f"{nome}.png")
+        im.file_format = "PNG"
+        im.save()
+        c.salvar_json(saida / f"{nome}.json", dict(nome=nome, encaixe="olhos", origem="propria", procedencia="propria_base", versao=medidas.VERSAO,
+                      feito_por="ferramentas/blender/propria/gerar.py", sexo=p["sexo"], rotulo=d["rotulo"], forma=nome, textura=f"{nome}.png", material=rosto.MATERIAIS[rosto.IRIS]))
+        print("RESULTADO_ARQUIVO", nome, (saida / f"{nome}.png").stat().st_size)
+
+
+def tudo(bl, p, r, saida: Path, cabelos=(), so=""):
+    for feicao in medidas.FEICOES[p["sexo"]]:
+        rostos(bl, p, r, saida, feicao)
+    olhos(bl, p, saida)
+    if so == "rosto":
+        return
     import cabelo
     for nome in cabelos or [k for k, v in cabelo.LISTA.items() if v["sexo"] == p["sexo"]]:
         c.cena_vazia()

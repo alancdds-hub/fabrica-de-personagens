@@ -64,6 +64,11 @@ extends Resource
 ## Encaixe -> peça que entra quando a receita não traz nenhuma (ou traz uma que a base não tem): o rosto e a roupa de baixo
 ## de tudo. Peça que briga com uma vestida não entra. É o que garante que ninguém aparece sem rosto nem sem roupa.
 @export var pecas_fixas: Dictionary = {}
+## Encaixe do tipo de olho: peça sem malha, que muda a forma do olho no rosto e a íris. Receita sem ela fica com o olho que veio
+## no rosto. Vazio = a base não tem.
+@export var encaixe_dos_olhos: String = ""
+## Encaixe -> peça com que uma receita nova começa, por cima das fixas. As fixas não mudam, porque receita antiga conta com elas.
+@export var pecas_iniciais: Dictionary = {}
 
 @export_group("Sorteio")
 ## Tipos de traje que o sorteio escolhe: {"encaixes": ["cima", "baixo"], "peso": 2.0}.
@@ -72,6 +77,8 @@ extends Resource
 @export var sempre: PackedStringArray = []
 ## Peças que o sorteio não escolhe. Continuam no painel para escolher à mão.
 @export var fora_do_sorteio: PackedStringArray = []
+## Peça -> última versão do catálogo em que o sorteio ainda a usa. Semente antiga continua dando a peça, e no painel ela segue.
+@export var ate_catalogo: Dictionary = {}
 
 ## Somas que o sorteio não deixa passar, para o corpo continuar natural: {"se": forma, "ate": {outra: valor}}. Com `se` em 1,
 ## `outra` vai no máximo até `valor`; com `se` em 0, até o limite dela; no meio, no meio. A mão continua livre.

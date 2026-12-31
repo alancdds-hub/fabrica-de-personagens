@@ -610,7 +610,7 @@ func _trajes(npc: ReceitaNpc, g: Dictionary) -> void:
 		if pecas.is_empty() and not base.pecas_fixas.is_empty() and not cores.is_empty():
 			# A mesma roupa em outras cores, até haver peça de festa e de trabalho.
 			for encaixe: String in npc.pecas:
-				if encaixe != base.encaixe_do_cabelo and encaixe != base.encaixe_do_rosto:
+				if not encaixe in [base.encaixe_do_cabelo, base.encaixe_do_rosto, base.encaixe_dos_olhos]:
 					pecas[encaixe] = npc.pecas[encaixe]
 			_aviso(g, "traje «%s»: ainda não há peça dele nesta base; usei a mesma roupa em outras cores" % id)
 			npc.trajes[id] = {"nome": str(def.get("nome", id.capitalize())), "pecas": pecas, "cores": _uma_cor_de_cada(cores, npc.semente)}

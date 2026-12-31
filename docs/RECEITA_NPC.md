@@ -508,6 +508,9 @@ Bases `propria_feminino` e `propria_masculino` (BP1.3), as que a aba e o `pedir.
 | `entrega = true` | o NPC pode ir para um jogo, se passar na conferência |
 | `ordem` | lugar na lista: menor vem primeiro |
 | `encaixe_do_rosto`, `pecas_fixas` | o rosto é uma peça; e **ninguém sai sem roupa**: encaixe vazio ou peça que não existe vira a daqui, com aviso |
+| `encaixe_dos_olhos` | o tipo de olho é uma peça **sem malha** (`olhos_f101` a `104`, `olhos_m101` a `104`): liga uma forma no rosto e troca a íris. Receita sem ela fica com o olho que veio no rosto |
+| `pecas_iniciais` | com que rosto e olhos uma receita **nova** começa na aba. As `pecas_fixas` não mudam, porque receita antiga conta com elas |
+| `ate_catalogo` | última versão do catálogo em que o sorteio usa a peça. O `rosto_m101` sai do sorteio no 11, mas segue na aba e nas receitas antigas |
 | `pintura = "direta"`, `nome_na_paleta` | a cor da receita é a cor que se vê, e a sombra sai dela. Alvos novos: `blusa`, `couro` (corpete, cinto e bota) e `calca` |
 | `sem_sombra_projetada` | a pele não recebe sombra de outra peça: rosto, pescoço e mãos ficam da mesma cor em qualquer luz |
 | `limites_de_soma` | só no sorteio: músculo alto segura o busto e peso alto segura a barriga. Na mão, é livre |
@@ -516,6 +519,14 @@ Bases `propria_feminino` e `propria_masculino` (BP1.3), as que a aba e o `pedir.
 | `folga_do_ombro`, `altura_da_cabeca`, `altura_m` | braço junto do corpo, retrato e pedido em metros |
 
 Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no catálogo (`ferramentas/godot/registrar_catalogo.gd`), tirar a miniatura (`ferramentas/godot/previas.gd`), dar as tags em `pedidos/palavras.pedidos.json`. O número vai de 101 em diante.
+
+**Feições e olhos (BP2.1, catálogo 11):** cada sexo sorteia 5 feições (`pecas.rosto`) e 4 tipos de olho (`pecas.olhos`), que combinam à vontade: 20 rostos por sexo antes dos traços e das cores. Filho puxa o tipo de olho de um dos pais. Receita e semente do catálogo 10 ou anterior dão o mesmo NPC de antes.
+
+| | 101 | 102 | 103 | 104 | 105 | 106 |
+|---|---|---|---|---|---|---|
+| Rosto, mulher | Serena (a de antes) | Delicada | Marcante | Redonda | Nobre | |
+| Rosto, homem | Simples (o de antes; só à mão) | Sereno | Bruto | Fino | Bonachão | Nobre |
+| Olhos, os dois | Amendoado | Redondo | Puxado | Caído | | |
 
 **Criança:** a base própria não tem corpo nem roupa infantil. A caixa Criança fica desligada, com o motivo escrito; lote e família pedindo filho criança são recusados com o motivo; receita adulterada não monta. Vem na BP2.6.
 

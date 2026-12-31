@@ -105,6 +105,7 @@ Com o mesmo `id`, o NPC continua na mesma pasta. Para atualizar o jogo, acrescen
 | Pele, olhos | `cores.pele`, `cores.olhos` |
 | Roupa | `cores.roupa` (saia, gibão), `cores.blusa`, `cores.calca`, `cores.couro` (corpete, cinto, bota) |
 | Outro cabelo | `pecas.cabelo` (ids em `--listar=pecas`, bases `propria_*`) |
+| Feição e tipo de olho | `pecas.rosto` (`rosto_f101` a `105`, `rosto_m101` a `106`) e `pecas.olhos` (`olhos_f101` a `104`, `olhos_m101` a `104`) |
 | Corpo, rosto, altura | `formas` (ids e limites em `--listar=formas`), `altura` (0.88 a 1.12) |
 | Idade | `idade`: `"jovem"`, `"velho"`; sem o campo, adulto |
 | Nome, ofício, frase | `ficha.nome`, `ficha.profissao`, `ficha.frase` |

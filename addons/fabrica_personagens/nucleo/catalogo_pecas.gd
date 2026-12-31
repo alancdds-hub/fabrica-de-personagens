@@ -31,6 +31,10 @@ class Peca:
 	var procedencia: String = ""
 	## Pedaços da textura com cor própria: [{"alvo", "de" (a cor pintada, em hex), "uv": [x0, y0, x1, y1]}].
 	var zonas: Array = []
+	## Peça sem malha (o tipo de olho): a forma que ela liga no rosto, a textura que ela traz e o material que a recebe.
+	var forma: String = ""
+	var caminho_textura: String = ""
+	var material: String = ""
 	## Nome para mostrar. Vazio = o id.
 	var rotulo: String = ""
 
@@ -94,6 +98,10 @@ func recarregar() -> void:
 		if item.get("zonas") is Array:
 			peca.zonas = item["zonas"]
 		peca.rotulo = str(item.get("rotulo", ""))
+		peca.forma = str(item.get("forma", ""))
+		peca.material = str(item.get("material", ""))
+		if item.has("textura"):
+			peca.caminho_textura = pasta.path_join(str(item["textura"]))
 		peca.corpo = str(item.get("base", ""))
 		peca.procedencia = str(item.get("procedencia", ""))
 		peca.infantil = item.get("infantil", false) == true

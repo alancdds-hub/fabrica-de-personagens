@@ -16,6 +16,8 @@ const PerfilDeBase := preload("perfil_de_base.gd")
 const MarcasVivas := preload("../execucao/marcas_vivas.gd")
 
 const DIRETA := "direta"
+## Na malha: nome do material -> id da peça cuja textura entra no lugar da dele (o tipo de olho). Quem guarda é guardar_textura().
+const META_TEXTURAS := &"texturas_trocadas"
 ## Quantos pedaços de cor uma peça pode ter: o tamanho das listas em camadas.gdshaderinc.
 const ZONAS_MAXIMO := 6
 
@@ -30,6 +32,10 @@ const COPIAS_GUARDADAS := 4096
 var perfil: PerfilDeBase
 ## Nome do material -> os pedaços de cor da peça (`zonas` do catálogo). Quem lê a peça preenche.
 var zonas: Dictionary[String, Array] = {}
+## Id da peça -> a textura que ela traz.
+var _texturas: Dictionary[String, Texture2D] = {}
+## [material original, id da peça] -> cópia com a textura trocada, que daí em diante vale como original.
+var _com_textura: Dictionary = {}
 ## Textura original -> a versão em cinza. São grandes, então são feitas uma vez só.
 var _cinzas: Dictionary[Texture2D, Texture2D] = {}
 ## [material original, cor] -> cópia pintada. A cópia não pode morrer junto com a malha: o Godot
@@ -41,14 +47,43 @@ func _init(perfil_: PerfilDeBase) -> void:
 	perfil = perfil_
 
 
+## Lê a textura de uma peça sem malha, uma vez só. Devolve false se o arquivo não abre.
+func guardar_textura(id: String, caminho: String, lado_maximo: int = 0) -> bool:
+	if _texturas.has(id):
+		return true
+	var imagem := Image.new()
+	if not FileAccess.file_exists(caminho) or imagem.load_png_from_buffer(FileAccess.get_file_as_bytes(caminho)) != OK:
+		return false
+	while lado_maximo > 0 and maxi(imagem.get_width(), imagem.get_height()) > lado_maximo:
+		imagem.shrink_x2()
+	imagem.generate_mipmaps()
+	_texturas[id] = ImageTexture.create_from_image(imagem)
+	return true
+
+
+func _trocar_textura(original: ShaderMaterial, id: String) -> ShaderMaterial:
+	if not _texturas.has(id):
+		return original
+	var chave := [original, id]
+	if not _com_textura.has(chave):
+		var copia := original.duplicate() as ShaderMaterial
+		copia.set_shader_parameter(&"_MainTex", _texturas[id])
+		copia.set_shader_parameter(&"_ShadeTexture", _texturas[id])
+		_com_textura[chave] = copia
+	return _com_textura[chave]
+
+
 ## Serve também num personagem já pintado: cor tirada da receita volta ao original.
 func pintar(personagem: Node3D, cores: Dictionary[String, Color]) -> void:
 	for no: Node in personagem.find_children("*", "MeshInstance3D", true, false):
 		var malha := no as MeshInstance3D
+		var trocadas: Dictionary = malha.get_meta(META_TEXTURAS, {})
 		for i: int in malha.mesh.get_surface_count():
 			var original := malha.mesh.surface_get_material(i) as ShaderMaterial
 			if original == null:
 				continue
+			if trocadas.has(original.resource_name):
+				original = _trocar_textura(original, trocadas[original.resource_name])
 			var alvo := perfil.alvo_do_material(original.resource_name)
 			if perfil.pintura == DIRETA:
 				malha.set_surface_override_material(i, _direta_guardada(original, alvo, cores))

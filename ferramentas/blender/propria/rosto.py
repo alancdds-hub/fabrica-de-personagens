@@ -11,7 +11,7 @@ import copy
 import numpy as np
 
 import medidas
-from superficie import EZ, PI, W, YF, ZF, ZS, achar, casca, curva, dentro, linha, normal_da_casca, normalizar, sino, suave
+from superficie import PI, W, YF, ZF, achar, casca, curva, dentro, linha, normal_da_casca, normalizar, sino, suave
 
 PELE, DETALHE, IRIS, SOBRANCELHA = range(4)
 MATERIAIS = ("Propria_Rosto_PELE", "Propria_Rosto_DETALHE", "Propria_Olhos_IRIS", "Propria_Rosto_SOBRANCELHA")
@@ -28,22 +28,15 @@ CONTORNO_ORELHA = np.array([(.00, .12), (.06, .30), (.26, .45), (.54, .50), (.82
                             (.52, -.43), (.30, -.50), (.12, -.44), (.03, -.28), (.00, -.08)])
 
 
-def com_tracos(base: dict, valores: dict | None) -> dict:
+def com_tracos(base: dict, valores: dict | None, olhos: str | None = None) -> dict:
+    """Os números de `base` com os traços somados e, se pedido, com um dos tipos de olho de medidas.OLHOS."""
     p = copy.deepcopy(base)
     p["aneis"] = np.array(p["aneis"], float)
     p["torto"] = 0.0
+    if olhos:
+        medidas.com_olhos(p, olhos)
     for nome, v in (valores or {}).items():
-        t = medidas.TRACOS[nome]
-        for chave, col in (("w", W), ("zf", ZF), ("yf", YF), ("zs", ZS), ("ez", EZ)):
-            for i, d in t.get(chave, {}).items():
-                p["aneis"][i, col] += v * d
-        for grupo in ("nariz", "olho", "boca", "orelha"):
-            for k, d in t.get(grupo, {}).items():
-                p[grupo][k] += v * d
-        for k, d in t.get("sobr", {}).items():
-            p["sobrancelha"][{"dz": "z"}.get(k, k)] += v * d
-        p["relevo"]["maca"] += v * t.get("maca", 0.0)
-        p["torto"] += v * t.get("torto", 0.0)
+        medidas.somar_traco(p, nome, v)
     return p
 
 
@@ -74,7 +67,7 @@ def contorno_olho(p, e, lado, g=0.0, n=N_OLHO):
     x = -o["l"] + 2 * o["l"] * t
     meio = np.sin(PI * t)
     meio[[0, -1]] = 0
-    topo, base = curva(t, TOPO) * cima, -curva(t, BASE) * baixo
+    topo, base = curva(t, o.get("topo", TOPO)) * cima, -curva(t, o.get("base", BASE)) * baixo
     topo = topo + e.get("abre", 0) * (0.30 * cima + .06) * meio ** .7
     base = base - e.get("abre", 0) * 0.16 * baixo * meio ** .8
     fechado = base * 0.62 - 0.05 * meio
@@ -124,6 +117,8 @@ class Rosto:
         """Quanto a frente do rosto avança (cm)."""
         ax, r, n, b, o = np.abs(x), p["relevo"], p["nariz"], p["boca"], p["olho"]
         s = -r["orbita"] * np.exp(-(((ax - o["x"]) / (o["l"] * 1.08)) ** 2) - ((z - o["z"] - .1) / (.55 + (o["cima"] + o["baixo"]) * .40)) ** 2)
+        if o.get("plano"):      # o canto de fora vem para a frente, e no três quartos o olho do outro lado não some
+            s += o["plano"] * suave(1.6, 5.4, ax) * suave(7.5, 6.0, ax) * np.exp(-(((z - o["z"]) / 2.6) ** 4))
         s += r["supercilio"] * np.exp(-(((ax - 2.6) / 2.6) ** 2) - ((z - o["z"] - o["cima"] - .9) / .9) ** 2)
         s += r["maca"] * np.exp(-(((ax - 4.4) / 1.7) ** 2) - ((z - o["z"] * .70) / 1.6) ** 2)
         s -= r["covinha"] * np.exp(-(((ax - 4.9) / 1.3) ** 2) - ((z - b["z"] - .55) / 1.5) ** 2)
@@ -290,8 +285,8 @@ class Rosto:
         self.arrasto = np.linalg.solve(A[np.ix_(self.livres, self.livres)], L[np.ix_(self.livres, self.presos)])
 
     # ------------------------------------------------------------ montar
-    def montar(self, tracos: dict | None = None, expressao: dict | None = None) -> list[dict]:
-        p, e = com_tracos(self.base, tracos), juntar_expressao(expressao)
+    def montar(self, tracos: dict | None = None, expressao: dict | None = None, olhos: str | None = None) -> list[dict]:
+        p, e = com_tracos(self.base, tracos, olhos), juntar_expressao(expressao)
         return [self._pele(p, e)] + self._olhos(p, e) + self._boca(p, e) + self._sobrancelhas(p, e) + self._orelhas(p, e)
 
     def _pele(self, p, e):

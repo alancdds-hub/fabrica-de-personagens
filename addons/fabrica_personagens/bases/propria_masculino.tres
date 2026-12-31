@@ -15,9 +15,10 @@ pasta = "propria/masculino"
 arquivo_corpo = "corpo.vrm"
 formato_peca = "{nome}.vrm"
 arquivo_camadas = "propria.camadas.json"
-encaixes = PackedStringArray("rosto", "cabelo", "cima", "baixo", "calcado")
+encaixes = PackedStringArray("rosto", "olhos", "cabelo", "cima", "baixo", "calcado")
 rotulos = {
 "rosto": "Rosto",
+"olhos": "Olhos",
 "cabelo": "Cabelo",
 "cima": "Parte de cima",
 "baixo": "Parte de baixo",
@@ -27,6 +28,11 @@ conflitos = {
 
 }
 encaixe_do_rosto = "rosto"
+encaixe_dos_olhos = "olhos"
+pecas_iniciais = {
+"rosto": "rosto_m102",
+"olhos": "olhos_m101"
+}
 pecas_fixas = {
 "rosto": "rosto_m101",
 "cima": "cima_m101",
@@ -34,7 +40,6 @@ pecas_fixas = {
 "calcado": "calcado_m101"
 }
 recortes_miniatura = {
-"rosto": Rect2i(145, 5, 110, 110),
 "cabelo": Rect2i(145, 5, 110, 110),
 "cima": Rect2i(125, 60, 150, 150),
 "baixo": Rect2i(120, 135, 160, 160),
@@ -44,7 +49,10 @@ trajes = Array[Dictionary]([{
 "encaixes": ["cima", "baixo"],
 "peso": 1.0
 }])
-sempre = PackedStringArray("rosto", "cabelo", "calcado")
+sempre = PackedStringArray("rosto", "olhos", "cabelo", "calcado")
+ate_catalogo = {
+"rosto_m101": 10
+}
 limites_de_soma = Array[Dictionary]([{
 "se": "corpo_musculo",
 "ate": {

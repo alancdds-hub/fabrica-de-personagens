@@ -326,6 +326,7 @@ func nova_receita(perfil: PerfilDeBase) -> void:
 	nova.catalogo = _montador(perfil).catalogo.versoes.atual()
 	# Na base em que ninguém aparece sem rosto nem sem roupa, a receita já nasce com eles.
 	nova.pecas.merge(perfil.pecas_fixas)
+	nova.pecas.merge(perfil.pecas_iniciais, true)
 	_abrir_documento("Nova receita", nova, "")
 
 

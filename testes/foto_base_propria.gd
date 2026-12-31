@@ -1,7 +1,7 @@
 extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
-##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao [f|m] [semente]
+##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -9,6 +9,7 @@ const CatalogoPecas := preload("res://addons/fabrica_personagens/nucleo/catalogo
 const ReceitaNpc := preload("res://addons/fabrica_personagens/nucleo/receita_npc.gd")
 const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
+const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
 const Camadas := preload("res://addons/fabrica_personagens/nucleo/camadas.gd")
 const Expressoes := preload("res://addons/fabrica_personagens/nucleo/expressoes.gd")
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
@@ -212,6 +213,83 @@ func _fotos_de(colunas: Array, sexos: Array, mudar: Callable) -> Image:
 			mudar.call(r, coluna)
 			fotos.append(await _foto(r, coluna[2], coluna[0], Vector2i(360, 640), coluna[1] if coluna[1] is Dictionary else {}))
 	return _juntar(fotos, colunas.size())
+
+
+## Receita sempre igual, com a roupa da vila: só o rosto e os olhos mudam. `olhos` vazio = o olho que veio no rosto (NPC antigo).
+func _modelo(sexo: String, rosto: String, olhos: String, pele := "ecc3a0") -> ReceitaNpc:
+	var r := ReceitaNpc.new()
+	r.usar_base(_bases[sexo])
+	r.pecas.merge(_bases[sexo].pecas_fixas, true)
+	r.pecas["cabelo"] = "cabelo_%s101" % sexo
+	r.pecas["rosto"] = rosto
+	if not olhos.is_empty():
+		r.pecas["olhos"] = olhos
+	r.cores["pele"] = Color(pele)
+	r.cores["cabelo"] = Color("5a3a28")
+	r.cores["olhos"] = Color("4a7a9a")
+	return r
+
+
+func _ids(sexo: String, encaixe: String) -> PackedStringArray:
+	return Sorteador.ids_do_sorteio(_montadores[sexo].catalogo, encaixe, 0)
+
+
+func _rotulo(sexo: String, id: String) -> String:
+	return _montadores[sexo].catalogo.peca(id).rotulo
+
+
+## Uma linha por feição: de frente, 3/4 dos dois lados, perfil e a pele mais escura.
+func _feicoes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in _ids(sexo, "rosto"):
+			for giro: float in [0.0, 0.42, 0.75, -0.75, PI / 2.0]:
+				fotos.append(await _foto(_modelo(sexo, id, "olhos_%s101" % sexo), "rosto", _rotulo(sexo, id) if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(360, 400), {}, giro))
+			fotos.append(await _foto(_modelo(sexo, id, "olhos_%s101" % sexo, TONS[3]), "rosto", "pele escura", Vector2i(360, 400), {}, 0.42))
+	return _juntar(fotos, 6)
+
+
+## Uma linha por tipo de olho, no rosto da primeira feição; a primeira linha é o olho de antes.
+func _olhos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in PackedStringArray([""]) + _ids(sexo, "olhos"):
+			for giro: float in [0.0, 0.42, 0.75, -0.75, PI / 2.0]:
+				fotos.append(await _foto(_modelo(sexo, _ids(sexo, "rosto")[0], id), "rosto", ("o de antes" if id.is_empty() else _rotulo(sexo, id)) if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(360, 400), {}, giro))
+	return _juntar(fotos, 5)
+
+
+## Todas as feições com todos os olhos.
+func _pares(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for olho: String in _ids(sexo, "olhos"):
+			for id: String in _ids(sexo, "rosto"):
+				fotos.append(await _foto(_modelo(sexo, id, olho), "rosto", "%s, %s" % [_rotulo(sexo, id), _rotulo(sexo, olho).to_lower()], Vector2i(360, 400), {}, 0.3))
+	return _juntar(fotos, 5)
+
+
+## Em cima, o rosto e o olho de antes; embaixo, os de agora.
+func _antes_depois(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for agora: bool in [false, true]:
+			for giro: float in [0.0, 0.42, 0.66, 0.85, -0.66]:
+				fotos.append(await _foto(_modelo(sexo, _ids(sexo, "rosto")[0] if agora else "rosto_%s101" % sexo, "olhos_%s101" % sexo if agora else ""), "rosto", "%s, %d°" % ["agora" if agora else "antes", roundi(rad_to_deg(giro))], Vector2i(360, 400), {}, giro))
+	return _juntar(fotos, 5)
+
+
+## Cada tipo de olho numa feição diferente, com as expressões que mais mexem nele.
+func _expressoes_dos_olhos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var olhos := _ids(sexo, "olhos")
+		for i: int in olhos.size():
+			for id: String in EXPRESSOES:
+				var r := _modelo(sexo, _ids(sexo, "rosto")[i + 1], olhos[i])
+				r.expressao = id
+				fotos.append(await _foto(r, "rosto", "%s, %s" % [_rotulo(sexo, olhos[i]).to_lower(), id], Vector2i(360, 400), {}, 0.3))
+	return _juntar(fotos, 8)
 
 
 ## O cabelo comprido com a pessoa baixa, média e alta, depois de as molas andarem um segundo.

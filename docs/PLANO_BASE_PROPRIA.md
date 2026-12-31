@@ -152,7 +152,7 @@ O núcleo já é quase neutro: fora dos dados das bases, só `rosto_vivo.gd`, `p
 | `expressoes/propria.expressoes.json`, `nucleo/expressoes.gd`, `execucao/rosto_vivo.gd` | Arquivo novo com as mesmas 8 expressões (mesmos ids) escritas com as nossas formas. O de hoje fica igual, só para as bases antigas. A forma de piscar, hoje fixa no código (`Fcl_EYE_Close`), passa a vir do arquivo: nada com nome do VRoid vai para o jogo |
 | `nucleo/pintor.gd` | Cor da sombra pela pele quando a base pedir; nas bases antigas, igual a hoje |
 | `itens/basicos.itens.json` | Os 4 itens que são peças (capuz, chapéu de mago, elmo, chapéu de palha) ganham as bases novas |
-| `perfis/*.tres` (24), `catalogos/versoes.json` | As peças da BP1 entram no **catálogo 10** e as da BP2 no 11, com `desde_catalogo` igual. Sementes antigas não mudam |
+| `perfis/*.tres` (24), `catalogos/versoes.json` | As peças da BP1 entram no **catálogo 10** e as da BP2 do 11 em diante, um número novo por etapa que traga peça (a BP2.1 usou o 11), com `desde_catalogo` igual. Sementes antigas não mudam |
 | `bl_molde.py`, `bl_comum.py`, `bl_mascara.py`, `bl_formas_pecas.py` | Nome dos ossos e materiais por tabela; pele achada pelo nome nosso |
 
 ### Refaz
@@ -313,7 +313,7 @@ São 180 combinações de rosto, cabelo e traje por sexo antes de cor, corpo e i
 | BP2.2 | Cabelos: chegar a 6 por sexo (curto, médio, longo, preso, trança, raspado ou careca), que aceitem capuz e chapéu | Opus alto |
 | BP2.3 | Recosturar as 24 peças nossas (51 a 55) no corpo novo, dentro do orçamento, com máscaras, formas e os itens de cabeça. Os moldes estão prontos | Sonnet alto |
 | BP2.4 | Roupas novas do povo: saia longa, vestido de vila, casaco de comerciante, sapato, faixa e avental feminino | Opus alto |
-| BP2.5 | Perfis, paletas, trajes conferidos, catálogo 11 fechado e **lote de 60 moradores** em folha, sem dois parecidos. **Fecha o conteúdo do beta** | Sonnet alto |
+| BP2.5 | Perfis, paletas, trajes conferidos, catálogo do beta fechado (12 ou o que estiver valendo) e **lote de 60 moradores** em folha, sem dois parecidos. **Fecha o conteúdo do beta** | Sonnet alto |
 | BP2.6 | *(depois do beta)* Corpo infantil próprio, um só, neutro, sem formas nem perfis, e as 23 roupas infantis recosturadas. A trava atual inteira passa na base nova antes de ligar a opção | Opus alto |
 | BP2.7 | *(depois do beta)* Conversor de receita antiga; testes passam a usar a base própria | Sonnet alto |
 | BP2.8 | *(depois do beta)* Mais rostos, cabelos e as roupas que faltam aos perfis (tabela do andar 3 do CAMINHO) | Opus alto |

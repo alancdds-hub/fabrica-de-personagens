@@ -81,3 +81,26 @@ Em cm, com o queixo em z = 0 e y = 0 no meio da cabeça. Cada cabeça tem o pró
 **O que é nosso, de propósito:** crânio mais baixo e estreito, testa menos saltada, lábios menos à frente, rosto que afina mais, nariz do homem reto e com a ponta mais baixa, canto da boca que sobe no neutro, olhos do homem menores e com a sobrancelha inclinada.
 
 **Prova:** no teste da A22.0, 23% dos pontos do rosto da mulher e 17% dos do homem ficam sobre o rosto do VRoid (a versão 1, feita sem molde, dava 17% e 14%). O limite para passar sem dúvida é 40%.
+
+## Feições e tipos de olho (BP2.1)
+
+Partem todos do rosto da versão 2, que não mudou nem um ponto (é a feição 101). Os números estão em `medidas.py`, `FEICOES` e `OLHOS`.
+
+| Feição | O que a separa das outras |
+|---|---|
+| Mulher 101, Serena | a versão 2 |
+| Mulher 102, Delicada | rosto fino, boca pequena e cheia, sobrancelha fina e arqueada |
+| Mulher 103, Marcante | mandíbula e maçãs marcadas, boca larga, sobrancelha reta e mais grossa |
+| Mulher 104, Redonda | rosto largo e curto, nariz pequeno e largo, sobrancelha curta |
+| Mulher 105, Nobre | rosto comprido, dorso do nariz alto, sobrancelha alta |
+| Homem 102, Sereno | a versão 2 com lado do nariz, narinas, maçã, olheira e queixo desenhados |
+| Homem 103, Bruto | mandíbula pesada, sobrancelha baixa e grossa, nariz largo, sulco ao lado da boca |
+| Homem 104, Fino | rosto e nariz finos, sobrancelha fina, sombras leves |
+| Homem 105, Bonachão | rosto largo e curto, nariz largo e arrebitado, boca que sorri |
+| Homem 106, Nobre | rosto comprido, nariz grande e alto, maçã marcada |
+
+**O homem de frente** parecia vazio porque quase nada marcava o meio do rosto. As feições 102 a 106 têm sombra no lado do nariz, na órbita e embaixo da maçã, e traço nas narinas, no filtro, na olheira e no queixo. A sombra é macia: com borda dura, parecia sujeira.
+
+**O olho de longe no 3/4** virava uma tira porque seguia a curva do rosto. Em todos os tipos de olho, o canto de fora vem 0,8 cm para a frente (`plano`) e a íris olha mais para a frente (`vira` 0,72; antes, 0,95). Mais que isso, o olho some de perfil.
+
+**Limite conhecido:** o cabelo não segue a largura do rosto. Maçã acima de uns 0,5 na feição fura a mecha do lado, por isso nenhuma do homem passa de 0,40.

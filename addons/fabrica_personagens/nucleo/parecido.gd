@@ -8,7 +8,7 @@ extends RefCounted
 ##   pele          cores a menos de 0,09: nenhum par vizinho da paleta se confunde, o mesmo tom sim
 ##   roupa         as mesmas peças de roupa (conjunto, vestido, cima e baixo) e a cor da roupa a menos de 0,18
 ##   corpo         nenhuma forma de corpo (ou peso) difere mais que 0,30, a altura difere menos que 0,04 e a idade é a mesma
-##   rosto         nenhuma forma de rosto difere mais que 0,30
+##   rosto         a mesma feição e o mesmo tipo de olho, e nenhuma forma de rosto difere mais que 0,30
 ##
 ## Na base própria, que tem umas vinte e cinco formas, corpo e rosto quase nunca saem iguais por essa conta, e ainda há uma roupa e
 ## poucos cabelos. Nela valem também os quatro primeiros grupos, que são o que se vê de longe: os quatro iguais já é parecido.
@@ -49,6 +49,7 @@ static func tracos(r: ReceitaNpc) -> Dictionary:
 		"cabelo": str(r.pecas.get("cabelo", "")), "cor_cabelo": _hex(r, "cabelo"), "pele": _hex(r, "pele"),
 		"roupa": ",".join(roupa), "cor_roupa": _hex(r, "roupa"),
 		"corpo": corpo, "altura": snappedf(r.altura, 0.01), "idade": r.idade, "rosto": rosto,
+		"feicao": "%s %s" % [r.pecas["rosto"], r.pecas["olhos"]] if r.pecas.has("rosto") and r.pecas.has("olhos") else "",
 	}
 
 
@@ -73,7 +74,7 @@ static func comparar(a: Dictionary, b: Dictionary) -> Dictionary:
 	if str(a.get("idade", "")) == str(b.get("idade", "")) and absf(float(a.get("altura", 1.0)) - float(b.get("altura", 1.0))) < DIFERENCA_DE_ALTURA \
 			and _formas_iguais(a.get("corpo", {}), b.get("corpo", {})):
 		quais.append(GRUPOS[4])
-	if _formas_iguais(a.get("rosto", {}), b.get("rosto", {})):
+	if _mesma_feicao(str(a.get("feicao", "")), str(b.get("feicao", ""))) and _formas_iguais(a.get("rosto", {}), b.get("rosto", {})):
 		quais.append(GRUPOS[5])
 	return {"iguais": maxi(quais.size(), LIMITE_PADRAO) if a_vista else quais.size(), "quais": quais}
 
@@ -109,6 +110,11 @@ static func _cor_igual(a: String, b: String, distancia: float) -> bool:
 	var ca := Color.html(a)
 	var cb := Color.html(b)
 	return Vector3(ca.r - cb.r, ca.g - cb.g, ca.b - cb.b).length() < distancia
+
+
+## NPC de antes dos tipos de olho não diz a feição: aí só as formas contam.
+static func _mesma_feicao(a: String, b: String) -> bool:
+	return a.is_empty() or b.is_empty() or a == b
 
 
 static func _formas_iguais(a: Variant, b: Variant) -> bool:
