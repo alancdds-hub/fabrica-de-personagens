@@ -1,6 +1,6 @@
-# Guia de uso da Fábrica de Personagens (mínimo)
+# Guia de uso da Fábrica de Personagens
 
-Para quem vai pedir NPCs: o dono ou qualquer IA que rode comandos neste PC (Claude, Sonnet, Antigravity...). Não precisa conhecer o projeto. Os comandos são para o **PowerShell**.
+Para quem vai pedir NPCs e pô-los nos jogos: o dono ou qualquer IA que rode comandos neste PC (Claude, Sonnet, Antigravity...). Não precisa conhecer o projeto. Os comandos são para o **PowerShell**.
 
 ## 0. Antes de começar
 
@@ -42,7 +42,7 @@ Todo pedido é o mesmo comando; muda o que vai depois do `--`:
 **Jeito certo:** rode primeiro com `--so-mostrar`, leia as linhas `NÃO ENTENDI` e `AVISOS`, conte à pessoa o que não dá, e só então rode de verdade, repetindo a `--semente` que apareceu.
 
 - **`--cidade=nome`** guarda quem já mora lá e evita gente parecida. Sempre use. Rodar de novo **soma** moradores, não troca.
-- Pedido sem `--so-mostrar` grava as receitas e **assa** (faz o NPC pronto para o jogo): uns 10 s por NPC. Para dezenas, aumente o tempo limite do comando.
+- Pedido sem `--so-mostrar` grava as receitas e **assa** (faz o NPC pronto para o jogo): de 3 a 10 s por NPC. Para dezenas, aumente o tempo limite do comando.
 - Sem `--headless`, uma janela abre por alguns segundos e saem também os **retratos**. Com `--headless`, não.
 - Código de saída (`$LASTEXITCODE`): `0` tudo certo; `1` algum NPC não saiu ou não assou; `2` pedido errado ou recusado (nada foi gravado).
 
@@ -62,6 +62,30 @@ Todo pedido é o mesmo comando; muda o que vai depois do `--`:
 ```
 
 Todos os campos: [PEDIDOS](PEDIDOS.md).
+
+### O que cada tipo veste
+
+Escreva o tipo no pedido (`"2 guardas e 1 chama líder"`). A roupa, as cores e os itens saem do perfil, sorteados.
+
+| Tipo | Roupa |
+|---|---|
+| sem tipo (morador) | roupa de vila, colete, avental ou casaco; mulher também saia longa e vestido; às vezes faixa |
+| `camponês` | roupa de vila ou colete; mulher também vestido; às vezes chapéu de palha ou faixa |
+| `artesão`, `taverneiro`, `ferreiro` | avental ou colete; artesão e taverneiro também roupa de vila com faixa; taverneira também vestido |
+| `alquimista` | avental, casaco, túnica longa (homem) ou vestido (mulher) |
+| `nobre`, `joalheiro`, `agiota` | casaco; joalheiro e agiota também colete; nobre e joalheira também vestido |
+| `guarda` | sempre de elmo: couraça, ou colete com ombreiras |
+| `herói guerreiro` | couraça (às vezes com elmo) ou colete com ombreiras |
+| `capanga` | colete (às vezes com ombreiras) ou roupa de vila, de bota |
+| `herói arqueiro` | traje de arqueiro, às vezes com capuz |
+| `herói assassino`, `ladrão` | traje de arqueiro ou colete; o assassino sempre de capuz, o ladrão na maioria das vezes, e também usa roupa de vila |
+| `herói mago`, `herói invocador` | túnica longa (homem), casaco ou vestido (mulher); o mago muitas vezes de chapéu de mago; o invocador também de hábito |
+| `herói sacerdote`, `herói druida`, `herói necromante` | hábito; sacerdote e druida também colete; a druida também vestido; necromante sempre de capuz, e o homem também de túnica longa |
+| `herói monge` | colete ou roupa de vila com faixa, sempre de chapéu de palha |
+| `chama fiel`, `maré fiel` | colete, roupa de vila com faixa ou hábito com capuz claro; mulher também vestido |
+| `chama líder`, `maré líder` | hábito (às vezes com ombreiras) ou casaco |
+
+Escreva o tipo **antes** de "líder" ou "fiel": `chama líder` funciona; "líder da chama" não é entendido e sai um de qualquer das duas classes. Com `herói`, `chama` ou `maré` sem a classe, saem as classes em rodízio.
 
 ## 2. Onde eles saem
 
@@ -103,7 +127,8 @@ Com o mesmo `id`, o NPC continua na mesma pasta. Para atualizar o jogo, acrescen
 |---|---|
 | Cor do cabelo | `cores.cabelo` **e** `cores.sobrancelha`, `#rrggbb` |
 | Pele, olhos | `cores.pele`, `cores.olhos` |
-| Roupa | `cores.roupa` (saia, gibão), `cores.blusa`, `cores.calca`, `cores.couro` (corpete, cinto, bota) |
+| Cor da roupa | `cores.roupa` (gibão, saia da vila, vestido, casaco, camisa do avental), `cores.blusa` (blusa, gola, punhos), `cores.calca` (calça, saia longa, faixa), `cores.couro` (corpete, cinto, bota, sapato) |
+| Outra roupa | `pecas.cima`, `baixo`, `vestido`, `calcado`, `faixa`, `cabeca`, `ombros` (ids em `--listar=pecas`). `vestido` toma o lugar de `cima` e `baixo`. Saia longa (`baixo_f56`) só com `cima_f52`, `f53` ou `f56`; faixa só com a roupa de vila ou o vestido de vila: os outros pares se atravessam, e à mão nada avisa |
 | Outro cabelo | `pecas.cabelo` (ids em `--listar=pecas`, bases `propria_*`) |
 | Feição e tipo de olho | `pecas.rosto` (`rosto_f101` a `105`, `rosto_m101` a `106`) e `pecas.olhos` (`olhos_f101` a `104`, `olhos_m101` a `104`) |
 | Corpo, rosto, altura | `formas` (ids e limites em `--listar=formas`), `altura` (0.88 a 1.12) |
@@ -118,6 +143,21 @@ Com o mesmo `id`, o NPC continua na mesma pasta. Para atualizar o jogo, acrescen
 O jogo leva só os NPCs prontos e uma pasta pequena de scripts. Ele não monta personagem.
 
 **1. Pacote.** `--pacote=` (no `pedir.gd` ou no `assar.gd`) copia para a pasta do projeto do jogo `addons\` e `npcs\`. Leva os NPCs assados **naquele comando**; os que já estavam lá continuam. Não mude a pasta `npcs` de lugar. O `npcs\CREDITOS.txt` tem de aparecer no jogo (licenças MIT).
+
+**Antes de gravar num jogo** (só com o ok do dono):
+
+- O pacote **grava por cima** dos arquivos de mesmo nome. Trabalhe num ramo do git do jogo, ou faça uma cópia de reserva.
+- Veja se o jogo já tem `addons\Godot-MToon-Shader` ou `addons\vrm`: os shaders e as licenças de lá seriam trocados pelos da Fábrica.
+- Prove primeiro num projeto vazio (abaixo).
+
+**Levar uma cidade inteira** (assa de novo todos os moradores e copia juntos; troque o nome da cidade e a pasta):
+
+```powershell
+$receitas = (Get-Content -Raw -Encoding utf8 cidades\vila_do_moinho.cidade.json | ConvertFrom-Json).moradores.receita
+& $godot --path . --script ferramentas/godot/assar.gd -- $receitas "--pacote=D:\teste_cidade"
+```
+
+Se você apagou a receita de um morador, o comando o acusa e sai com código 1. **Tirar um NPC do jogo:** apague a pasta dele em `npcs\` no jogo; o próximo pacote o tira do `estoque.json`.
 
 Para provar num projeto vazio, antes de tocar num jogo (use uma pasta que ainda não existe):
 
@@ -156,7 +196,11 @@ func _ready() -> void:
 	add_child(estoque)
 
 	# Um certo: os filtros são nome, perfil, sexo, idade, regiao, etiquetas...
-	var id: String = estoque.disponiveis({"sexo": "f"})[0]
+	var livres: PackedStringArray = estoque.disponiveis({"sexo": "f"})
+	if livres.is_empty():
+		push_warning("Nenhuma mulher no estoque")
+		return
+	var id := livres[0]
 	estoque.marcar_em_uso([id])
 	var ela := Npc.por(self, estoque.npcs[id]["cena"]) as Npc
 	print("posta: ", ela.ficha()["nome"], ", ", ela.ficha()["profissao"])
@@ -203,6 +247,16 @@ Rodar (abre uma janela e fecha sozinha):
 
 No fim, apague `D:\teste_npc` e a cidade de prova (as receitas e pastas de NPC que o teste criou também).
 
+**Escolher quem aparece.** `estoque.disponiveis(filtro)` lista os livres; `estoque.pedir(filtro, semente)` sorteia um e o traz no sinal `chegou`. O filtro aceita `id`, `nome`, `profissao`, `tipo`, `perfil`, `classe`, `sexo`, `idade`, `regiao` e `etiquetas`; uma lista vale qualquer um dela:
+
+```gdscript
+estoque.pedir({"perfil": "guarda"}, 7)
+estoque.pedir({"perfil": "heroi", "classe": "mago"}, 7)
+estoque.pedir({"perfil": ["campones", ""], "idade": ["adulto", "velho"]}, 7)   # "" = quem não tem tipo
+```
+
+Os valores vão sem acento (`campones`, `ladrao`, `mare`). Quem foi embora: `devolver(id)`. **No save do jogo, guarde os ids** (`em_uso()`) e o estado de cada um, não a semente: com um pacote novo, a mesma semente sorteia outro. Ao abrir o save: `marcar_em_uso(ids)`, `pedir_este(id)` e, com o NPC na cena, `carregar_estado(pasta)`.
+
 **Funções do NPC** (`""` = deu certo; a lista completa está em [RECEITA_NPC](RECEITA_NPC.md#npc-assado)). Chame-as com o NPC já dentro da cena (depois do `_ready`):
 
 | Função | Faz |
@@ -240,7 +294,7 @@ Depois: `player.add_animation_library(&"", para_o_npc(load("res://andar.res")))`
 
 ## 5. O que ainda não existe
 
-- **Roupa:** há roupa de vila, avental, casaco, vestido (só de mulher), saia longa, armadura, hábito, capuz e chapéu, e cada ofício veste a sua. Calça há um modelo só por sexo, fora o da armadura. Luva e óculos não há: o pedido avisa.
+- **Roupa:** há roupa de vila, avental, casaco, vestido (só de mulher), saia longa, armadura, hábito, capuz e chapéu, e cada ofício veste a sua. Calça há um modelo só por sexo, fora o da armadura. Luva e óculos não há: o pedido avisa. Sacerdote, necromante, druida e líderes de religião dividem o mesmo hábito, em outras cores e com outros itens.
 - **Cabelo:** seis de mulher (curto, comprido ondulado, médio, rabo de cavalo, coque e trança) e seis de homem (curto, raspado, bagunçado, médio, comprido e preso), além de `careca`. Chiquinhas, espetado e barba não há. Mulher "de cabelo raspado" sai careca.
 - **Criança:** a base própria não tem. `"3 crianças"` é aceito, mas grava receitas do **boneco de teste** (VRoid), que o assar recusa (código 1): não peça.
 - **Animações** e gestos: nenhum.

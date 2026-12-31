@@ -492,7 +492,7 @@ const Estoque := preload("res://addons/fabrica_personagens/execucao/estoque.gd")
 var estoque := Estoque.abrir("res://npcs/estoque.json")
 add_child(estoque)
 estoque.chegou.connect(func(id: String, npc: Node3D) -> void: praca.add_child(npc))
-estoque.pedir({"perfil": "aldeao", "idade": ["adulto", "velho"], "etiquetas": ["leal"]}, semente)
+estoque.pedir({"perfil": "campones", "idade": ["adulto", "velho"], "etiquetas": ["leal"]}, semente)
 ```
 
 `pedir` sorteia com a semente entre os que servem e não estão em uso, e devolve o id (`""` = ninguém). `devolver(id)` libera quem foi embora; `em_uso()` e `marcar_em_uso(ids)` vão e voltam do save; `pedir_este(id)` traz um certo; `disponiveis(filtro)` só lista.
