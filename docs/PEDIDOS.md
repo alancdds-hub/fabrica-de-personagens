@@ -28,7 +28,7 @@ Opções: `--cidade=nome`, `--semente=N`, `--so-mostrar`, `--so-gravar`, `--test
 
 **Origem:** desde a BP1.3 o pedido usa a **base própria**, e o que sai pode ir para um jogo: `pedir.gd -- "6 camponeses e 2 guardas" --cidade=Vila` assa, confere a origem e termina com código 0. Com `--teste` ele usa as peças do VRoid e faz o boneco de teste, que não pode ir num jogo. A conferência de origem não foi afrouxada.
 
-**Peças da base própria:** ainda são uma roupa de vila por sexo e três cabelos (`cabelo_f101` curto com franja, `cabelo_f102` comprido e solto, `cabelo_m101` curto). Pedido do que ainda não existe **avisa e usa o mais próximo**: `ainda não tenho «vestido» nesta base; usei o mais próximo: cima_f101 (blusa, camisa, colete, saia, tunica)`. No cabelo, o comprimento pesa mais que o resto. "Roupa de festa" e "de trabalho" são a mesma roupa em outras cores, com aviso.
+**Peças da base própria:** ainda são uma roupa de vila por sexo, com seis cabelos por sexo ([quais são](PROPORCOES_ROSTO.md#cabelos-bp22)): peça por "curto", "médio", "comprido", "ondulado", "rabo de cavalo", "coque", "trança", "preso", "raspado" ou "bagunçado". Pedido do que ainda não existe **avisa e usa o mais próximo**: `ainda não tenho «vestido» nesta base; usei o mais próximo: cima_f101 (blusa, camisa, colete, saia, tunica)`. No cabelo, o comprimento pesa mais que o resto. "Roupa de festa" e "de trabalho" são a mesma roupa em outras cores, com aviso.
 
 **Cor por peça:** na base própria, `calça preta, botas marrons e camisa branca` pinta cada uma. No boneco do VRoid a cor é uma só para a roupa toda.
 

@@ -154,9 +154,13 @@
 			"desalinhado": ["bagunçado", "bagunçados", "desgrenhado", "desgrenhados", "despenteado", "despenteados", "desalinhado"],
 			"coque": ["coque", "coques", "birote"],
 			"chiquinhas": ["chiquinha", "chiquinhas", "maria chiquinha", "marias chiquinhas", "rabo de cavalo duplo", "maria-chiquinha"],
-			"franja": ["franja"]
+			"franja": ["franja"],
+			"trança": ["trança", "tranças", "trançado"],
+			"rabo de cavalo": ["rabo de cavalo", "rabo-de-cavalo"],
+			"raspado": ["raspado", "raspada", "raspadinho"]
 		},
-		"careca": ["careca", "calvo", "calva", "sem cabelo", "raspado", "raspada"],
+		"careca": ["careca", "calvo", "calva", "sem cabelo"],
+		"sem_peca_vira_careca": ["raspado"],
 		"pecas": {
 			"cabelo_f04": ["curto", "liso", "franja"], "cabelo_f05": ["comprido", "liso", "solto"], "cabelo_f06": ["medio", "liso"],
 			"cabelo_f07": ["curto", "liso"], "cabelo_f08": ["curto", "desalinhado"], "cabelo_f09": ["curto", "espetado", "desalinhado"],
@@ -166,9 +170,13 @@
 			"cabelo_m05": ["curto", "liso"], "cabelo_m06": ["medio", "liso"], "cabelo_m07": ["comprido", "liso", "solto"],
 			"cabelo_m08": ["comprido", "chiquinhas", "preso"], "cabelo_m09": ["medio", "coque", "preso"], "cabelo_m10": ["comprido", "chiquinhas", "cacheado", "preso"],
 			"cabelo_m11": ["curto", "liso"],
-			"cabelo_f101": ["curto", "liso", "franja"], "cabelo_f102": ["comprido", "liso", "solto"], "cabelo_m101": ["curto", "liso"]
+			"cabelo_f101": ["curto", "liso", "franja"], "cabelo_f102": ["comprido", "liso", "solto"], "cabelo_m101": ["curto", "liso"],
+			"cabelo_f103": ["curto", "liso", "franja"], "cabelo_f104": ["comprido", "cacheado", "solto"], "cabelo_f105": ["medio", "cacheado", "solto"],
+			"cabelo_f106": ["comprido", "liso", "rabo de cavalo", "preso", "franja"], "cabelo_f107": ["medio", "coque", "preso"], "cabelo_f108": ["comprido", "trança", "preso"],
+			"cabelo_m102": ["curto", "liso"], "cabelo_m103": ["raspado"], "cabelo_m104": ["curto", "desalinhado"],
+			"cabelo_m105": ["medio", "liso", "solto"], "cabelo_m106": ["comprido", "liso", "solto"], "cabelo_m107": ["medio", "liso", "rabo de cavalo", "preso"]
 		},
-		"comprimentos": { "curto": 0.0, "medio": 1.0, "comprido": 2.0 }
+		"comprimentos": { "raspado": -1.0, "curto": 0.0, "medio": 1.0, "comprido": 2.0 }
 	},
 
 	"roupas": {

@@ -58,7 +58,7 @@ NPC inteiro, vestido, montado pelo plugin (`testes/foto_base_propria.gd -- saida
 
 ## Observações
 
-**Base própria (a partir da BP1).** Rosto e três cabelos (BP1.1), corpo e uma roupa de vila de cada sexo (BP1.2) já existem; outros cabelos e roupas serão feitos por nós, do zero, por script, sem abrir arquivo do VRoid. Cada parte ganha uma linha na tabela acima quando existir; sem linha aqui, a parte não entra num NPC de entrega. Regras e teste: [PLANO_BASE_PROPRIA.md](PLANO_BASE_PROPRIA.md#6-como-provar-que-nada-foi-copiado).
+**Base própria (a partir da BP1).** Rosto e três cabelos (BP1.1), corpo e uma roupa de vila de cada sexo (BP1.2), feições e olhos (BP2.1) e mais 12 cabelos (BP2.2) já existem; outros cabelos e roupas serão feitos por nós, do zero, por script, sem abrir arquivo do VRoid. Cada parte ganha uma linha na tabela acima quando existir; sem linha aqui, a parte não entra num NPC de entrega. Regras e teste: [PLANO_BASE_PROPRIA.md](PLANO_BASE_PROPRIA.md#6-como-provar-que-nada-foi-copiado).
 
 **Ressalva das peças nossas.** A malha é desenhada pelo molde e a textura é pintada por conta: nenhum vértice, triângulo, UV ou imagem do VRoid entra nelas. O corpo do VRoid é usado como manequim, e dele vêm três coisas:
 

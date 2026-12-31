@@ -1,7 +1,8 @@
 extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
-##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos [f|m] [semente]
+##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos|
+##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -14,6 +15,7 @@ const Camadas := preload("res://addons/fabrica_personagens/nucleo/camadas.gd")
 const Expressoes := preload("res://addons/fabrica_personagens/nucleo/expressoes.gd")
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
 const Conferencia := preload("res://addons/fabrica_personagens/nucleo/conferencia_de_origem.gd")
+const TestesPropria := preload("res://testes/testes_propria.gd")
 const EstudioFotos := preload("res://addons/fabrica_personagens/painel/estudio_fotos.gd")
 
 const TONS: Array[String] = ["f7dcc8", "ecc3a0", "b57d56", "6b4330"]
@@ -48,6 +50,8 @@ var _estudio: EstudioFotos
 var _bases: Dictionary[String, PerfilDeBase] = {}
 var _montadores: Dictionary[String, Montador] = {}
 var _semente := 3
+## Recebe o personagem montado, antes da foto.
+var _mudar_pronto := Callable()
 
 
 func _initialize() -> void:
@@ -85,6 +89,8 @@ func _foto(r: ReceitaNpc, jeito := "corpo", legenda := "", celula := Vector2i(36
 	if not marcas.is_empty():
 		for aviso: String in Camadas.marcar(personagem, marcas, _bases[r.sexo]):
 			print("  ", legenda, ": ", aviso)
+	if _mudar_pronto.is_valid():
+		_mudar_pronto.call(personagem)
 	_estudio._preparar(personagem, _bases[r.sexo], celula * 2, 25.0, "", r, montador.itens)
 	_estudio._legenda.text = legenda
 	_estudio._legenda.add_theme_font_size_override(&"font_size", 32)
@@ -290,6 +296,128 @@ func _expressoes_dos_olhos(sexos: Array) -> Image:
 				r.expressao = id
 				fotos.append(await _foto(r, "rosto", "%s, %s" % [_rotulo(sexo, olhos[i]).to_lower(), id], Vector2i(360, 400), {}, 0.3))
 	return _juntar(fotos, 8)
+
+
+func _com_cabelo(sexo: String, id: String, rosto := "") -> ReceitaNpc:
+	var r := _modelo(sexo, rosto if not rosto.is_empty() else _ids(sexo, "rosto")[0], "olhos_%s101" % sexo)
+	r.pecas["cabelo"] = id
+	return r
+
+
+## Uma linha por cabelo do sorteio: frente, 3/4, perfil, costas e o alto da cabeça.
+func _cabelos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in _ids(sexo, "cabelo"):
+			fotos.append_array(await _voltas(sexo, id))
+	return _juntar(fotos, 5)
+
+
+## Os cabelos que saíram do sorteio, para comparar.
+func _cabelos_antes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in ["cabelo_f101", "cabelo_f102"] if sexo == "f" else ["cabelo_m101"]:
+			fotos.append_array(await _voltas(sexo, id))
+	return _juntar(fotos, 5)
+
+
+func _voltas(sexo: String, id: String) -> Array[Image]:
+	var fotos: Array[Image] = []
+	for giro: float in [0.0, 0.6, PI / 2.0, PI - 0.35, PI]:
+		fotos.append(await _foto(_com_cabelo(sexo, id), "cima", _rotulo(sexo, id) if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(360, 420), {}, giro))
+	return fotos
+
+
+## O rosto mais largo que se consegue. Em cima o cabelo de antes, que não acompanha; embaixo os de agora.
+func _largura(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in PackedStringArray(["cabelo_%s101" % sexo]) + _ids(sexo, "cabelo"):
+			for giro: float in [0.0, 0.7]:
+				var r := _com_cabelo(sexo, id, "rosto_%s103" % sexo)
+				r.formas["rosto_macas"] = 1.0
+				fotos.append(await _foto(r, "rosto", _rotulo(sexo, id), Vector2i(300, 340), {}, giro))
+	return _juntar(fotos, 7 if sexos.size() == 1 else 14)
+
+
+## Cada cabelo com um chapéu e um capuz de prova, só para ver o cabelo por baixo (as peças de cabeça da base ainda vão ser feitas).
+func _chapeus(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for qual: String in ["chapeu", "capuz"]:
+			var ajuste := TestesPropria.chapeu_de_prova(qual, sexo)
+			_mudar_pronto = func(no: Node3D) -> void: _por_chapeu(no, qual, ajuste)
+			for id: String in _ids(sexo, "cabelo"):
+				for giro: float in [0.5, PI - 0.6]:
+					fotos.append(await _foto(_com_cabelo(sexo, id), "cima", _rotulo(sexo, id), Vector2i(260, 320), {}, giro))
+	_mudar_pronto = Callable()
+	return _juntar(fotos, 12)
+
+
+func _por_chapeu(no: Node3D, qual: String, ajuste: Dictionary) -> void:
+	var esqueleto := no.find_child("GeneralSkeleton", true, false) as Skeleton3D
+	var cabelo := TestesPropria._cabelo_de(no)
+	cabelo.mesh = Montador.AjusteCabelo.new().aplicar(cabelo.mesh, ajuste, Montador._na_pele(cabelo.skin, "Head"))
+	var centro := Montador.AjusteCabelo._vetor(ajuste["centro"])
+	var raios := Montador.AjusteCabelo._vetor(ajuste["raios"]) * 1.03
+	var ponto := Montador.AjusteCabelo._vetor(ajuste["plano"][0])
+	var normal := Montador.AjusteCabelo._vetor(ajuste["plano"][1]).normalized()
+	var bola := SphereMesh.new()
+	bola.radius = 1.0
+	bola.height = 2.0
+	var de := bola.get_mesh_arrays()
+	var ferramenta := SurfaceTool.new()
+	ferramenta.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var indices: PackedInt32Array = de[Mesh.ARRAY_INDEX]
+	for i: int in range(0, indices.size(), 3):
+		var tres: Array[Vector3] = []
+		for k: int in 3:
+			tres.append(centro + (de[Mesh.ARRAY_VERTEX] as PackedVector3Array)[indices[i + k]] * raios)
+		if tres.all(func(p: Vector3) -> bool: return (p - ponto).dot(normal) > 0.0 and p.y > centro.y - 0.115):
+			for p: Vector3 in tres:
+				ferramenta.set_normal(((p - centro) / raios).normalized())
+				ferramenta.add_vertex(p)
+	var pecas: Array[Mesh] = [ferramenta.commit()]
+	if qual == "chapeu":
+		var aba := CylinderMesh.new()
+		aba.top_radius = 0.17
+		aba.bottom_radius = 0.17
+		aba.height = 0.004
+		pecas.append(aba)
+	var pano := StandardMaterial3D.new()
+	pano.albedo_color = Color("6b5a3f")
+	pano.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var preso := BoneAttachment3D.new()
+	esqueleto.add_child(preso)
+	preso.bone_name = "Head"
+	for i: int in pecas.size():
+		var malha := MeshInstance3D.new()
+		malha.mesh = pecas[i]
+		malha.material_override = pano
+		preso.add_child(malha)
+		malha.transform = esqueleto.get_bone_global_rest(esqueleto.find_bone("Head")).affine_inverse() * Transform3D(Basis.IDENTITY, ponto if i == 1 else Vector3.ZERO)
+
+
+## De corpo inteiro, de frente e de costas, os cabelos que balançam, depois de as molas andarem um segundo; busto e ombros no máximo.
+func _cabelos_corpo(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in ["cabelo_f104", "cabelo_f106", "cabelo_f108"] if sexo == "f" else ["cabelo_m106", "cabelo_m107"]:
+			for formas: Dictionary in [{}, {"corpo_busto": 1.0, "corpo_ombros": 1.0}]:
+				for giro: float in [0.35, 1.2, PI - 0.4]:
+					var r := _com_cabelo(sexo, id)
+					r.formas.merge(formas, true)
+					await _foto(r, "cima", _rotulo(sexo, id) + (", corpo largo" if not formas.is_empty() else ""), Vector2i(360, 480), {}, giro)
+					_estudio._alvo.y -= 0.12
+					_estudio._distancia *= 1.35
+					_estudio._mover_camera()
+					for q: int in 70:
+						await process_frame
+					var foto: Image = await _estudio._foto_rgb()
+					foto.resize(360, 480, Image.INTERPOLATE_LANCZOS)
+					fotos.append(foto)
+	return _juntar(fotos, 6)
 
 
 ## O cabelo comprido com a pessoa baixa, média e alta, depois de as molas andarem um segundo.

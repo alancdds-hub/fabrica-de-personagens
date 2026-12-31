@@ -3,6 +3,7 @@
     python ferramentas/blender/propria/gerar.py                  tudo, mulher e homem
     python ferramentas/blender/propria/gerar.py --sexo f         só a mulher
     python ferramentas/blender/propria/gerar.py --so rosto       só as feições e os tipos de olho, sem cabelo, corpo nem roupa
+    python ferramentas/blender/propria/gerar.py --so cabelo     só os cabelos (numa pasta que já tem o resto)
     python ferramentas/blender/propria/gerar.py --previa a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
                                                                  só uma foto rápida, sem gravar modelo
 
@@ -28,7 +29,7 @@ def main() -> int:
     a.add_argument("--sexo", choices=["f", "m"])
     a.add_argument("--saida", default=str(RAIZ / "personagens" / "propria"), help="outra pasta, para provar que sai igual")
     a.add_argument("--previa", help="só uma foto: o que vier depois (--vistas, --luzes, --feicoes, --olhos, --tracos, --expressoes, --cabelo) vai para o Blender")
-    a.add_argument("--so", choices=["rosto"], help="só uma parte; o resto da pasta fica como está")
+    a.add_argument("--so", choices=["rosto", "cabelo"], help="só uma parte; o resto da pasta fica como está")
     a.add_argument("--blender")
     a, resto = a.parse_known_args()
     blender = separar.achar_blender(a.blender)

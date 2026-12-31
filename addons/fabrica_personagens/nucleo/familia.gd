@@ -225,7 +225,7 @@ static func _penteado_para(filho: ReceitaNpc, pai: ReceitaNpc, id: String, catal
 	var candidatas: Array[String] = []
 	var fora_para := catalogo.perfil.fora_do_sorteio
 	for outra: String in catalogo.ids_da_versao("cabelo", filho.catalogo):
-		if catalogo.peca(outra) != null and catalogo.serve(outra, infantil):
+		if catalogo.peca(outra) != null and catalogo.serve(outra, infantil) and not catalogo.aposentada(outra, filho.catalogo):
 			candidatas.append(outra)
 	return catalogo.versoes.parecida_em_outra_base(pai.base, id, catalogo.perfil.id, candidatas, fora_de, fora_para)
 

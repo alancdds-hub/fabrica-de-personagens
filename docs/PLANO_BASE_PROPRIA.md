@@ -152,7 +152,7 @@ O núcleo já é quase neutro: fora dos dados das bases, só `rosto_vivo.gd`, `p
 | `expressoes/propria.expressoes.json`, `nucleo/expressoes.gd`, `execucao/rosto_vivo.gd` | Arquivo novo com as mesmas 8 expressões (mesmos ids) escritas com as nossas formas. O de hoje fica igual, só para as bases antigas. A forma de piscar, hoje fixa no código (`Fcl_EYE_Close`), passa a vir do arquivo: nada com nome do VRoid vai para o jogo |
 | `nucleo/pintor.gd` | Cor da sombra pela pele quando a base pedir; nas bases antigas, igual a hoje |
 | `itens/basicos.itens.json` | Os 4 itens que são peças (capuz, chapéu de mago, elmo, chapéu de palha) ganham as bases novas |
-| `perfis/*.tres` (24), `catalogos/versoes.json` | As peças da BP1 entram no **catálogo 10** e as da BP2 do 11 em diante, um número novo por etapa que traga peça (a BP2.1 usou o 11), com `desde_catalogo` igual. Sementes antigas não mudam |
+| `perfis/*.tres` (24), `catalogos/versoes.json` | As peças da BP1 entram no **catálogo 10** e as da BP2 do 11 em diante, um número novo por etapa que traga peça (a BP2.1 usou o 11, e a BP2.2, o 12), com `desde_catalogo` igual. Sementes antigas não mudam |
 | `bl_molde.py`, `bl_comum.py`, `bl_mascara.py`, `bl_formas_pecas.py` | Nome dos ossos e materiais por tabela; pele achada pelo nome nosso |
 
 ### Refaz

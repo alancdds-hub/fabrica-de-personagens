@@ -18,8 +18,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 PASTAS = {"f": "feminino", "m": "masculino"}
-ROTULOS = {             # os rostos e os olhos trazem o nome na ficha (medidas.FEICOES e OLHOS)
-    "cabelo_f101": "Curto na altura do queixo", "cabelo_f102": "Comprido solto", "cabelo_m101": "Curto de lado",
+ROTULOS = {             # rosto, olhos e cabelo trazem o nome na ficha (medidas.FEICOES, medidas.OLHOS e as LISTA dos penteados)
     "cima_f101": "Blusa, corpete e saia de vila", "baixo_f101": "Calça justa", "calcado_f101": "Bota de cano com dobra",
     "cima_m101": "Camisa e gibão de vila", "baixo_m101": "Calça de vila", "calcado_m101": "Bota de cano com dobra",
 }
@@ -184,6 +183,8 @@ def catalogo(pasta: Path, sexo: str):
                     malhas=malhas, molas=molas, salto_mm=0.0, pele_coberta_pct=pele_coberta(pasta, arquivo), avisos=[])
         if ficha.get("rotulo") or nome in ROTULOS:
             item["rotulo"] = ficha.get("rotulo") or ROTULOS[nome]
+        if ficha.get("largura"):                    # o quanto a feição alarga o rosto: o cabelo vai junto
+            item["largura"] = ficha["largura"]
         if arquivo != nome:
             item["arquivo"] = f"{arquivo}.vrm"
         z = zonas(ficha)

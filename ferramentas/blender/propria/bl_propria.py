@@ -486,7 +486,7 @@ def main():
     a.add_argument("--colunas", type=int, default=0)
     a.add_argument("--tamanho", default="420x480")
     a.add_argument("--exportar", action="store_true")
-    a.add_argument("--so", default="", choices=["", "rosto"], help="exportar só os rostos e os olhos")
+    a.add_argument("--so", default="", choices=["", "rosto", "cabelo"], help="exportar só os rostos e os olhos, ou só os cabelos")
     a.add_argument("--feicoes", default="101", help="prévia: números de medidas.FEICOES, separados por vírgula")
     a.add_argument("--olhos", default="", help="prévia: números de medidas.OLHOS, separados por vírgula; vazio = o olho de antes")
     a.add_argument("--corpo", action="store_true", help="trabalha no corpo e na roupa (bl_corpo.py), e não no rosto e no cabelo")
@@ -507,6 +507,7 @@ def main():
         casos = [(q, o, t, e) for q in a.feicoes.split(",") for o in a.olhos.split(",") for t in (a.tracos.split(",") if a.tracos else [""])
                  for e in (a.expressoes.split(",") if a.expressoes else [""])]
         fotos = []
+        p101, r101 = p, r                            # o cabelo nasce sempre na feição 101 e acompanha as outras
         for i, (q, o, t, e) in enumerate(casos):
             c.cena_vazia()
             if p["feicao"] != q:
@@ -516,7 +517,10 @@ def main():
             pb, mb = busto(p, p["cores_do_busto"])
             objs.append(objeto("Busto", pb, mb, p, None))
             if a.cabelo:
-                objs += [montar_cabelo(p, r, a.cabelo, None)[0]]
+                largura = cabelo.largura_da_feicao(a.sexo, q)
+                for traco, valor in ler(t).items():
+                    largura[traco] = largura.get(traco, 0.0) + valor
+                objs += [montar_cabelo(p101, r101, a.cabelo, None, largura)[0]]
             co = preparar_previa(objs, None)
             print("RESULTADO_TRI", {o.name: triangulos(o) for o in objs})
             for luz in a.luzes.split(","):
@@ -532,8 +536,13 @@ def main():
         bl_exportar.tudo(sys.modules[__name__], p, r, saida, so=a.so)
 
 
-def montar_cabelo(p, r, nome, arm):
+def montar_cabelo(p, r, nome, arm, largura=None):
+    """`largura` ({traço: valor}) é só da prévia: no modelo pronto quem soma as formas é o plugin."""
     partes, mechas = cabelo.montar(p, r, nome)
+    if cabelo.acompanha(nome):
+        usados = {t: x for t, x in (largura or {}).items() if x and t in cabelo.LEVAM_O_CABELO}
+        for q in partes:
+            q["v"] = q["v"] + sum(cabelo.acompanhar(r, q["v"], t) * x for t, x in usados.items())
     cor = medidas.srgb(p["cores"]["cabelo"])
     m = material("Propria_Cabelo", bpy.data.images.get("propria_cabelo") or imagem("propria_cabelo", cabelo.textura()), cor, medidas.sombra_do_cabelo(cor),
                  tuple(x * .30 for x in cor), dois_lados=False, grosso=.0007)

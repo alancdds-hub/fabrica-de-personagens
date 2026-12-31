@@ -387,9 +387,8 @@ static func ids_do_sorteio(catalogo: CatalogoPecas, encaixe: String, versao: int
 ## Ids que o sorteio pode usar, em ordem fixa para a semente não depender da ordem do catálogo.
 static func _ids(catalogo: CatalogoPecas, encaixe: String, versao: int, infantil: bool = false) -> PackedStringArray:
 	var ids := PackedStringArray()
-	var epoca := versao if versao > 0 else catalogo.versoes.atual()
 	for id: String in catalogo.ids_da_versao(encaixe, versao):
-		if epoca > int(catalogo.perfil.ate_catalogo.get(id, epoca)):
+		if catalogo.aposentada(id, versao):
 			continue
 		# Peça infantil é só de criança, e criança só usa peça infantil.
 		if not catalogo.perfil.fora_do_sorteio.has(id) and catalogo.serve(id, infantil):

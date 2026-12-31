@@ -1,13 +1,14 @@
-# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1, BP1.2 e BP2.1)
+# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1, BP1.2, BP2.1 e BP2.2)
 
 Tudo nosso, por script. Nada é baixado e **o gerador** não abre nenhum arquivo do VRoid: um vigia o para se alguém tentar. O VRoid serve de molde só em números, medidos à parte por `medir_molde.py` (rosto) e `medir_corpo.py` (corpo).
 
 ## Gerar
 
 ```powershell
-python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 22 minutos (16 são dos rostos)
+python ferramentas\blender\propria\gerar.py              # mulher e homem, uns 25 minutos (16 são dos rostos)
 python ferramentas\blender\propria\gerar.py --sexo f     # só a mulher
 python ferramentas\blender\propria\gerar.py --so rosto   # só as feições e os tipos de olho; o resto da pasta fica como está
+python ferramentas\blender\propria\gerar.py --so cabelo # só os cabelos, uns 4 minutos, numa pasta que já tem o resto
 python ferramentas\blender\propria\gerar.py --saida C:\tmp\prova   # outra pasta, para comparar
 python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo f --tracos rosto_nariz:1 --expressoes boca_rindo:1
 python ferramentas\blender\propria\gerar.py --previa C:\tmp\a.png --sexo m --feicoes 102,103 --olhos 101,104 --vistas 0,38,90
@@ -23,7 +24,7 @@ Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 | `cabeca_formas.vrm` | a mesma cabeça com os 13 traços e as correções `expressão@traço` |
 | `rosto_f102.vrm` a `rosto_f105.vrm`, `rosto_m102.vrm` a `rosto_m106.vrm` | as outras feições, cada uma com o seu `_formas.vrm`. A 101 é a `cabeca.vrm` |
 | `olhos_f101.png` a `olhos_f104.png` (e `m`) | a íris de cada tipo de olho. A forma do olho está em `_formas/rosto_*.json`, com o nome `olhos_f101` etc. |
-| `cabelo_*.vrm` | um cabelo por arquivo; o comprido leva 12 ossos que balançam |
+| `cabelo_*.vrm` | um cabelo por arquivo; os compridos, o rabo e a trança levam ossos que balançam |
 | `corpo.vrm` | corpo liso com mãos e pés; começa na beira do pescoço do rosto. **Só aparece vestido** |
 | `cima_*`, `baixo_*`, `calcado_*` | a roupa de vila: blusa, corpete e saia, ou camisa e gibão; calça; bota |
 | `treino_*` | camiseta, calça e tênis simples, só para conferir as formas; não é para o jogo |
@@ -48,7 +49,8 @@ Na raiz sai `poses.json`, com as poses de conferência usadas nas fotos.
 | Uma forma de expressão | `medidas.py`, `FORMAS_DE_EXPRESSAO` |
 | As 8 expressões, montadas com as formas | `expressoes.json` |
 | Rostos de exemplo da folha de variações | `rostos.json` |
-| Penteado | `penteados.py`: cada mecha nasce em `raiz`, passa pelos pontos de `via` e acaba na ponta; `solta` diz quanto ela se afasta da cabeça em cada trecho. `forro` põe mechas por baixo, para não abrir vão atrás da franja |
+| Penteado | `penteados_novos.py` (os 12 da BP2.2) e `penteados.py` (os três primeiros, que não se mexem: há receitas com eles). Cada mecha nasce em `raiz`, passa pelos pontos de `via` e acaba na ponta; `solta` diz quanto ela se afasta da cabeça em cada trecho. `forro` põe mechas por baixo, para não abrir vão atrás da franja. Cabelo preso usa `arco` (rente à cabeça até o nó), `pontos` (o rabo) e `caminho` (trança e coque) |
+| Quanto o cabelo segue a largura do rosto | `cabelo.py`, `LEVAM_O_CABELO` (os traços) e `acompanhar` (a conta). Vale para todo penteado de `penteados_novos.py` |
 | Quanto a íris olha para o lado da pele (olho visível de perfil) | `medidas.py`, `olho.vira`: 0 olha reto para a frente, 1 segue o rosto |
 | Até onde o olhar vai | `rosto.py`, `LIMITE_DO_OLHAR`: 17° para os lados, 11° para cima e para baixo; vai também para o `cabeca.json` |
 
@@ -120,7 +122,7 @@ Comandos do `foto_propria.gd`: `rostos`, `cabelos`, `folha`, `expressoes`, `vari
 | `gerar.py` | comando único (Python normal) |
 | `bl_propria.py`, `bl_corpo.py`, `bl_exportar.py` | montagem do rosto, do corpo e da roupa, e exportação (Blender) |
 | `superficie.py`, `rosto.py` | a superfície da cabeça e a malha do rosto |
-| `cabelo.py`, `penteados.py` | touca e mechas; os três penteados |
+| `cabelo.py`, `penteados.py`, `penteados_novos.py` | touca, mechas, tranças e como o cabelo segue o rosto; os três primeiros penteados; os 12 da BP2.2 |
 | `corpo.py`, `medidas_corpo.py`, `pesos.py` | a superfície e a malha do corpo, os números e os pesos |
 | `formas_corpo.py` | as 11 formas de adulto de cada sexo |
 | `roupa.py`, `pintura_roupa.py` | corte e pintura das peças |

@@ -510,7 +510,7 @@ Bases `propria_feminino` e `propria_masculino` (BP1.3), as que a aba e o `pedir.
 | `encaixe_do_rosto`, `pecas_fixas` | o rosto é uma peça; e **ninguém sai sem roupa**: encaixe vazio ou peça que não existe vira a daqui, com aviso |
 | `encaixe_dos_olhos` | o tipo de olho é uma peça **sem malha** (`olhos_f101` a `104`, `olhos_m101` a `104`): liga uma forma no rosto e troca a íris. Receita sem ela fica com o olho que veio no rosto |
 | `pecas_iniciais` | com que rosto e olhos uma receita **nova** começa na aba. As `pecas_fixas` não mudam, porque receita antiga conta com elas |
-| `ate_catalogo` | última versão do catálogo em que o sorteio usa a peça. O `rosto_m101` sai do sorteio no 11, mas segue na aba e nas receitas antigas |
+| `ate_catalogo` | última versão do catálogo em que o sorteio usa a peça. O `rosto_m101` sai do sorteio no 11, e os cabelos `f101`, `f102` e `m101`, no 12; seguem na aba e nas receitas antigas |
 | `pintura = "direta"`, `nome_na_paleta` | a cor da receita é a cor que se vê, e a sombra sai dela. Alvos novos: `blusa`, `couro` (corpete, cinto e bota) e `calca` |
 | `sem_sombra_projetada` | a pele não recebe sombra de outra peça: rosto, pescoço e mãos ficam da mesma cor em qualquer luz |
 | `limites_de_soma` | só no sorteio: músculo alto segura o busto e peso alto segura a barriga. Na mão, é livre |
@@ -521,6 +521,8 @@ Bases `propria_feminino` e `propria_masculino` (BP1.3), as que a aba e o `pedir.
 Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no catálogo (`ferramentas/godot/registrar_catalogo.gd`), tirar a miniatura (`ferramentas/godot/previas.gd`), dar as tags em `pedidos/palavras.pedidos.json`. O número vai de 101 em diante.
 
 **Feições e olhos (BP2.1, catálogo 11):** cada sexo sorteia 5 feições (`pecas.rosto`) e 4 tipos de olho (`pecas.olhos`), que combinam à vontade: 20 rostos por sexo antes dos traços e das cores. Filho puxa o tipo de olho de um dos pais. Receita e semente do catálogo 10 ou anterior dão o mesmo NPC de antes.
+
+**Cabelos (BP2.2, catálogo 12):** 6 por sexo no sorteio (`cabelo_f103` a `f108`, `cabelo_m102` a `m107`; [quais são](PROPORCOES_ROSTO.md#cabelos-bp22)). Eles abrem e fecham com a largura do rosto: a peça de rosto diz no `catalogo.json` quanto a feição usa de cada traço (`largura`), e o montador soma isso ao que a receita pede. Os três de antes não se mexem, e receita e semente do catálogo 11 ou anterior dão o mesmo NPC.
 
 | | 101 | 102 | 103 | 104 | 105 | 106 |
 |---|---|---|---|---|---|---|

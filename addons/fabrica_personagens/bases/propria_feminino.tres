@@ -50,6 +50,10 @@ trajes = Array[Dictionary]([{
 "peso": 1.0
 }])
 sempre = PackedStringArray("rosto", "olhos", "cabelo", "calcado")
+ate_catalogo = {
+"cabelo_f101": 11,
+"cabelo_f102": 11
+}
 limites_de_soma = Array[Dictionary]([{
 "se": "corpo_musculo",
 "ate": {

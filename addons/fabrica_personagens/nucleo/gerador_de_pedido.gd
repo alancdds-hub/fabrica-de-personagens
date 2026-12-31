@@ -375,7 +375,7 @@ static func _distancia(a: Color, b: Color) -> float:
 func _do_encaixe(cat: CatalogoPecas, encaixe: String) -> Array[String]:
 	var ids: Array[String] = []
 	for p: CatalogoPecas.Peca in cat.do_encaixe(encaixe):
-		if cat.serve(p.id, false):
+		if cat.serve(p.id, false) and not cat.aposentada(p.id, 0):
 			ids.append(p.id)
 	ids.sort()
 	return ids
@@ -384,7 +384,7 @@ func _do_encaixe(cat: CatalogoPecas, encaixe: String) -> Array[String]:
 func _cabelo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase, i: int, desloca: int) -> void:
 	if g["pecas_ids"].has("cabelo"):
 		return
-	if g["careca"]:
+	if g["careca"] or _so_raspando(g, cat):
 		m.travar("cabelo", true)
 		return
 	if not base.pecas_fixas.is_empty():
@@ -418,6 +418,15 @@ func _cabelo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBas
 	m.travar("cabelo", true)
 
 
+## Pediram cabelo raspado e a base não tem um: careca é mais perto do que qualquer cabelo curto.
+func _so_raspando(g: Dictionary, cat: CatalogoPecas) -> bool:
+	var tags := _voc.tags_de_pecas("cabelos")
+	for estilo: Variant in _voc.mapa("cabelos").get("sem_peca_vira_careca", []):
+		if g["estilos_cabelo"].has(estilo) and not _do_encaixe(cat, "cabelo").any(func(id: String) -> bool: return Array(tags.get(id, [])).has(estilo)):
+			return true
+	return false
+
+
 ## Base que ainda tem poucas peças: pedido que ela não atende por inteiro usa a mais próxima e diz qual. O comprimento pesa mais que o
 ## resto (quem pediu "comprido e cacheado" estranha mais um cabelo curto do que um liso).
 func _cabelo_mais_proximo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base: PerfilDeBase, i: int, desloca: int) -> void:
@@ -426,7 +435,7 @@ func _cabelo_mais_proximo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base
 		return
 	var tags := _voc.tags_de_pecas("cabelos")
 	var parecidos: Dictionary = _voc.mapa("cabelos").get("comprimentos", {})
-	var medida := -1.0
+	var medida := INF
 	for estilo: Variant in estilos:
 		if parecidos.has(estilo):
 			medida = float(parecidos[estilo])
@@ -438,7 +447,7 @@ func _cabelo_mais_proximo(g: Dictionary, m: ReceitaNpc, cat: CatalogoPecas, base
 		var nota := 0.0
 		for estilo: Variant in estilos:
 			nota += float(tem.has(estilo) and not parecidos.has(estilo))
-		if medida >= 0.0:
+		if is_finite(medida):
 			for tag: Variant in tem:
 				if parecidos.has(tag):
 					nota -= 10.0 * absf(float(parecidos[tag]) - medida)

@@ -97,8 +97,8 @@ PESSOAS = {"f": FEMININO, "m": MASCULINO}
 
 # ------------------------------------------------------------------ feições (BP2.1): cada uma é uma peça de rosto
 # "101" é o rosto aprovado, sem mudança nenhuma: as receitas antigas dependem dele. As outras partem dele com `tracos` (os de TRACOS,
-# somados na medida) e com os números trocados de cada grupo. O cabelo não segue a feição: maçã muito larga (acima de uns .5) fura as
-# mechas do lado do rosto. O pescoço (anéis 16 a 20) e os ossos são os mesmos em todas.
+# somados na medida) e com os números trocados de cada grupo. O cabelo segue os traços de largura (cabelo.acompanhar), menos os três
+# primeiros penteados, em que maçã acima de uns .5 fura as mechas do lado. O pescoço (anéis 16 a 20) e os ossos são os mesmos em todas.
 # "desenho" é o que pintura.py acrescenta na pele, de 0 a 1: lado do nariz, narinas, filtro, maçã, sulco, olheira, órbita e queixo.
 FEICOES = {
     "f": {

@@ -35,6 +35,8 @@ class Peca:
 	var forma: String = ""
 	var caminho_textura: String = ""
 	var material: String = ""
+	## Peça de rosto: quanto a feição usa de cada forma de largura (forma -> valor). O cabelo, feito no rosto de base, vai junto.
+	var largura: Dictionary[String, float] = {}
 	## Nome para mostrar. Vazio = o id.
 	var rotulo: String = ""
 
@@ -100,6 +102,9 @@ func recarregar() -> void:
 		peca.rotulo = str(item.get("rotulo", ""))
 		peca.forma = str(item.get("forma", ""))
 		peca.material = str(item.get("material", ""))
+		if item.get("largura") is Dictionary:
+			for forma: String in item["largura"]:
+				peca.largura[forma] = float(item["largura"][forma])
 		if item.has("textura"):
 			peca.caminho_textura = pasta.path_join(str(item["textura"]))
 		peca.corpo = str(item.get("base", ""))
@@ -173,6 +178,11 @@ func ids_da_versao(encaixe: String, versao: int) -> PackedStringArray:
 		ids.append(p.id)
 	ids.sort()
 	return ids
+
+
+## A peça já saiu do sorteio nesta versão do catálogo (0 = a de hoje)? Ela continua no painel e nas receitas que a usam.
+func aposentada(id: String, versao: int) -> bool:
+	return perfil.ate_catalogo.has(id) and (versao if versao > 0 else versoes.atual()) > int(perfil.ate_catalogo[id])
 
 
 ## Esta base já tinha peças naquela versão do catálogo? Base sem registro, sim.

@@ -11,6 +11,7 @@ import bpy
 import numpy as np
 from mathutils import Quaternion, Vector
 
+import cabelo
 import corpo as corpo_
 import medidas
 import medidas_corpo
@@ -277,8 +278,8 @@ def _gravar(caminho: Path, dados):
     caminho.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
 
 
-def formas_da_peca(caminho: Path, sexo, k, v=None, tri=None, quadril=None):
-    """_formas/<peça>.json. Sem malha (cabelo), só a posição anda."""
+def formas_da_peca(caminho: Path, sexo, k, v=None, tri=None, quadril=None, outras=None):
+    """_formas/<peça>.json. Sem malha (cabelo), só a posição anda. `outras` = {forma: o que cada ponto anda, em cm}."""
     superficies = {}
     for material, p in _pontos(caminho):
         i = _de_quem(p, v) if v is not None else None
@@ -291,6 +292,8 @@ def formas_da_peca(caminho: Path, sexo, k, v=None, tri=None, quadril=None):
             d = formas_corpo.andar(nome, p, k) if v is None else formas_corpo.andar_a_saia(nome, v, k, np.full(len(v), -1) if quadril is None else quadril)[i]
             if np.abs(d).max() > 2e-3:
                 guardadas[nome] = _empacotar(d, formas_corpo.virar(nome, v, tri, k, quadril)[i] if v is not None else np.zeros_like(d))
+        for nome, andar in (outras or {}).items():
+            guardadas[nome] = _empacotar(andar(p), np.zeros_like(p))
         superficies[f"{material}|{len(p)}"] = guardadas
     if any(superficies.values()):
         _gravar(caminho.parent / "_formas" / f"{caminho.stem}.json", dict(versao=1, nome=caminho.stem, superficies=superficies))
@@ -303,6 +306,15 @@ def mascara_da_peca(caminho: Path, q, corpo_vrm: Path, k):
     tapado = np.where(q.esconde[_de_quem(p, k.v)], -1, 0).astype("<i8")
     _gravar(caminho.parent / "_mascaras" / f"{caminho.stem}.json",
             dict(versao=1, nome=caminho.stem, tapado=base64.b64encode(tapado.tobytes()).decode("ascii"), movidos="", posicoes="", normais=""))
+
+
+def formas_dos_cabelos(p, r, saida: Path):
+    """O cabelo vai com o corpo (busto, ombros...) e, nos penteados novos, com a largura do rosto."""
+    k = novo_corpo(p, r)
+    cabeca = np.array([0, p["avanco"], p["altura_do_queixo"]])
+    com_o_rosto = {t: lambda q, t=t: cabelo.acompanhar(r, q - cabeca, t) for t in cabelo.LEVAM_O_CABELO}
+    for nome in [n for n, d in cabelo.LISTA.items() if d["sexo"] == p["sexo"]]:
+        formas_da_peca(saida / f"{nome}.vrm", p["sexo"], k, outras=com_o_rosto if cabelo.acompanha(nome) else None)
 
 
 def exportar(bl, p, r, saida: Path):
@@ -341,8 +353,6 @@ def exportar(bl, p, r, saida: Path):
                              regioes=sorted(set(q.parte.tolist())), retangulos=[dict(nome=m["nome"], uv=[round(x, 4) for x in m["ret"]]) for m in q.mapas])
             formas_da_peca(caminho, p["sexo"], k, q.v, q.tri, q.quadril)
             mascara_da_peca(caminho, q, corpo_vrm, k)
-    for caminho in sorted(saida.glob("cabelo_*.vrm")):
-        formas_da_peca(caminho, p["sexo"], k)
     # a pessoa inteira num .blend, para abrir e olhar (não é usado por nada)
     c.cena_vazia()
     arm = bl.esqueleto(p, r)

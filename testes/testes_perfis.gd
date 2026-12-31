@@ -358,7 +358,11 @@ func _testar_etiquetas(bases: Array[PerfilDeBase]) -> void:
 	_ok(conhecidas.erros.is_empty() and conhecidas.etiquetas.size() >= 8, "etiquetas lidas: %s" % [conhecidas.erros])
 	var ids := {"": true}
 	ids.merge(Itens.new().itens)
-	for base: PerfilDeBase in bases:
+	# As etiquetas citam peças das duas fontes, e estes testes rodam só com os bonecos do VRoid.
+	Configuracao.bonecos_de_teste = false
+	var todas := Configuracao.carregar_bases()
+	Configuracao.bonecos_de_teste = true
+	for base: PerfilDeBase in todas:
 		for encaixe: String in base.encaixes:
 			for id: String in _catalogo(base).ids_da_versao(encaixe, _catalogo(base).versoes.atual()):
 				ids[id] = true

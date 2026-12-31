@@ -103,4 +103,22 @@ Partem todos do rosto da versão 2, que não mudou nem um ponto (é a feição 1
 
 **O olho de longe no 3/4** virava uma tira porque seguia a curva do rosto. Em todos os tipos de olho, o canto de fora vem 0,8 cm para a frente (`plano`) e a íris olha mais para a frente (`vira` 0,72; antes, 0,95). Mais que isso, o olho some de perfil.
 
-**Limite conhecido:** o cabelo não segue a largura do rosto. Maçã acima de uns 0,5 na feição fura a mecha do lado, por isso nenhuma do homem passa de 0,40.
+**Limite dos três primeiros cabelos** (`cabelo_f101`, `cabelo_f102`, `cabelo_m101`): eles não seguem a largura do rosto. Com maçã acima de uns 0,5, a pele fura a mecha do lado. Os da BP2.2 seguem.
+
+## Cabelos (BP2.2)
+
+Seis por sexo no sorteio, todos nossos, mecha por mecha (`penteados_novos.py`).
+
+| Mulher | Homem |
+|---|---|
+| 103, curto na altura do queixo, com franja | 102, curto penteado: topo liso, sem os degraus do 101 |
+| 104, comprido ondulado, até o meio das costas | 103, raspado: uma casca da grossura do fio |
+| 105, médio com ondas, até o ombro | 104, curto bagunçado |
+| 106, rabo de cavalo com franja | 105, médio repartido ao meio |
+| 107, coque baixo | 106, comprido para trás, por trás da orelha |
+| 108, trança no ombro | 107, preso na nuca, com rabo curto |
+
+- **Seguem o rosto.** Cada ponto do cabelo anda o mesmo que a pele atrás dele nos traços `rosto_macas`, `rosto_fino` e `rosto_mandibula`, venham da receita ou da feição. No rosto mais largo possível (feição Marcante ou Bruto, com maçã em 1), nenhum cabelo novo entra mais de 1 mm na pele; os de antes entravam 4 mm.
+- **Aceitam chapéu e capuz** pelo ajuste que já existe (`nucleo/ajuste_cabelo.gd`): o que sobraria para fora entra, e o resto do penteado não se mexe. Conferido com um chapéu e um capuz de prova, porque a base própria ainda não tem peça de cabeça.
+- **Balançam** o 104, o 106 e o 108 da mulher, e o 106 e o 107 do homem.
+- **Custo:** de 3.072 (raspado) a 7.742 triângulos.

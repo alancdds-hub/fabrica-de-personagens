@@ -21,13 +21,19 @@ const Pedido := preload("res://addons/fabrica_personagens/nucleo/pedido.gd")
 const Vocabulario := preload("res://addons/fabrica_personagens/nucleo/vocabulario.gd")
 const Gerador := preload("res://addons/fabrica_personagens/nucleo/gerador_de_pedido.gd")
 const Familia := preload("res://addons/fabrica_personagens/nucleo/familia.gd")
+const AjusteCabelo := preload("res://addons/fabrica_personagens/nucleo/ajuste_cabelo.gd")
 const Resumo := preload("res://testes/resumo_antigo.gd")
 
-const BLOCOS := 10
+const BLOCOS := 11
 ## O que o sorteio e as famílias davam no catálogo 10, antes das feições e dos tipos de olho (testes/gerar_resumo_antigo.gd).
 ## Se isto mudar, a semente antiga dá outra pessoa: não troque o número, ache o que mudou.
 const SORTEIOS_DO_10 := "4000 d0ed9a4182333cdbee6192e66624a82d"
 const FAMILIAS_DO_10 := "120 47a154e48009dd3b3e6678c429257f67"
+## O mesmo para o catálogo 11, antes dos cabelos novos.
+const SORTEIOS_DO_11 := "4000 2183c77261584baa2f1277366e875d54"
+const FAMILIAS_DO_11 := "120 867eddafb3dac5f7c47751b437447a30"
+## Orçamento de um cabelo (docs/PLANO_BASE_PROPRIA.md).
+const TRIANGULOS_DO_CABELO := 8000
 const PASTA := "res://npcs/_teste_propria"
 const PECAS := {
 	"f": {"rosto": "rosto_f101", "cabelo": "cabelo_f102", "cima": "cima_f101", "baixo": "baixo_f101", "calcado": "calcado_f101"},
@@ -70,6 +76,7 @@ func rodar() -> void:
 	await _testar_pedidos()
 	await _testar_entrega()
 	await _testar_feicoes_e_olhos()
+	await _testar_cabelos()
 	_apagar(PASTA)
 	Configuracao.bonecos_de_teste = antes
 	await _raiz.get_tree().process_frame
@@ -373,11 +380,20 @@ func _testar_pedidos() -> void:
 	_ok(npc.cores["calca"].to_html(false) == "2a282c" and npc.cores["couro"].to_html(false) == "2a282c" and npc.cores["roupa"].to_html(false) == "8f2f2e", "cada peça com a sua cor: %s" % [npc.cores])
 	_ok(not "\n".join(g.avisos).contains("uma só"), "sem o aviso de cor única: %s" % [g.avisos])
 	g = gerar.call("uma mulher de saia azul e cabelo comprido")
-	_ok(g.receitas[0].pecas["cima"] == "cima_f101" and g.receitas[0].pecas["cabelo"] == "cabelo_f102" and g.avisos.is_empty(), "saia e cabelo comprido existem: %s" % [g.avisos])
+	_ok(g.receitas[0].pecas["cima"] == "cima_f101" and g.receitas[0].pecas["cabelo"] in ["cabelo_f104", "cabelo_f106", "cabelo_f108"] and g.avisos.is_empty(), "saia e cabelo comprido existem: %s" % [g.avisos])
 	g = gerar.call("uma mulher de vestido azul e cabelo de coque")
-	_ok(g.avisos.size() == 2 and g.receitas[0].pecas.has("cima") and g.receitas[0].pecas.has("cabelo"), "o que não temos avisa e usa o mais próximo: %s" % [g.avisos])
+	_ok(g.avisos.size() == 1 and g.receitas[0].pecas.has("cima") and g.receitas[0].pecas["cabelo"] == "cabelo_f107", "vestido avisa e usa o mais próximo; coque existe: %s" % [g.avisos])
+	g = gerar.call("uma mulher de chiquinhas")
+	_ok(g.avisos.size() == 1 and g.receitas[0].pecas.has("cabelo"), "penteado que não temos avisa e usa o mais próximo: %s" % [g.avisos])
 	g = gerar.call("um homem de cabelo comprido")
-	_ok(g.receitas[0].pecas["cabelo"] == "cabelo_m101" and "\n".join(g.avisos).contains("mais próximo"), "homem de cabelo comprido: %s" % [g.avisos])
+	_ok(g.receitas[0].pecas["cabelo"] == "cabelo_m106" and g.avisos.is_empty(), "homem de cabelo comprido: %s" % [g.avisos])
+	for pedido: Array in [["uma mulher de trança", "cabelo_f108"], ["uma mulher de rabo de cavalo", "cabelo_f106"], ["uma mulher de cabelo ondulado comprido", "cabelo_f104"],
+			["um homem de cabelo raspado", "cabelo_m103"], ["um homem de cabelo bagunçado", "cabelo_m104"], ["um homem de cabelo preso", "cabelo_m107"]]:
+		g = gerar.call(pedido[0])
+		_ok(g.receitas[0].pecas.get("cabelo", "") == pedido[1] and g.avisos.is_empty(), "%s: %s %s" % [pedido[0], g.receitas[0].pecas.get("cabelo", ""), g.avisos])
+	for frase: String in ["um homem careca", "uma mulher de cabelo raspado"]:
+		g = gerar.call(frase)
+		_ok(not g.receitas[0].pecas.has("cabelo") and g.receitas[0].travado("cabelo"), "%s: sem cabelo, travado" % frase)
 	g = gerar.call("uma mulher de bumbum grande e panturrilhas grossas, 1,80 m")
 	_ok(g.receitas[0].formas["corpo_gluteo"] > 0.3 and g.receitas[0].formas["corpo_panturrilhas"] > 0.3 and is_equal_approx(g.receitas[0].altura, 1.12), "formas novas e altura em metros: %s %.2f" % [g.receitas[0].formas, g.receitas[0].altura])
 	g = gerar.call("uma mulher com roupa de festa")
@@ -492,6 +508,162 @@ func _testar_feicoes_e_olhos() -> void:
 		var feito := await Assador.new(PASTA).assar(r)
 		_ok(feito.passa, "%s: feição e olho novos passam na entrega: %s" % [sexo, feito.texto()])
 	blocos += 1
+
+
+# --- Bloco 11: cabelos (BP2.2) ---
+
+func _testar_cabelos() -> void:
+	var todas := Configuracao.carregar_bases()
+	_ok(Resumo.sorteios(todas, 11) == SORTEIOS_DO_11, "os sorteios do catálogo 11 mudaram")
+	_ok(Resumo.familias(todas, 11) == FAMILIAS_DO_11, "as famílias do catálogo 11 mudaram")
+	var antigos := {"f": ["cabelo_f101", "cabelo_f102"], "m": ["cabelo_m101"]}
+	for sexo: String in _montadores:
+		var montador := _montadores[sexo]
+		var catalogo := montador.catalogo
+		var agora := Sorteador.ids_do_sorteio(catalogo, "cabelo", 0)
+		_ok(agora.size() == 6 and not Array(agora).any(func(id: String) -> bool: return antigos[sexo].has(id)), "%s: 6 cabelos novos no sorteio: %s" % [sexo, agora])
+		_ok(Array(Sorteador.ids_do_sorteio(catalogo, "cabelo", 11)) == antigos[sexo], "%s: no catálogo 11, só os de antes" % sexo)
+		_ok(catalogo.do_encaixe("cabelo").size() == 6 + antigos[sexo].size(), "%s: e os de antes seguem no painel" % sexo)
+		_ok(catalogo.peca("rosto_%s101" % sexo).largura.is_empty() and catalogo.peca("rosto_%s103" % sexo).largura.get("rosto_macas", 0.0) > 0.3, "%s: a feição diz quanto alarga o rosto" % sexo)
+		# O rosto mais largo que a receita consegue: a feição marcante com o traço no máximo.
+		var sem := _pele(sexo, "rosto_%s101" % sexo, {})
+		var largo := _pele(sexo, "rosto_%s103" % sexo, {"rosto_macas": 1.0})
+		for id: String in antigos[sexo]:
+			_ok(_pontos_de(sexo, id, "rosto_%s101" % sexo, {}) == _pontos_de(sexo, id, "rosto_%s103" % sexo, {"rosto_macas": 1.0}), "%s: cabelo de antes não se mexe" % id)
+		for id: String in agora:
+			var perto := _pontos_de(sexo, id, "rosto_%s101" % sexo, {})
+			var aberto := _pontos_de(sexo, id, "rosto_%s103" % sexo, {"rosto_macas": 1.0})
+			_ok(montador.avisos.is_empty(), "%s: monta sem aviso: %s" % [id, montador.avisos])
+			_ok(perto != aberto, "%s: acompanha o rosto" % id)
+			_ok(_pontos_de(sexo, id, "rosto_%s103" % sexo, {}) != perto, "%s: acompanha a feição mesmo sem traço na receita" % id)
+			var entrou := _quanto_entrou(perto, aberto, sem, largo)
+			_ok(entrou < 0.0012, "%s: a mecha do lado entra %.1f mm na pele do rosto largo" % [id, entrou * 1000.0])
+			_testar_chapeu(id, sexo)
+		var de_antes := _pontos_de(sexo, antigos[sexo][0], "rosto_%s101" % sexo, {})
+		var entrava := _quanto_entrou(de_antes, de_antes, sem, largo)
+		_ok(entrava > 0.003, "%s: a conta acima pega o cabelo que não acompanha (%.1f mm)" % [sexo, entrava * 1000.0])
+		medidas.append("%s: no rosto mais largo, o cabelo de antes entrava %.1f mm na pele" % [sexo, entrava * 1000.0])
+	# Com molas, feição larga e altura diferente, passa na entrega.
+	_apagar(PASTA)
+	for id: String in ["cabelo_f104", "cabelo_f106", "cabelo_f108", "cabelo_m103", "cabelo_m106", "cabelo_m107"]:
+		var sexo := id[7]
+		var r := _receita(sexo)
+		r.id = "012345678" + ("f" if sexo == "f" else "e") + id.right(2)
+		r.altura = 0.95
+		r.pecas["cabelo"] = id
+		r.pecas["rosto"] = "rosto_%s103" % sexo
+		var feito := await Assador.new(PASTA).assar(r)
+		_ok(feito.passa, "%s passa na entrega: %s" % [id, feito.texto()])
+	blocos += 1
+
+
+## Os pontos do cabelo `id` numa receita com esta feição e estes traços.
+func _pontos_de(sexo: String, id: String, rosto: String, formas: Dictionary) -> PackedVector3Array:
+	var r := _receita(sexo)
+	r.pecas["rosto"] = rosto
+	r.pecas["cabelo"] = id
+	r.formas.assign(formas)
+	var no := _montadores[sexo].montar(r)
+	var pontos: PackedVector3Array = _cabelo_de(no).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	no.free()
+	return pontos
+
+
+## Quanto, no pior ponto dos lados da cabeça, o cabelo que estava por fora da pele passou para dentro dela quando o rosto alargou
+## (metros). As duas peles podem ter os pontos em outra ordem.
+static func _quanto_entrou(cabelo: PackedVector3Array, cabelo_largo: PackedVector3Array, pele: Array, pele_larga: Array) -> float:
+	var topo := -INF
+	for p: Vector3 in pele[0]:
+		topo = maxf(topo, p.y)
+	var pior := 0.0
+	for i: int in cabelo.size():
+		var p := cabelo[i]
+		if absf(p.x) > 0.045 and p.y > topo - 0.19 and p.y < topo - 0.06 and _fora_da_pele(p, pele) >= 0.0:
+			pior = maxf(pior, -_fora_da_pele(cabelo_largo[i], pele_larga))
+	return pior
+
+
+## Distância até o plano do ponto de pele mais perto: negativa por dentro, INF a mais de 1,2 cm.
+static func _fora_da_pele(p: Vector3, pele: Array) -> float:
+	var pontos: PackedVector3Array = pele[0]
+	var perto := -1
+	var menor := 0.012 * 0.012
+	for j: int in pontos.size():
+		var d := p.distance_squared_to(pontos[j])
+		if d < menor:
+			menor = d
+			perto = j
+	return (p - pontos[perto]).dot(pele[1][perto]) if perto >= 0 else INF
+
+
+## [pontos, normais da superfície] da pele do rosto. As normais gravadas na malha são de luz, alisadas de propósito.
+func _pele(sexo: String, rosto: String, formas: Dictionary) -> Array:
+	var r := _receita(sexo)
+	r.pecas["rosto"] = rosto
+	r.formas.assign(formas)
+	var no := _montadores[sexo].montar(r)
+	var partes := _rosto_de(no).mesh.surface_get_arrays(0)
+	no.free()
+	var pontos: PackedVector3Array = partes[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = partes[Mesh.ARRAY_INDEX]
+	var normais := PackedVector3Array()
+	normais.resize(pontos.size())
+	for i: int in range(0, indices.size(), 3):
+		# No Godot a face da frente é a que gira no sentido do relógio.
+		var n := (pontos[indices[i + 2]] - pontos[indices[i]]).cross(pontos[indices[i + 1]] - pontos[indices[i]])
+		for k: int in 3:
+			normais[indices[i + k]] += n
+	for i: int in normais.size():
+		normais[i] = normais[i].normalized()
+	return [pontos, normais]
+
+
+## Chapéu e capuz de prova, no tamanho da cabeça da base: o cabelo cabe dentro deles e o resto do penteado não se mexe.
+func _testar_chapeu(id: String, sexo: String) -> void:
+	var r := _receita(sexo)
+	r.pecas["cabelo"] = id
+	var no := _montadores[sexo].montar(r)
+	var cabelo := _cabelo_de(no)
+	var antes: PackedVector3Array = cabelo.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var faces := (cabelo.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+	_ok(faces <= TRIANGULOS_DO_CABELO, "%s: %d triângulos" % [id, faces])
+	for qual: String in ["chapeu", "capuz"]:
+		var ajuste := chapeu_de_prova(qual, sexo)
+		var malha := AjusteCabelo.new().aplicar(cabelo.mesh, ajuste, 0)
+		_ok(malha != cabelo.mesh and malha.get_surface_count() == 1, "%s: aceita %s" % [id, qual])
+		var depois: PackedVector3Array = malha.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var usados := {}
+		for i: int in malha.surface_get_arrays(0)[Mesh.ARRAY_INDEX]:
+			usados[i] = true
+		var centro := Vector3(ajuste["centro"][0], ajuste["centro"][1], ajuste["centro"][2])
+		var raios := Vector3(ajuste["raios"][0], ajuste["raios"][1], ajuste["raios"][2])
+		var ponto := Vector3(ajuste["plano"][0][0], ajuste["plano"][0][1], ajuste["plano"][0][2])
+		var normal := Vector3(ajuste["plano"][1][0], ajuste["plano"][1][1], ajuste["plano"][1][2]).normalized()
+		var fora := 0
+		var mexidos := 0
+		for i: int in usados:
+			var lado := (antes[i] - ponto).dot(normal)
+			fora += int(lado > 0.0 and ((depois[i] - centro) / raios).length() > 1.0)
+			mexidos += int(lado < -0.031 and depois[i] != antes[i])
+		_ok(fora == 0 and mexidos == 0, "%s com %s: %d pontos para fora, %d mexidos à toa" % [id, qual, fora, mexidos])
+		_ok(usados.size() > antes.size() / 12, "%s com %s: ainda se vê cabelo" % [id, qual])
+	no.free()
+
+
+## O espaço por dentro de um chapéu de copa redonda e de um capuz, em metros. Também usado nas fotos (testes/foto_base_propria.gd).
+static func chapeu_de_prova(qual: String, sexo: String) -> Dictionary:
+	var meio := 1.397 + 0.134 if sexo == "f" else 1.54 + 0.134
+	if qual == "chapeu":
+		return {"centro": [0.0, meio, -0.002], "raios": [0.094, 0.098, 0.112], "plano": [[0.0, meio + 0.012, 0.0], [0.0, 1.0, 0.0]]}
+	return {"centro": [0.0, meio - 0.02, -0.012], "raios": [0.106, 0.125, 0.122], "plano": [[0.0, meio, 0.045], [0.0, 0.25, -1.0]],
+		"some": [[0.0, meio - 0.13, 0.0], [0.0, -1.0, 0.0]]}
+
+
+static func _cabelo_de(no: Node3D) -> MeshInstance3D:
+	for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		if m.get_meta(Camadas.META_ENCAIXE, "") == "cabelo":
+			return m
+	return null
 
 
 static func _rosto_de(no: Node3D) -> MeshInstance3D:

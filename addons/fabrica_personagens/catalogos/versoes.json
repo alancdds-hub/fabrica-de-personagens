@@ -259,6 +259,29 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 12,
+			"data": "2026-12-31",
+			"novas": {
+				"propria_feminino": [
+					"cabelo_f103",
+					"cabelo_f104",
+					"cabelo_f105",
+					"cabelo_f106",
+					"cabelo_f107",
+					"cabelo_f108"
+				],
+				"propria_masculino": [
+					"cabelo_m102",
+					"cabelo_m103",
+					"cabelo_m104",
+					"cabelo_m105",
+					"cabelo_m106",
+					"cabelo_m107"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
@@ -2656,7 +2679,7 @@
 				"salto_mm": 0.0,
 				"molas": 0,
 				"pele": 0.0,
-				"vertices": 3368,
+				"vertices": 3378,
 				"materiais": [
 					"Propria_Rosto_PELE",
 					"Propria_Rosto_DETALHE",
@@ -2713,6 +2736,72 @@
 				"pele": 0.0,
 				"vertices": 0,
 				"materiais": [],
+				"perfis": []
+			},
+			"cabelo_f103": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 4048,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_f104": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 5,
+				"pele": 0.0,
+				"vertices": 3713,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_f105": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3593,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_f106": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 1,
+				"pele": 0.0,
+				"vertices": 3920,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_f107": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 2539,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_f108": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 1,
+				"pele": 0.0,
+				"vertices": 3765,
+				"materiais": [
+					"Propria_Cabelo"
+				],
 				"perfis": []
 			}
 		},
@@ -2808,7 +2897,7 @@
 				"salto_mm": 0.0,
 				"molas": 0,
 				"pele": 0.0,
-				"vertices": 3441,
+				"vertices": 3457,
 				"materiais": [
 					"Propria_Rosto_PELE",
 					"Propria_Rosto_DETALHE",
@@ -2836,7 +2925,7 @@
 				"salto_mm": 0.0,
 				"molas": 0,
 				"pele": 0.0,
-				"vertices": 3476,
+				"vertices": 3480,
 				"materiais": [
 					"Propria_Rosto_PELE",
 					"Propria_Rosto_DETALHE",
@@ -2879,6 +2968,72 @@
 				"pele": 0.0,
 				"vertices": 0,
 				"materiais": [],
+				"perfis": []
+			},
+			"cabelo_m102": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3773,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_m103": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 1649,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_m104": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3533,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_m105": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.0,
+				"vertices": 3083,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_m106": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 3,
+				"pele": 0.0,
+				"vertices": 2980,
+				"materiais": [
+					"Propria_Cabelo"
+				],
+				"perfis": []
+			},
+			"cabelo_m107": {
+				"encaixe": "cabelo",
+				"salto_mm": 0.0,
+				"molas": 1,
+				"pele": 0.0,
+				"vertices": 3160,
+				"materiais": [
+					"Propria_Cabelo"
+				],
 				"perfis": []
 			}
 		}

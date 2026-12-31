@@ -120,6 +120,9 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var valores_do_rosto := valores.duplicate()
 	var rostos: Array[MeshInstance3D] = []
 	var formas_do_rosto := ""
+	# O cabelo leva também a largura da feição: ele é feito no rosto de base e tem de abrir com a maçã e o maxilar.
+	var valores_do_cabelo := valores.duplicate()
+	var formas_do_cabelo := ""
 	var texturas := {}
 
 	for encaixe: String in catalogo.perfil.encaixes:
@@ -156,15 +159,18 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		var cabelo_de_adulto := crianca and not info.infantil
 		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas, _escala_da_cabeca if cabelo_de_adulto else 1.0)
 		for malha: MeshInstance3D in malhas:
-			if encaixe != catalogo.perfil.encaixe_do_rosto:
+			if encaixe != catalogo.perfil.encaixe_do_rosto and encaixe != catalogo.perfil.encaixe_do_cabelo:
 				malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
 			malha.set_meta(Camadas.META_ENCAIXE, encaixe)
 			malha.set_meta(Procedencia.META, Procedencia.etiqueta(info.id, info.procedencia))
 		if encaixe == catalogo.perfil.encaixe_do_cabelo:
 			cabelos = malhas
+			formas_do_cabelo = info.caminho_formas
 		elif encaixe == catalogo.perfil.encaixe_do_rosto:
 			rostos = malhas
 			formas_do_rosto = info.caminho_formas
+			for forma: String in info.largura:
+				valores_do_cabelo[forma] = valores_do_cabelo.get(forma, 0.0) + info.largura[forma]
 		else:
 			roupas.append_array(malhas)
 		if AjusteCabelo.serve(info.cabelo):
@@ -176,6 +182,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		mascaras.append(info.caminho_mascara)
 		salto_mm = maxf(salto_mm, info.salto_mm)
 
+	for malha: MeshInstance3D in cabelos:
+		malha.mesh = formas.aplicar(malha.mesh, formas_do_cabelo, valores_do_cabelo)
 	for malha: MeshInstance3D in rostos:
 		malha.mesh = formas.aplicar(malha.mesh, formas_do_rosto, valores_do_rosto)
 		if not texturas.is_empty():

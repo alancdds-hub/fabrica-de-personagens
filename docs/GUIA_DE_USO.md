@@ -241,7 +241,7 @@ Depois: `player.add_animation_library(&"", para_o_npc(load("res://andar.res")))`
 ## 5. O que ainda não existe
 
 - **Roupa:** uma roupa de vila por sexo. Guarda, nobre e mago vestem a mesma, em outras cores. "Roupa de festa" e "de trabalho" são a mesma em outras cores. Vestido, armadura, luva, avental e óculos não há: o pedido avisa e usa o mais próximo.
-- **Cabelo:** dois de mulher (`cabelo_f101` curto com franja, `cabelo_f102` comprido) e um de homem (`cabelo_m101` curto), além de `careca`. Coque, preso, cacheado e barba não há.
+- **Cabelo:** seis de mulher (curto, comprido ondulado, médio, rabo de cavalo, coque e trança) e seis de homem (curto, raspado, bagunçado, médio, comprido e preso), além de `careca`. Chiquinhas, espetado e barba não há. Mulher "de cabelo raspado" sai careca.
 - **Criança:** a base própria não tem. `"3 crianças"` é aceito, mas grava receitas do **boneco de teste** (VRoid), que o assar recusa (código 1): não peça.
 - **Animações** e gestos: nenhum.
 - **Altura** varia pouco (0,88 a 1,12), e "forte", "busto" e "feio" mudam pouco vistos de longe: a roupa cobre.

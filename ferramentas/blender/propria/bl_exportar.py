@@ -9,6 +9,7 @@ import bpy
 import numpy as np
 
 import bl_comum as c
+import cabelo
 import medidas
 import medidas_corpo
 import rosto
@@ -123,9 +124,10 @@ def rostos(bl, base, r_base, saida: Path, feicao: str):
         objs = [ob]
         c.exportar_vrm(saida / f"{nome}.vrm", arm)
         limpar_vrm(saida / f"{nome}.vrm")
+        largura = cabelo.largura_da_feicao(p["sexo"], feicao)
         d = ficha(saida / f"{nome}.vrm", p, objs, formas=[k.name for k in ob.data.shape_keys.key_blocks[1:]], limite_do_olhar=rosto.LIMITE_DO_OLHAR,
                   tracos={k: {"menos": v["menos"], "mais": v["mais"]} for k, v in medidas.TRACOS.items()} if com_tracos else {},
-                  cores=p["cores"], encaixe="rosto", rotulo=medidas.FEICOES[p["sexo"]][feicao]["rotulo"])
+                  cores=p["cores"], encaixe="rosto", rotulo=medidas.FEICOES[p["sexo"]][feicao]["rotulo"], **({"largura": largura} if largura else {}))
         print("RESULTADO_ARQUIVO", nome, d["triangulos"], len(d["formas"]), "formas", (saida / f"{nome}.vrm").stat().st_size)
         if not com_tracos and feicao == "101":
             bpy.ops.wm.save_as_mainfile(filepath=str(saida / "cabeca.blend"), check_existing=False)
@@ -145,14 +147,8 @@ def olhos(bl, p, saida: Path):
         print("RESULTADO_ARQUIVO", nome, (saida / f"{nome}.png").stat().st_size)
 
 
-def tudo(bl, p, r, saida: Path, cabelos=(), so=""):
-    for feicao in medidas.FEICOES[p["sexo"]]:
-        rostos(bl, p, r, saida, feicao)
-    olhos(bl, p, saida)
-    if so == "rosto":
-        return
-    import cabelo
-    for nome in cabelos or [k for k, v in cabelo.LISTA.items() if v["sexo"] == p["sexo"]]:
+def cabelos(bl, p, r, saida: Path):
+    for nome in [k for k, v in cabelo.LISTA.items() if v["sexo"] == p["sexo"]]:
         c.cena_vazia()
         ossos = cabelo.ossos(p, r, nome)
         arm = bl.esqueleto(p, r, ossos["extras"])
@@ -161,7 +157,19 @@ def tudo(bl, p, r, saida: Path, cabelos=(), so=""):
         cabelo.molas(c.ext(arm), ossos, p)
         c.exportar_vrm(saida / f"{nome}.vrm", arm)
         limpar_vrm(saida / f"{nome}.vrm")
-        d = ficha(saida / f"{nome}.vrm", p, [ob], ossos_de_balanco=[x[0] for x in ossos["extras"]])
+        d = ficha(saida / f"{nome}.vrm", p, [ob], ossos_de_balanco=[x[0] for x in ossos["extras"]], rotulo=cabelo.LISTA[nome]["nome"])
         print("RESULTADO_ARQUIVO", nome, d["triangulos"], len(ossos["extras"]), "ossos", (saida / f"{nome}.vrm").stat().st_size)
+
+
+def tudo(bl, p, r, saida: Path, so=""):
+    if so != "cabelo":
+        for feicao in medidas.FEICOES[p["sexo"]]:
+            rostos(bl, p, r, saida, feicao)
+        olhos(bl, p, saida)
+    if so == "rosto":
+        return
+    cabelos(bl, p, r, saida)
     import bl_corpo
-    bl_corpo.exportar(bl, p, r, saida)
+    bl_corpo.formas_dos_cabelos(p, r, saida)
+    if not so:
+        bl_corpo.exportar(bl, p, r, saida)

@@ -28,6 +28,25 @@ def curva(x, pts):
             + (-2 * t**3 + 3 * t**2) * ys[i + 1] + (t**3 - t**2) * h * m[i + 1])
 
 
+def passar(pts, u):
+    """Curva que passa pelos pontos (Catmull-Rom centrípeta: não faz laço), em `u` de 0 a 1. Devolve também onde cai cada ponto."""
+    pts = np.asarray(pts, float)
+    no = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1) ** .5)])
+    no /= no[-1]
+    ext = np.concatenate([[2 * pts[0] - pts[1]], pts, [2 * pts[-1] - pts[-2]]])
+    noe = np.concatenate([[2 * no[0] - no[1]], no, [2 * no[-1] - no[-2]]])
+    i = np.clip(np.searchsorted(no, u, side="right") - 1, 0, len(pts) - 2) + 1
+    k = lambda j: noe[j][:, None]
+    P = lambda j: ext[j]
+    x = u[:, None]
+    A1 = (k(i) - x) / (k(i) - k(i - 1)) * P(i - 1) + (x - k(i - 1)) / (k(i) - k(i - 1)) * P(i)
+    A2 = (k(i + 1) - x) / (k(i + 1) - k(i)) * P(i) + (x - k(i)) / (k(i + 1) - k(i)) * P(i + 1)
+    A3 = (k(i + 2) - x) / (k(i + 2) - k(i + 1)) * P(i + 1) + (x - k(i + 1)) / (k(i + 2) - k(i + 1)) * P(i + 2)
+    B1 = (k(i + 1) - x) / (k(i + 1) - k(i - 1)) * A1 + (x - k(i - 1)) / (k(i + 1) - k(i - 1)) * A2
+    B2 = (k(i + 2) - x) / (k(i + 2) - k(i)) * A2 + (x - k(i)) / (k(i + 2) - k(i)) * A3
+    return (k(i + 1) - x) / (k(i + 1) - k(i)) * B1 + (x - k(i)) / (k(i + 1) - k(i)) * B2, no
+
+
 def suave(a, b, x):
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)

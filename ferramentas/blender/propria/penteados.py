@@ -14,9 +14,9 @@ import numpy as np
 
 PI = np.pi
 LISTA = {
-    "cabelo_f101": dict(sexo="f", nome="Chanel com franja de lado"),
-    "cabelo_f102": dict(sexo="f", nome="Comprido solto"),
-    "cabelo_m101": dict(sexo="m", nome="Curto de lado"),
+    "cabelo_f101": dict(sexo="f", nome="Curto na altura do queixo (o de antes)"),
+    "cabelo_f102": dict(sexo="f", nome="Comprido solto (o de antes)"),
+    "cabelo_m101": dict(sexo="m", nome="Curto de lado (o de antes)"),
 }
 
 

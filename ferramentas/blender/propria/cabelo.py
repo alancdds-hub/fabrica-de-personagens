@@ -5,14 +5,16 @@ pontos escolhidos (penteados.py), da raiz à ponta, assentada na cabeça e solta
 ponta afina como folha. A luz vê uma cabeça lisa com um pouco de cada mecha, e assim a sombra não vira listra dura. O brilho é um
 anel na textura, na mesma altura em todas as mechas.
 
-Os penteados estão em penteados.py. Medidas em cm, no espaço da cabeça (superficie.py).
+Os penteados estão em penteados.py (os da primeira versão) e penteados_novos.py. Medidas em cm, no espaço da cabeça (superficie.py).
 """
 from __future__ import annotations
 
 import numpy as np
 
-from penteados import LISTA, PENTEADOS
-from superficie import PI, casca, curva, normal_da_casca, normalizar, suave
+import medidas
+import penteados
+from penteados_novos import LISTA, PENTEADOS
+from superficie import PI, casca, curva, normal_da_casca, normalizar, passar, suave
 
 M = 2.0                                             # quanto o alto da cabeça é cheio
 CASAS = 16                                          # mechas desenhadas lado a lado na textura
@@ -105,32 +107,38 @@ class Forma:
         return np.where((v[..., 2] >= 0)[..., None], domo, queda) + self.c
 
 
+def _arco(f: Forma, de, ate, n=6):
+    """Pontos do caminho mais curto pela cabeça entre dois lugares (ângulo, altura): é o cabelo penteado até o nó."""
+    a, b = (f.lugar(*q) - f.c for q in (de, ate))
+    ra, rb = np.linalg.norm(a), np.linalg.norm(b)
+    a, b = a / ra, b / rb
+    w = np.arccos(np.clip(a @ b, -1, 1))
+    t = np.linspace(0, 1, n)[:, None]
+    return (np.sin((1 - t) * w) * a + np.sin(t * w) * b) / np.sin(w) * (ra * (1 - t) + rb * t) + f.c
+
+
 def eixo_da_mecha(f: Forma, m: dict, n: int):
     """Linha do meio da mecha, da raiz à ponta, em n + 1 pontos; e a distância andada (0 a 1).
 
     A mecha nasce em `raiz` (x, y vistos de cima) e passa pelos pontos de `via`: (ângulo, altura), ou ("x", x, altura) para
-    marcar um ponto visto de frente. `solta` diz quanto ela se afasta do cabelo na raiz e em cada ponto."""
-    pts = [f.domo_em(np.array(m["raiz"], float))]
-    for q in m["via"]:
-        pts.append(f.lugar(float(f.az_de_x(q[1])), q[2]) if q[0] == "x" else f.lugar(*q))
-    pts = np.array(pts)
-    no = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1) ** .5)])      # Catmull-Rom centrípeta: não faz laço
-    no /= no[-1]
-    ext = np.concatenate([[2 * pts[0] - pts[1]], pts, [2 * pts[-1] - pts[-2]]])
-    noe = np.concatenate([[2 * no[0] - no[1]], no, [2 * no[-1] - no[-2]]])
+    marcar um ponto visto de frente. `solta` diz quanto ela se afasta do cabelo na raiz e em cada ponto.
+    Com `arco` ela vai de um lugar a outro rente à cabeça. Com `pontos` (cm) ela não encosta na cabeça: é o rabo e a trança, e
+    `meio` é a linha em volta da qual ela está, ponto a ponto. O terceiro valor é essa linha, ou None."""
     u = np.linspace(0, 1, 90)
-    i = np.clip(np.searchsorted(no, u, side="right") - 1, 0, len(pts) - 2) + 1
-    k = lambda j: noe[j][:, None]
-    P = lambda j: ext[j]
-    x = u[:, None]
-    A1 = (k(i) - x) / (k(i) - k(i - 1)) * P(i - 1) + (x - k(i - 1)) / (k(i) - k(i - 1)) * P(i)
-    A2 = (k(i + 1) - x) / (k(i + 1) - k(i)) * P(i) + (x - k(i)) / (k(i + 1) - k(i)) * P(i + 1)
-    A3 = (k(i + 2) - x) / (k(i + 2) - k(i + 1)) * P(i + 1) + (x - k(i + 1)) / (k(i + 2) - k(i + 1)) * P(i + 2)
-    B1 = (k(i + 1) - x) / (k(i + 1) - k(i - 1)) * A1 + (x - k(i - 1)) / (k(i + 1) - k(i - 1)) * A2
-    B2 = (k(i + 2) - x) / (k(i + 2) - k(i)) * A2 + (x - k(i)) / (k(i + 2) - k(i)) * A3
-    p = (k(i + 1) - x) / (k(i + 1) - k(i)) * B1 + (x - k(i)) / (k(i + 1) - k(i)) * B2
-    solta = curva(u, list(zip(no, m["solta"])))
-    p = f.assentar(p, solta, m.get("cola", 0.0))
+    meio = None
+    if "pontos" in m:
+        p, no = passar(m["pontos"], u)
+        meio = np.stack([np.interp(u, no, q) for q in np.asarray(m["meio"], float).T], 1)
+    else:
+        if "arco" in m:
+            pts = _arco(f, *m["arco"])
+        else:
+            pts = [f.domo_em(np.array(m["raiz"], float))]
+            for q in m["via"]:
+                pts.append(f.lugar(float(f.az_de_x(q[1])), q[2]) if q[0] == "x" else f.lugar(*q))
+        p, no = passar(pts, u)
+        solta = curva(u, list(zip(np.linspace(0, 1, len(m["solta"])) if "arco" in m else no, m["solta"])))
+        p = f.assentar(p, solta, m.get("cola", 0.0))
     passo = np.diff(p, axis=0)
     c = np.concatenate([[0], np.cumsum(np.linalg.norm(passo, axis=1))])
     c /= c[-1]
@@ -138,14 +146,37 @@ def eixo_da_mecha(f: Forma, m: dict, n: int):
     dobra = np.concatenate([[0, 0], np.cumsum(np.arccos(np.clip((d[1:] * d[:-1]).sum(1), -1, 1)))])
     m_ = c * .55 + dobra / max(dobra[-1], 1e-6) * .45
     onde = np.linspace(0, 1, n + 1)
-    return np.stack([np.interp(onde, m_, p[:, q]) for q in range(3)], 1), np.interp(onde, m_, c)
+    em = lambda q: np.stack([np.interp(onde, m_, q[:, j]) for j in range(3)], 1)
+    return em(p), np.interp(onde, m_, c), None if meio is None else em(meio)
+
+
+def _fechar(v):
+    """Faces e normais de uma fila de anéis (anéis, pontos, 3), com as duas pontas tampadas."""
+    n, k = v.shape[0] - 1, v.shape[1]
+    fs = []
+    for i in range(n):
+        for j in range(k):
+            a_, b_, c_, d_ = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
+            fs += [(a_, b_, c_), (a_, c_, d_)]
+    fs += [(0, j + 1, j) for j in range(1, k - 1)] + [(n * k, n * k + j, n * k + j + 1) for j in range(1, k - 1)]
+    fs = np.array(fs)
+    meio = v.mean(1)
+    v = v.reshape(-1, 3)
+    tri = v[fs]
+    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    if (fn * (tri.mean(1) - np.repeat(meio, k, 0)[fs[:, 0]])).sum() < 0:
+        fs, fn = fs[:, ::-1], -fn
+    nv = np.zeros_like(v)
+    for q in range(3):
+        np.add.at(nv, fs[:, q], fn)
+    return v, fs, normalizar(nv)
 
 
 def mecha(f: Forma, m: dict, sorte):
     n = m.get("n", 12)
-    b, s = eixo_da_mecha(f, m, n)
+    b, s, meio = eixo_da_mecha(f, m, n)
     t = normalizar(np.gradient(b, axis=0))
-    fora = f.normal(b)
+    fora = f.normal(b) if meio is None else normalizar(b - meio)
     lado = normalizar(np.cross(t, fora))
     fora = np.cross(lado, t)                         # a mecha é uma folha abaulada, em pé sobre o próprio caminho
     fino, raiz = m.get("fino", .45), m.get("raiz_larga", .40)
@@ -160,27 +191,36 @@ def mecha(f: Forma, m: dict, sorte):
     v = np.stack(v, 1)                               # anel por anel
     u = s
     k = len(CORTE)
-    fs = []
-    for i in range(n):
-        for j in range(k):
-            a_, b_, c_, d_ = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
-            fs += [(a_, b_, c_), (a_, c_, d_)]
-    fs += [(0, j + 1, j) for j in range(1, k - 1)] + [(n * k, n * k + j, n * k + j + 1) for j in range(1, k - 1)]
-    fs = np.array(fs)
-    v = v.reshape(-1, 3)
-    tri = v[fs]
-    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    if (fn * (tri.mean(1) - np.repeat(v.reshape(n + 1, k, 3).mean(1), k, 0)[fs[:, 0]])).sum() < 0:
-        fs, fn = fs[:, ::-1], -fn
-    nv = np.zeros_like(v)
-    for q in range(3):
-        np.add.at(nv, fs[:, q], fn)
-    nv = normalizar(nv)
-    calma = f.normal(v)
+    v, fs, nv = _fechar(v)
+    calma = f.normal(v) if meio is None else normalizar(v - np.repeat(meio, k, 0))
     normal = normalizar(calma * .56 + nv * .44)
     casa = sorte.integers(0, CASAS)                 # cada mecha usa uma das casas da textura, de borda a borda
     uv = np.stack([(casa + .5 + .47 * np.tile([q[0] for q in CORTE], n + 1)) / CASAS, altura_uv(f, v)], 1)
     return dict(nome="mecha", v=v, f=fs, uv=uv, mat=0, n=normal, caiu=np.repeat(u, k), anel=np.repeat(np.arange(n + 1) / n, k), dono=m)
+
+
+def cordao(f: Forma, m: dict, sorte):
+    """Mecha redonda sobre um caminho já pronto (trança, coque e a mecha que amarra): `caminho` e `meio` (n, 3), `grosso` (n, 2) =
+    meia-largura e meia-altura em cada ponto. `fechado` emenda o fim no começo."""
+    b, meio, w = (np.asarray(m[q], float) for q in ("caminho", "meio", "grosso"))
+    t = normalizar((np.roll(b, -1, 0) - np.roll(b, 1, 0)) if m.get("fechado") else np.gradient(b, axis=0))
+    lado = normalizar(np.cross(t, normalizar(b - meio)))
+    fora = np.cross(lado, t)
+    k = m.get("cantos", 7)
+    a = np.linspace(0, 2 * PI, k, endpoint=False)
+    v = b[:, None] + lado[:, None] * (np.cos(a) * w[:, :1])[..., None] + fora[:, None] * (np.sin(a) * w[:, 1:])[..., None]
+    if m.get("fechado"):
+        v = np.concatenate([v, v[:1]])
+        meio = np.concatenate([meio, meio[:1]])
+    n = len(v) - 1
+    v, fs, nv = _fechar(v)
+    if m.get("fechado"):
+        fs = fs[: 2 * n * k]
+        nv[:k] = nv[-k:] = normalizar(nv[:k] + nv[-k:])
+    casa = sorte.integers(0, CASAS)
+    uv = np.stack([(casa + .5 + .47 * np.tile(np.cos(a), n + 1)) / CASAS, altura_uv(f, v)], 1)
+    return dict(nome="mecha", v=v, f=fs, uv=uv, mat=0, n=normalizar(normalizar(v - np.repeat(meio, k, 0)) * .35 + nv * .65),
+                caiu=np.repeat(np.linspace(0, 1, n + 1), k), anel=np.repeat(np.arange(n + 1) / n, k), dono=m)
 
 
 def altura_uv(f: Forma, v):
@@ -190,7 +230,7 @@ def altura_uv(f: Forma, v):
     return np.where(ang > 0, .60 + .39 * np.clip(ang, 0, 1), .60 * np.clip(1 + d[..., 2] / 52, 0.02, 1))
 
 
-def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12):
+def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12, lisa=False):
     """Casca que cobre o couro até a linha do cabelo: lista (ângulo, altura) de 0 (testa) a pi (nuca)."""
     a = np.linspace(-PI, PI, na + 1)
     zl = curva(np.abs(a), linha)
@@ -210,6 +250,8 @@ def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12):
         no_alto = f.assentar(p, solta, 1.0)
         rente = p + normal_da_casca(f.aneis, a, t) * .10
         q = suave(.62, .99, k)
+        if lisa:                                     # raspado: uma casca da grossura do fio, que afina até a beira
+            no_alto, rente = p + normal_da_casca(f.aneis, a, t) * .36, p + normal_da_casca(f.aneis, a, t) * .09
         vs.append(no_alto * (1 - q) + rente * q)
     v = np.concatenate(vs)
     fs = []
@@ -224,6 +266,8 @@ def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12):
         fs = fs[:, ::-1]
     n = f.normal(v)
     uv = np.stack([.5 + np.tile(a, nz + 1) / PI * .46, altura_uv(f, v)], 1)
+    if lisa:                                         # cabelo raspado: sem desenho de mecha e sem o anel de brilho
+        uv = np.stack([(4.5 + np.tile(a, nz + 1) / PI * .30) / CASAS, np.clip(uv[:, 1] * .5 + .15, .3, .66)], 1)
     return dict(nome="touca", v=v, f=fs, uv=uv, mat=0, n=n, caiu=np.zeros(len(v)), anel=np.zeros(len(v)), dono={})
 
 
@@ -231,7 +275,8 @@ def montar(p, r, nome):
     d = PENTEADOS[nome](p)
     f = Forma(r.ref["aneis"], d["volume"], d.get("perfil", ((-60, 0), (30, 0))))
     sorte = np.random.default_rng(d.get("semente", 7))
-    partes = [touca(f, d["linha"], d.get("solta_da_touca", .12), d.get("dente", 0.0), d.get("franjado", 0.0))] + [mecha(f, m, sorte) for m in d["mechas"]]
+    partes = [touca(f, d["linha"], d.get("solta_da_touca", .12), d.get("dente", 0.0), d.get("franjado", 0.0), **d.get("touca", {}))]
+    partes += [(cordao if "caminho" in m else mecha)(f, m, sorte) for m in d["mechas"]]
     return partes, d["mechas"]
 
 
@@ -243,7 +288,8 @@ def ossos(p, r, nome):
     extras, guias = [], []
     for i, c in enumerate(correntes):
         pai = "Head"
-        pts = [np.append(f.c[:2] + c["raio"] * np.array([np.sin(c["para"]), np.cos(c["para"])]), z) for z in c["alturas"]]
+        livre = "pontos" in c                       # rabo e trança: a corrente segue a linha deles
+        pts = np.array(c["pontos"], float) if livre else [np.append(f.c[:2] + c["raio"] * np.array([np.sin(c["para"]), np.cos(c["para"])]), z) for z in c["alturas"]]
         nomes = []
         for k in range(len(pts) - 1):
             n = f"Cabelo_{i + 1}_{k + 1}"
@@ -252,12 +298,15 @@ def ossos(p, r, nome):
             pai = n
         fim = pts[-1] + (pts[-1] - pts[-2]) * .4
         extras.append((f"Cabelo_{i + 1}_ponta", pai, tuple(pts[-1]), tuple(fim)))     # só marca o fim da corrente: sem peso
-        guias.append((c["para"], c["alturas"], nomes))
+        guias.append((pts, None, nomes) if livre else (c["para"], c["alturas"], nomes))
 
     def peso(q):
         n = len(q["v"])
         if not guias or q["nome"] == "touca":
             return "Head"
+        if guias[0][1] is None:                     # só o que é do rabo balança, cada um com a sua corrente
+            i = q["dono"].get("corrente")
+            return "Head" if i is None else _peso_na_linha(q["v"], guias[i][0], guias[i][2])
         z = q["v"][:, 2]
         az = np.arctan2(q["v"][:, 0] - f.c[0], q["v"][:, 1] - f.c[1])
         perto = [np.exp(-((((az - g[0] + PI) % (2 * PI) - PI) / .42) ** 2)) + 1e-6 for g in guias]
@@ -283,6 +332,58 @@ def ossos(p, r, nome):
         return dict(zip(w, tudo))
 
     return dict(extras=extras, peso=peso, correntes=guias)
+
+
+def _peso_na_linha(v, pts, nomes):
+    """Cada osso assume do seu começo para a frente ao longo da linha `pts`, com passagem macia. Antes do primeiro, a cabeça."""
+    passo = np.diff(pts, axis=0)
+    comp = np.linalg.norm(passo, axis=1)
+    comeco = np.concatenate([[0], np.cumsum(comp)])
+    t = np.clip(np.einsum("nkj,kj->nk", v[:, None] - pts[None, :-1], passo) / comp**2, 0, 1)
+    longe = np.linalg.norm(v[:, None] - (pts[None, :-1] + t[..., None] * passo), axis=2)
+    qual = longe.argmin(1)
+    onde = comeco[qual] + t[np.arange(len(v)), qual] * comp[qual]
+    resto, w = np.ones(len(v)), {}
+    for j, nome in reversed(list(enumerate(nomes))):
+        meia = .30 * min(comp[max(j - 1, 0)], comp[j])
+        daqui = suave(comeco[j] - meia, comeco[j] + meia, onde) if j else suave(0, meia * 2, onde)
+        w[nome] = resto * daqui
+        resto = resto * (1 - daqui)
+    w["Head"] = resto
+    return w
+
+
+# Os traços que mudam a largura do rosto levam o cabelo junto (medidas.TRACOS). A feição é feita desses mesmos traços: o quanto de cada
+# um vai na ficha do rosto (largura_da_feicao) e o plugin soma ao que a receita pede (montador.gd).
+LEVAM_O_CABELO = ("rosto_macas", "rosto_fino", "rosto_mandibula")
+
+
+def largura_da_feicao(sexo, feicao):
+    tracos = medidas.FEICOES[sexo][feicao].get("tracos", {})
+    return {t: tracos[t] for t in LEVAM_O_CABELO if t in tracos}
+
+
+def acompanha(nome):
+    """Os três primeiros penteados não seguem o rosto: há receitas com eles, e receita antiga não muda."""
+    return nome not in penteados.LISTA
+
+
+def acompanhar(r, v, traco):
+    """Quanto cada ponto do cabelo (cm, espaço da cabeça) anda por unidade do traço: o mesmo que a pele que está atrás dele.
+    Abaixo do queixo e longe da cabeça o movimento morre aos poucos."""
+    centro = np.array([0, -1.45])
+    pele = r.montar()[0]["v"]
+    anda = (r.montar({traco: 1.0})[0]["v"] - r.montar({traco: -1.0})[0]["v"]) / 2
+    perto = pele[:, 2] > .5
+    lugar = lambda q, z: np.stack([np.arctan2(q[:, 0], q[:, 1] - centro[1]) * 7.5, z], 1)      # em cm: volta e altura
+    a, b = lugar(v, np.maximum(v[:, 2], 2.0)), lugar(pele[perto], pele[perto, 2])
+    d2 = ((a[:, None] - b[None]) ** 2).sum(2)
+    k = np.exp(-(d2 - d2.min(1, keepdims=True)) / .7**2)
+    d = (k @ anda[perto]) / k.sum(1, keepdims=True)
+    fora = np.hypot(v[:, 0], v[:, 1] - centro[1])
+    d *= (suave(-9.0, 1.5, v[:, 2]) * suave(17.0, 11.0, fora))[:, None]
+    d[:, 2] = 0.0                                   # o cabelo abre e fecha; não sobe nem desce
+    return d
 
 
 def molas(ext, dados, p):
