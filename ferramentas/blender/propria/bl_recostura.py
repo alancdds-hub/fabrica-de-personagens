@@ -24,6 +24,7 @@ import bl_pintura
 import medidas_corpo
 import pesos
 from bl_exportar import ficha, limpar_vrm
+from superficie import suave
 
 LISTA = Path(__file__).resolve().parents[1] / "pecas_proprias.json"
 DE_ADULTO = re.compile(r"^(vestido|cabeca|cima|baixo|ombros)_([fm])5[1-9]$")
@@ -32,12 +33,13 @@ DE_ADULTO = re.compile(r"^(vestido|cabeca|cima|baixo|ombros)_([fm])5[1-9]$")
 TETO = {"vestido": 6500, "cima": 6000, "baixo": 4000, "cabeca": 2800, "ombros": 1900}
 # Pano que recebe a cor da receita: molde -> [(alvo de cor, opção do molde, a cor padrão dele, grades)]. O resto fica como foi
 # pintado. A cor padrão tem de ser a mesma do molde.
-INTEIRA = ("tronco", "manga", "gola", "forro_manga", "forro_barra")
+FORROS = ("forro_manga", "forro_barra")
+INTEIRA = ("tronco", "manga", "gola", *FORROS)
 PANOS = {
     "tunica.habito": [("roupa", "pano", "ece7de", ("tronco", "manga"))],
-    "camisa.linho_com_colete": [("blusa", "linho", "e8dfca", ("tronco", "manga")), ("roupa", "colete", "8d6b4a", ("colete",))],
-    "camisa.avental": [("roupa", "pano", "cfcabb", ("tronco", "manga"))],
-    "camisa.arqueiro": [("roupa", "pano", "7f8f5f", ("tronco", "manga"))],
+    "camisa.linho_com_colete": [("blusa", "linho", "e8dfca", ("tronco", "manga", *FORROS)), ("roupa", "colete", "8d6b4a", ("colete",))],
+    "camisa.avental": [("roupa", "pano", "cfcabb", ("tronco", "manga", *FORROS))],
+    "camisa.arqueiro": [("roupa", "pano", "7f8f5f", ("tronco", "manga", *FORROS))],
     "armadura.couraca": [("roupa", "pano", "8b8fa0", ("tronco", "manga"))],
     "armadura.grevas": [("calca", "pano", "6d7080", ("perna", "cos"))],
     "armadura.ombreiras": [],
@@ -46,9 +48,9 @@ PANOS = {
     "cabeca.chapeu_de_palha": [("roupa", "fita", "a8483a", ("fita",))],
     "cabeca.elmo": [],
     # A saia pega a cor da calça, que é a do mesmo encaixe: com a da roupa, sairia igual ao colete ou à camisa do avental.
-    "povo.saia_longa": [("calca", "pano", "8b6a4c", ("saia", "cos"))],
-    "povo.vestido_de_vila": [("roupa", "pano", "7487ad", ("tronco", "manga", "faixa", "alca", "ponta")), ("blusa", "claro", "f3ead8", ("gola", "punho"))],
-    "povo.casaco": [("roupa", "pano", "74343f", ("casaco", "manga", "punho")), ("blusa", "colete", "d9c69c", ("tronco",))],
+    "povo.saia_longa": [("calca", "pano", "8b6a4c", ("saia", "cos", "forro_barra"))],
+    "povo.vestido_de_vila": [("roupa", "pano", "7487ad", ("tronco", "manga", "faixa", "alca", "ponta", *FORROS)), ("blusa", "claro", "f3ead8", ("gola", "punho"))],
+    "povo.casaco": [("roupa", "pano", "74343f", ("casaco", "manga", "punho", *FORROS)), ("blusa", "colete", "d9c69c", ("tronco",))],
     # Infantis (bl_infantil_proprio.py): a parte de cima e o vestido pegam a cor da roupa; a de baixo e o calçado ficam como pintados.
     "infantil.camiseta": [("roupa", "pano", "f6f1e6", INTEIRA)],
     "infantil.camisa": [("roupa", "pano", "f1eadb", INTEIRA)],
@@ -57,6 +59,8 @@ PANOS = {
     "infantil.calca": [],
     "infantil.calcado": [],
 }
+# Pela manga larga do hábito os raios "viam" a axila, e a pele que ficava lá furava o peito num corpo gordo: ela some à parte.
+SEM_AXILA = {"tunica.habito"}
 SAIAS = {"povo.saia_longa"}              # peças de `baixo` que não são calça
 
 
@@ -179,10 +183,48 @@ def por_cima_da_manga(m, grades: list, vao: float = .007) -> None:
                 p += fora * max((np.array(toque) - p) @ fora + vao, 0)
 
 
+def pesar_a_saia(m, k, grades: list, frente, curta: bool) -> None:
+    """Do quadril para baixo todo pano usa a mesma conta de pesos (pesos.do_lugar, a da roupa de vila), no lugar da de cada
+    molde: com contas diferentes, a coxa atravessava a barra da camisa e do casaco ao andar e ao sentar. `curta`: peça que acaba
+    perto do joelho (casaco, avental) dobra mais embaixo, senão a barra se quebra no colo."""
+    zq, colunas = k.m["juntas"]["quadril"][2], {b.name: i for i, b in enumerate(m.arm.data.bones)}
+    for g in grades:
+        p = g.P.reshape(-1, 3) * frente * 100                     # cm, nos eixos do corpo.py
+        w = g.W.reshape(len(p), -1)
+        dura = np.ptp(w, axis=0).max() < 1e-6                     # fivela, bolsa: um peso só, para não entortar
+        if dura:
+            p = np.repeat(p.mean(0, keepdims=True), len(p), 0)
+        novo = np.zeros_like(w)
+        for osso, q in pesos.do_lugar(p, k.m, saia=True, joelho=(-6, 12) if curta else (2, 20)).items():
+            novo[:, colunas[osso]] = q
+        mist = (1 - suave(zq + 7.5, zq + 14, p[:, 2]))[:, None]
+        g.W = (w * (1 - mist) + novo * mist).reshape(g.W.shape)
+
+
+def soltar_as_camadas(m, grades: list, cota: bool, mais: float = .007) -> None:
+    """Do quadril para baixo, colete, couraça e estola ficam um pouco mais longe da camisa, e o dobro atrás: ao sentar, ela os
+    furava. `cota`: a cota de malha também se afasta, a metade, porque as grevas são mais grossas que a calça."""
+    for g in [g for g in grades if g.nome not in ("manga", "saia", "cos", *FORROS) and (cota or g.nome != "tronco")]:
+        anda = mais / 2 if g.nome == "tronco" else mais
+        for q in g.P.reshape(-1, 3):                              # vista da própria grade: muda g.P
+            if q[2] > m.z_quadril + .06:
+                continue
+            fora = (q - np.array(m.bvh.find_nearest(Vector(q))[0])) * [1, 1, 0]
+            quanto = suave(m.z_quadril + .06, m.z_quadril - .02, q[2]) * (1 + suave(0, .05, q[1]))
+            q += fora / max(np.linalg.norm(fora), 1e-9) * anda * float(quanto)
+
+
+def afundar_o_forro(grades: list, mais: float = .005) -> None:
+    """O forro da barra fica mais para dentro: depois de enxugar, ele furava o pano em manchas."""
+    for g in [g for g in grades if g.nome == "forro_barra"]:
+        d = (g.P[1] - g.P[0]) * [1, 1, 0]
+        g.P[1:] += d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9) * mais
+
+
 def tirar_o_coberto(m, grades: list) -> int:
     """Apaga o pedaço do tronco que outra camada (colete, couraça, avental, murça) tapa por todos os lados: são triângulos
-    que ninguém vê e que atravessariam a camada de cima depois de enxugar. Só do quadril para cima, onde as camadas andam
-    juntas; a saia e as placas soltas se abrem ao andar."""
+    que ninguém vê e que atravessariam a camada de cima depois de enxugar. Na frente, só do quadril para cima: ao sentar, o
+    pano dobra no colo e o buraco apareceria."""
     tiradas = 0
     dourada = (1 + 5 ** .5) / 2
     i = np.arange(48) + .5
@@ -199,7 +241,7 @@ def tirar_o_coberto(m, grades: list) -> int:
         for a in range(coberto.shape[0]):
             for b in range(coberto.shape[1]):
                 p = Vector(finos[a, b])
-                if p.z < m.z_quadril + .02:
+                if p.z < m.z_quadril + .02 and p.y < .03:
                     continue
                 pele = m.bvh.find_nearest(p)[0]
                 fora = np.array(p - pele)
@@ -207,7 +249,7 @@ def tirar_o_coberto(m, grades: list) -> int:
                 lado = np.cross(fora, [.3, .5, .81])
                 lado /= max(np.linalg.norm(lado), 1e-9)
                 eixos = np.stack([lado, np.cross(fora, lado), fora])
-                coberto[a, b] = all(bvh.ray_cast(p, Vector(d), .035)[0] is not None for d in cone @ eixos)
+                coberto[a, b] = all(bvh.ray_cast(p, Vector(d), .10)[0] is not None for d in cone @ eixos)
         some = np.lib.stride_tricks.sliding_window_view(coberto, (3, 3))[::2, ::2].all((2, 3)) & g.faces
         g.faces = g.faces & ~some
         tiradas += int(some.sum())
@@ -227,6 +269,23 @@ def assentar_o_cos(m, grades: list, folga: float = .004) -> None:
                 p[:] = perto + (p - perto) * folga / longe
 
 
+def consertar_o_uv(ob) -> None:
+    """Ao juntar arestas na costura da manga, um triângulo pode ficar com um canto noutro pedaço da textura e virar um risco
+    de outra cor. Esse canto passa para o meio dos outros dois."""
+    me = ob.data
+    uv, v = me.uv_layers.active.data, me.vertices
+    cantos = [(p, [np.array(uv[i].uv) for i in p.loop_indices]) for p in me.polygons if len(p.loop_indices) == 3]
+    lados = np.array([[np.linalg.norm(u[a] - u[a - 1]) for a in range(3)] for _, u in cantos])
+    reais = np.array([[(v[p.vertices[a]].co - v[p.vertices[a - 1]].co).length for a in range(3)] for p, _ in cantos])
+    estica = lados / np.maximum(reais, .002)
+    ruins = np.nonzero(estica.max(1) > 6 * np.median(estica))[0]
+    for n in ruins:
+        p, u = cantos[n]
+        fora = (int(lados[n].argmin()) + 1) % 3                   # o canto que não está no lado mais curto
+        uv[p.loop_indices[fora]].uv = (u[fora - 1] + u[fora - 2]) / 2
+    print("RESULTADO_UV", ob.name, len(ruins), "cantos fora do lugar", flush=True)
+
+
 def enxugar(ob, teto: int) -> None:
     """Junta arestas até caber no teto de triângulos e volta a ficar com quatro ossos por ponto. Sem a opção de simetria do
     Decimate: com ela a malha saía furada nas costas."""
@@ -240,6 +299,7 @@ def enxugar(ob, teto: int) -> None:
     bpy.ops.object.modifier_move_to_index(modifier=mod.name, index=0)
     bpy.ops.object.modifier_apply(modifier=mod.name)
     ob.data.validate()
+    consertar_o_uv(ob)
     for v in ob.data.vertices:
         donos = sorted(((g.group, g.weight) for g in v.groups), key=lambda x: -x[1])
         total = sum(w for _, w in donos[:4]) or 1.0
@@ -283,8 +343,14 @@ def fazer(bl, p, r, k, saida: Path, t: dict, bases: dict) -> None:
     m = ManequimProprio(bl, p, r, k)
     arquivo, funcao = t["molde"].split(".")
     grades, telas, lado = getattr(importlib.import_module(f"bl_moldes_{arquivo}"), funcao)(m, t.get("opcoes", {}))
+    # O material daqui já aparece dos dois lados: o avesso à parte só furava a frente do avental em manchas.
+    grades = [g for g in grades if g.nome != "avental_dentro"]
     if tipo == "baixo" and t["molde"] not in SAIAS:
         assentar_o_cos(m, grades)
+    else:
+        pesar_a_saia(m, k, grades, bl.FRENTE_NO_BLENDER, tipo == "cima")
+        soltar_as_camadas(m, grades, t["molde"] == "armadura.couraca")
+    afundar_o_forro(grades)
     por_cima_da_manga(m, grades)
     tirar_o_coberto(m, grades)
     imagem = bl_pintura.montar_folha(telas, lado, nome)
@@ -305,8 +371,9 @@ def fazer(bl, p, r, k, saida: Path, t: dict, bases: dict) -> None:
     solto = np.array([1 - sum(g.weight for g in q.groups if g.group == cabeca) for q in ob.data.vertices]).clip(0, 1)
     (saida / "_formas" / f"{nome}.json").unlink(missing_ok=True)     # sem forma nenhuma, não sobra o de antes
     bl_corpo.formas_da_peca(caminho, p["sexo"], k, v, tri, saia_de(v, k, tipo in ("cima", "vestido") or t["molde"] in SAIAS), solto=solto)
+    axila = ([.09, m.z_braco - .13], [m.x_ombro + .07, m.z_braco + .02]) if t["molde"] in SEM_AXILA else None
     mascara = bl_mascara.fazer(dict(base=str(saida / "corpo.vrm"), entrada=str(caminho), nome=nome, tipo=tipo, propria=True,
-                                    folga=t.get("folga_mascara")), bases)
+                                    folga=t.get("folga_mascara"), some=axila), bases)
     bl_corpo._gravar(saida / "_mascaras" / f"{nome}.json",
                      {q: mascara[q] for q in ("versao", "nome", "tapado", "movidos", "posicoes", "normais")})
     print("RESULTADO_ARQUIVO", nome, d["triangulos"], caminho.stat().st_size,

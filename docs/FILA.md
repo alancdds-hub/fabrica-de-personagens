@@ -16,7 +16,8 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - **Feita: A22.2** (31/12). [GUIA_DE_USO.md](GUIA_DE_USO.md) completo para os jogos, com os comandos rodados numa cópia isolada
 - **Feita: BP2.6** (31/12). Criança na base própria: corpo nosso e 23 roupas, catálogo 16. A trava inteira roda também nas bases próprias. Fotos para o dono ver: `fotos_npcs/bp2_6/` (pergunta 58)
 - **Feita: A20, parte 2** (31/12). Barba, rugas, maquiagem, sardas e pintas na receita; cicatriz no rosto e choro no estado; catálogo 17. Fotos para o dono ver: `fotos_npcs/a20_2/` (perguntas 59 a 61)
-- **PARADO.** A [A24](#para-a-a24) só começa com o ok do dono. Sem ele, a próxima da ordem é a [A21](#para-a-a21). Cada uma numa sessão nova
+- **Feita: A21** (31/12). Roupa sobre roupa sem atravessar, na base própria; sem catálogo novo. Fotos para o dono ver: `fotos_npcs/a21/` (pergunta 62)
+- **PARADO.** A [A24](#para-a-a24) só começa com o ok do dono. Sem ele, a próxima da ordem é a [A22.3](#para-a-a223). Cada uma numa sessão nova
 - **Para o dono apagar** (a checagem de segurança não deixou as sessões): `D:\prova_a22_4`, `D:\teste_npc`, `D:\teste_npc_exe`, `D:\fotos_npc` e, em `%APPDATA%\Godot\app_userdata\`, `Prova A22.4` e `Teste NPC`
 - **Corpo aprovado (26/12, 07:40):** o dono respondeu "Sim, aprovo o corpo", com essas três correções. Versão guardada em `personagens/propria_corpo_v1/`
 - **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). A BP1.2 não o mudou (foto de antes e depois, igual ponto a ponto)
@@ -57,7 +58,7 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [x] **A22.2** resto do guia para os jogos (31/12, Sonnet alto)
 - [x] **BP2.6** corpo infantil próprio e roupas infantis (31/12, Opus alto); fotos à espera do dono
 - [x] **A20, parte 2** barba, rugas, maquiagem, sardas, pintas, cicatriz no rosto e choro (31/12, Opus alto); fotos à espera do dono
-- [ ] **A21** encaixe de roupa, já na base própria (Opus alto)
+- [x] **A21** encaixe de roupa na base própria (31/12, Opus alto); fotos à espera do dono
 - [ ] **A22.3** conferência automática (Opus alto)
 - [ ] **BP2.7** conversor de receita antiga (Sonnet alto)
 - [ ] **BP2.8** mais rostos, cabelos e roupas (Opus alto)
@@ -113,7 +114,7 @@ A animação do Bosque é o arquivo importado `BosqueErrante-projeto-godot/.godo
 
 No fim, apagar o projeto vazio, as fotos, os NPCs e receitas gerados e `cidades/prova.cidade.json`.
 
-**Fraco que já se sabe** (da BP1.3): a camisa aparece um pouco entre o gibão e a manga; de lado, com o braço baixo, a beira do gibão sobra atrás do ombro; sentado, a barra da frente do gibão some na coxa; em "tímido" e "recatado" as mãos não se encontram.
+**Fraco que já se sabe** (da BP1.3): a camisa aparece um pouco entre o gibão e a manga; de lado, com o braço baixo, a beira do gibão sobra atrás do ombro; em "tímido" e "recatado" as mãos não se encontram.
 
 ## Para a A24
 
@@ -131,15 +132,14 @@ No fim, apagar o projeto vazio, as fotos, os NPCs e receitas gerados e `cidades/
   - assar de novo com `--headless` deixa os retratos antigos no NPC
 - **Consertado:** no JSON do pedido, várias `cores` se misturavam (a pele pedida "clara" saía escura).
 
-## Para a A21
+## Para a A22.3
 
-Encaixe de roupa e roupa sobre roupa, já na base própria (Opus alto); a linha da A21 no CAMINHO lista os casos, quase todos vistos no boneco do VRoid: conferir primeiro quais existem na base própria.
+Conferência automática de cada NPC assado, com foto e aviso de peça atravessando (Opus alto).
 
-- **Onde olhar:** as fotos `trajes` e `moradores` de `testes/foto_base_propria.gd`, com as formas no extremo. Pares que não combinam já ficam fora do sorteio (`nao_combinam`, no `.tres` da base).
-- **Defeitos conhecidos da base própria:** sentado, a barra do gibão some na coxa, as pontas da faixa entram no pano de baixo e a frente do casaco dobra no colo ([guia](GUIA_DE_USO.md), parte 5).
+- **Ponto de partida:** `APERTOS` e `APERTOS_PERTO` de `testes/foto_base_propria.gd` são os corpos e as poses que mais fizeram roupa atravessar; `personagens/propria/poses.json` tem `passo`, `sentado` e `bracos_cima`.
+- **O que já some da malha:** a pele (`_mascaras/<peça>.json`) e o pano de baixo (`_mascaras/<de baixo>__sob__<de cima>.json`). A conta de atravessar deve olhar a malha montada, não o `.vrm`.
+- **Vai acusar, e já se sabe:** as sobras da A21, no diário. Convém um limite por tamanho, para lasca de poucos pontos não reprovar NPC.
 - **Se uma feição mudar:** rodar `ferramentas/blender/propria/medir_papel_do_rosto.py`, senão a barba e as rugas saem do lugar (o teste acusa feição sem medida).
-- **Peça mexida passa pela conferência de origem:** `testes/testar_origem.gd -- <arquivo.vrm>`. Muda-se a malha, nunca o limite.
-
 ## Regras de cada etapa
 
 1. Uma etapa por sessão nova e curta, nesta pasta, no modelo e esforço do CAMINHO, iniciada por um cartão do dono. Fazer só ela e parar: não emendar a seguinte nem programar retomada automática. Nunca Haiku.
@@ -188,3 +188,4 @@ Encaixe de roupa e roupa sobre roupa, já na base própria (Opus alto); a linha 
 | BP2.5 | 31/12/2026 | **Trajes dos perfis e lote de 60** ([campos](RECEITA_NPC.md#base-própria)), catálogo **15**, sem peça nova. Os 24 perfis ganharam trajes `"fonte": "propria"`; o morador sem perfil, 7 (f) e 5 (m). Na base, `desde_catalogo` no lugar de `fora_do_sorteio` e `nao_combinam` para os pares que atravessam. Pedido entende vestido, saia, casaco, sapato, avental, armadura, hábito, faixa e ombreira, e "festa"/"trabalho" trocam as peças. Sorteios e famílias dos catálogos 1 a 14, os mesmos. 60 moradores sem um par parecido, em 30 roupas diferentes. Suíte inteira sem janela: 43896 verificações, 0 falhas. Folhas (fora do git): `fotos_npcs/bp2_5/`. **Fraco:** há um modelo só de calça por sexo, fora o da armadura; cabelo não tem regra por ofício (pergunta 53); sacerdote, necromante, druida e líderes de religião dividem o mesmo hábito, em outras cores e com outros itens. O commit da BP2.3 e da BP2.4 não tinha sido feito: entrou à parte, antes deste |
 | A22.2 | 31/12/2026 | [GUIA_DE_USO.md](GUIA_DE_USO.md) completo: o que cada tipo veste (conferido em 500 receitas sorteadas), cuidados antes de gravar num jogo, levar uma cidade inteira, escolher quem aparece e guardar no save. Comandos, exemplo e `.pck` rodados numa cópia isolada. No RECEITA_NPC, o exemplo do estoque usava o perfil `aldeao`, que não existe. **Falha achada, não consertada:** "líder da chama" (ou "da maré") não é entendido e pode sair um fiel; `chama líder` funciona (o guia avisa). Só documentação mudou; a suíte não foi rodada |
 | A20 parte 2 | 31/12/2026 | **Desenhos do rosto** ([o que há](RECEITA_NPC.md#camadas-e-marcas)), só na base própria, catálogo **17**, sem peça nova nem malha a mais: 6 barbas, 4 rugas, 6 maquiagens, 2 sardas e 2 pintas na receita; cicatriz em 7 lugares do rosto e a marca nova `choro` no estado. Um desenho serve às 11 feições e à criança: `medir_papel_do_rosto.py` mede 8 pontos de cada rosto e o plugin leva a pele ao rosto padrão. A aba só oferece o que cabe em cada lugar; o pedido entende "barba cheia ruiva", "batom vermelho", "sem barba". Criança: só sardas e pintas, à mão. Sorteios e famílias do catálogo 16 idênticos. Suíte: 45662 verificações, 0 falhas; base própria sozinha: 8243, 15 blocos |
+| A21 | 31/12/2026 | **Encaixe de roupa na base própria**, sem peça nova nem catálogo novo; os sorteios não mudam. **Causa principal:** cada molde costurado pesava a barra com uma conta, e a calça com outra; agora toda barra usa `pesos.do_lugar`. Mais: folga entre camadas abaixo do quadril, forro mais fundo e na cor da receita, cantos de textura trocados pelo enxugamento consertados, e a máscara nova `__sob__` (`bl_sob.py`; o montador tira da calça ou da saia o que a peça de cima tapa: 15% a 47% dela; criança e grevas ficam inteiras). Refeitas as 15 peças costuradas com barra e a roupa de `roupa.py`. Origem: as 27 peças de roupa conferidas passam. Suíte: 45766 verificações, 0 falhas; base própria sozinha: 8347, 15 blocos. Folhas (fora do git): `fotos_npcs/a21/`. **Sobra, pequena:** sentado, uma lasca da camisa no colete do arqueiro, de costas; sentada e gorda, riscos da lâmina na couraça da mulher; sentada, uma ponta da blusa na abertura do casaco da mulher; o capuz deixa ver a ponta do ombro do colete da mulher; a mão entra na manga larga do hábito em corpo gordo. Bolso do avental e barra da saia comprida entortam ao andar: sem ossos de pano, é o que dá (pergunta 43). Texturas: a base inteira soma uns 700 MB (era 1,4 GB no VRoid); a prévia segue com elas cheias, e a A31 e a A32 é que baixam. **Para o dono apagar, se quiser:** `personagens/propria_antes_a21` (cópia das peças de antes) |

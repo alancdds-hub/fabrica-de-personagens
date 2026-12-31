@@ -1,4 +1,4 @@
-# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1, BP1.2, BP2.1 a BP2.4 e BP2.6)
+# Base própria: rosto, olhos, cabelo, corpo e roupa (BP1.1, BP1.2, BP2.1 a BP2.4, BP2.6 e A21)
 
 Tudo nosso, por script. Nada é baixado e **o gerador** não abre nenhum arquivo do VRoid: um vigia o para se alguém tentar. O VRoid serve de molde só em números, medidos à parte por `medir_molde.py` (rosto) e `medir_corpo.py` (corpo).
 
@@ -39,6 +39,7 @@ Sai em `personagens/propria/feminino/` e `masculino/` (fora do git):
 | `catalogo.json` | as peças com nome, encaixe, origem e os pedaços de cor da roupa (`zonas`), no formato que o plugin lê; o rosto é uma peça (`rosto_f101`, `rosto_m101`) |
 | `_formas/*.json` | as formas de cada peça, no formato que `nucleo/formas.gd` já lê |
 | `_mascaras/*.json` | a pele que cada peça esconde, no formato de `nucleo/mascara_pele.gd` |
+| `_mascaras/*__sob__*.json` | o pedaço da calça ou da saia que cada peça de cima esconde (`bl_sob.py`, só adulto). São refeitas sozinhas com `--so roupa` e `--so costura` |
 | `*.json` | triângulos, materiais, formas e ossos de cada arquivo; no `corpo.json`, as regiões por perna e por braço |
 
 Na raiz sai `poses.json`, com as poses de conferência usadas nas fotos.
@@ -70,7 +71,8 @@ Na raiz sai `poses.json`, com as poses de conferência usadas nas fotos.
 | Corte e pintura de uma peça costurada | `../bl_moldes_*.py`, os mesmos do `costura.py`: mudar ali muda também a peça do boneco do VRoid. As de `bl_moldes_povo.py` são só daqui |
 | Triângulos de cada peça costurada e o que recebe a cor da receita | `bl_recostura.py`, `TETO` e `PANOS` |
 | Criança: rosto, tamanho, mãos e canelas | `corpo_infantil.py`; o corte das roupas, em `../bl_moldes_infantil.py` (serve também ao boneco do VRoid); triângulos, em `bl_infantil_proprio.py`, `TETO` |
-| Onde cada osso manda | `pesos.py`, `do_lugar`: contas por lugar, iguais na pele e na roupa |
+| Onde cada osso manda | `pesos.py`, `do_lugar`: contas por lugar, iguais na pele e na roupa. `COLO`: quanto a frente da saia curta segue a canela ao sentar; `COMPRIDA`: quanto a saia comprida se divide entre as pernas |
+| Folga entre as camadas de uma peça costurada, do quadril para baixo | `bl_recostura.py`, `soltar_as_camadas` e `afundar_o_forro` |
 
 A malha é montada **uma vez**, no rosto neutro, e as formas só movem pontos; mudar uma medida refaz a malha e as formas juntas. Depois de mudar, gere e olhe a folha: olho fechado, boca aberta e os traços em 1 e em -1.
 
@@ -78,7 +80,9 @@ A malha é montada **uma vez**, no rosto neutro, e as formas só movem pontos; m
 
 A malha do corpo e a da roupa saem das **mesmas linhas e colunas**: a roupa é a superfície do corpo com uma folga. As formas são contas no espaço, aplicadas igual nas duas. Por isso a pele não atravessa o pano, e peça nova feita por este caminho já nasce com formas, pesos e máscara.
 
-As **peças costuradas** (`bl_recostura.py`) vão por outro caminho: os moldes do `costura.py` vestem o nosso corpo, a malha é enxugada até o teto de triângulos, as formas vêm do ponto de pele mais perto e a máscara é calculada como nas outras. Por não serem as linhas do corpo, olhe a folha depois de mexer: `testes/foto_base_propria.gd` com `costura`, `costura_perto`, `povo` ou `povo_perto` (trajes combinados, andando e sentado), e `f` ou `m` no fim. Elas ficam em `fora_do_sorteio` até a BP2.5 conferir os trajes.
+As **peças costuradas** (`bl_recostura.py`) vão por outro caminho: os moldes do `costura.py` vestem o nosso corpo, a malha é enxugada até o teto de triângulos, as formas vêm do ponto de pele mais perto e a máscara é calculada como nas outras. Por não serem as linhas do corpo, olhe a folha depois de mexer: `testes/foto_base_propria.gd` com `costura`, `costura_perto`, `povo` ou `povo_perto` (trajes combinados, andando e sentado), e `f` ou `m` no fim.
+
+**Toda barra usa os pesos de `pesos.do_lugar`** (`pesar_a_saia`), e não os do molde: com contas diferentes a perna atravessa o pano ao andar e ao sentar (A21). Para ver se uma roupa atravessa outra: `encaixe` e `encaixe_perto` no mesmo script, com `f` ou `m` e, se quiser, a página (dez roupas por página).
 
 Prévia rápida, sem exportar:
 
@@ -141,6 +145,7 @@ Comandos do `foto_propria.gd`: `rostos`, `cabelos`, `folha`, `expressoes`, `vari
 | `formas_corpo.py` | as 11 formas de adulto de cada sexo |
 | `roupa.py`, `pintura_roupa.py` | corte e pintura das peças |
 | `bl_recostura.py` | costura no nosso corpo as peças dos moldes `../bl_moldes_*.py` (BP2.3 e BP2.4) |
+| `bl_sob.py` | quais pedaços da calça e da saia cada peça de cima esconde (A21) |
 | `corpo_infantil.py`, `bl_infantil_proprio.py` | o corpo de criança (números e malha) e a montagem dele e das roupas infantis (BP2.6) |
 | `catalogo.py` | escreve o `catalogo.json` e as formas do rosto que o plugin lê (Python puro; roda sozinho no fim do `gerar.py`) |
 | `poses.py` | poses de conferência |

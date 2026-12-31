@@ -112,6 +112,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 	var salto_mm := 0.0
 	var vestidos: Array[String] = []
 	var mascaras: Array[String] = []
+	var de_cima: Array[String] = []
 	var cabelos: Array[MeshInstance3D] = []
 	var chapeus: Array[Dictionary] = []
 	var roupas: Array[MeshInstance3D] = []
@@ -160,6 +161,8 @@ func montar(receita: ReceitaNpc) -> Node3D:
 		var malhas := _vestir(peca, encaixe, esqueleto, personagem, molas, _escala_da_cabeca if cabelo_de_adulto else 1.0)
 		for malha: MeshInstance3D in malhas:
 			if encaixe != catalogo.perfil.encaixe_do_rosto and encaixe != catalogo.perfil.encaixe_do_cabelo:
+				if usar_mascaras:
+					_esconder_pano(malha, info, de_cima)
 				malha.mesh = formas.aplicar(malha.mesh, info.caminho_formas, valores)
 			malha.set_meta(Camadas.META_ENCAIXE, encaixe)
 			malha.set_meta(Procedencia.META, Procedencia.etiqueta(info.id, info.procedencia))
@@ -180,6 +183,7 @@ func montar(receita: ReceitaNpc) -> Node3D:
 				encaixe, id, info.id, id])
 		vestidos.append(encaixe)
 		mascaras.append(info.caminho_mascara)
+		de_cima.append(info.id)
 		salto_mm = maxf(salto_mm, info.salto_mm)
 
 	for malha: MeshInstance3D in cabelos:
@@ -319,6 +323,17 @@ func _esconder_pele(esqueleto: Skeleton3D, mascaras: Array[String]) -> void:
 	var pele := _pele_do_corpo(esqueleto)
 	if pele != null:
 		pele.mesh = mascara.aplicar(pele.mesh, mascaras)
+
+
+## Tira da calça ou da saia o que as peças já vestidas por cima tapam (`<de baixo>__sob__<de cima>.json`, feitas por
+## ferramentas/blender/propria/bl_sob.py): sem isto, ela as fura ao andar e ao sentar. Sem arquivo, nada muda.
+func _esconder_pano(malha: MeshInstance3D, info: CatalogoPecas.Peca, de_cima: Array[String]) -> void:
+	if malha.mesh.get_surface_count() != 1:
+		return
+	var caminhos: Array[String] = []
+	for outra: String in de_cima:
+		caminhos.append(info.caminho_mascara.get_base_dir().path_join("%s__sob__%s.json" % [info.id, outra]))
+	malha.mesh = mascara.aplicar(malha.mesh, caminhos)
 
 
 ## Põe as formas da receita na pele e no rosto. Devolve quem diz quanto anda um lugar do corpo (para os itens),

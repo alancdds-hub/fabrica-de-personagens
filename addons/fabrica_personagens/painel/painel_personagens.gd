@@ -54,6 +54,8 @@ const LADO_MINIATURA := 96
 ## Sorteios guardados; passando disto, o mais antigo sai.
 const LIMITE_DO_HISTORICO := 100
 const FOTOS_DA_FOLHA := 20
+## Lado máximo das texturas na folha: cada foto tem 640 pontos de altura, e todas as peças de uma base em tamanho cheio somam uns 700 MB.
+const TEXTURA_DA_FOLHA := 1024
 ## De quanto em quanto tempo o arquivo da receita aberta é olhado, em segundos.
 const INTERVALO_DO_VIGIA := 0.5
 ## Enquanto um slider de forma é arrastado, o NPC é montado de novo no máximo a cada tanto (cada valor novo custa uns
@@ -1155,7 +1157,9 @@ func tirar_folha(sementes: PackedInt64Array = PackedInt64Array()) -> String:
 		modelo.ficha[campo] = ""
 		modelo.travar(ReceitaNpc.trava_de_ficha(campo), false)
 	var perfil := _perfil
-	var montador := _montador(perfil)
+	# Um montador só da folha, que se vai com ela: o da tela segue com as texturas inteiras.
+	var montador := Montador.new(CatalogoPecas.new(perfil, Configuracao.pasta_personagens()))
+	montador.lado_maximo_textura = TEXTURA_DA_FOLHA
 	var perfil_npc := _perfil_de_sorteio(modelo.perfil, modelo.classe)
 	var regiao := _regiao(modelo.regiao)
 	var titulo := "%s · %s · %s · travas: %s" % [perfil.nome, perfil_npc.nome if perfil_npc != null else "Livre",

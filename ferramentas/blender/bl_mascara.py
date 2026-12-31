@@ -108,11 +108,11 @@ class Glb:
         return uv * np.array(t.get("scale", [1, 1])) + np.array(t.get("offset", [0, 0]))
 
 
-def pele_de(glb: Glb) -> dict:
-    # A pele do VRoid, ou a do nosso corpo (propria/bl_recostura.py).
-    achadas = [p for nome, _, p in glb.primitivas() if "BODY_00_SKIN" in nome or "PROPRIA_CORPO_PELE" in nome]
+def pele_de(glb: Glb, pano: bool = False) -> dict:
+    # A pele do VRoid, ou a do nosso corpo (propria/bl_recostura.py). `pano`: a calça ou a saia (propria/bl_sob.py).
+    achadas = [p for nome, _, p in glb.primitivas() if pano or "BODY_00_SKIN" in nome or "PROPRIA_CORPO_PELE" in nome]
     if len(achadas) != 1:
-        raise RuntimeError(f"{glb.nome}: esperava 1 malha de pele do corpo, achei {len(achadas)}")
+        raise RuntimeError(f"{glb.nome}: esperava 1 malha de {'pano' if pano else 'pele do corpo'}, achei {len(achadas)}")
     p = achadas[0]
     at = p["attributes"]
     return {
@@ -256,7 +256,7 @@ def acompanhar_vizinhos(base: dict, tem: np.ndarray, delta: np.ndarray, voltas: 
 def fazer(trabalho: dict, bases: dict) -> dict:
     caminho_base = Path(trabalho["base"])
     if caminho_base not in bases:
-        bases[caminho_base] = pele_de(Glb(caminho_base))
+        bases[caminho_base] = pele_de(Glb(caminho_base), bool(trabalho.get("base_e_pano")))
     base = bases[caminho_base]
     glb = Glb(Path(trabalho["entrada"]))
     if trabalho.get("propria"):
@@ -277,7 +277,7 @@ def fazer(trabalho: dict, bases: dict) -> dict:
     folga = trabalho.get("folga") or FOLGA_MAX
     dirs = direcoes()
     vetores = [Vector(d) for d in dirs]
-    olhar = base["normal"] @ dirs.T >= math.cos(ANGULO_MAX)
+    olhar = base["normal"] @ dirs.T >= math.cos(math.radians(trabalho["angulo"]) if "angulo" in trabalho else ANGULO_MAX)
     bits = np.zeros(len(pos), dtype=np.uint64)
     tudo = np.uint64(0xFFFFFFFFFFFFFFFF)
     for v in range(len(pos)):
@@ -291,6 +291,10 @@ def fazer(trabalho: dict, bases: dict) -> dict:
             if not olhar[v, d] or (perto and roupa.tapa(origem, vetores[d], ALCANCE)):
                 valor |= 1 << d
         bits[v] = np.uint64(valor)
+    if trabalho.get("some"):
+        # Caixa (|x|, altura) de pele que a peça fecha, mesmo com um raio escapando pela boca da manga.
+        lugar = np.column_stack([np.abs(base["pos"][:, 0]), base["pos"][:, 1]])
+        bits[((lugar > trabalho["some"][0]) & (lugar < trabalho["some"][1])).all(axis=1)] = tudo
 
     # Só quem o VRoid apagou e está numa face que continua aparecendo.
     aparece = ~(bits[base["faces"]] == tudo).all(axis=1)

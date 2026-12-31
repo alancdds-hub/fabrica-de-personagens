@@ -299,7 +299,7 @@ Depois: `player.add_animation_library(&"", para_o_npc(load("res://andar.res")))`
 - **Criança:** uns 9 anos, 1,23 m, um rosto só por sexo, com 4 penteados de menina e 3 de menino. Roupa infantil comum: camiseta, camisa, casaco, bermuda, calça, sapato e bota; menina também vestido. Não tem perfil, arma, emblema, formas nem altura, por regra do dono. Outras idades (bebê, adolescente) não há.
 - **Animações** e gestos: nenhum.
 - **Altura** varia pouco (0,88 a 1,12), e "forte", "busto" e "feio" mudam pouco vistos de longe: a roupa cobre.
-- **Defeitos conhecidos:** sentado, a barra do gibão some na coxa, as pontas da faixa entram um pouco no pano de baixo e a frente do casaco dobra no colo.
+- **Defeitos conhecidos:** sentado, de perto, ainda aparecem lascas pequenas de uma roupa na outra (colete do arqueiro, couraça e casaco da mulher), e a frente do casaco dobra no colo. NPC assado antes de 31/12 só ganha o encaixe novo se for assado de novo.
 
 `--teste` faz bonecos com peças do VRoid, só para olhar: **não podem ir para um jogo**.
 

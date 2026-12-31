@@ -729,6 +729,7 @@ func _testar_costura() -> void:
 		no = montador.montar(item)
 		_ok(_triangulos_do_encaixe(no, "cabeca") > 0, "%s: o item chapéu de palha aparece: %s" % [sexo, montador.avisos])
 		no.free()
+	_testar_pano_coberto()
 	var sorteados := Lote.new().gerar({"quantidade": 60, "semente": 12, "catalogo": 14})
 	_ok(sorteados.all(func(r: ReceitaNpc) -> bool: return not r.pecas.values().any(func(id: Variant) -> bool: return nossas.has(id))), "nenhuma costurada sai no sorteio do catálogo 14")
 	# A armadura inteira e o hábito passam na conferência de origem.
@@ -743,6 +744,32 @@ func _testar_costura() -> void:
 		var feito := await Assador.new(PASTA).assar(r)
 		_ok(feito.passa, "%s: %s passa na entrega: %s" % [sexo, conjuntos[sexo], feito.texto()])
 	blocos += 1
+
+
+## A21: a calça não é desenhada onde a camisa a tapa, e a das grevas (duas malhas) e a da criança ficam inteiras.
+func _testar_pano_coberto() -> void:
+	for sexo: String in _montadores:
+		var montador := _montadores[sexo]
+		var calca := "baixo_%s101" % sexo
+		var pasta := montador.catalogo.peca(calca).caminho_mascara.get_base_dir()
+		for cima: String in ["cima_%s101" % sexo, "cima_%s52" % sexo, "cima_%s56" % sexo]:
+			_ok(FileAccess.file_exists(pasta.path_join("%s__sob__%s.json" % [calca, cima])), "%s: falta a máscara dela sob %s" % [calca, cima])
+			var r := _vestida(sexo, [calca, cima])
+			var com := _triangulos_da_peca(montador, r, "baixo")
+			montador.usar_mascaras = false
+			var inteira := _triangulos_da_peca(montador, r, "baixo")
+			montador.usar_mascaras = true
+			_ok(com > inteira / 2 and com < inteira, "%s sob %s: %d de %d triângulos" % [calca, cima, com, inteira])
+			_ok(montador.avisos.is_empty(), "%s sob %s: %s" % [calca, cima, montador.avisos])
+		for arquivo: String in DirAccess.get_files_at(pasta):
+			_ok(not arquivo.contains("__sob__") or not arquivo.contains("_%s7" % sexo), "%s: roupa de criança não perde pano" % arquivo)
+
+
+static func _triangulos_da_peca(montador: Montador, r: ReceitaNpc, encaixe: String) -> int:
+	var no := montador.montar(r)
+	var quantos := _triangulos_do_encaixe(no, encaixe)
+	no.free()
+	return quantos
 
 
 # --- Bloco 13: roupas do povo (BP2.4) ---

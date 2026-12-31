@@ -15,8 +15,13 @@ OSSOS = ["Hips", "Spine", "Chest", "UpperChest", "Neck", "Head",
                                                        *(d + q for d in DEDOS for q in ("Proximal", "Intermediate", "Distal"))))]
 
 
-def do_lugar(p, m, saia=False, bota=False) -> dict[str, np.ndarray]:
+COLO = .15                      # quanto a frente da saia, no alto da coxa, segue a canela
+COMPRIDA = 4.5                  # cm a mais na divisa entre as pernas, na barra de saia comprida: sem isto ela fecha num bico ao andar
+
+
+def do_lugar(p, m, saia=False, bota=False, joelho=(2, 20)) -> dict[str, np.ndarray]:
     """{osso: peso} para pontos (n, 3) em cm no repouso. `saia`: o pano passa de uma perna para a outra e não segue o joelho.
+    `joelho`: de quantos cm acima dele a saia começa a dobrar e onde já dobrou toda.
     `bota`: o couro é duro e dobra no tornozelo e nos dedos em faixas mais largas que as da pele."""
     p = np.asarray(p, float)
     x, y, z = p.T
@@ -46,12 +51,15 @@ def do_lugar(p, m, saia=False, bota=False) -> dict[str, np.ndarray]:
     meio = 3.2 * suave(m["marcos"][8] - 2.5, m["marcos"][8] + 2.5, z) + 1e-3
     if saia:                                   # de cima do gavião para baixo, a divisa entre as pernas vai se abrindo
         meio = meio + (6.5 - meio) * (1 - suave(m["marcos"][8] - 8, m["marcos"][8] + 6, z))
+        meio = meio + COMPRIDA * (1 - suave(j["tornozelo"][2], j["joelho"][2], z))
     esq = suave(-meio, meio, x)
     joe, tor = 1 - suave(j["joelho"][2] - 3.6, j["joelho"][2] + 3.6, z), 1 - suave(j["tornozelo"][2] - 2.0, j["tornozelo"][2] + 4.6, z)
     if bota:
         tor = 1 - suave(j["tornozelo"][2] - 3.5, j["tornozelo"][2] + 10.5, z)
     if saia:                                   # a barra cai pelo joelho, com a dobra bem larga
-        joe, tor = 1 - suave(j["joelho"][2] + 2, j["joelho"][2] + 20, z), 0 * z
+        joe, tor = 1 - suave(j["joelho"][2] + joelho[0], j["joelho"][2] + joelho[1], z), 0 * z
+        # Ao sentar, a frente do pano que acaba na coxa sumia na dobra do quadril: um pouco do peso da canela a leva para o colo.
+        joe = np.maximum(joe, COLO * suave(2, 7, y) * (1 - suave(zq - 12, zq + 2, z)))
     ponta = suave(j["dedos_do_pe"][1] - (5.5 if bota else 3.2), j["dedos_do_pe"][1] + (2.2 if bota else 1.4), y) * tor
     for k in tronco:
         w[k] = tronco[k] * (1 - perna)

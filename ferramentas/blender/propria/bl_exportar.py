@@ -165,10 +165,14 @@ def cabelos(bl, p, r, saida: Path):
 def tudo(bl, p, r, saida: Path, so="", pecas=""):
     if so == "roupa":
         import bl_corpo
-        return bl_corpo.exportar(bl, p, r, saida, so_roupa=True)
+        import bl_sob
+        bl_corpo.exportar(bl, p, r, saida, so_roupa=True)
+        return bl_sob.tudo(p["sexo"], saida)
     if so == "costura":
         import bl_recostura
-        return bl_recostura.tudo(bl, p, r, saida, pecas)
+        import bl_sob
+        bl_recostura.tudo(bl, p, r, saida, pecas)
+        return bl_sob.tudo(p["sexo"], saida)
     if so == "infantil":
         import bl_infantil_proprio
         return bl_infantil_proprio.tudo(bl, p["sexo"], saida, pecas)
@@ -185,5 +189,7 @@ def tudo(bl, p, r, saida: Path, so="", pecas=""):
         bl_corpo.exportar(bl, p, r, saida)
         import bl_recostura
         bl_recostura.tudo(bl, p, r, saida)
+        import bl_sob
+        bl_sob.tudo(p["sexo"], saida)
         import bl_infantil_proprio
         bl_infantil_proprio.tudo(bl, p["sexo"], saida)

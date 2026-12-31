@@ -2,7 +2,7 @@ extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
 ##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos|
-##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|moradores|criancas|criancas_rosto|criancas_poses|criancas_cabelos|
+##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|encaixe|encaixe_perto|moradores|criancas|criancas_rosto|criancas_poses|criancas_cabelos|
 ##     barbas|barbas_feicoes|rugas|maquiagem|sardas|cicatrizes|rosto_nas_expressoes|velhos [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
@@ -143,6 +143,10 @@ func _foto(r: ReceitaNpc, jeito := "corpo", legenda := "", celula := Vector2i(36
 			meia = 0.5
 		"costas":
 			_estudio._giro = PI - 0.3
+		"quadril":
+			_estudio._alvo = _estudio._ponto_posado(personagem, esqueleto, "Hips") + Vector3(0.0, -0.06, 0.0)
+			_estudio._inclinacao = -0.35
+			meia = 0.36
 		"corpo_de_crianca", "costas_de_crianca":
 			_estudio._alvo = Vector3(0.0, 0.62, 0.0)
 			meia = 0.72
@@ -500,31 +504,82 @@ func _povo_perto(sexos: Array) -> Image:
 ## perfil que a usa.
 func _trajes(sexos: Array) -> Image:
 	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for traje: Array in _trajes_do_sorteio(sexo):
+			for giro: float in [0.0, 0.75, PI / 2.0]:
+				fotos.append(await _foto(traje[1], "corpo", traje[0] if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(300, 500), {}, giro))
+	return _juntar(fotos, 9)
+
+
+## [nome de um perfil que a usa, receita com o corpo padrão] de cada roupa diferente que o sorteio pode dar.
+func _trajes_do_sorteio(sexo: String) -> Array:
+	var trajes := []
+	var vistas := {}
 	var perfis: Array = [null]
 	perfis.append_array(Configuracao.carregar_perfis_de_sorteio())
+	for perfil_npc: Variant in perfis:
+		for semente: int in 120:
+			var r := ReceitaNpc.new()
+			r.usar_base(_bases[sexo])
+			r.catalogo = _montadores[sexo].catalogo.versoes.atual()
+			var s := Sorteador.sortear(r, semente * 131 + 7, _montadores[sexo].catalogo, perfil_npc)
+			var chave := str(TestesPropria._roupa_de(s))
+			if vistas.has(chave):
+				continue
+			vistas[chave] = true
+			s.formas.clear()
+			s.altura = 1.0
+			s.idade = ""
+			s.expressao = ""
+			s.pose = "natural"
+			s.decalques = []
+			var nome: String = "morador" if perfil_npc == null else perfil_npc.nome
+			print(sexo, " ", trajes.size(), " ", nome, ": ", chave)
+			trajes.append([nome, s])
+	return trajes
+
+
+## [legenda, formas (vazio = corpo padrão), pose de poses.json ("" = natural), enquadramento, giro]: onde uma roupa costuma furar a outra.
+const APERTOS: Array = [
+	["largo", "largo", "", "corpo", 0.45], ["largo, costas", "largo", "", "corpo", PI - 0.45],
+	["gordo, passo", {"peso_geral": 1.0}, "passo", "corpo", 0.7], ["gordo, passo, costas", {"peso_geral": 1.0}, "passo", "corpo", PI + 0.7],
+	["sentado", {}, "sentado", "corpo", 0.8], ["forte, braços para cima", {"corpo_musculo": 1.0, "corpo_ombros": 1.0}, "bracos_cima", "corpo", 0.4],
+]
+
+
+const APERTOS_PERTO: Array = [
+	["sentado", {}, "sentado", "quadril", 0.5], ["sentado, costas", {}, "sentado", "quadril", PI - 0.6],
+	["gordo, sentado", {"peso_geral": 1.0}, "sentado", "quadril", 0.5], ["passo", {}, "passo", "quadril", 0.6],
+	["gordo, passo, costas", {"peso_geral": 1.0}, "passo", "quadril", PI + 0.6], ["largo", "largo", "", "cima", 0.4],
+	["forte, costas", {"corpo_musculo": 1.0, "corpo_ombros": 1.0}, "passo", "cima", PI - 0.5],
+]
+
+
+## Encaixe de roupa (A21): uma linha por roupa do sorteio, com os corpos do extremo e as poses que mais dobram o pano.
+## `semente` escolhe a página: 1 = as dez primeiras roupas, 2 = as dez seguintes...; sem ela, todas.
+func _encaixe(sexos: Array) -> Image:
+	return await _apertos(sexos, APERTOS, Vector2i(330, 560))
+
+
+## O mesmo, de perto: colo, quadril e ombros.
+func _encaixe_perto(sexos: Array) -> Image:
+	return await _apertos(sexos, APERTOS_PERTO, Vector2i(400, 400))
+
+
+func _apertos(sexos: Array, apertos: Array, celula: Vector2i) -> Image:
+	var fotos: Array[Image] = []
+	var pagina := _semente if OS.get_cmdline_user_args().size() > 3 else 0
 	for sexo: String in sexos:
-		var vistas := {}
-		for perfil_npc: Variant in perfis:
-			for semente: int in 120:
-				var r := ReceitaNpc.new()
-				r.usar_base(_bases[sexo])
-				r.catalogo = _montadores[sexo].catalogo.versoes.atual()
-				var s := Sorteador.sortear(r, semente * 131 + 7, _montadores[sexo].catalogo, perfil_npc)
-				var chave := str(TestesPropria._roupa_de(s))
-				if vistas.has(chave):
-					continue
-				vistas[chave] = true
-				s.formas.clear()
-				s.altura = 1.0
-				s.idade = ""
-				s.expressao = ""
-				s.pose = "natural"
-				s.decalques = []
-				var nome: String = "morador" if perfil_npc == null else perfil_npc.nome
-				print(sexo, " ", nome, ": ", chave)
-				for giro: float in [0.0, 0.75, PI / 2.0]:
-					fotos.append(await _foto(s, "corpo", nome if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(300, 500), {}, giro))
-	return _juntar(fotos, 9)
+		var trajes := _trajes_do_sorteio(sexo)
+		for traje: Array in trajes if pagina == 0 else trajes.slice(pagina * 10 - 10, pagina * 10):
+			for aperto: Array in apertos:
+				var r: ReceitaNpc = traje[1]
+				r.formas.clear()
+				r.formas.merge(_largo(sexo) if aperto[1] is String else aperto[1])
+				_corpo_em = aperto[2]
+				fotos.append(await _foto(r, aperto[3], traje[0] + ", " + aperto[0], celula, {}, aperto[4]))
+	_corpo_em = ""
+	return _juntar(fotos, apertos.size())
 
 
 ## Os 60 moradores de testes_propria.gd (MORADORES), com o ofício na legenda.

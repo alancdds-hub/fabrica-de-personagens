@@ -396,7 +396,7 @@ def faixa(k, nome, meio=16.6, alta=1.05, folga=2.5, lado=.62, cai=15.0):
         for z, w, x in zip(zs, larg, t):
             r = np.hypot(*fora(np.array([lado]), z, folga)[0, :2])
             a = lado + abre * (.35 + x) + np.array([-1, -.4, .4, 1]) * w / r
-            linhas.append(q.novos(fora(a, z, folga + .5 + 1.5 * suave(0, .5, x) + .35 * np.array([0, 1, -.4, .5]) + .3 * i)))
+            linhas.append(q.novos(fora(a, z, folga + .5 + 1.5 * suave(0, .5, x) + 1.2 * x + .35 * np.array([0, 1, -.4, .5]) + .3 * i)))
         g = np.array(linhas)
         q._grade(g, "tronco", ((.27, .02, .47, .67), (.50, .02, .70, .67))[i], 0, fecha=False, nome="ponta")
         q.saia += [int(j) for j in g.ravel()]
@@ -503,7 +503,7 @@ def vila_homem(k):
             if i >= 0:
                 q.firme[int(i)] = float(.85 * suave(zo + 4, zo - 1, q.v[i][2]))
         q._grade(cava, "tronco", (.63, .14, .80, .22) if s == 1 else (.82, .14, .99, .22), 10, nome="cava")
-    A = saia(q, C[-1], None, 84.0, 18.3, 12.6, -12.6, 5, .35, 1.4, 1.0)
+    A = saia(q, C[-1], None, 84.0, 18.3, 12.6, -12.6, 8, .35, 1.4, 1.0)
     q._grade(np.concatenate([A, [q.beira(A[-1], (-.35, 0, .5), 0)]]), "saia", RET["saia"], 16, nome="saia")
     q.saia += [len(q.v) - N + i for i in range(N)]
     cinto(q, 17.0, .85, 1.75)
