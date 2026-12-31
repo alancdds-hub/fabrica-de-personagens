@@ -22,9 +22,8 @@ const IDADE := "crianca"
 const EXPLICACAO := "Falta a roupa infantil completa no catálogo (faça com ferramentas/blender/costura.py --infantis). " + \
 	"Sem ela o NPC é adulto: criança só aparece com a roupa infantil completa."
 
-## Na base própria a roupa infantil ainda nem foi feita.
-const SEM_CRIANCA_NA_BASE := "Esta base ainda não tem criança nem roupa infantil: chegam na etapa BP2.6 (CAMINHO.md). " + \
-	"Até lá, nela só há adultos. A criança existe na base do VRoid, que é só para teste."
+const EXPLICACAO_DA_PROPRIA := "Falta o corpo infantil ou a roupa infantil completa desta base (faça com " + \
+	"ferramentas/blender/propria/gerar.py --so infantil). Sem eles o NPC é adulto: criança só aparece com a roupa infantil completa."
 
 const ARQUIVO_DOS_ITENS := "res://addons/fabrica_personagens/nucleo/itens.gd"
 const ARQUIVO_DAS_POSES := "res://addons/fabrica_personagens/nucleo/poses.gd"
@@ -39,7 +38,7 @@ static var _profissoes: Dictionary = {}
 
 ## Por que a opção Criança está desligada nesta base.
 static func explicacao(base: PerfilDeBase) -> String:
-	return SEM_CRIANCA_NA_BASE if base != null and base.entrega else EXPLICACAO
+	return EXPLICACAO_DA_PROPRIA if base != null and base.entrega else EXPLICACAO
 
 
 ## As peças infantis do catálogo da base (id -> true). Base que não existe, ou sem catálogo: nenhuma.

@@ -14,7 +14,8 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - **Feita: BP2.4** (31/12). Roupas do povo, catálogo 14. Fotos para o dono ver: `fotos_npcs/bp2_4/` (perguntas 55 e 56)
 - **Feita: BP2.5** (31/12). Perfis e moradores vestem as peças novas, catálogo 15; o conteúdo do beta está fechado. Fotos para o dono ver: `fotos_npcs/bp2_5/` (pergunta 57)
 - **Feita: A22.2** (31/12). [GUIA_DE_USO.md](GUIA_DE_USO.md) completo para os jogos, com os comandos rodados numa cópia isolada
-- **PARADO.** A [A24](#para-a-a24) só começa com o ok do dono. Sem ele, a próxima da ordem é a [BP2.6](#para-a-bp26). Cada uma numa sessão nova
+- **Feita: BP2.6** (31/12). Criança na base própria: corpo nosso e 23 roupas, catálogo 16. A trava inteira roda também nas bases próprias. Fotos para o dono ver: `fotos_npcs/bp2_6/` (pergunta 58)
+- **PARADO.** A [A24](#para-a-a24) só começa com o ok do dono. Sem ele, a próxima da ordem é a [A20, parte 2](#para-a-a20-parte-2). Cada uma numa sessão nova
 - **Para o dono apagar** (a checagem de segurança não deixou as sessões): `D:\prova_a22_4`, `D:\teste_npc`, `D:\teste_npc_exe`, `D:\fotos_npc` e, em `%APPDATA%\Godot\app_userdata\`, `Prova A22.4` e `Teste NPC`
 - **Corpo aprovado (26/12, 07:40):** o dono respondeu "Sim, aprovo o corpo", com essas três correções. Versão guardada em `personagens/propria_corpo_v1/`
 - **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). A BP1.2 não o mudou (foto de antes e depois, igual ponto a ponto)
@@ -53,7 +54,7 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [x] **BP2.4** roupas novas do povo (31/12); fotos à espera do dono
 - [x] **BP2.5** perfis, trajes conferidos e lote de 60 moradores (31/12); fotos à espera do dono
 - [x] **A22.2** resto do guia para os jogos (31/12, Sonnet alto)
-- [ ] **BP2.6** corpo infantil próprio e roupas infantis (Opus alto)
+- [x] **BP2.6** corpo infantil próprio e roupas infantis (31/12, Opus alto); fotos à espera do dono
 - [ ] **A20, parte 2** o que depende do rosto novo: rugas, barba, maquiagem, sardas (Opus alto)
 - [ ] **A21** encaixe de roupa, já na base própria (Opus alto)
 - [ ] **A22.3** conferência automática (Opus alto)
@@ -126,13 +127,16 @@ No fim, apagar o projeto vazio, as fotos, os NPCs e receitas gerados e `cidades/
 - **Falhas achadas no guia, não consertadas** (pequenas; o guia contorna):
   - `vestir`/`vestir_ja` no mesmo quadro em que o NPC é posto enche o console de `Parameter "material" is null`; 2 quadros depois, limpo (`execucao/npc.gd`, `_trocar_a_roupa`). A suíte é sem tela e não vê
   - `vestir_ja` antes do `_ready` do NPC dá erro de script (`olhar` vazio, mesma função)
-  - `"3 crianças"` sem `--teste` grava receitas do boneco do VRoid, que o assar recusa; devia recusar já no pedido
   - assar de novo com `--headless` deixa os retratos antigos no NPC
 - **Consertado:** no JSON do pedido, várias `cores` se misturavam (a pele pedida "clara" saía escura).
 
-## Para a BP2.6
+## Para a A20, parte 2
 
-Corpo infantil próprio e roupas infantis (Opus alto); a linha do CAMINHO diz o que fazer. Trava de criança: `nucleo/trava_crianca.gd` e `testes/testar_crianca.gd`. Ao terminar, atualizar no [GUIA_DE_USO](GUIA_DE_USO.md) a regra "Não peça criança" (partes 0 e 5).
+O que depende do rosto novo: rugas, barba, maquiagem e sardas (Opus alto); a linha da A20 no CAMINHO diz o que fazer.
+
+- **Onde pintar:** lugares e medidas do rosto próprio em `propria.camadas.json`; desenhos em `ferramentas/desenhos/gerar_desenhos.py`.
+- **Criança tem outro rosto** (`corpo_infantil.vrm`, feito por `propria/corpo_infantil.py`) e nele só entram sardas e pintas: `TravaCrianca.serve_a_camada`. Conferir as duas em foto, com `testes/foto_base_propria.gd -- <saida.png> criancas_rosto`.
+- **Peça nova passa pela conferência de origem:** `testes/testar_origem.gd -- <arquivo.vrm>`. Grade regular muito enxugada pode ser barrada por acaso (aconteceu com a calça infantil); muda-se a malha, nunca o limite.
 
 ## Regras de cada etapa
 

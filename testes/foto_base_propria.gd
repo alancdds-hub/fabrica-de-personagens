@@ -2,7 +2,7 @@ extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
 ##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos|
-##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|moradores [f|m] [semente]
+##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|moradores|criancas|criancas_rosto|criancas_poses|criancas_cabelos [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -142,6 +142,11 @@ func _foto(r: ReceitaNpc, jeito := "corpo", legenda := "", celula := Vector2i(36
 			meia = 0.5
 		"costas":
 			_estudio._giro = PI - 0.3
+		"corpo_de_crianca", "costas_de_crianca":
+			_estudio._alvo = Vector3(0.0, 0.62, 0.0)
+			meia = 0.72
+			if jeito.begins_with("costas"):
+				_estudio._giro = PI - 0.3
 	if marcas.has("caido"):
 		_estudio._alvo = Vector3(0.0, 0.1, 0.0)
 		_estudio._inclinacao = -0.9
@@ -619,3 +624,81 @@ func _mechas(_sexos: Array) -> Image:
 			foto.resize(360, 640, Image.INTERPOLATE_LANCZOS)
 			fotos.append(foto)
 	return _juntar(fotos, 6)
+
+
+## As roupas infantis, cada peça pelo menos uma vez: [legenda, números de cima, baixo e calçado] ou, com vestido, [legenda, vestido, calçado].
+const ROUPAS_DE_CRIANCA: Array = [
+	["camiseta e bermuda", {"cima": 71, "baixo": 71, "calcado": 71}], ["listrada e bermuda", {"cima": 72, "baixo": 72, "calcado": 72}],
+	["camisa e calça", {"cima": 73, "baixo": 73, "calcado": 71}], ["casaco e remendo", {"cima": 74, "baixo": 74, "calcado": 72}],
+	["vestido com faixa", {"vestido": 71, "calcado": 71}], ["vestido florido", {"vestido": 72, "calcado": 72}],
+	["vestido comprido", {"vestido": 73, "calcado": 71}],
+]
+
+
+## Criança sempre pela receita, com a roupa inteira: sem ela o montador não monta.
+func _crianca(sexo: String, roupa: Dictionary, qual := 0) -> ReceitaNpc:
+	var base := _bases[sexo]
+	var r := ReceitaNpc.new()
+	r.usar_base(base)
+	r.idade = "crianca"
+	r.pecas.clear()
+	for encaixe: String in roupa:
+		r.pecas[encaixe] = "%s_%s%d" % [encaixe, sexo, roupa[encaixe]]
+	r.pecas["cabelo"] = base.cabelos_infantis[qual % base.cabelos_infantis.size()]
+	r.cores["pele"] = Color(TONS[qual % TONS.size()])
+	r.cores["cabelo"] = base.paletas_infantis["cabelo"][(qual * 3 + 1) % base.paletas_infantis["cabelo"].size()]
+	r.cores["sobrancelha"] = r.cores["cabelo"].darkened(0.2)
+	r.cores["roupa"] = base.paletas_infantis["roupa"][(qual * 3 + 4) % base.paletas_infantis["roupa"].size()]
+	r.cores["olhos"] = base.paletas["olhos"][qual % base.paletas["olhos"].size()]
+	return r
+
+
+func _roupas_de(sexo: String) -> Array:
+	return ROUPAS_DE_CRIANCA.filter(func(x: Array) -> bool: return sexo == "f" or not x[1].has("vestido"))
+
+
+## Frente e costas de cada roupa.
+func _criancas(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var roupas := _roupas_de(sexo)
+		for jeito: String in ["corpo_de_crianca", "costas_de_crianca"]:
+			for i: int in roupas.size():
+				fotos.append(await _foto(_crianca(sexo, roupas[i][1], i), jeito, roupas[i][0], Vector2i(300, 480)))
+	return _juntar(fotos, _roupas_de(sexos[0]).size())
+
+
+func _criancas_rosto(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var r := _crianca(sexo, _roupas_de(sexo)[0][1])
+		for giro: float in [0.0, 0.7, 1.57]:
+			fotos.append(await _foto(r, "rosto", "", Vector2i(360, 400), {}, giro))
+		for id: String in ["feliz", "triste", "assustado", "chorando", "rindo"]:
+			r.expressao = id
+			fotos.append(await _foto(r, "rosto", id, Vector2i(360, 400), {}, 0.2))
+	return _juntar(fotos, 8)
+
+
+## As poses de conferência, onde o pano costuma furar.
+func _criancas_poses(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var roupas := _roupas_de(sexo)
+		for pose: String in ["passo", "sentado", "bracos_cima"]:
+			_corpo_em = pose
+			for i: int in roupas.size():
+				fotos.append(await _foto(_crianca(sexo, roupas[i][1], i), "corpo_de_crianca", pose, Vector2i(300, 480), {}, 0.7))
+	_corpo_em = ""
+	return _juntar(fotos, _roupas_de(sexos[0]).size())
+
+
+func _criancas_cabelos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for id: String in _bases[sexo].cabelos_infantis:
+			var r := _crianca(sexo, _roupas_de(sexo)[0][1])
+			r.pecas["cabelo"] = id
+			for giro: float in [0.0, 0.8, 1.57, PI]:
+				fotos.append(await _foto(r, "rosto", id, Vector2i(300, 340), {}, giro))
+	return _juntar(fotos, 8)

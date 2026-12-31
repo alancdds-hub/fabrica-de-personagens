@@ -22,13 +22,13 @@ def pele(pessoa: dict, lado: int = 1024) -> np.ndarray:
     x, z = pos[..., 0], pos[..., 2]
     ax = np.abs(x)
     frente = (np.abs(a) < 1.5) & (t < 14.2) & (t > 5)
-    f = pessoa["sexo"] == "f"
+    f = pessoa.get("pintar_como", pessoa["sexo"]) == "f"
     cor = np.ones((lado, lado, 3))
     b, n = p["boca"], p["nariz"]
     # bochecha
     lado_a = float(achar(p["aneis"], np.array(p["olho"]["x"] + .45), np.array(p["olho"]["z"] * .68))[0])
     q = np.exp(-(((np.abs(a) - lado_a) / .20) ** 2) - ((z - p["olho"]["z"] * .68) / .85) ** 2) * frente
-    cor = _mistura(cor, (1.0, .80, .76), q * (.55 if f else .10))
+    cor = _mistura(cor, (1.0, .80, .76), q * pessoa.get("bochecha", .55 if f else .10))
     # ponta do nariz e a sombrinha embaixo dele
     q = np.exp(-((x / .55) ** 2) - ((z - n["z"]) / .42) ** 2) * frente
     cor = _mistura(cor, (1.0, .86, .82), q * .45)
@@ -132,7 +132,7 @@ def _desenho_do_rosto(cor, p, x, z, frente):
 
 def detalhe(pessoa: dict, lado: int = 256) -> np.ndarray:
     """Cores prontas, uma por quadradinho: branco do olho (com a sombra da pálpebra), dente, língua, linhas."""
-    f = pessoa["sexo"] == "f"
+    f = pessoa.get("pintar_como", pessoa["sexo"]) == "f"
     px = np.ones((lado, lado, 4))
     cores = dict(branco="fdfbfb", dente="fbf7f2", lingua="d9777a", boca="7d3038", cilio="2a191d" if f else "2b1d1b", cilio_baixo="6d4038" if f else "5e4034",
                  vinco="b87f6c" if f else "a87358", linha_boca="8d4640" if f else "7a4236", brilho="ffffff", labio="a9504f", narina="b06f5c")

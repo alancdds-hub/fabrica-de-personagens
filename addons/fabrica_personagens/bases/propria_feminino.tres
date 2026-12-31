@@ -14,6 +14,12 @@ ordem = 10
 pasta = "propria/feminino"
 arquivo_corpo = "corpo.vrm"
 formato_peca = "{nome}.vrm"
+infantil_desde_catalogo = 16
+cabelos_infantis = PackedStringArray("cabelo_f103", "cabelo_f105", "cabelo_f106", "cabelo_f107")
+paletas_infantis = {
+"cabelo": PackedColorArray(0.1333, 0.1098, 0.1059, 1, 0.2392, 0.1647, 0.1333, 1, 0.4196, 0.2745, 0.2, 1, 0.5765, 0.3765, 0.2353, 1, 0.6588, 0.2706, 0.1647, 1, 0.7882, 0.4706, 0.2275, 1, 0.851, 0.702, 0.4235, 1, 0.9412, 0.8667, 0.6706, 1),
+"roupa": PackedColorArray(1, 1, 1, 1, 1, 0.8784, 0.5412, 1, 1, 0.7059, 0.4902, 1, 0.9608, 0.6039, 0.5608, 1, 0.6627, 0.8353, 0.549, 1, 0.549, 0.7882, 0.9098, 1, 0.6157, 0.7059, 0.9373, 1, 0.7882, 0.6627, 0.902, 1, 0.949, 0.6902, 0.7843, 1, 0.5608, 0.8275, 0.7569, 1)
+}
 arquivo_camadas = "propria.camadas.json"
 encaixes = PackedStringArray("rosto", "olhos", "cabelo", "cima", "baixo", "calcado", "vestido", "cabeca", "ombros", "faixa")
 rotulos = {
@@ -52,6 +58,13 @@ recortes_miniatura = {
 "cabeca": Rect2i(130, 0, 140, 140),
 "ombros": Rect2i(110, 40, 180, 180),
 "faixa": Rect2i(130, 110, 140, 140)
+}
+recortes_miniatura_infantil = {
+"cabelo": Rect2i(150, 5, 100, 100),
+"cima": Rect2i(115, 65, 170, 170),
+"baixo": Rect2i(108, 160, 185, 185),
+"calcado": Rect2i(155, 295, 90, 90),
+"vestido": Rect2i(78, 65, 244, 244)
 }
 trajes = Array[Dictionary]([{
 "encaixes": ["cima", "baixo"],
@@ -113,6 +126,16 @@ trajes = Array[Dictionary]([{
 "vestido": ["vestido_f56"],
 "faixa": ["faixa_f101"]
 }
+}, {
+"encaixes": ["cima", "baixo"],
+"peso": 2.0,
+"desde_catalogo": 16,
+"infantil": true
+}, {
+"encaixes": ["vestido"],
+"peso": 1.0,
+"desde_catalogo": 16,
+"infantil": true
 }])
 sempre = PackedStringArray("rosto", "olhos", "cabelo", "calcado")
 desde_catalogo = {

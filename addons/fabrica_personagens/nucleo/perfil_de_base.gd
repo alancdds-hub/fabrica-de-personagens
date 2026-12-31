@@ -33,11 +33,13 @@ extends Resource
 @export var arquivo_camadas: String = ""
 
 @export_group("Criança")
-## Corpo de criança (ferramentas/blender/infantil.py): só cabeça, pescoço, mãos, antebraços e canelas. O resto é a roupa.
+## Corpo de criança (ferramentas/blender/propria/corpo_infantil.py na base própria, infantil.py na do VRoid): só cabeça, pescoço, mãos, antebraços e canelas. O resto é a roupa.
 @export var arquivo_corpo_infantil: String = "corpo_infantil.vrm"
 ## O que é uma roupa infantil completa: uma destas combinações, inteira. Sem ela o montador não monta a criança.
 @export var trajes_infantis: Array[PackedStringArray] = [
 	PackedStringArray(["cima", "baixo", "calcado"]), PackedStringArray(["vestido", "calcado"])]
+## A primeira versão do catálogo com roupa infantil nesta base. Receita mais antiga que vira criança sorteia por esta.
+@export var infantil_desde_catalogo: int = 7
 ## Cabelos do catálogo de adulto que também servem em criança (simples e curtos). As outras peças têm de ser marcadas
 ## "infantil" no catálogo.
 @export var cabelos_infantis: PackedStringArray = []
@@ -73,6 +75,7 @@ extends Resource
 @export_group("Sorteio")
 ## Tipos de traje que o sorteio escolhe: {"encaixes": ["cima", "baixo"], "peso": 2.0}. Aceita "pecas" (encaixe -> ids que o
 ## traje usa; sem isso, todas), "desde_catalogo" e "ate_catalogo", como os trajes dos perfis. É o traje de quem não tem perfil.
+## Com "infantil": true, só criança o usa.
 @export var trajes: Array[Dictionary] = []
 ## Encaixes sorteados em todo traje, quando não brigam com ele.
 @export var sempre: PackedStringArray = []

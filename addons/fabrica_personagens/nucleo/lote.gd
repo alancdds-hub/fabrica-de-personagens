@@ -30,8 +30,8 @@ const QUANTIDADE_MAXIMA := 1000
 const TENTATIVAS := 300
 ## Cores que contam para dizer que dois NPCs são o mesmo. Só os olhos diferentes não bastam.
 const CORES_QUE_DIFEREM: Array[String] = ["pele", "cabelo", "roupa"]
-const SEM_CRIANCA_PROPRIA := "A base própria ainda não tem criança nem roupa infantil (vem na BP2.6). Os pais são dela, então o " + \
-	"filho criança não sai; peça filhos adultos."
+const SEM_CRIANCA_PROPRIA := "Falta a criança da base própria (gere com ferramentas/blender/propria/gerar.py --so infantil). Os pais são " + \
+	"dela, então o filho criança não sai; peça filhos adultos."
 ## Quantas coisas uma variação muda, no máximo.
 const MUDANCAS_POR_VARIACAO := 2
 
@@ -138,6 +138,10 @@ func iniciar(pedido: Dictionary) -> bool:
 		var do_modelo: bool = modelo != null and modelo.base == base.id
 		# Num catálogo antigo, a base que ainda não existia não entra: o lote de antes continua igual.
 		if not do_modelo and not catalogo(base).existia_na_versao(versao_pedida):
+			continue
+		# O mesmo para a criança: antes da roupa infantil da base própria, ela saía da do VRoid.
+		if idade == TravaCrianca.IDADE and base.entrega and pais.is_empty() and not do_modelo \
+				and versao_pedida > 0 and versao_pedida < base.infantil_desde_catalogo:
 			continue
 		# O filho é da mesma espécie de base dos pais, quando há.
 		var da_familia: bool = not fonte.is_empty() and base.fonte == fonte and sexos.has(base.sexo) and sexos[base.sexo].fonte != fonte
@@ -430,7 +434,7 @@ func _opcoes_de_mudanca(receita: ReceitaNpc, pecas: CatalogoPecas, perfil_npc: P
 		if receita.travado(encaixe) or not receita.pecas.has(encaixe):
 			continue
 		var ids := Sorteador.opcoes_de_peca(pecas, encaixe, perfil_npc,
-			maxi(versao, Sorteador.INFANTIL_DESDE_CATALOGO) if receita.e_crianca() and versao > 0 else versao, receita.e_crianca())
+			maxi(versao, pecas.perfil.infantil_desde_catalogo) if receita.e_crianca() and versao > 0 else versao, receita.e_crianca())
 		var outras := PackedStringArray()
 		for id: String in ids:
 			if id != receita.pecas[encaixe] and pecas.peca(id) != null:

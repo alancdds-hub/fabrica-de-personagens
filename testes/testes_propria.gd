@@ -23,6 +23,7 @@ const Gerador := preload("res://addons/fabrica_personagens/nucleo/gerador_de_ped
 const Familia := preload("res://addons/fabrica_personagens/nucleo/familia.gd")
 const AjusteCabelo := preload("res://addons/fabrica_personagens/nucleo/ajuste_cabelo.gd")
 const Resumo := preload("res://testes/resumo_antigo.gd")
+const TestesCrianca := preload("res://testes/testes_crianca.gd")
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
 
 const BLOCOS := 14
@@ -42,6 +43,9 @@ const FAMILIAS_DO_13 := "120 f9921ee8c6522b78f7b4f9641ef05711"
 ## O mesmo para o catálogo 14, antes de a roupa nova entrar no sorteio (BP2.5).
 const SORTEIOS_DO_14 := "4000 202a66a7a8ec1240ef359c9ae3e8bdbc"
 const FAMILIAS_DO_14 := "120 e43fa357b267e145edf30243d686a5c1"
+## O mesmo para o catálogo 15, antes da criança (BP2.6).
+const SORTEIOS_DO_15 := "4000 7865666009ebf630f098272e0104e9ca"
+const FAMILIAS_DO_15 := "120 0f289edfe5474ae1478d483676d08075"
 ## Os 60 moradores de uma cidade (BP2.5): [perfil, classe, quantos]; perfil vazio é quem não tem ofício.
 const MORADORES: Array = [["", "", 14], ["campones", "", 12], ["guarda", "", 6], ["artesao", "", 5], ["taverneiro", "", 3],
 	["ferreiro", "", 3], ["nobre", "", 3], ["joalheiro", "", 2], ["alquimista", "", 2], ["capanga", "", 2], ["ladrao", "", 2],
@@ -49,6 +53,7 @@ const MORADORES: Array = [["", "", 14], ["campones", "", 12], ["guarda", "", 6],
 ## Teto de triângulos de uma peça costurada, por encaixe (ferramentas/blender/propria/bl_recostura.py).
 const TRIANGULOS_DA_COSTURA := {"vestido": 6500, "cima": 6000, "baixo": 4000, "cabeca": 2800, "ombros": 1900}
 const TRIANGULOS_DO_POVO := {"calcado": 2600, "faixa": 600}
+const TRIANGULOS_INFANTIS := {"vestido": 6500, "cima": 5400, "baixo": 4200, "calcado": 3200}
 ## Orçamento de um cabelo (docs/PLANO_BASE_PROPRIA.md).
 const TRIANGULOS_DO_CABELO := 8000
 const PASTA := "res://npcs/_teste_propria"
@@ -89,7 +94,7 @@ func rodar() -> void:
 	_testar_cores()
 	_testar_camadas()
 	_testar_sorteio()
-	_testar_criancas()
+	await _testar_criancas()
 	await _testar_pedidos()
 	await _testar_entrega()
 	await _testar_feicoes_e_olhos()
@@ -368,24 +373,89 @@ func _testar_sorteio() -> void:
 
 # --- Bloco 7: crianças ---
 
+## A trava inteira, com o corpo e as roupas infantis nossos (BP2.6), e o que é só da base própria.
 func _testar_criancas() -> void:
+	var proprias: Array[PerfilDeBase] = []
+	proprias.assign(_bases.filter(func(b: PerfilDeBase) -> bool: return b.entrega))
+	if not proprias.all(func(b: PerfilDeBase) -> bool: return _montadores[b.sexo].catalogo.tem_infantis()):
+		_ok(false, "falta a criança da base própria (gerar.py --so infantil)")
+		return
+	var trava := TestesCrianca.new(_raiz)
+	await trava.rodar(proprias)
+	total += trava.total
+	falhas += trava.falhas
+	_ok(trava.blocos == TestesCrianca.BLOCOS, "a trava de criança inteira: %d de %d blocos" % [trava.blocos, TestesCrianca.BLOCOS])
 	for sexo: String in _montadores:
-		var r := _receita(sexo)
-		r.idade = TravaCrianca.IDADE
-		var no := _montadores[sexo].montar(r)
-		_ok(no == null, "%s: criança na base própria não é montada" % sexo)
-		_ok(TravaCrianca.explicacao(_base(sexo)).contains("BP2.6"), "%s: e o aviso diz quando vem" % sexo)
-	var so_as_nossas := Lote.new()
-	so_as_nossas.bases.assign(so_as_nossas.bases.filter(func(b: PerfilDeBase) -> bool: return b.entrega))
-	_ok(so_as_nossas.gerar({"quantidade": 2, "idade": TravaCrianca.IDADE, "semente": 1}).is_empty() and not so_as_nossas.erro.is_empty(), "lote de crianças só com a base própria: recusado")
-	var pais := [_receita("f"), _receita("m")]
+		var catalogo := _montadores[sexo].catalogo
+		var base := _base(sexo)
+		var roupas := catalogo.infantis().keys().filter(func(id: String) -> bool: return not base.cabelos_infantis.has(id))
+		_ok(roupas.size() == (13 if sexo == "f" else 10), "%s: %d roupas infantis" % [sexo, roupas.size()])
+		_ok(catalogo.procedencia_do_corpo(true) == "propria_base", "%s: o corpo infantil é nosso" % sexo)
+		for id: String in base.cabelos_infantis:
+			_ok(catalogo.peca(id) != null, "%s: o cabelo existe" % id)
+			var r := _receita(sexo)
+			r.idade = TravaCrianca.IDADE
+			r.pecas = {"cabelo": id, "cima": "cima_%s71" % sexo, "baixo": "baixo_%s71" % sexo, "calcado": "calcado_%s71" % sexo}
+			var no := _montadores[sexo].montar(r)
+			_ok(no != null and _montadores[sexo].avisos.is_empty(), "%s em criança: %s" % [id, _montadores[sexo].avisos])
+			if no != null:
+				no.free()
+		for id: String in roupas:
+			var peca := catalogo.peca(id)
+			var r := _receita(sexo)
+			r.idade = TravaCrianca.IDADE
+			r.pecas = {"calcado": "calcado_%s71" % sexo}
+			if peca.encaixe != "vestido":
+				r.pecas.merge({"cima": "cima_%s71" % sexo, "baixo": "baixo_%s71" % sexo})
+			r.pecas[peca.encaixe] = id
+			var no := _montadores[sexo].montar(r)
+			var triangulos := _triangulos_do_encaixe(no, peca.encaixe) if no != null else 0
+			_ok(peca.infantil and triangulos > 0 and triangulos <= TRIANGULOS_INFANTIS[peca.encaixe], "%s: %d triângulos" % [id, triangulos])
+			if no != null:
+				no.free()
+			# No catálogo de antes, nem adulto nem criança a recebiam: a semente antiga não muda.
+			_ok(not catalogo.versoes.ids(base.id, peca.encaixe, 15).has(id) and catalogo.versoes.ids(base.id, peca.encaixe, 16).has(id), "%s: entra no catálogo 16" % id)
+		# A origem, arquivo por arquivo, e a criança assada para entrega.
+		for arquivo: String in roupas + ["corpo_infantil"]:
+			var origem := Conferencia.new().conferir_arquivo(catalogo.pasta.path_join(arquivo + ".vrm"))
+			_ok(origem.passa and not ", ".join(origem.avisos).contains("EM DÚVIDA"), "%s: a conferência de origem aceita: %s %s" % [arquivo, origem.texto(), origem.avisos])
+		await _assar_crianca(sexo)
+	# Lote e família saem na base própria.
 	var lote := Lote.new()
-	_ok(lote.gerar({"quantidade": 2, "idade": TravaCrianca.IDADE, "pais": pais, "semente": 1}).is_empty() and lote.erro == Lote.SEM_CRIANCA_PROPRIA, "filho criança de pais da base própria: recusado com motivo")
+	var criancas := lote.gerar({"quantidade": 6, "idade": TravaCrianca.IDADE, "semente": 1})
+	_ok(criancas.size() == 6 and criancas.all(func(c: ReceitaNpc) -> bool: return c.base.begins_with("propria_") and c.e_crianca()), "lote de crianças na base própria: %s" % lote.erro)
+	var pais := [_receita("f"), _receita("m")]
+	var filhos := lote.gerar({"quantidade": 3, "idade": TravaCrianca.IDADE, "pais": pais, "semente": 1})
+	_ok(filhos.size() == 3 and filhos.all(func(f: ReceitaNpc) -> bool: return f.base.begins_with("propria_") and f.e_crianca()), "filho criança na base dos pais: %s" % lote.erro)
 	var crescidos := lote.gerar({"quantidade": 3, "idade": "jovem", "pais": pais, "semente": 1})
 	_ok(crescidos.size() == 3 and crescidos.all(func(f: ReceitaNpc) -> bool: return f.base.begins_with("propria_") and not f.e_crianca()), "filhos crescidos saem na base dos pais")
-	var no_vroid := Lote.new().gerar({"quantidade": 2, "idade": TravaCrianca.IDADE, "semente": 1})
-	_ok(no_vroid.all(func(c: ReceitaNpc) -> bool: return not c.base.begins_with("propria_") and c.e_crianca()), "criança de lote continua só no boneco do VRoid")
+	# O lote salvo antes da BP2.6 continua no boneco em que saiu.
+	var de_antes := Lote.new().gerar({"quantidade": 2, "idade": TravaCrianca.IDADE, "semente": 1, "catalogo": 15})
+	_ok(de_antes.all(func(c: ReceitaNpc) -> bool: return not c.base.begins_with("propria_") and c.e_crianca()), "lote de crianças do catálogo 15 continua no VRoid")
 	blocos += 1
+
+
+## Assada de verdade (não de teste): sai vestida, sem o item de adulto, e o jogo também não o põe nela.
+func _assar_crianca(sexo: String) -> void:
+	var r := _receita(sexo)
+	r.idade = TravaCrianca.IDADE
+	r.id = "0123456789ad" if sexo == "f" else "0123456789ae"
+	r.ficha["nome"] = "Prova"
+	r.pecas = {"cabelo": _base(sexo).cabelos_infantis[0], "cima": "cima_%s72" % sexo, "baixo": "baixo_%s73" % sexo, "calcado": "calcado_%s72" % sexo}
+	r.modulos["equipamento"] = {"versao": 1, "campos": {"mao_direita": "Espada"}}
+	var feito := await Assador.new(PASTA).assar(r)
+	_ok(feito.passa and not feito.teste, "%s: criança assada e aceita: %s" % [sexo, feito.texto()])
+	if feito.passa:
+		var npc := (load(feito.cena) as PackedScene).instantiate()
+		_raiz.add_child(npc)
+		await _raiz.get_tree().process_frame
+		_ok(npc.e_crianca() and npc.itens().is_empty() and not npc.por_item("mao_direita", "espada").is_empty(), "%s: sem arma, nem pedida no jogo" % sexo)
+		medidas.append("criança %s: %s" % [sexo, _medir(npc)])
+		npc.free()
+	r.pecas.erase("baixo")
+	feito = await Assador.new(PASTA).assar(r)
+	_ok(not feito.passa and feito.texto().contains("roupa infantil"), "%s: sem a roupa completa não assa: %s" % [sexo, feito.texto()])
+	_apagar(PASTA)
 
 
 # --- Bloco 8: pedidos ---
@@ -721,6 +791,8 @@ func _testar_liberadas() -> void:
 	var todas := Configuracao.carregar_bases()
 	_ok(Resumo.sorteios(todas, 14) == SORTEIOS_DO_14, "os sorteios do catálogo 14 mudaram")
 	_ok(Resumo.familias(todas, 14) == FAMILIAS_DO_14, "as famílias do catálogo 14 mudaram")
+	_ok(Resumo.sorteios(todas, 15) == SORTEIOS_DO_15, "os sorteios do catálogo 15 mudaram")
+	_ok(Resumo.familias(todas, 15) == FAMILIAS_DO_15, "as famílias do catálogo 15 mudaram")
 	var perfis := Configuracao.carregar_perfis_de_sorteio()
 	for sexo: String in _montadores:
 		var montador := _montadores[sexo]

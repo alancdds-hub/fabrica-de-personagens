@@ -17,7 +17,7 @@ Use o `_console.exe`: o outro não mostra o texto. No Git Bash: `cd /d/fabrica-d
 
 - **Não copie nada para os jogos** (`D:\Bosque Errante`, a Lumeria) sem o ok do dono.
 - Não feche Godot nem Blender que você não abriu.
-- Só adultos por descrição. Nada de nudez. **Não peça criança** ([ainda não existe](#5-o-que-ainda-não-existe)).
+- Só adultos por descrição. Nada de nudez. **Criança só no pedido simples** (`"3 crianças"`, `"2 meninas"`, `"3 crianças e 2 guardas"`): criança com descrição, ofício ou arma faz o pedido inteiro ser recusado.
 - A arte das peças está só neste PC (pasta `personagens/`, fora do git). Num clone em outro lugar os comandos não funcionam.
 
 ## 1. Pedir NPCs
@@ -296,7 +296,7 @@ Depois: `player.add_animation_library(&"", para_o_npc(load("res://andar.res")))`
 
 - **Roupa:** há roupa de vila, avental, casaco, vestido (só de mulher), saia longa, armadura, hábito, capuz e chapéu, e cada ofício veste a sua. Calça há um modelo só por sexo, fora o da armadura. Luva e óculos não há: o pedido avisa. Sacerdote, necromante, druida e líderes de religião dividem o mesmo hábito, em outras cores e com outros itens.
 - **Cabelo:** seis de mulher (curto, comprido ondulado, médio, rabo de cavalo, coque e trança) e seis de homem (curto, raspado, bagunçado, médio, comprido e preso), além de `careca`. Chiquinhas, espetado e barba não há. Mulher "de cabelo raspado" sai careca.
-- **Criança:** a base própria não tem. `"3 crianças"` é aceito, mas grava receitas do **boneco de teste** (VRoid), que o assar recusa (código 1): não peça.
+- **Criança:** uns 9 anos, 1,23 m, um rosto só por sexo, com 4 penteados de menina e 3 de menino. Roupa infantil comum: camiseta, camisa, casaco, bermuda, calça, sapato e bota; menina também vestido. Não tem perfil, arma, emblema, formas nem altura, por regra do dono. Outras idades (bebê, adolescente) não há.
 - **Animações** e gestos: nenhum.
 - **Altura** varia pouco (0,88 a 1,12), e "forte", "busto" e "feio" mudam pouco vistos de longe: a roupa cobre.
 - **Defeitos conhecidos:** sentado, a barra do gibão some na coxa, as pontas da faixa entram um pouco no pano de baixo e a frente do casaco dobra no colo.

@@ -32,7 +32,6 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bl_comum as c  # noqa: E402
 import bl_molde  # noqa: E402
-import bl_separar  # noqa: E402
 from bl_molde import curva, suave  # noqa: E402
 
 VERSAO = 1
@@ -324,14 +323,22 @@ class ManequimInfantil(bl_molde.Manequim):
 
     def __init__(self, caminho: Path, sexo: str):
         super().__init__(caminho, sexo)
+        # A pele visível não tem todos os ossos (não há tronco): a roupa usa os do esqueleto.
+        self.ossos = [b.name for b in self.arm.data.bones if b.name.startswith("J_Bip_")]
+        self.tubos()
+        self.de_crianca()
+
+    def de_crianca(self) -> None:
+        """As medidas que os moldes leem, iguais para menino e menina."""
         self.sexo = "m"  # os moldes não fazem diferença de corpo entre menino e menina
-        cab = self.cab
         self.altura = ALTURA
         self.z_virilha = 0.562
         self.z_quadril = 0.632
         self.z_cintura = 0.715
-        # A pele visível não tem todos os ossos (não há tronco): a roupa usa os do esqueleto.
-        self.ossos = [b.name for b in self.arm.data.bones if b.name.startswith("J_Bip_")]
+
+    def tubos(self) -> None:
+        """O boneco liso, a partir das juntas (`cab`) e dos nomes de `ossos`. A base própria também o usa."""
+        cab = self.cab
         P, F, W = [], [], []
         n = {o: i for i, o in enumerate(self.ossos)}
 

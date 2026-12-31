@@ -89,7 +89,15 @@ def do_corpo(k) -> dict[str, np.ndarray]:
     w = {o: np.zeros(len(k.v)) for o in OSSOS}
     for o, q in do_lugar(k.v, k.m).items():
         w[o] = q.copy()
+    das_maos(k, w)
+    for i in k.i_anel:
+        for o in OSSOS:
+            w[o][i] = float(o == "Neck")
+    return limitar(w)
 
+
+def das_maos(k, w) -> None:
+    """Troca em `w` os pesos das mãos pelos das voltas da malha."""
     def por(i, partes):
         for o in OSSOS:
             w[o][i] = 0
@@ -125,6 +133,3 @@ def do_corpo(k) -> dict[str, np.ndarray]:
                 por(i, {l + "Hand": a, mt: b, pr: c_, di: e})
         for r, c, q in ((1, 1, .15), (2, 1, .2), (3, 1, .1), (1, 17, .2), (2, 17, .25), (3, 17, .12)):
             por(k.M[s][r][c], {l + "Hand": 1 - q, mt: q})
-    for i in k.i_anel:
-        por(i, {"Neck": 1.0})
-    return limitar(w)

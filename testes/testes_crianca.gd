@@ -1,7 +1,8 @@
 extends RefCounted
 ## Testes da versão criança dos NPCs de vila (A16, parte 2), com o corpo e as roupas infantis de verdade: o que o corpo
 ## tem e não tem, a roupa completa como parte da criança, a mesma pessoa em criança e adulta, e a trava em cada caminho.
-## Chamado pelo testar.gd, ou sozinho por testar_crianca.gd. O catálogo sem roupa infantil está em testes_familia.gd.
+## Chamado pelo testar.gd, ou sozinho por testar_crianca.gd, com as bases do VRoid; testes_propria.gd roda os mesmos com as
+## nossas. O catálogo sem roupa infantil está em testes_familia.gd.
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -25,6 +26,8 @@ const SORTEIO_DE_ANTES := "2000 4f862bc184ed8b83a2e890c37c06d09d"
 const FAMILIA_DE_ANTES := "60 e3371c537766eae6f164015f19e04aea"
 ## O que é da pessoa em qualquer idade.
 const CORES_DA_PESSOA: Array[String] = ["pele", "olhos", "cabelo", "sobrancelha"]
+## Uma peça de adulto que existe em cada base ("%s" é o sexo).
+const DE_ADULTO := {"vroid": "%s_%s02", "propria": "%s_%s101"}
 
 var total := 0
 var falhas := 0
@@ -38,7 +41,10 @@ func _init(raiz: Node = null) -> void:
 
 
 func rodar(bases: Array[PerfilDeBase]) -> void:
-	_testar_sementes_antigas(bases)
+	if bases[0].entrega:
+		blocos += 1  # As sementes antigas da base própria são conferidas em testes_propria.gd.
+	else:
+		_testar_sementes_antigas(bases)
 	for base: PerfilDeBase in bases:
 		var montador := Montador.new(CatalogoPecas.new(base, Configuracao.pasta_personagens()))
 		montador.lado_maximo_textura = 64
@@ -48,6 +54,7 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 			blocos = BLOCOS
 			return
 	_testar_corpo(bases)
+	_testar_sem_formas(bases)
 	_testar_roupa_completa(bases)
 	_testar_mesma_pessoa(bases)
 	_testar_caminhos(bases)
@@ -69,6 +76,10 @@ func _vazia(base: PerfilDeBase, crianca: bool = true) -> ReceitaNpc:
 	r.catalogo = _montadores[base.id].catalogo.versoes.atual() if _montadores.has(base.id) else 0
 	r.idade = TravaCrianca.IDADE if crianca else ""
 	return r
+
+
+static func _de_adulto(base: PerfilDeBase, encaixe: String) -> String:
+	return DE_ADULTO["propria" if base.entrega else "vroid"] % [encaixe, base.sexo]
 
 
 func _vestida(base: PerfilDeBase) -> ReceitaNpc:
@@ -180,6 +191,38 @@ func _testar_corpo(bases: Array[PerfilDeBase]) -> void:
 	blocos += 1
 
 
+## Pedir uma forma de adulto, de qualquer jeito, não muda um ponto da criança.
+func _testar_sem_formas(bases: Array[PerfilDeBase]) -> void:
+	for base: PerfilDeBase in bases:
+		var montador := _montadores[base.id]
+		var antes := _pontos(montador.montar(_vestida(base)))
+		var formas: Array = base.formas.keys() + base.conjuntos.keys()
+		_ok(not antes.is_empty() and not formas.is_empty(), "%s: há malha e há formas para pedir" % base.id)
+		for nome: String in formas:
+			for valor: float in [-1.0, 1.0]:
+				var r := _vestida(base)
+				r.formas = {nome: valor}
+				r.altura = 1.06
+				_ok(_pontos(montador.montar(r)) == antes, "%s: %s em %.0f não muda a criança" % [base.id, nome, valor])
+
+
+## Tudo o que decide a silhueta: os pontos das malhas, os valores das formas delas, os ossos e a escala. Solta o personagem.
+static func _pontos(npc: Node3D) -> Dictionary:
+	if npc == null:
+		return {}
+	var saida := {"escala": npc.scale}
+	for no: Node in npc.find_children("*", "", true, false):
+		if no is Skeleton3D:
+			for i: int in no.get_bone_count():
+				saida["osso " + no.get_bone_name(i)] = [no.get_bone_rest(i), no.get_bone_pose(i)]
+		elif no is MeshInstance3D and no.mesh != null:
+			for s: int in no.mesh.get_surface_count():
+				saida["%s %d" % [no.name, s]] = no.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+			saida["formas de %s" % no.name] = range(no.get_blend_shape_count()).map(func(i: int) -> float: return no.get_blend_shape_value(i))
+	npc.free()
+	return saida
+
+
 ## A roupa é parte da criança: sem ela completa, nada é montado nem lido para mostrar.
 func _testar_roupa_completa(bases: Array[PerfilDeBase]) -> void:
 	for base: PerfilDeBase in bases:
@@ -225,8 +268,9 @@ func _testar_roupa_completa(bases: Array[PerfilDeBase]) -> void:
 		var adulto := _vazia(base, false)
 		adulto.pecas = {"cima": "cima_%s71" % base.sexo, "calcado": "calcado_%s71" % base.sexo}
 		var npc := montador.montar(adulto)
-		_ok(npc != null and npc.find_child("cima_*", true, false) == null and npc.find_child("calcado_*", true, false) == null
-			and montador.avisos.size() == 2, "%s: adulto não veste peça infantil: %s" % [base.id, montador.avisos])
+		_ok(npc != null and npc.find_child("cima_%s71*" % base.sexo, true, false) == null and npc.find_child("calcado_%s71*" % base.sexo, true, false) == null
+			and Array(montador.avisos).filter(func(a: String) -> bool: return a.contains("adulto não a veste")).size() == 2,
+			"%s: adulto não veste peça infantil: %s" % [base.id, montador.avisos])
 		if npc != null:
 			npc.free()
 		for semente: int in 150:
@@ -258,7 +302,7 @@ func _testar_mesma_pessoa(bases: Array[PerfilDeBase]) -> void:
 				vazia.classe = p.classe
 				vazia.por_etiqueta("temida")
 			if semente % 3 == 0:
-				vazia.catalogo = 6
+				vazia.catalogo = base.infantil_desde_catalogo - 1
 			var adulta := Sorteador.sortear(vazia, semente * 101 + 7, catalogo, p)
 			adulta.id = "npc_teste"
 			adulta.idade = ["", "velho", "jovem"][semente % 3]
@@ -432,17 +476,17 @@ func _testar_arquivo_a_mao(bases: Array[PerfilDeBase]) -> void:
 		for quais: Array in [["cima"], ["cima", "baixo", "calcado"]]:
 			var errada := boa.para_dicionario()
 			for encaixe: String in quais:
-				errada["pecas"][encaixe] = "%s_%s02" % [encaixe, base.sexo]
+				errada["pecas"][encaixe] = _de_adulto(base, encaixe)
 			var r: ReceitaNpc = ReceitaNpc.de_texto(JSON.stringify(errada))["receita"]
 			_ok(not r.avisos.is_empty() and not _aparece(r), "%s: arquivo com %s de adulto não aparece" % [base.id, quais])
 			_ok(_problema(Infancia.completar(r, montador.catalogo)).is_empty(), "%s: e completar veste" % base.id)
 		# "guardado" estragado à mão não entra pela porta dos fundos.
 		var torta := boa.para_dicionario()
-		torta["guardado"] = {"crianca": {"pecas": {"cima": "cima_%s02" % base.sexo}}, "adulto": {"idade": "crianca", "pecas": 3, "altura": 99}}
+		torta["guardado"] = {"crianca": {"pecas": {"cima": _de_adulto(base, "cima")}}, "adulto": {"idade": "crianca", "pecas": 3, "altura": 99}}
 		var t: ReceitaNpc = ReceitaNpc.de_texto(JSON.stringify(torta))["receita"]
 		var a := Infancia.virar_adulto(t, montador.catalogo)
 		_ok(not a.e_crianca() and a.altura <= ReceitaNpc.ALTURA_MAXIMA, "%s: guardado estragado vira adulto normal" % base.id)
-		a.guardado["crianca"] = {"pecas": {"cima": "cima_%s02" % base.sexo}, "emblema": {"desenho": "chama"}}
+		a.guardado["crianca"] = {"pecas": {"cima": _de_adulto(base, "cima")}, "emblema": {"desenho": "chama"}}
 		_ok(_problema(Infancia.virar_crianca(a, montador.catalogo)).is_empty(), "%s: roupa de adulto guardada como de criança não serve" % base.id)
 	blocos += 1
 
@@ -536,7 +580,7 @@ func _testar_aba(bases: Array[PerfilDeBase]) -> void:
 	var caminho := pasta.path_join("nina.npc.json")
 	painel.salvar_receita(caminho)
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(caminho))
-	d["pecas"] = {"cabelo": base.cabelos_infantis[0], "cima": "cima_f02", "baixo": "baixo_f71"}
+	d["pecas"] = {"cabelo": base.cabelos_infantis[0], "cima": _de_adulto(base, "cima"), "baixo": "baixo_f71"}
 	var arquivo := FileAccess.open(caminho, FileAccess.WRITE)
 	arquivo.store_string(JSON.stringify(d, "\t"))
 	arquivo.close()

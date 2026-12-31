@@ -32,6 +32,7 @@ DE_ADULTO = re.compile(r"^(vestido|cabeca|cima|baixo|ombros)_([fm])5[1-9]$")
 TETO = {"vestido": 6500, "cima": 6000, "baixo": 4000, "cabeca": 2800, "ombros": 1900}
 # Pano que recebe a cor da receita: molde -> [(alvo de cor, opção do molde, a cor padrão dele, grades)]. O resto fica como foi
 # pintado. A cor padrão tem de ser a mesma do molde.
+INTEIRA = ("tronco", "manga", "gola", "forro_manga", "forro_barra")
 PANOS = {
     "tunica.habito": [("roupa", "pano", "ece7de", ("tronco", "manga"))],
     "camisa.linho_com_colete": [("blusa", "linho", "e8dfca", ("tronco", "manga")), ("roupa", "colete", "8d6b4a", ("colete",))],
@@ -48,12 +49,20 @@ PANOS = {
     "povo.saia_longa": [("calca", "pano", "8b6a4c", ("saia", "cos"))],
     "povo.vestido_de_vila": [("roupa", "pano", "7487ad", ("tronco", "manga", "faixa", "alca", "ponta")), ("blusa", "claro", "f3ead8", ("gola", "punho"))],
     "povo.casaco": [("roupa", "pano", "74343f", ("casaco", "manga", "punho")), ("blusa", "colete", "d9c69c", ("tronco",))],
+    # Infantis (bl_infantil_proprio.py): a parte de cima e o vestido pegam a cor da roupa; a de baixo e o calçado ficam como pintados.
+    "infantil.camiseta": [("roupa", "pano", "f6f1e6", INTEIRA)],
+    "infantil.camisa": [("roupa", "pano", "f1eadb", INTEIRA)],
+    "infantil.casaco": [("roupa", "pano", "e2d6c0", INTEIRA)],
+    "infantil.vestido": [("roupa", "pano", "f5efe3", INTEIRA)],
+    "infantil.calca": [],
+    "infantil.calcado": [],
 }
 SAIAS = {"povo.saia_longa"}              # peças de `baixo` que não são calça
 
 
 def nome_no_molde(osso: str) -> str:
     """"LeftUpperArm" -> "J_Bip_L_UpperArm": os moldes chamam os ossos como o VRoid."""
+    osso = osso.replace("Toes", "ToeBase")
     for lado, letra in (("Left", "L"), ("Right", "R")):
         if osso.startswith(lado):
             return f"J_Bip_{letra}_{osso[len(lado):]}"

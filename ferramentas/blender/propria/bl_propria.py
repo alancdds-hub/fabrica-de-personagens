@@ -39,7 +39,7 @@ FRENTE_NO_BLENDER = np.array([1, -1, 1])        # a frente da pessoa é -y no Bl
 
 def mundo(v, p):
     """Do espaço da cabeça (cm) para o do Blender (m), já na altura da pessoa."""
-    return (np.asarray(v, float) + [0, p["avanco"], p["altura_do_queixo"]]) * FRENTE_NO_BLENDER * .01
+    return (np.asarray(v, float) * p.get("escala", 1.0) + [0, p["avanco"], p["altura_do_queixo"]]) * FRENTE_NO_BLENDER * .01
 
 
 def imagem(nome, px):
@@ -156,6 +156,11 @@ def esqueleto(p, r, extras=()):
         **{k: (pai, a - [0, p["avanco"], p["altura_do_queixo"]], b - [0, p["avanco"], p["altura_do_queixo"]]) for k, (pai, a, b) in bl_corpo.juntas(p, r).items()},
         "Neck": ("UpperChest", (0, -1.9, p["osso_do_pescoco"]), (0, -1.5, 1.6)), "Head": ("Neck", (0, -1.5, 1.6), (0, -1.5, 12)),
     }
+    return armar(p, r, lugares, extras)
+
+
+def armar(p, r, lugares, extras=()):
+    """O esqueleto a partir das juntas ({osso: (pai, cabeça, ponta)} no espaço da cabeça) e dos olhos do rosto `r`."""
     for g, s in (("Left", 1), ("Right", -1)):
         o, n = r.centro_da_iris(rosto.com_tracos(p, None), s)
         o = o - n * rosto.RAIO_DO_OLHO
@@ -486,8 +491,9 @@ def main():
     a.add_argument("--colunas", type=int, default=0)
     a.add_argument("--tamanho", default="420x480")
     a.add_argument("--exportar", action="store_true")
-    a.add_argument("--so", default="", choices=["", "rosto", "cabelo", "roupa", "costura"], help="exportar só os rostos e os olhos, só os cabelos, só a roupa de roupa.py ou só a costurada")
-    a.add_argument("--pecas", default="", help="com --so costura: só estas peças, separadas por vírgula")
+    a.add_argument("--so", default="", choices=["", "rosto", "cabelo", "roupa", "costura", "infantil"],
+                   help="exportar só os rostos e os olhos, só os cabelos, só a roupa de roupa.py, só a costurada ou só o corpo e a roupa de criança")
+    a.add_argument("--pecas", default="", help="com --so costura ou infantil: só estas peças, separadas por vírgula")
     a.add_argument("--feicoes", default="101", help="prévia: números de medidas.FEICOES, separados por vírgula")
     a.add_argument("--olhos", default="", help="prévia: números de medidas.OLHOS, separados por vírgula; vazio = o olho de antes")
     a.add_argument("--corpo", action="store_true", help="trabalha no corpo e na roupa (bl_corpo.py), e não no rosto e no cabelo")

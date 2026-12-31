@@ -169,6 +169,9 @@ def tudo(bl, p, r, saida: Path, so="", pecas=""):
     if so == "costura":
         import bl_recostura
         return bl_recostura.tudo(bl, p, r, saida, pecas)
+    if so == "infantil":
+        import bl_infantil_proprio
+        return bl_infantil_proprio.tudo(bl, p["sexo"], saida, pecas)
     if so != "cabelo":
         for feicao in medidas.FEICOES[p["sexo"]]:
             rostos(bl, p, r, saida, feicao)
@@ -182,3 +185,5 @@ def tudo(bl, p, r, saida: Path, so="", pecas=""):
         bl_corpo.exportar(bl, p, r, saida)
         import bl_recostura
         bl_recostura.tudo(bl, p, r, saida)
+        import bl_infantil_proprio
+        bl_infantil_proprio.tudo(bl, p["sexo"], saida)

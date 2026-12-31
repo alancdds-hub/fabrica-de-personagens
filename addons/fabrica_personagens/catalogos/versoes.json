@@ -343,15 +343,49 @@
 			"data": "2026-12-31",
 			"novas": {},
 			"removidas": {}
+		},
+		{
+			"numero": 16,
+			"data": "2026-12-31",
+			"novas": {
+				"propria_feminino": [
+					"baixo_f71",
+					"baixo_f72",
+					"baixo_f73",
+					"baixo_f74",
+					"calcado_f71",
+					"calcado_f72",
+					"cima_f71",
+					"cima_f72",
+					"cima_f73",
+					"cima_f74",
+					"vestido_f71",
+					"vestido_f72",
+					"vestido_f73"
+				],
+				"propria_masculino": [
+					"baixo_m71",
+					"baixo_m72",
+					"baixo_m73",
+					"baixo_m74",
+					"calcado_m71",
+					"calcado_m72",
+					"cima_m71",
+					"cima_m72",
+					"cima_m73",
+					"cima_m74"
+				]
+			},
+			"removidas": {}
 		}
 	],
 	"pecas": {
 		"vroid_feminino": {
 			"baixo_f01": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 760,
 				"materiais": [
 					"N00_001_02_Bottoms_01_CLOTH"
@@ -373,9 +407,9 @@
 			},
 			"baixo_f02": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 990,
 				"materiais": [
 					"N00_001_01_Bottoms_01_CLOTH"
@@ -404,9 +438,9 @@
 			},
 			"baixo_f03": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1014,
 				"materiais": [
 					"N00_001_01_Bottoms_01_CLOTH"
@@ -429,9 +463,9 @@
 			},
 			"baixo_f04": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 789,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH_01",
@@ -446,9 +480,9 @@
 			},
 			"baixo_f05": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 18,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 637,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH_01",
@@ -461,9 +495,9 @@
 			},
 			"baixo_f06": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 579,
 				"materiais": [
 					"N00_003_01_Bottoms_01_CLOTH"
@@ -485,9 +519,9 @@
 			},
 			"cabelo_f04": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 15,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 14047,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -508,9 +542,9 @@
 			},
 			"cabelo_f05": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 15,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 25494,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -532,9 +566,9 @@
 			},
 			"cabelo_f06": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 12,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 19390,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -558,9 +592,9 @@
 			},
 			"cabelo_f07": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 16,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 19601,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -575,9 +609,9 @@
 			},
 			"cabelo_f08": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 20,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 13720,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -601,9 +635,9 @@
 			},
 			"cabelo_f09": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 16,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 11406,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -620,9 +654,9 @@
 			},
 			"cabelo_f10": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 13,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 12220,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -645,9 +679,9 @@
 			},
 			"cabelo_f11": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 9,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 17820,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -672,9 +706,9 @@
 			},
 			"cabelo_f12": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 14,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 23014,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -693,9 +727,9 @@
 			},
 			"cabelo_f13": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 16,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 10817,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -721,9 +755,9 @@
 			},
 			"cabelo_f14": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 7,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 12690,
 				"materiais": [
 					"N00_000_Hair_00_HAIR"
@@ -742,9 +776,9 @@
 			},
 			"cabelo_f15": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 8,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 6667,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -766,7 +800,7 @@
 				"encaixe": "calcado",
 				"salto_mm": 27.6,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 994,
 				"materiais": [
 					"N00_008_01_Shoes_01_CLOTH_01",
@@ -797,7 +831,7 @@
 				"encaixe": "calcado",
 				"salto_mm": 30.2,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 706,
 				"materiais": [
 					"N00_008_01_Shoes_01_CLOTH_01",
@@ -850,7 +884,7 @@
 				"encaixe": "calcado",
 				"salto_mm": 29.2,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 538,
 				"materiais": [
 					"N00_008_01_Shoes_01_CLOTH"
@@ -862,7 +896,7 @@
 			},
 			"cima_f01": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 18,
 				"pele": 15.4,
 				"vertices": 1960,
@@ -879,7 +913,7 @@
 			},
 			"cima_f02": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 18,
 				"pele": 20.2,
 				"vertices": 1945,
@@ -894,7 +928,7 @@
 			},
 			"cima_f03": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
 				"pele": 21.2,
 				"vertices": 1638,
@@ -909,7 +943,7 @@
 			},
 			"cima_f04": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
 				"pele": 22.5,
 				"vertices": 1938,
@@ -932,7 +966,7 @@
 			},
 			"cima_f05": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 10,
 				"pele": 12.2,
 				"vertices": 700,
@@ -952,7 +986,7 @@
 			},
 			"cima_f06": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
 				"pele": 21.7,
 				"vertices": 3095,
@@ -973,7 +1007,7 @@
 			},
 			"cima_f07": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 30,
 				"pele": 18.2,
 				"vertices": 3127,
@@ -994,7 +1028,7 @@
 			},
 			"cima_f08": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 12,
 				"pele": 20.2,
 				"vertices": 2780,
@@ -1012,7 +1046,7 @@
 			},
 			"conjunto_f01": {
 				"encaixe": "conjunto",
-				"salto_mm": 26.0,
+				"salto_mm": 26,
 				"molas": 12,
 				"pele": 88.2,
 				"vertices": 7525,
@@ -1130,7 +1164,7 @@
 			},
 			"vestido_f01": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
 				"pele": 19.8,
 				"vertices": 1728,
@@ -1149,7 +1183,7 @@
 			},
 			"vestido_f02": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
 				"pele": 5.3,
 				"vertices": 657,
@@ -1163,7 +1197,7 @@
 			},
 			"vestido_f03": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
 				"pele": 22.3,
 				"vertices": 3026,
@@ -1182,9 +1216,9 @@
 			},
 			"vestido_f04": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 30,
-				"pele": 17.0,
+				"pele": 17,
 				"vertices": 2876,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH_01",
@@ -1201,9 +1235,9 @@
 			},
 			"vestido_f05": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
-				"pele": 7.0,
+				"pele": 7,
 				"vertices": 668,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH"
@@ -1218,9 +1252,9 @@
 			},
 			"cabeca_f51": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1716,
 				"materiais": [
 					"Fabrica_cabeca_f51_CLOTH"
@@ -1234,9 +1268,9 @@
 			},
 			"cabeca_f52": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2520,
 				"materiais": [
 					"Fabrica_cabeca_f52_CLOTH"
@@ -1247,9 +1281,9 @@
 			},
 			"cabeca_f53": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2156,
 				"materiais": [
 					"Fabrica_cabeca_f53_FIXO"
@@ -1261,9 +1295,9 @@
 			},
 			"cabeca_f54": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2088,
 				"materiais": [
 					"Fabrica_cabeca_f54_CLOTH",
@@ -1276,9 +1310,9 @@
 			},
 			"baixo_f51": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3881,
 				"materiais": [
 					"Fabrica_baixo_f51_CLOTH",
@@ -1291,9 +1325,9 @@
 			},
 			"cabeca_f55": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1716,
 				"materiais": [
 					"Fabrica_cabeca_f55_CLOTH"
@@ -1306,9 +1340,9 @@
 			},
 			"cima_f51": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 9476,
 				"materiais": [
 					"Fabrica_cima_f51_CLOTH",
@@ -1321,9 +1355,9 @@
 			},
 			"cima_f52": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 5232,
 				"materiais": [
 					"Fabrica_cima_f52_CLOTH",
@@ -1346,9 +1380,9 @@
 			},
 			"cima_f54": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 6760,
 				"materiais": [
 					"Fabrica_cima_f54_CLOTH",
@@ -1362,9 +1396,9 @@
 			},
 			"ombros_f51": {
 				"encaixe": "ombros",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1100,
 				"materiais": [
 					"Fabrica_ombros_f51_FIXO"
@@ -1380,9 +1414,9 @@
 			},
 			"vestido_f51": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 6044,
 				"materiais": [
 					"Fabrica_vestido_f51_CLOTH"
@@ -1399,9 +1433,9 @@
 			},
 			"baixo_f71": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_f71_FIXO"
@@ -1411,9 +1445,9 @@
 			},
 			"baixo_f72": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_f72_FIXO"
@@ -1423,9 +1457,9 @@
 			},
 			"baixo_f73": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_f73_FIXO"
@@ -1435,9 +1469,9 @@
 			},
 			"baixo_f74": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_f74_FIXO"
@@ -1447,9 +1481,9 @@
 			},
 			"calcado_f71": {
 				"encaixe": "calcado",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2976,
 				"materiais": [
 					"Fabrica_calcado_f71_FIXO"
@@ -1459,9 +1493,9 @@
 			},
 			"calcado_f72": {
 				"encaixe": "calcado",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3552,
 				"materiais": [
 					"Fabrica_calcado_f72_FIXO"
@@ -1471,9 +1505,9 @@
 			},
 			"cima_f71": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3472,
 				"materiais": [
 					"Fabrica_cima_f71_CLOTH"
@@ -1483,9 +1517,9 @@
 			},
 			"cima_f72": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3472,
 				"materiais": [
 					"Fabrica_cima_f72_CLOTH"
@@ -1495,9 +1529,9 @@
 			},
 			"cima_f73": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3880,
 				"materiais": [
 					"Fabrica_cima_f73_CLOTH"
@@ -1507,9 +1541,9 @@
 			},
 			"cima_f74": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3824,
 				"materiais": [
 					"Fabrica_cima_f74_CLOTH"
@@ -1519,9 +1553,9 @@
 			},
 			"vestido_f71": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 4192,
 				"materiais": [
 					"Fabrica_vestido_f71_CLOTH"
@@ -1531,9 +1565,9 @@
 			},
 			"vestido_f72": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 4192,
 				"materiais": [
 					"Fabrica_vestido_f72_CLOTH"
@@ -1543,9 +1577,9 @@
 			},
 			"vestido_f73": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 4600,
 				"materiais": [
 					"Fabrica_vestido_f73_CLOTH"
@@ -1557,9 +1591,9 @@
 		"vroid_masculino": {
 			"baixo_m01": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 760,
 				"materiais": [
 					"N00_001_02_Bottoms_01_CLOTH"
@@ -1585,9 +1619,9 @@
 			},
 			"baixo_m02": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 990,
 				"materiais": [
 					"N00_001_01_Bottoms_01_CLOTH"
@@ -1617,9 +1651,9 @@
 			},
 			"baixo_m03": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1014,
 				"materiais": [
 					"N00_001_01_Bottoms_01_CLOTH"
@@ -1644,9 +1678,9 @@
 			},
 			"baixo_m04": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 789,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH_01",
@@ -1658,9 +1692,9 @@
 			},
 			"baixo_m05": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 18,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 637,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH_01",
@@ -1671,9 +1705,9 @@
 			},
 			"baixo_m06": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 579,
 				"materiais": [
 					"N00_003_01_Bottoms_01_CLOTH"
@@ -1682,9 +1716,9 @@
 			},
 			"cabelo_m02": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 15,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 14107,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1709,9 +1743,9 @@
 			},
 			"cabelo_m03": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 20,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 13660,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1737,9 +1771,9 @@
 			},
 			"cabelo_m04": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 16,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 11406,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1770,9 +1804,9 @@
 			},
 			"cabelo_m05": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 13,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 12220,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1799,9 +1833,9 @@
 			},
 			"cabelo_m06": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 9,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 17820,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1811,9 +1845,9 @@
 			},
 			"cabelo_m07": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 15,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 25494,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1837,9 +1871,9 @@
 			},
 			"cabelo_m08": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 14,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 23014,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1849,9 +1883,9 @@
 			},
 			"cabelo_m09": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 16,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 10817,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1861,9 +1895,9 @@
 			},
 			"cabelo_m10": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 7,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 12690,
 				"materiais": [
 					"N00_000_Hair_00_HAIR"
@@ -1872,9 +1906,9 @@
 			},
 			"cabelo_m11": {
 				"encaixe": "cabelo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 8,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 6667,
 				"materiais": [
 					"N00_000_Hair_00_HAIR",
@@ -1886,7 +1920,7 @@
 				"encaixe": "calcado",
 				"salto_mm": 33.4,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 994,
 				"materiais": [
 					"N00_008_01_Shoes_01_CLOTH_01",
@@ -1917,7 +1951,7 @@
 				"encaixe": "calcado",
 				"salto_mm": 36.6,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 706,
 				"materiais": [
 					"N00_008_01_Shoes_01_CLOTH_01",
@@ -1970,7 +2004,7 @@
 				"encaixe": "calcado",
 				"salto_mm": 35.4,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 538,
 				"materiais": [
 					"N00_008_01_Shoes_01_CLOTH"
@@ -1979,7 +2013,7 @@
 			},
 			"cima_m01": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 18,
 				"pele": 15.4,
 				"vertices": 1960,
@@ -1992,7 +2026,7 @@
 			},
 			"cima_m02": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 18,
 				"pele": 20.2,
 				"vertices": 1945,
@@ -2005,7 +2039,7 @@
 			},
 			"cima_m03": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
 				"pele": 21.2,
 				"vertices": 1638,
@@ -2021,7 +2055,7 @@
 			},
 			"cima_m04": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
 				"pele": 22.5,
 				"vertices": 1938,
@@ -2045,7 +2079,7 @@
 			},
 			"cima_m05": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 10,
 				"pele": 12.2,
 				"vertices": 700,
@@ -2065,7 +2099,7 @@
 			},
 			"cima_m06": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
 				"pele": 21.7,
 				"vertices": 3095,
@@ -2086,7 +2120,7 @@
 			},
 			"cima_m07": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 30,
 				"pele": 18.2,
 				"vertices": 3127,
@@ -2107,7 +2141,7 @@
 			},
 			"cima_m08": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 12,
 				"pele": 20.2,
 				"vertices": 2780,
@@ -2239,7 +2273,7 @@
 			},
 			"vestido_m01": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
 				"pele": 19.8,
 				"vertices": 1728,
@@ -2254,7 +2288,7 @@
 			},
 			"vestido_m02": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
 				"pele": 5.3,
 				"vertices": 657,
@@ -2265,7 +2299,7 @@
 			},
 			"vestido_m03": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 24,
 				"pele": 22.3,
 				"vertices": 3026,
@@ -2279,9 +2313,9 @@
 			},
 			"vestido_m04": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 30,
-				"pele": 17.0,
+				"pele": 17,
 				"vertices": 2876,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH_01",
@@ -2294,9 +2328,9 @@
 			},
 			"vestido_m05": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 6,
-				"pele": 7.0,
+				"pele": 7,
 				"vertices": 668,
 				"materiais": [
 					"N00_002_03_Tops_01_CLOTH"
@@ -2305,9 +2339,9 @@
 			},
 			"vestido_m51": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 6051,
 				"materiais": [
 					"Fabrica_vestido_m51_CLOTH"
@@ -2324,9 +2358,9 @@
 			},
 			"cabeca_m51": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1716,
 				"materiais": [
 					"Fabrica_cabeca_m51_CLOTH"
@@ -2340,9 +2374,9 @@
 			},
 			"cabeca_m52": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2520,
 				"materiais": [
 					"Fabrica_cabeca_m52_CLOTH"
@@ -2353,9 +2387,9 @@
 			},
 			"cabeca_m53": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2156,
 				"materiais": [
 					"Fabrica_cabeca_m53_FIXO"
@@ -2367,9 +2401,9 @@
 			},
 			"cabeca_m54": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2088,
 				"materiais": [
 					"Fabrica_cabeca_m54_CLOTH",
@@ -2382,9 +2416,9 @@
 			},
 			"baixo_m51": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3881,
 				"materiais": [
 					"Fabrica_baixo_m51_CLOTH",
@@ -2397,9 +2431,9 @@
 			},
 			"cabeca_m55": {
 				"encaixe": "cabeca",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1716,
 				"materiais": [
 					"Fabrica_cabeca_m55_CLOTH"
@@ -2412,9 +2446,9 @@
 			},
 			"cima_m51": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 9876,
 				"materiais": [
 					"Fabrica_cima_m51_CLOTH",
@@ -2427,9 +2461,9 @@
 			},
 			"cima_m52": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 5473,
 				"materiais": [
 					"Fabrica_cima_m52_CLOTH",
@@ -2452,9 +2486,9 @@
 			},
 			"cima_m53": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 4692,
 				"materiais": [
 					"Fabrica_cima_m53_CLOTH",
@@ -2469,9 +2503,9 @@
 			},
 			"cima_m54": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 6680,
 				"materiais": [
 					"Fabrica_cima_m54_CLOTH",
@@ -2485,9 +2519,9 @@
 			},
 			"ombros_m51": {
 				"encaixe": "ombros",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 1100,
 				"materiais": [
 					"Fabrica_ombros_m51_FIXO"
@@ -2503,9 +2537,9 @@
 			},
 			"vestido_m52": {
 				"encaixe": "vestido",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 6051,
 				"materiais": [
 					"Fabrica_vestido_m52_CLOTH"
@@ -2518,9 +2552,9 @@
 			},
 			"baixo_m71": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_m71_FIXO"
@@ -2530,9 +2564,9 @@
 			},
 			"baixo_m72": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_m72_FIXO"
@@ -2542,9 +2576,9 @@
 			},
 			"baixo_m73": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_m73_FIXO"
@@ -2554,9 +2588,9 @@
 			},
 			"baixo_m74": {
 				"encaixe": "baixo",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2219,
 				"materiais": [
 					"Fabrica_baixo_m74_FIXO"
@@ -2566,9 +2600,9 @@
 			},
 			"calcado_m71": {
 				"encaixe": "calcado",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 2976,
 				"materiais": [
 					"Fabrica_calcado_m71_FIXO"
@@ -2578,9 +2612,9 @@
 			},
 			"calcado_m72": {
 				"encaixe": "calcado",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3552,
 				"materiais": [
 					"Fabrica_calcado_m72_FIXO"
@@ -2590,9 +2624,9 @@
 			},
 			"cima_m71": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3472,
 				"materiais": [
 					"Fabrica_cima_m71_CLOTH"
@@ -2602,9 +2636,9 @@
 			},
 			"cima_m72": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3472,
 				"materiais": [
 					"Fabrica_cima_m72_CLOTH"
@@ -2614,9 +2648,9 @@
 			},
 			"cima_m73": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3880,
 				"materiais": [
 					"Fabrica_cima_m73_CLOTH"
@@ -2626,9 +2660,9 @@
 			},
 			"cima_m74": {
 				"encaixe": "cima",
-				"salto_mm": 0.0,
+				"salto_mm": 0,
 				"molas": 0,
-				"pele": 0.0,
+				"pele": 0,
 				"vertices": 3824,
 				"materiais": [
 					"Fabrica_cima_m74_CLOTH"
@@ -2661,7 +2695,24 @@
 				"materiais": [
 					"Propria_baixo_f101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi assassino",
+					"heroi monge",
+					"ladrao",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
 			},
 			"cabelo_f101": {
 				"encaixe": "cabelo",
@@ -2694,7 +2745,16 @@
 				"materiais": [
 					"Propria_calcado_f101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi assassino",
+					"ladrao",
+					"capanga",
+					"ferreiro"
+				]
 			},
 			"cima_f101": {
 				"encaixe": "cima",
@@ -2705,7 +2765,16 @@
 				"materiais": [
 					"Propria_cima_f101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi monge",
+					"ladrao",
+					"capanga",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
 			},
 			"rosto_f102": {
 				"encaixe": "rosto",
@@ -2981,13 +3050,17 @@
 				"perfis": [
 					"campones",
 					"artesao",
+					"guarda",
 					"heroi guerreiro",
 					"heroi sacerdote",
 					"heroi druida",
+					"heroi assassino",
 					"heroi monge",
 					"ladrao",
+					"agiota",
 					"capanga",
 					"ferreiro",
+					"joalheiro",
 					"taverneiro",
 					"chama fiel",
 					"mare fiel"
@@ -3040,6 +3113,7 @@
 					"heroi sacerdote",
 					"heroi necromante",
 					"heroi druida",
+					"heroi invocador",
 					"chama fiel",
 					"chama lider",
 					"mare fiel",
@@ -3055,7 +3129,13 @@
 				"materiais": [
 					"Propria_calcado_f102_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"nobre",
+					"agiota",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
+				]
 			},
 			"faixa_f101": {
 				"encaixe": "faixa",
@@ -3066,7 +3146,14 @@
 				"materiais": [
 					"Propria_faixa_f101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi monge",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
 			},
 			"baixo_f56": {
 				"encaixe": "baixo",
@@ -3077,7 +3164,24 @@
 				"materiais": [
 					"Propria_baixo_f56_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"heroi mago",
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi invocador",
+					"agiota",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
+				]
 			},
 			"cima_f53": {
 				"encaixe": "cima",
@@ -3089,7 +3193,12 @@
 					"Propria_cima_f53_CLOTH",
 					"Propria_cima_f53_FIXO"
 				],
-				"perfis": []
+				"perfis": [
+					"artesao",
+					"ferreiro",
+					"alquimista",
+					"taverneiro"
+				]
 			},
 			"cima_f56": {
 				"encaixe": "cima",
@@ -3101,7 +3210,16 @@
 					"Propria_cima_f56_CLOTH",
 					"Propria_cima_f56_FIXO"
 				],
-				"perfis": []
+				"perfis": [
+					"nobre",
+					"heroi mago",
+					"heroi invocador",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
+				]
 			},
 			"vestido_f56": {
 				"encaixe": "vestido",
@@ -3112,6 +3230,173 @@
 				"materiais": [
 					"Propria_vestido_f56_CLOTH"
 				],
+				"perfis": [
+					"campones",
+					"nobre",
+					"heroi mago",
+					"heroi druida",
+					"heroi invocador",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
+			},
+			"baixo_f71": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 3.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_f71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_f72": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 3.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_f72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_f73": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 20.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_f73_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_f74": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 20.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_f74_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_f71": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 3.6,
+				"vertices": 2051,
+				"materiais": [
+					"Propria_calcado_f71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_f72": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 6.5,
+				"vertices": 2058,
+				"materiais": [
+					"Propria_calcado_f72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f71": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.9,
+				"vertices": 3155,
+				"materiais": [
+					"Propria_cima_f71_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f72": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.9,
+				"vertices": 3155,
+				"materiais": [
+					"Propria_cima_f72_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f73": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 14.9,
+				"vertices": 3150,
+				"materiais": [
+					"Propria_cima_f73_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_f74": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 14.0,
+				"vertices": 3149,
+				"materiais": [
+					"Propria_cima_f74_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"vestido_f71": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 2.7,
+				"vertices": 3711,
+				"materiais": [
+					"Propria_vestido_f71_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"vestido_f72": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 2.9,
+				"vertices": 3708,
+				"materiais": [
+					"Propria_vestido_f72_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"vestido_f73": {
+				"encaixe": "vestido",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 15.0,
+				"vertices": 3712,
+				"materiais": [
+					"Propria_vestido_f73_CLOTH"
+				],
+				"infantil": true,
 				"perfis": []
 			}
 		},
@@ -3139,7 +3424,31 @@
 				"materiais": [
 					"Propria_baixo_m101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"campones",
+					"artesao",
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi mago",
+					"heroi sacerdote",
+					"heroi druida",
+					"heroi assassino",
+					"heroi monge",
+					"heroi invocador",
+					"ladrao",
+					"agiota",
+					"capanga",
+					"ferreiro",
+					"alquimista",
+					"joalheiro",
+					"taverneiro",
+					"chama fiel",
+					"chama lider",
+					"mare fiel",
+					"mare lider"
+				]
 			},
 			"cabelo_m101": {
 				"encaixe": "cabelo",
@@ -3161,7 +3470,16 @@
 				"materiais": [
 					"Propria_calcado_m101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"nobre",
+					"guarda",
+					"heroi guerreiro",
+					"heroi arqueiro",
+					"heroi assassino",
+					"ladrao",
+					"capanga",
+					"ferreiro"
+				]
 			},
 			"cima_m101": {
 				"encaixe": "cima",
@@ -3172,7 +3490,16 @@
 				"materiais": [
 					"Propria_cima_m101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi monge",
+					"ladrao",
+					"capanga",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
 			},
 			"rosto_m102": {
 				"encaixe": "rosto",
@@ -3462,13 +3789,17 @@
 				"perfis": [
 					"campones",
 					"artesao",
+					"guarda",
 					"heroi guerreiro",
 					"heroi sacerdote",
 					"heroi druida",
+					"heroi assassino",
 					"heroi monge",
 					"ladrao",
+					"agiota",
 					"capanga",
 					"ferreiro",
+					"joalheiro",
 					"taverneiro",
 					"chama fiel",
 					"mare fiel"
@@ -3538,6 +3869,7 @@
 					"heroi sacerdote",
 					"heroi necromante",
 					"heroi druida",
+					"heroi invocador",
 					"chama fiel",
 					"chama lider",
 					"mare fiel",
@@ -3556,7 +3888,8 @@
 				"perfis": [
 					"heroi mago",
 					"heroi necromante",
-					"heroi invocador"
+					"heroi invocador",
+					"alquimista"
 				]
 			},
 			"calcado_m102": {
@@ -3568,7 +3901,13 @@
 				"materiais": [
 					"Propria_calcado_m102_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"nobre",
+					"agiota",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
+				]
 			},
 			"faixa_m101": {
 				"encaixe": "faixa",
@@ -3579,7 +3918,14 @@
 				"materiais": [
 					"Propria_faixa_m101_CLOTH"
 				],
-				"perfis": []
+				"perfis": [
+					"campones",
+					"artesao",
+					"heroi monge",
+					"taverneiro",
+					"chama fiel",
+					"mare fiel"
+				]
 			},
 			"cima_m56": {
 				"encaixe": "cima",
@@ -3591,6 +3937,135 @@
 					"Propria_cima_m56_CLOTH",
 					"Propria_cima_m56_FIXO"
 				],
+				"perfis": [
+					"nobre",
+					"heroi mago",
+					"heroi invocador",
+					"agiota",
+					"alquimista",
+					"joalheiro",
+					"chama lider",
+					"mare lider"
+				]
+			},
+			"baixo_m71": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 3.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_m71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_m72": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 3.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_m72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_m73": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 20.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_m73_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"baixo_m74": {
+				"encaixe": "baixo",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 20.6,
+				"vertices": 2315,
+				"materiais": [
+					"Propria_baixo_m74_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_m71": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 3.6,
+				"vertices": 2051,
+				"materiais": [
+					"Propria_calcado_m71_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"calcado_m72": {
+				"encaixe": "calcado",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 6.5,
+				"vertices": 2058,
+				"materiais": [
+					"Propria_calcado_m72_FIXO"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m71": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.9,
+				"vertices": 3155,
+				"materiais": [
+					"Propria_cima_m71_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m72": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 0.9,
+				"vertices": 3155,
+				"materiais": [
+					"Propria_cima_m72_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m73": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 14.9,
+				"vertices": 3150,
+				"materiais": [
+					"Propria_cima_m73_CLOTH"
+				],
+				"infantil": true,
+				"perfis": []
+			},
+			"cima_m74": {
+				"encaixe": "cima",
+				"salto_mm": 0.0,
+				"molas": 0,
+				"pele": 14.0,
+				"vertices": 3149,
+				"materiais": [
+					"Propria_cima_m74_CLOTH"
+				],
+				"infantil": true,
 				"perfis": []
 			}
 		}

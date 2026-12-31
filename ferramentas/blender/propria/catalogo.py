@@ -181,11 +181,12 @@ def juntar(lista):
 def catalogo(pasta: Path, sexo: str):
     rosto = f"rosto_{sexo}101"
     itens = []
-    ordem = ["corpo", "cabeca", *sorted(p.stem for p in pasta.glob("*_[fm]1[0-9][0-9].vrm")), *sorted(p.stem for p in pasta.glob("*_[fm][5-9][0-9].vrm"))]
+    crianca = ["corpo_infantil"] if (pasta / "corpo_infantil.vrm").exists() else []
+    ordem = ["corpo", "cabeca", *crianca, *sorted(p.stem for p in pasta.glob("*_[fm]1[0-9][0-9].vrm")), *sorted(p.stem for p in pasta.glob("*_[fm][5-9][0-9].vrm"))]
     for arquivo in ordem:
         ficha = json.loads((pasta / f"{arquivo}.json").read_text(encoding="utf-8"))
         nome = rosto if arquivo == "cabeca" else arquivo
-        tipo = {"corpo": "corpo", "cabeca": "rosto"}.get(arquivo, ficha.get("encaixe", arquivo.split("_")[0]))
+        tipo = {"corpo": "corpo", "corpo_infantil": "corpo", "cabeca": "rosto"}.get(arquivo, ficha.get("encaixe", arquivo.split("_")[0]))
         if tipo == "rosto":
             formas_do_rosto(pasta, nome, arquivo)
         malhas, molas = medidas(pasta / f"{arquivo}.vrm")
@@ -193,7 +194,8 @@ def catalogo(pasta: Path, sexo: str):
                     malhas=malhas, molas=molas, salto_mm=0.0, pele_coberta_pct=pele_coberta(pasta, arquivo), avisos=[])
         if ficha.get("rotulo") or nome in ROTULOS:
             item["rotulo"] = ficha.get("rotulo") or ROTULOS[nome]
-        for campo in ("largura", "cabelo"):         # o quanto a feição alarga o rosto; como o cabelo se ajeita sob a peça
+        # O quanto a feição alarga o rosto; como o cabelo se ajeita sob a peça; e, na roupa de criança, o corpo em que foi feita.
+        for campo in ("largura", "cabelo", "infantil", "base"):
             if ficha.get(campo):
                 item[campo] = ficha[campo]
         if arquivo != nome:

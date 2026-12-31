@@ -32,9 +32,6 @@ const SEMENTE_MAXIMA := 4294967295
 ## A partir desta versão do catálogo o sorteio também varia formas de corpo e rosto, peso, altura e idade. Receita
 ## de versão anterior sorteia como antes: semente antiga dá o mesmo NPC.
 const CORPO_DESDE_CATALOGO := 6
-## A roupa infantil entrou nesta versão do catálogo: criança sorteia dela em diante, mesmo que a receita (de quem já foi
-## adulto) seja de uma versão anterior.
-const INFANTIL_DESDE_CATALOGO := 7
 
 
 ## Devolve uma receita nova; a recebida não muda. O perfil de sorteio e a região só dizem o que pode
@@ -140,7 +137,8 @@ static func paleta_de(alvo: String, perfil: PerfilDeBase, perfil_npc: PerfilDeSo
 static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: CatalogoPecas,
 		perfil_npc: PerfilDeSorteio, infantil: bool, pesos: Pesos) -> void:
 	var perfil := catalogo.perfil
-	var versao := maxi(r.catalogo, INFANTIL_DESDE_CATALOGO) if infantil else r.catalogo
+	# A receita de quem já foi adulto pode ser de antes da roupa infantil da base.
+	var versao := maxi(r.catalogo, perfil.infantil_desde_catalogo) if infantil else r.catalogo
 	var trajes := _trajes(catalogo, perfil_npc, versao, infantil)
 	# Peça travada que nenhum traje do perfil aceita (guarda de saia longa): vale o traje de quem não tem perfil.
 	if perfil_npc != null and not perfil.nao_combinam.is_empty() \
@@ -184,7 +182,7 @@ static func _trajes(catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio, versao
 				prontos.append({"encaixes": traje["encaixes"], "peso": traje.get("peso", 1.0), "ids": ids})
 		if not prontos.is_empty():
 			return prontos
-	for traje: Dictionary in _trajes_da_base(catalogo, versao):
+	for traje: Dictionary in _trajes_da_base(catalogo, versao, infantil):
 		var ids := _ids_do_traje(catalogo, traje, versao, infantil)
 		# Traje com peças escritas, e o de criança, não saem pela metade.
 		if (not infantil and not traje.has("pecas")) or _completo(ids):
@@ -205,11 +203,12 @@ static func _completo(ids: Dictionary) -> bool:
 	return ids.values().all(func(lista: PackedStringArray) -> bool: return not lista.is_empty())
 
 
-## Os trajes da base que valem na versão pedida do catálogo (0 = a de hoje) e só pedem encaixes que já existiam nela.
-static func _trajes_da_base(catalogo: CatalogoPecas, versao: int) -> Array[Dictionary]:
+## Os trajes da base que valem na versão pedida do catálogo (0 = a de hoje) e só pedem encaixes que já existiam nela. O
+## marcado "infantil" é só de criança.
+static func _trajes_da_base(catalogo: CatalogoPecas, versao: int, infantil: bool = false) -> Array[Dictionary]:
 	var epoca := versao if versao > 0 else catalogo.versoes.atual()
 	return catalogo.perfil.trajes.filter(func(traje: Dictionary) -> bool:
-		return _vale_na_epoca(traje, epoca) and not traje.get("encaixes", []).any(
+		return _vale_na_epoca(traje, epoca) and (infantil or not traje.get("infantil", false)) and not traje.get("encaixes", []).any(
 			func(e: String) -> bool: return not catalogo.tem_encaixe(e, versao)))
 
 

@@ -39,7 +39,7 @@ A tabela abaixo nasceu para o boneco do VRoid. Numa receita com `base` `propria_
 
 - Peças: só as de `--listar=pecas` do `pedir.gd` (uma roupa por sexo, poucos cabelos). Não há catálogo em `personagens/female` para ela.
 - Cor por peça: `cores.roupa`, `cores.blusa`, `cores.calca`, `cores.couro`.
-- Criança: não existe nesta base.
+- Criança: existe (peças 71 a 74, com a roupa completa); veja **Criança**, abaixo. Sem `rosto` nem `olhos` em `pecas`.
 - Depois de mudar, asse de novo: [GUIA_DE_USO](GUIA_DE_USO.md#3-ver-e-mudar-um-npc).
 
 ## Pedido → campo

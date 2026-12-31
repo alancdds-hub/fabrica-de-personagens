@@ -232,9 +232,9 @@ Regra do dono: criança usa só roupa infantil comum e discreta, e fica fora dos
 - Vale ao **sortear**, no **lote** (`"idade": "crianca"` no pedido; recusa perfil), nas **variações**, na **família**, no **DNA**, no **arquivo editado à mão** e no **modo conversa**, no **histórico e nos favoritos**, ao **montar**, nas **fotos** e na **edição na tela**. Tirar à mão uma peça que faz falta põe outra na hora.
 - Criança não é pai nem mãe.
 
-**Sorteio:** roupa completa, cores alegres (`paletas_infantis`, no `.tres` da base; sem grisalho) e ficha própria: em `profissao` vai um **afazer** ("cuida das galinhas"), de `afazeres_de_crianca` no `fichas/banco.tres`, com `frases_de_crianca`. Usa as peças do catálogo 7 em diante. O sorteio de adultos nunca dá criança por conta própria: é preciso pedir (caixa **Criança** na aba NPC e na Família, **Crianças** na aba Lote).
+**Sorteio:** roupa completa, cores alegres (`paletas_infantis`, no `.tres` da base; sem grisalho) e ficha própria: em `profissao` vai um **afazer** ("cuida das galinhas"), de `afazeres_de_crianca` no `fichas/banco.tres`, com `frases_de_crianca`. Usa as peças do catálogo `infantil_desde_catalogo` da base em diante (7 no VRoid, 16 na própria). O sorteio de adultos nunca dá criança por conta própria: é preciso pedir (caixa **Criança** na aba NPC e na Família, **Crianças** na aba Lote).
 
-**Sem roupa infantil no catálogo** (pasta de personagens antiga), a opção aparece desligada, com a explicação: `python ferramentas/blender/costura.py --infantis` faz o corpo e as roupas.
+**Sem roupa infantil no catálogo** (pasta de personagens antiga), a opção aparece desligada, com a explicação: `python ferramentas/blender/propria/gerar.py --so infantil` faz o corpo e as roupas da base própria (no boneco do VRoid, `ferramentas/blender/costura.py --infantis`).
 
 ## Expressões, olhar e poses
 
@@ -539,6 +539,6 @@ Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no 
 
 **Perfis e moradores (BP2.5, catálogo 15):** cada um dos 24 perfis tem trajes próprios para a base própria (guarda de armadura, sacerdote de hábito, camponês de chapéu de palha, ferreiro e taverneiro de avental, nobre de casaco ou vestido), e o morador sem perfil ganha 7 trajes na mulher e 5 no homem. Sementes dos catálogos 14 e anteriores dão a mesma roupa de antes. O lote de 60 moradores sem dois parecidos está em `testes/testes_propria.gd` e nas fotos de `testes/foto_base_propria.gd -- <saida.png> moradores` (os trajes, um a um, no modo `trajes`).
 
-**Criança:** a base própria não tem corpo nem roupa infantil. A caixa Criança fica desligada, com o motivo escrito; lote e família pedindo filho criança são recusados com o motivo; receita adulterada não monta. Vem na BP2.6.
+**Criança (BP2.6, catálogo 16):** corpo infantil nosso (`corpo_infantil.vrm`, 1,23 m, uns 9 anos, com o rosto e as 20 expressões) e 23 roupas (71 a 74), pela mesma trava ([Criança](#criança)). Não tem nenhuma forma, feição nem tipo de olho para escolher: pedir uma forma não muda um ponto da malha (tem teste). Os penteados são `cabelos_infantis`, no `.tres`. Lote de crianças salvo com catálogo até 15 continua no boneco do VRoid; sementes de adulto não mudam.
 
 **Medidas do NPC assado:** 23.466 (mulher) e 23.794 (homem) triângulos, 9 superfícies e 9 materiais, 74 ossos e 7 molas com cabelo comprido, 55 ossos e nenhuma mola no homem. O boneco do VRoid vai de 37 a 57 mil triângulos, 15 a 16 materiais e 109 a 142 ossos sem contar os do balanço (189 com eles, e 38 molas, no que a A22 mediu).
