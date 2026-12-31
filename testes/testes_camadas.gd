@@ -30,6 +30,8 @@ const FAMILIA_DO_8 := "60 89c9b42268f251f5c622b47848e198c7"
 const TATUAGEM := {"desenho": "tatuagem_lua", "lugar": "antebraco_e", "tamanho": 1.2, "x": 0.5, "angulo": 15, "cor": "#402020", "forca": 0.8}
 const BORDADO := {"desenho": "bordado_flores", "lugar": "barra"}
 
+const DE_CRIANCA: Array[String] = ["pinta", "pintas_tres", "sardas_fortes", "sardas_leves"]
+
 var total := 0
 var falhas := 0
 var blocos := 0
@@ -60,6 +62,13 @@ func _ok(condicao: bool, texto: String) -> void:
 		print("FALHOU: ", texto)
 
 
+static func _ids(desenhos: Array[Dictionary]) -> Array[String]:
+	var saida: Array[String] = []
+	saida.assign(desenhos.map(func(d: Dictionary) -> String: return d["id"]))
+	saida.sort()
+	return saida
+
+
 func _vazia(base: PerfilDeBase, versao: int = 9) -> ReceitaNpc:
 	var r := ReceitaNpc.new()
 	r.usar_base(base)
@@ -88,28 +97,34 @@ func _com_modelos(base: PerfilDeBase) -> CatalogoPecas:
 ## Desenhos e marcas do plugin: tudo o que um cita existe, e o que é de criança é só o que o dono liberou.
 func _testar_dados(bases: Array[PerfilDeBase]) -> void:
 	var d := Desenhos.new("res://nada", "res://nada")
-	_ok(d.erros.is_empty() and d.dados["desenhos"].size() >= 20 and d.dados["marcas"].size() == 8, "desenhos e marcas do plugin lidos sem erro: %s" % ", ".join(d.erros))
+	_ok(d.erros.is_empty() and d.dados["desenhos"].size() >= 20 and d.dados["marcas"].size() == 9, "desenhos e marcas do plugin lidos sem erro: %s" % ", ".join(d.erros))
 	for base: PerfilDeBase in bases:
 		var da_base := base.dados_das_camadas()
 		_ok(not da_base.is_empty() and da_base["shader"]["trocas"].size() == 3, "%s: a base diz onde ficam as camadas" % base.id)
 		for id: String in d.dados["desenhos"]:
 			var desenho := d.desenho(id)
+			# O boneco do VRoid não tem as medidas do rosto; a base própria tem (testes_propria.gd).
+			if desenho.get("tipo", "") in SorteioDeCamadas.TIPO_DESDE or id == "rastro_de_lagrima":
+				_ok(desenho.has("svg") and not Desenhos.tem_onde(desenho, da_base["lugares"]), "%s: o desenho de rosto %s não tem onde ficar" % [base.id, id])
+				continue
 			_ok(desenho.has("svg") and desenho["tela"].size() == 4 and desenho["lugares"].size() > 0
 				and desenho["lugares"].all(func(l: String) -> bool: return da_base["lugares"].has(l)), "%s: o desenho %s tem arte e lugar" % [base.id, id])
 		for m: Dictionary in d.lista_de_marcas():
+			if m["id"] == "choro":
+				continue
 			for bloco: Dictionary in [m] + ([m["crianca"]] if m.has("crianca") else []):
 				for c: Dictionary in bloco.get("camadas", []):
 					_ok(not d.desenho(c["desenho"]).is_empty() and da_base["lugares"].has(c["lugar"]), "a marca %s usa desenho e lugar que existem (%s, %s)" % [m["id"], c["desenho"], c["lugar"]])
 			for c: Dictionary in m.get("crianca", {}).get("camadas", []):
 				_ok(d.desenho(c["desenho"]).get("crianca", false), "a marca %s, na criança, só usa desenho de criança" % m["id"])
-			for lugar: String in m.get("lugares", []):
-				_ok(da_base["lugares"].has(lugar), "a marca %s pode ir em %s" % [m["id"], lugar])
+			var cabem: Array = m.get("lugares", []).filter(func(l: String) -> bool: return da_base["lugares"].has(l))
+			_ok(not m.has("lugares") or cabem.size() >= 7, "a marca %s pode ir nos lugares do corpo: %s" % [m["id"], cabem])
 	for id: String in d.dados["desenhos"]:
-		var svg := MarcasVivas.desenhar("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"-6 -6 12 12\">%s</svg>" %
-			str(d.desenho(id)["svg"]).replace("\"cor_1\"", "\"#ff0000\"").replace("\"cor_2\"", "\"#00ff00\""), 1.0)
+		var svg := MarcasVivas.desenhar("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"%s\">%s</svg>" % [" ".join(PackedStringArray(d.desenho(id)["tela"].map(func(n: float) -> String: return str(n)))),
+			str(d.desenho(id)["svg"]).replace("\"cor_1\"", "\"#ff0000\"").replace("\"cor_2\"", "\"#00ff00\"")], 1.0)
 		_ok(svg != null and _quantos(svg) > 20, "o desenho %s aparece" % id)
 	_ok(d.lista_de_marcas(true).map(func(m: Dictionary) -> String: return m["id"]) == ["luto", "festa", "ferido", "sujeira"], "marcas de criança: só luto, festa, ferido e sujeira")
-	_ok(d.lista("", true).is_empty(), "nenhum desenho da parte 1 é camada de criança")
+	_ok(_ids(d.lista("", true)) == DE_CRIANCA, "camada de criança: só sardas e pintas: %s" % [_ids(d.lista("", true))])
 	# O código não conhece base nenhuma.
 	for arquivo: String in ["execucao/marcas_vivas.gd", "execucao/camadas.gdshaderinc", "nucleo/camadas.gd", "nucleo/desenhos.gd", "nucleo/sorteio_de_camadas.gd"]:
 		var texto := FileAccess.get_file_as_string("res://addons/fabrica_personagens/" + arquivo)
@@ -304,7 +319,7 @@ func _testar_png() -> void:
 	_ok(rosa.get("tipo", "") == "tatuagem" and rosa.get("tela", []) == [-5.0, -2.5, 10.0, 5.0] and rosa.get("do_projeto", false), "um PNG na pasta já é um desenho, com a proporção dele")
 	var brasao := d.desenho("brasao")
 	_ok(brasao.get("nome", "") == "Brasão da vila" and brasao.get("sobre", "") == "roupa" and brasao.get("lugares", []) == ["costas"] and brasao.get("tingir", false), "o .json ao lado diz nome, tipo, tamanho e lugar")
-	_ok(not d.camada_de_crianca("brasao") and not d.camada_de_crianca("rosa_azul") and d.lista("", true).is_empty(), "desenho do projeto não serve a criança, nem dizendo que serve")
+	_ok(not d.camada_de_crianca("brasao") and not d.camada_de_crianca("rosa_azul") and _ids(d.lista("", true)) == DE_CRIANCA, "desenho do projeto não serve a criança, nem dizendo que serve")
 	_ok(d.desenho("tatuagem_lua").has("svg"), "PNG com o nome de um desenho do plugin não toma o lugar dele")
 	var erros := "\n".join(d.erros)
 	for quem: String in ["grande.png", "minimo.png", "sem_transparencia.png", "Nome Ruim.png", "tatuagem_lua.png", "falso.png", "pesado.png", "cortado.png"]:
@@ -416,6 +431,8 @@ func _testar_montagem(bases: Array[PerfilDeBase]) -> void:
 		var antes := com.para_dicionario()
 		var svg_da_pele: String = marcas._por_parte["pele"]
 		for m: Dictionary in desenhos.lista_de_marcas():
+			if m["id"] == "choro":
+				continue
 			_ok(marcas.marcar(m["id"], 1.0).is_empty() and marcas.estado().has(m["id"]), "%s: a marca %s entra" % [base.id, m["id"]])
 			marcas.tirar(m["id"])
 		_ok(marcas.estado().is_empty() and marcas._por_parte["pele"] == svg_da_pele and com.para_dicionario() == antes, "%s: tirar as marcas volta ao que era; a receita não muda" % base.id)
@@ -479,7 +496,7 @@ func _testar_montagem(bases: Array[PerfilDeBase]) -> void:
 		var crianca := montador.montar(Infancia.virar_crianca(_copia(r), catalogo))
 		Camadas.preparar_para_o_jogo(crianca, base)
 		var da_crianca := MarcasVivas.para(crianca, desenhos.dados, 1.0, false) as MarcasVivas
-		for id: String in ["cicatriz", "cicatriz_costurada", "desgaste", "caido"]:
+		for id: String in ["cicatriz", "cicatriz_costurada", "desgaste", "caido", "choro"]:
 			_ok(not da_crianca.marcar(id, 1.0).is_empty(), "%s: no jogo, criança não recebe %s" % [base.id, id])
 		da_crianca.por_estado({"cicatriz": 1.0, "caido": 1.0})
 		_ok(da_crianca.estado().is_empty(), "%s: nem pelo estado inteiro" % base.id)
@@ -523,7 +540,7 @@ func _testar_aba(bases: Array[PerfilDeBase]) -> void:
 	painel.ao_abrir()
 	painel.mudar_camadas("limpar", [])
 	var c: Dictionary = painel.camadas_aba.controles()
-	_ok(c["tipo"].item_count == 2 and c["desenho"].item_count >= 6 and c["marcas"].get_child_count() == 9, "a aba lista tatuagens, bordados e as 8 marcas")
+	_ok(c["tipo"].item_count == 2 and c["desenho"].item_count >= 6 and c["marcas"].get_child_count() == 9, "a aba lista só o que esta base tem onde pôr: tatuagens, bordados e as 8 marcas do corpo")
 	var montado := painel.previa.personagem()
 	var passos: int = desfazer.historico.size()
 	c["desenho"].select(_indice(c["desenho"], "tatuagem_lua"))
@@ -576,7 +593,7 @@ func _testar_aba(bases: Array[PerfilDeBase]) -> void:
 	_ok(painel.receita.decalques == travadas and painel.receita.travado(ReceitaNpc.TRAVA_DAS_CAMADAS), "com o cadeado, sortear não troca as camadas")
 	painel._mudar("criança", Infancia.virar_crianca(_copia(painel.receita), painel._catalogo))
 	_ok(painel.receita.e_crianca() and painel.receita.decalques.is_empty() and c["por"].disabled and c["marcas"].get_child_count() == 5, "criança: sem camadas, e só as 4 marcas dela")
-	painel.mudar_camadas("à força", [TATUAGEM.duplicate()])
+	painel.mudar_camadas("à força", [TATUAGEM.duplicate(), {"desenho": "barba_cheia", "lugar": "queixo"}])
 	_ok(painel.receita.decalques.is_empty(), "criança: nem pedindo direto")
 	desfazer.desfazer()
 	_ok(painel.receita.decalques == travadas and c["marcas"].get_child_count() == 9, "Ctrl+Z volta o adulto com as camadas dele")

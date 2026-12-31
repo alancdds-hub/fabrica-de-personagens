@@ -99,5 +99,6 @@ idades = {
 }
 camadas = {
 "bordado": 0.5,
+"maquiagem": 0.55,
 "tatuagem": 0.03
 }

@@ -10,6 +10,10 @@ const Montador := preload("res://addons/fabrica_personagens/nucleo/montador.gd")
 const Sorteador := preload("res://addons/fabrica_personagens/nucleo/sorteador.gd")
 const Lote := preload("res://addons/fabrica_personagens/nucleo/lote.gd")
 const Parecido := preload("res://addons/fabrica_personagens/nucleo/parecido.gd")
+const Desenhos := preload("res://addons/fabrica_personagens/nucleo/desenhos.gd")
+const SorteioDeCamadas := preload("res://addons/fabrica_personagens/nucleo/sorteio_de_camadas.gd")
+const CamadasPainel := preload("res://addons/fabrica_personagens/painel/camadas_painel.gd")
+const MarcasVivas := preload("res://addons/fabrica_personagens/execucao/marcas_vivas.gd")
 const Camadas := preload("res://addons/fabrica_personagens/nucleo/camadas.gd")
 const Expressoes := preload("res://addons/fabrica_personagens/nucleo/expressoes.gd")
 const TravaCrianca := preload("res://addons/fabrica_personagens/nucleo/trava_crianca.gd")
@@ -26,7 +30,7 @@ const Resumo := preload("res://testes/resumo_antigo.gd")
 const TestesCrianca := preload("res://testes/testes_crianca.gd")
 const ValoresModulos := preload("res://addons/fabrica_personagens/nucleo/valores_modulos.gd")
 
-const BLOCOS := 14
+const BLOCOS := 15
 ## O que o sorteio e as famílias davam no catálogo 10, antes das feições e dos tipos de olho (testes/gerar_resumo_antigo.gd).
 ## Se isto mudar, a semente antiga dá outra pessoa: não troque o número, ache o que mudou.
 const SORTEIOS_DO_10 := "4000 d0ed9a4182333cdbee6192e66624a82d"
@@ -46,6 +50,9 @@ const FAMILIAS_DO_14 := "120 e43fa357b267e145edf30243d686a5c1"
 ## O mesmo para o catálogo 15, antes da criança (BP2.6).
 const SORTEIOS_DO_15 := "4000 7865666009ebf630f098272e0104e9ca"
 const FAMILIAS_DO_15 := "120 0f289edfe5474ae1478d483676d08075"
+## O mesmo para o catálogo 16, antes dos desenhos do rosto (A20, parte 2).
+const SORTEIOS_DO_16 := "4000 c255297eef30efa63199440703a60e6e"
+const FAMILIAS_DO_16 := "120 6111c181a22af3613fdf9c39d1615d09"
 ## Os 60 moradores de uma cidade (BP2.5): [perfil, classe, quantos]; perfil vazio é quem não tem ofício.
 const MORADORES: Array = [["", "", 14], ["campones", "", 12], ["guarda", "", 6], ["artesao", "", 5], ["taverneiro", "", 3],
 	["ferreiro", "", 3], ["nobre", "", 3], ["joalheiro", "", 2], ["alquimista", "", 2], ["capanga", "", 2], ["ladrao", "", 2],
@@ -102,6 +109,7 @@ func rodar() -> void:
 	await _testar_costura()
 	await _testar_povo()
 	_testar_liberadas()
+	await _testar_desenhos_do_rosto()
 	_apagar(PASTA)
 	Configuracao.bonecos_de_teste = antes
 	await _raiz.get_tree().process_frame
@@ -496,6 +504,13 @@ func _testar_pedidos() -> void:
 	_ok(g.receitas[0].formas["corpo_gluteo"] > 0.3 and g.receitas[0].formas["corpo_panturrilhas"] > 0.3 and is_equal_approx(g.receitas[0].altura, 1.12), "formas novas e altura em metros: %s %.2f" % [g.receitas[0].formas, g.receitas[0].altura])
 	g = gerar.call("uma mulher com roupa de festa")
 	_ok(g.receitas[0].trajes.has("festa") and g.receitas[0].trajes["festa"].has("cores") and g.receitas[0].trajes["festa"]["pecas"].get("vestido", "") == "vestido_f56", "roupa de festa: vestido e sapato, em cores de festa: %s" % [g.receitas[0].trajes])
+	g = gerar.call("3 homens de barba cheia ruiva e olheiras, sem maquiagem")
+	_ok(g.receitas.size() == 3 and Array(g.avisos).all(func(t: String) -> bool: return t.contains("a idade não foi dita")) and g.receitas.all(func(r: ReceitaNpc) -> bool:
+		var pedidos := r.decalques.filter(func(c: Dictionary) -> bool: return not c.get("sorteada", false))
+		return pedidos == [{"desenho": "barba_cheia", "lugar": "queixo", "cor": "#a8452a"}, {"desenho": "rugas_olheiras", "lugar": "olhos"}] \
+			and r.decalques.filter(func(c: Dictionary) -> bool: return c["desenho"].begins_with("barba") or c["desenho"].begins_with("rugas")).size() == 2), "barba e olheiras pedidas: %s" % [g.avisos])
+	g = gerar.call("30 homens altos sem barba")
+	_ok(g.receitas.size() == 30 and not g.receitas.any(func(r: ReceitaNpc) -> bool: return r.decalques.any(func(c: Dictionary) -> bool: return c["desenho"].begins_with("barba"))), "sem barba: nenhum dos 30 tem")
 	var saida: Dictionary = await Executor.new().executar(PackedStringArray(["2 crianças de cabelo loiro e corpo forte", "--so-mostrar"]))
 	_ok(saida["codigo"] != 0, "descrever criança continua recusado")
 	blocos += 1
@@ -893,6 +908,187 @@ static func _roupa_de(r: ReceitaNpc) -> Dictionary:
 		if r.pecas.has(encaixe):
 			roupa[encaixe] = r.pecas[encaixe]
 	return roupa
+
+
+# --- Bloco 15: os desenhos do rosto (A20, parte 2) ---
+
+## Quantos pontos pintados há no papel do rosto, no todo ou numa área em cm (x para a esquerda da pessoa, y acima do queixo).
+static func _pintados(marcas: MarcasVivas, area: Rect2 = Rect2()) -> int:
+	var svg: String = marcas._por_parte.get("rosto", "")
+	if svg.is_empty():
+		return 0
+	var imagem := MarcasVivas.desenhar(svg, 1.0)
+	imagem.clear_mipmaps()
+	if area.has_area():
+		var k := Vector2(marcas._mapa["rosto_por_cm"][0], marcas._mapa["rosto_por_cm"][1])
+		var zero := Vector2(marcas._mapa["rosto_zero"][0], marcas._mapa["rosto_zero"][1])
+		imagem = imagem.get_region(Rect2i(Rect2(zero + Vector2(area.position.x, -area.end.y) * k, area.size * k)))
+	var bytes := imagem.get_data()
+	var n := 0
+	for i: int in range(3, bytes.size(), 4):
+		n += int(bytes[i] > 8)
+	return n
+
+
+static func _marcas_de(npc: Node3D) -> MarcasVivas:
+	return npc.get_node_or_null(NodePath(MarcasVivas.NOME_DO_NO)) as MarcasVivas
+
+
+func _testar_desenhos_do_rosto() -> void:
+	var todas := Configuracao.carregar_bases()
+	_ok(Resumo.sorteios(todas, 16) == SORTEIOS_DO_16, "os sorteios do catálogo 16 mudaram")
+	_ok(Resumo.familias(todas, 16) == FAMILIAS_DO_16, "as famílias do catálogo 16 mudaram")
+	var desenhos: Desenhos = Desenhos.do_projeto()
+	var do_rosto: Array = desenhos.lista().filter(func(d: Dictionary) -> bool: return d["tipo"] in SorteioDeCamadas.TIPO_DESDE)
+	_ok(do_rosto.size() >= 20, "%d desenhos do rosto" % do_rosto.size())
+	for sexo: String in _montadores:
+		var montador := _montadores[sexo]
+		var base := _base(sexo)
+		var dados := base.dados_das_camadas()
+		var lugares: Dictionary = dados["lugares"]
+		var feicoes: Dictionary = dados["rosto"]["feicoes"]
+		# Todo rosto do catálogo e o da criança têm medidas: feição nova pede medir_papel_do_rosto.py.
+		for id: String in Array(montador.catalogo.versoes.ids(base.id, "rosto", montador.catalogo.versoes.atual())) + ["corpo_infantil_" + sexo]:
+			_ok(feicoes.has(id) and feicoes[id]["linhas"].size() == dados["rosto"]["padrao"].size(), "%s tem as medidas do papel do rosto" % id)
+			if feicoes.has(id):
+				var alturas: Array = feicoes[id]["linhas"].map(func(l: Array) -> float: return l[0])
+				_ok(range(1, alturas.size()).all(func(i: int) -> bool: return alturas[i] > alturas[i - 1]), "%s: as linhas sobem do queixo à testa" % id)
+				# O ponto medido na feição cai no mesmo ponto do rosto padrão.
+				for i: int in alturas.size():
+					var angulo: float = float(feicoes[id]["linhas"][i][1]) / float(dados["rosto"]["raio"])
+					var ponto := Vector3(sin(angulo) * 0.08, alturas[i], float(feicoes[id]["eixo"]) + cos(angulo) * 0.08)
+					var foi := Camadas.no_rosto_padrao(PackedVector3Array([ponto]), feicoes[id], dados["rosto"])[0]
+					var lado := atan2(foi.x, foi.z) * float(dados["rosto"]["raio"])
+					_ok(absf(foi.y * 100.0 - float(dados["rosto"]["padrao"][i][0])) < 0.01 and absf(lado - float(dados["rosto"]["padrao"][i][1])) < 0.02, "%s: a linha %d cai na do padrão" % [id, i])
+		for d: Dictionary in do_rosto:
+			_ok(d["lugares"].all(func(l: String) -> bool: return lugares.has(l) and lugares[l]["parte"] == "rosto" and Desenhos.combina(d, l, lugares))
+				and not Desenhos.combina(d, "braco_e", lugares), "%s: só nos lugares do rosto" % d["id"])
+		_ok(not Desenhos.combina(desenhos.desenho("bordado_estrela"), "testa", lugares) and Desenhos.combina(desenhos.desenho("tatuagem_lua"), "testa", lugares), "bordado não vai no rosto; tatuagem vai")
+		# Cada desenho pinta o rosto, e só ele, sem malha nem material a mais.
+		var liso := montador.montar(_receita(sexo))
+		var malhas := liso.find_children("*", "MeshInstance3D", true, false).size()
+		liso.free()
+		var r := _receita(sexo)
+		r.decalques = [{"desenho": "barba_cheia", "lugar": "queixo"}]
+		var npc := montador.montar(r)
+		var marcas := _marcas_de(npc)
+		_ok(npc.find_children("*", "MeshInstance3D", true, false).size() == malhas and montador.avisos.is_empty(), "%s: barba sem malha a mais: %s" % [sexo, montador.avisos])
+		_ok(_pintados(marcas, Rect2(-3, 0, 6, 2)) > 2000 and _pintados(marcas, Rect2(-7, 8, 14, 5)) == 0 and marcas._por_parte.get("pele", "").is_empty(), "%s: a barba fica no queixo, longe dos olhos e fora do corpo" % sexo)
+		for d: Dictionary in do_rosto:
+			marcas.por_camadas([{"desenho": d["id"], "lugar": d["lugares"][0]}])
+			_ok(marcas.avisos.is_empty() and _pintados(marcas) > 8, "%s %s: aparece (%d pontos)" % [sexo, d["id"], _pintados(marcas)])
+		marcas.por_camadas([])
+		_ok(_pintados(marcas) == 0, "%s: sem camada, o rosto fica limpo" % sexo)
+		for id: String in ["cicatriz", "cicatriz_costurada"]:
+			for lugar: String in desenhos.marca(id)["lugares"]:
+				_ok(marcas.marcar(id, 1.0, {"lugar": lugar}).is_empty() and marcas.avisos.is_empty() and (_pintados(marcas) > 20) == (lugares[lugar]["parte"] == "rosto"), "%s: %s em %s" % [sexo, id, lugar])
+				marcas.tirar(id)
+		_ok(marcas.marcar("choro").is_empty() and marcas.avisos.is_empty() and _pintados(marcas) > 100 and marcas.expressao_pedida().size() > 0, "%s: o choro molha o rosto e pede a expressão" % sexo)
+		npc.free()
+		_testar_rosto_de_crianca(sexo, desenhos)
+		_testar_sorteio_do_rosto(sexo, desenhos)
+		await _testar_aba_do_rosto(sexo)
+	await _assar_com_barba()
+	blocos += 1
+
+
+## Criança: só sardas e pintas, em todos os caminhos.
+func _testar_rosto_de_crianca(sexo: String, desenhos: Desenhos) -> void:
+	var r := _receita(sexo)
+	r.idade = TravaCrianca.IDADE
+	r.pecas = {"cabelo": _base(sexo).cabelos_infantis[0], "cima": "cima_%s71" % sexo, "baixo": "baixo_%s71" % sexo, "calcado": "calcado_%s71" % sexo}
+	var npc := _montadores[sexo].montar(r)
+	Camadas.preparar_para_o_jogo(npc, _base(sexo))
+	var marcas := MarcasVivas.para(npc, desenhos.dados, 1.0, false) as MarcasVivas
+	for d: Dictionary in desenhos.lista():
+		var camada := {"desenho": d["id"], "lugar": d["lugares"][0]}
+		var pode: bool = d["tipo"] in ["sardas", "pintas"]
+		_ok(TravaCrianca.serve_a_camada(camada) == pode, "%s em criança: %s" % [d["id"], pode])
+		var receita := ReceitaNpc.de_dicionario(r.para_dicionario().merged({"decalques": [camada]}, true)) as ReceitaNpc
+		receita.aplicar_trava_de_crianca(_montadores[sexo].catalogo.infantis())
+		_ok(receita.decalques.size() == int(pode), "%s na receita de criança: %s" % [d["id"], pode])
+		marcas.por_camadas([camada])
+		_ok((_pintados(marcas) > 8) == pode and marcas.avisos.is_empty() == pode, "%s no jogo, em criança: %s" % [d["id"], pode])
+	marcas.por_camadas([])
+	for id: String in ["cicatriz", "cicatriz_costurada", "choro"]:
+		_ok(not marcas.marcar(id, 1.0, {"lugar": "bochecha_e"}).is_empty() and _pintados(marcas) == 0, "criança não recebe %s no rosto" % id)
+	npc.free()
+	for semente: int in 60:
+		_ok(Sorteador.sortear(r, semente, _montadores[sexo].catalogo).decalques.is_empty(), "%s: criança não sorteia desenho do rosto" % sexo)
+
+
+## Moderado, cada tipo em quem o usa, e nada disso antes do catálogo 17.
+func _testar_sorteio_do_rosto(sexo: String, desenhos: Desenhos) -> void:
+	var catalogo := _montadores[sexo].catalogo
+	var contar := func(idade: String, versao: int) -> Dictionary:
+		var contas := {"rugas": 0, "sardas": 0, "pintas": 0, "maquiagem": 0, "barba": 0, "muitos": 0}
+		for semente: int in 300:
+			var r := ReceitaNpc.new()
+			r.usar_base(_base(sexo))
+			r.catalogo = versao
+			r.idade = idade
+			r.travar(ReceitaNpc.TRAVA_DA_IDADE, true)
+			var tipos: Array = Sorteador.sortear(r, semente, catalogo).decalques.map(func(c: Dictionary) -> String: return desenhos.desenho(c["desenho"])["tipo"])
+			for tipo: String in contas:
+				contas[tipo] += tipos.count(tipo)
+			contas["muitos"] += int(tipos.filter(func(t: String) -> bool: return contas.has(t)).size() > 3)
+		return contas
+	var adulto: Dictionary = contar.call("", 17)
+	var velho: Dictionary = contar.call("velho", 17)
+	_ok(contar.call("", 16).values().all(func(n: int) -> bool: return n == 0), "%s: catálogo 16 não sorteia nada no rosto" % sexo)
+	_ok(adulto["barba"] == 0 and velho["barba"] == 0 if sexo == "f" else adulto["barba"] > 80 and adulto["barba"] < 190, "%s: barba só em homem, em perto de metade: %s" % [sexo, adulto])
+	_ok(adulto["maquiagem"] == 0 if sexo == "m" else adulto["maquiagem"] > 45 and adulto["maquiagem"] < 130, "%s: maquiagem só em mulher, em menos da metade: %s" % [sexo, adulto])
+	_ok(adulto["sardas"] < 60 and adulto["pintas"] < 60 and adulto["rugas"] < 40 and adulto["sardas"] > 8 and adulto["pintas"] > 8, "%s: sardas, pintas e rugas são poucas: %s" % [sexo, adulto])
+	_ok(velho["rugas"] > 200, "%s: velho quase sempre tem rugas: %s" % [sexo, velho])
+	_ok(adulto["muitos"] <= 6, "%s: rosto carregado é raro: %s" % [sexo, adulto])
+
+
+## A aba: os tipos do rosto aparecem, e cada desenho só oferece os lugares dele.
+func _testar_aba_do_rosto(sexo: String) -> void:
+	var aba := CamadasPainel.new()
+	_raiz.add_child(aba)
+	var lugares: Dictionary = _base(sexo).dados_das_camadas()["lugares"]
+	aba.montar(lugares, func(_b: Button, _l: bool) -> void: pass)
+	var r := _receita(sexo)
+	r.decalques = [{"desenho": "barba_cheia", "lugar": "queixo"}]
+	aba.atualizar(r)
+	var c := aba.controles()
+	var ligados := func() -> Array:
+		return range(c["lugar"].item_count).filter(func(i: int) -> bool: return not c["lugar"].is_item_disabled(i)).map(func(i: int) -> String: return c["lugar"].get_item_metadata(i))
+	_ok(c["tipo"].item_count == 7 and c["marcas"].get_child_count() == 10, "%s: 7 tipos de camada e 9 marcas na aba" % sexo)
+	_ok(ligados.call() == ["queixo"], "%s: a barba só oferece o lugar dela: %s" % [sexo, ligados.call()])
+	r.decalques = [{"desenho": "bordado_estrela", "lugar": "peito_e"}]
+	aba.atualizar(r)
+	_ok(ligados.call().has("costas") and not ligados.call().has("testa"), "%s: o bordado não oferece o rosto" % sexo)
+	r.idade = TravaCrianca.IDADE
+	r.decalques = []
+	aba.atualizar(r)
+	_ok(c["tipo"].item_count == 2 and not c["por"].disabled, "%s: criança escolhe só sardas e pintas" % sexo)
+	aba.free()
+	await _raiz.get_tree().process_frame
+
+
+## O NPC assado leva a barba e a cicatriz do estado, e passa na entrega.
+func _assar_com_barba() -> void:
+	var r := _receita("m")
+	r.id = "0123456789af"
+	r.ficha["nome"] = "Prova"
+	r.decalques = [{"desenho": "rugas_de_idade", "lugar": "rosto_todo"}, {"desenho": "barba_cheia", "lugar": "queixo"}]
+	var feito := await Assador.new(PASTA).assar(r)
+	_ok(feito.passa and not feito.teste, "homem de barba assado e aceito: %s" % feito.texto())
+	if feito.passa:
+		var npc := (load(feito.cena) as PackedScene).instantiate()
+		_raiz.add_child(npc)
+		await _raiz.get_tree().process_frame
+		var com_rosto := 0
+		for no: MeshInstance3D in npc.find_children("*", "MeshInstance3D", true, false):
+			for s: int in no.mesh.get_surface_count() if no.mesh != null else 0:
+				var material := no.get_active_material(s) as ShaderMaterial
+				com_rosto += int(material != null and material.resource_name == "Propria_Rosto_PELE" and material.get_shader_parameter(&"camada_textura") != null)
+		_ok(com_rosto > 0, "a barba está pintada no NPC assado")
+		medidas.append("homem de barba e rugas: %s" % _medir(npc))
+		npc.free()
+	_apagar(PASTA)
 
 
 func _sem_par_proibido(r: ReceitaNpc) -> bool:

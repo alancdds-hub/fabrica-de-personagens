@@ -309,6 +309,8 @@ func _carimbar(c: Dictionary, papeis: Dictionary) -> String:
 		# "rosto_por_cm": pontos do papel por centímetro, para o lado e para baixo; "rosto_zero": o ponto 0,0 dos lugares.
 		var k := Vector2(_mapa["rosto_por_cm"][0], _mapa["rosto_por_cm"][1])
 		var zero := Vector2(_mapa["rosto_zero"][0], _mapa["rosto_zero"][1])
+		# O desenho feito para o corpo entra menor no rosto.
+		tamanho *= float(d.get("no_rosto", 1.0))
 		_por(papel, "tudo", zero + Vector2(float(lugar["x"]) + x, float(lugar["y"]) + y) * k, k * tamanho, espelho, giro, forca, miolo)
 		return ""
 	var s := float(_mapa.get("escala", 1.0))
@@ -480,8 +482,9 @@ func _miolo(d: Dictionary, c: Dictionary, parte: String) -> String:
 		_tingida(str(d.get("png", "")), cores["cor_1"] if d.get("tingir", false) else Color.WHITE)]
 
 
-## A cor que o desenho usa quando a camada não diz: uma fixa ("#rrggbb"), a do cabelo ("cabelo"), ou um par [sobre claro,
-## sobre escuro], misturado pelo tom da pele (ou do tecido) deste NPC. É o que faz o mesmo desenho se ler em qualquer pele.
+## A cor que o desenho usa quando a camada não diz: uma fixa ("#rrggbb"), a do cabelo ("cabelo", ou mais escura:
+## "cabelo_medio" e "cabelo_escuro"), ou um par [sobre claro, sobre escuro], misturado pelo tom da pele (ou do tecido) deste
+## NPC. É o que faz o mesmo desenho se ler em qualquer pele.
 func cor_automatica(regra: Variant, parte: String) -> Color:
 	var cores: Dictionary = _mapa.get("cores", {})
 	if regra is Array and regra.size() == 2:
@@ -490,7 +493,7 @@ func cor_automatica(regra: Variant, parte: String) -> Color:
 		return Color.html(str(regra[1])).lerp(Color.html(str(regra[0])), claro)
 	if str(regra).begins_with("cabelo"):
 		var cor := Color.html(str(cores.get("cabelo", "#4a3024")))
-		return cor.darkened(0.35) if str(regra) == "cabelo_escuro" else cor
+		return cor.darkened({"cabelo_medio": 0.2, "cabelo_escuro": 0.42}.get(str(regra), 0.0))
 	return Color.html(str(regra)) if Color.html_is_valid(str(regra)) else Color.WHITE
 
 

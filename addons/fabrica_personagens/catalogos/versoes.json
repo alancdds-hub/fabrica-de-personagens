@@ -377,6 +377,13 @@
 				]
 			},
 			"removidas": {}
+		},
+		{
+			"numero": 17,
+			"data": "2026-12-31",
+			"novas": {},
+			"removidas": {},
+			"nota": "Sem peça nova: a partir daqui o sorteio também põe barba, rugas, maquiagem, sardas e pintas no rosto, com moderação (chances nos desenhos, nos perfis, na idade e no sexo)."
 		}
 	],
 	"pecas": {

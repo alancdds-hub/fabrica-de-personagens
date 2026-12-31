@@ -1,6 +1,6 @@
 @tool
 extends VBoxContainer
-## Aba "Camadas": os desenhos que ficam por cima da pele e da roupa (tatuagem, bordado), que são da receita, e as marcas de
+## Aba "Camadas": os desenhos que ficam por cima da pele e da roupa (tatuagem, barba, bordado...), que são da receita, e as marcas de
 ## estado (sujeira, cicatriz, luto...), que aqui só aparecem na prévia. Só desenha os controles e avisa o que o usuário
 ## pediu; quem muda a receita (com o Ctrl+Z) é o painel principal.
 
@@ -156,7 +156,7 @@ func reler() -> void:
 	_erros.visible = not desenhos.erros.is_empty()
 	_tipo.clear()
 	for tipo: String in Desenhos.NOMES_DOS_TIPOS:
-		if not desenhos.lista(tipo, _crianca).is_empty():
+		if not _desenhos_do_tipo(tipo).is_empty():
 			_tipo.add_item(Desenhos.NOMES_DOS_TIPOS[tipo])
 			_tipo.set_item_metadata(_tipo.item_count - 1, tipo)
 	_encher_desenhos()
@@ -164,7 +164,8 @@ func reler() -> void:
 		_linhas_marcas.remove_child(filho)
 		filho.queue_free()
 	for marca: Dictionary in desenhos.lista_de_marcas(_crianca):
-		_linha_de_marca(marca)
+		if _cabe_na_base(marca):
+			_linha_de_marca(marca)
 	_botao(_linhas_marcas, "Tirar todas as marcas", "A prévia volta ao que está na receita", tirar_marcas)
 
 
@@ -177,7 +178,7 @@ func atualizar(receita: ReceitaNpc) -> void:
 		reler()
 	_aviso.visible = _crianca or _lugares.is_empty()
 	_aviso.text = "Esta base ainda não aceita camadas." if _lugares.is_empty() \
-		else "Criança não tem tatuagem nem bordado de adulto, e só recebe as marcas leves da lista."
+		else "Criança só pode ter sardas e pintas, e só recebe as marcas leves da lista."
 	var antes := _escolhida()
 	var mudou_o_numero := _camadas.size() != receita.decalques.size()
 	_camadas = receita.decalques.duplicate(true)
@@ -223,9 +224,20 @@ func _encher_desenhos() -> void:
 	_desenho.clear()
 	if _tipo.item_count == 0:
 		return
-	for d: Dictionary in (Desenhos.do_projeto() as Desenhos).lista(str(_tipo.get_item_metadata(maxi(_tipo.selected, 0))), _crianca):
+	for d: Dictionary in _desenhos_do_tipo(str(_tipo.get_item_metadata(maxi(_tipo.selected, 0)))):
 		_desenho.add_item(str(d["nome"]) + (" (do projeto)" if d.get("do_projeto", false) else ""))
 		_desenho.set_item_metadata(_desenho.item_count - 1, d["id"])
+
+
+## Os desenhos do tipo que esta base tem onde pôr.
+func _desenhos_do_tipo(tipo: String) -> Array[Dictionary]:
+	return (Desenhos.do_projeto() as Desenhos).lista(tipo, _crianca).filter(func(d: Dictionary) -> bool: return _lugares.is_empty() or Desenhos.tem_onde(d, _lugares))
+
+
+## A marca que só tem desenhos em lugares que a base não tem (o choro, sem as medidas do rosto) não aparece na lista.
+func _cabe_na_base(marca: Dictionary) -> bool:
+	var camadas: Array = marca.get("camadas", [])
+	return _lugares.is_empty() or camadas.is_empty() or camadas.any(func(c: Dictionary) -> bool: return _lugares.has(str(c.get("lugar", ""))))
 
 
 ## A posição na receita da camada escolhida, ou -1.
@@ -253,6 +265,7 @@ func _mostrar_ajustes() -> void:
 	var id_lugar := MarcasVivas.lugar_de(c, d, _lugares)
 	_lugar.select(-1)
 	for linha: int in _lugar.item_count:
+		_lugar.set_item_disabled(linha, not Desenhos.combina(d, str(_lugar.get_item_metadata(linha)), _lugares))
 		if _lugar.get_item_metadata(linha) == id_lugar:
 			_lugar.select(linha)
 	for campo: String in NUMEROS:

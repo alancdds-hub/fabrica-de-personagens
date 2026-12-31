@@ -2,7 +2,8 @@ extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
 ##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos|
-##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|moradores|criancas|criancas_rosto|criancas_poses|criancas_cabelos [f|m] [semente]
+##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|moradores|criancas|criancas_rosto|criancas_poses|criancas_cabelos|
+##     barbas|barbas_feicoes|rugas|maquiagem|sardas|cicatrizes|rosto_nas_expressoes|velhos [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
 const PerfilDeBase := preload("res://addons/fabrica_personagens/nucleo/perfil_de_base.gd")
@@ -701,4 +702,104 @@ func _criancas_cabelos(sexos: Array) -> Image:
 			r.pecas["cabelo"] = id
 			for giro: float in [0.0, 0.8, 1.57, PI]:
 				fotos.append(await _foto(r, "rosto", id, Vector2i(300, 340), {}, giro))
+	return _juntar(fotos, 8)
+
+
+# --- A20 parte 2: as camadas do rosto ---
+
+func _com_camadas(sexo: String, rosto: String, camadas: Array, pele := "ecc3a0", cabelo := "5a3a28") -> ReceitaNpc:
+	var r := _modelo(sexo, rosto, "olhos_%s101" % sexo, pele)
+	r.cores["cabelo"] = Color(cabelo)
+	# Penteado curto ou preso, para o rosto aparecer.
+	r.pecas["cabelo"] = "cabelo_%s103" % sexo
+	r.decalques = camadas
+	return r
+
+
+func _desenhos_do_tipo(tipo: String) -> Array:
+	return (Camadas.Desenhos.do_projeto() as Camadas.Desenhos).lista(tipo)
+
+
+## Uma linha por desenho: de frente, 3/4, perfil, pele escura de cabelo preto e outra feição.
+func _linhas_de(tipo: String, sexo: String, outra: String) -> Array[Image]:
+	var fotos: Array[Image] = []
+	for d: Dictionary in _desenhos_do_tipo(tipo):
+		var camadas := [{"desenho": d["id"]}]
+		var padrao := "rosto_%s102" % sexo
+		for giro: float in [0.0, 0.6, PI / 2.0]:
+			fotos.append(await _foto(_com_camadas(sexo, padrao, camadas), "rosto", d["nome"] if giro == 0.0 else "%d°" % roundi(rad_to_deg(giro)), Vector2i(360, 400), {}, giro))
+		fotos.append(await _foto(_com_camadas(sexo, padrao, camadas, TONS[3], "1c1614"), "rosto", "pele escura", Vector2i(360, 400), {}, 0.35))
+		fotos.append(await _foto(_com_camadas(sexo, outra, camadas, TONS[0], "c89a50"), "rosto", _rotulo(sexo, outra), Vector2i(360, 400), {}, 0.35))
+	return fotos
+
+
+func _barbas(_sexos: Array) -> Image:
+	return _juntar(await _linhas_de("barba", "m", "rosto_m105"), 5)
+
+
+## Cada barba em todas as feições: onde a boca ou o queixo mudam de lugar, a barba tem de ir junto.
+func _barbas_feicoes(_sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for d: Dictionary in _desenhos_do_tipo("barba"):
+		for id: String in _ids("m", "rosto"):
+			fotos.append(await _foto(_com_camadas("m", id, [{"desenho": d["id"]}]), "rosto", "%s, %s" % [_rotulo("m", id), d["nome"].to_lower()], Vector2i(300, 340), {}, 0.25))
+	return _juntar(fotos, _ids("m", "rosto").size())
+
+
+func _rugas(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		fotos.append_array(await _linhas_de("rugas", sexo, "rosto_%s105" % sexo))
+	return _juntar(fotos, 5)
+
+
+func _maquiagem(_sexos: Array) -> Image:
+	return _juntar(await _linhas_de("maquiagem", "f", "rosto_f103"), 5)
+
+
+## Sardas e pintas em adulto, e as mesmas na criança.
+func _sardas(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var crianca := _crianca(sexo, _roupas_de(sexo)[0][1])
+		for tipo: String in ["sardas", "pintas"]:
+			for d: Dictionary in _desenhos_do_tipo(tipo):
+				fotos.append(await _foto(_com_camadas(sexo, "rosto_%s102" % sexo, [{"desenho": d["id"]}]), "rosto", d["nome"], Vector2i(360, 400), {}, 0.2))
+				fotos.append(await _foto(_com_camadas(sexo, "rosto_%s103" % sexo, [{"desenho": d["id"]}], TONS[3], "1c1614"), "rosto", "pele escura", Vector2i(360, 400), {}, 0.2))
+				crianca.decalques = [{"desenho": d["id"]}]
+				fotos.append(await _foto(crianca, "rosto", "criança", Vector2i(360, 400), {}, 0.2))
+	return _juntar(fotos, 6)
+
+
+## As marcas do jogo no rosto: cicatriz em cada lugar e o choro.
+func _cicatrizes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var r := _com_camadas(sexo, "rosto_%s102" % sexo, [])
+		for lugar: String in ["bochecha_e", "bochecha_d", "sobrancelha_e", "testa", "nariz", "queixo"]:
+			fotos.append(await _foto(r, "rosto", lugar, Vector2i(360, 400), {"cicatriz": {"intensidade": 1.0, "lugar": lugar}}, 0.2))
+		fotos.append(await _foto(r, "rosto", "com pontos", Vector2i(360, 400), {"cicatriz_costurada": {"intensidade": 1.0, "lugar": "bochecha_e"}}, 0.2))
+		fotos.append(await _foto(r, "rosto", "choro", Vector2i(360, 400), {"choro": 1.0}, 0.2))
+	return _juntar(fotos, 8)
+
+
+## O desenho anda com o rosto: barba cheia e maquiagem de festa com rugas em todas as expressões.
+func _rosto_nas_expressoes(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		var r := _com_camadas(sexo, "rosto_%s102" % sexo, [{"desenho": "rugas_de_idade"}, {"desenho": "barba_curta" if sexo == "m" else "maquiagem_de_festa"}])
+		for id: String in EXPRESSOES:
+			r.expressao = id
+			fotos.append(await _foto(r, "rosto", id, Vector2i(360, 400), {}, 0.2))
+	return _juntar(fotos, 8)
+
+
+## Gente sorteada, como na aba, com a idade velha: é quem mais ganha com a etapa.
+func _velhos(sexos: Array) -> Image:
+	var fotos: Array[Image] = []
+	for sexo: String in sexos:
+		for r: ReceitaNpc in Lote.new().gerar({"quantidade": 8, "sexo": sexo, "semente": _semente, "idade": "velho"}):
+			r.expressao = ""
+			print(r.idade, " ", r.decalques.map(func(c: Dictionary) -> String: return c["desenho"]))
+			fotos.append(await _foto(r, "rosto", r.ficha.get("nome", ""), Vector2i(360, 400)))
 	return _juntar(fotos, 8)

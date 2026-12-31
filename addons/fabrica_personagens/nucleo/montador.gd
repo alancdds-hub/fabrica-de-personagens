@@ -365,7 +365,7 @@ func _garantir_corpo(crianca: bool = false) -> bool:
 	if not catalogo.perfil.dados_das_camadas().is_empty():
 		for no: Node in esqueleto.get_children():
 			if no is MeshInstance3D:
-				no.mesh = Camadas.com_repouso(no.mesh, catalogo.perfil)
+				no.mesh = Camadas.com_repouso(no.mesh, catalogo.perfil, "%s_%s" % [caminho.get_file().get_basename(), catalogo.perfil.sexo])
 	if crianca:
 		_corpo_infantil = cena
 		_escala_da_cabeca = float(dados.get("cabeca", 1.0))
@@ -405,7 +405,7 @@ func _ler_peca(info: CatalogoPecas.Peca) -> PecaLida:
 			})
 	for no: Node in esqueleto.get_children():
 		if no is MeshInstance3D:
-			peca.malhas.append({"nome": str(no.name), "malha": Camadas.com_repouso(no.mesh, catalogo.perfil), "pele": no.skin})
+			peca.malhas.append({"nome": str(no.name), "malha": Camadas.com_repouso(no.mesh, catalogo.perfil, info.id), "pele": no.skin})
 			if not info.zonas.is_empty():
 				for s: int in no.mesh.get_surface_count():
 					pintor.zonas[no.mesh.surface_get_material(s).resource_name] = info.zonas

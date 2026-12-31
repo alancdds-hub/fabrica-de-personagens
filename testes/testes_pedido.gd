@@ -201,7 +201,22 @@ func _testar_frases() -> void:
 	_ok(c["idade"] == "velho" and c["itens"].any(func(i: Dictionary) -> bool: return i["id"] == "cajado") and c["roupa"].size() == 2, "velha, bota, vestido, cajado: %s" % [c["entendido"]])
 	_ok(c["cores"].has("roupa"), "vestido azul: cor da roupa")
 	var d: Dictionary = _frase("um jovem forte de ombros largos e barba")["grupos"][0]
-	_ok(d["idade"] == "jovem" and d["avisos"].any(func(t: String) -> bool: return t.contains("mais próximo")), "jovem forte, barba avisa a mais próxima: %s" % [d["avisos"]])
+	_ok(d["idade"] == "jovem" and d["desenhos"].has("barba_curta") and d["sexo"] == "m" and d["avisos"].is_empty(), "jovem forte de barba: %s %s" % [d["entendido"], d["avisos"]])
+	var ruiva: Dictionary = _frase("um homem de barba cheia ruiva, camisa azul e bigode")["grupos"][0]
+	_ok(ruiva["desenhos"].keys() == ["barba_cheia", "barba_bigode"] and ruiva["desenhos"]["barba_cheia"]["cor"] == "#a8452a" and ruiva["cores"]["cabelo"] == "#a8452a"
+		and ruiva["nao_entendi"].is_empty(), "a cor depois da barba é dela, e o cabelo não dito vai junto: %s" % [ruiva["desenhos"]])
+	var batom: Dictionary = _frase("uma mulher sardenta de batom vermelho escuro e olheiras")["grupos"][0]
+	_ok(batom["desenhos"].keys() == ["sardas_leves", "maquiagem_batom", "rugas_olheiras"] and not batom["cores"].has("roupa") and not batom["cores"].has("pele")
+		and Color.html(batom["desenhos"]["maquiagem_batom"]["cor"]).v < Color.html("#b5413d").v, "batom vermelho escuro não pinta a roupa nem a pele: %s %s" % [batom["desenhos"], batom["cores"]])
+	var liso: Dictionary = _frase("um homem sem barba, de cabelo preto")["grupos"][0]
+	_ok(liso["sem_desenhos"] == ["barba_curta"] and liso["desenhos"].is_empty() and liso["nao_entendi"].is_empty(), "sem barba: %s" % [liso["entendido"]])
+	for frase: String in ["um homem sem barba e bigode", "um homem sem barba nem bigode"]:
+		liso = _frase(frase)["grupos"][0]
+		_ok(liso["sem_desenhos"].size() == 2 and liso["desenhos"].is_empty() and liso["nao_entendi"].is_empty(), "%s: tira os dois: %s" % [frase, liso["entendido"]])
+	_ok(_frase("um homem sem barba e com bigode")["grupos"][0]["desenhos"].keys() == ["barba_bigode"], "sem barba e com bigode: só o bigode")
+	var raspada: Dictionary = _frase("um homem de barba raspada")["grupos"][0]
+	_ok(raspada["estilos_cabelo"].is_empty() and not raspada["nao_entendi"].is_empty(), "«barba raspada» não raspa o cabelo, e avisa: %s" % [raspada["nao_entendi"]])
+	_ok(not _frase("uma criança com sardas")["ok"] and not _frase("um menino de barba")["ok"], "criança com descrição continua recusada, até com sardas")
 	var e: Dictionary = _frase("pele escura, olhos verdes e cabelo grisalho")["grupos"][0]
 	_ok(e["cores"].has("pele") and e["cores"].has("olhos") and e["cores"].has("cabelo"), "pele, olhos e cabelo: %s" % [e["cores"]])
 	var f: Dictionary = _frase("2 homens de 1,90 m")["grupos"][0]
@@ -268,7 +283,7 @@ func _testar_nao_entendi() -> void:
 	_ok(a["nao_entendi"].any(func(t: String) -> bool: return t.contains("camaleão")), "cita a palavra desconhecida")
 	var b := _frase("um homem de cabelo comprdio")
 	_ok(b["nao_entendi"].any(func(t: String) -> bool: return t.contains("comprdio") and t.contains("quis dizer")), "erro de digitação: dá a sugestão (%s)" % [b["nao_entendi"]])
-	var c: Dictionary = _frase("um homem de barba, luvas e óculos")["grupos"][0]
+	var c: Dictionary = _frase("um homem de cicatriz, luvas e óculos")["grupos"][0]
 	_ok(c["avisos"].size() >= 3 and c["avisos"].all(func(t: String) -> bool: return t.contains("mais próximo")), "peça que não existe: aviso com a mais próxima: %s" % [c["avisos"]])
 	var d: Dictionary = _frase("uma mulher de busto")["grupos"][0]
 	_ok(not d["nao_entendi"].is_empty(), "«busto» sem dizer como: avisa")

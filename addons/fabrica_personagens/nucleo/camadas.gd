@@ -32,15 +32,24 @@ static var _medias: Dictionary = {}
 
 ## Uma cópia da malha com a posição de repouso em CUSTOM0, nas superfícies que recebem camada. Feita uma vez, ao ler a peça:
 ## máscara, formas e o resto copiam o CUSTOM0 junto com os outros dados do ponto.
-static func com_repouso(malha: Mesh, perfil: PerfilDeBase) -> Mesh:
+##
+## No rosto, cada feição tem boca, nariz e olhos num lugar: em vez do repouso dela, vai o ponto que faz o mesmo papel no rosto
+## padrão (dados "rosto" da base), e um desenho só serve a todas. `de_quem` é o id da peça de rosto; sem medidas dele, o rosto
+## fica sem camada.
+static func com_repouso(malha: Mesh, perfil: PerfilDeBase, de_quem: String = "") -> Mesh:
 	var origem := malha as ArrayMesh
 	var materiais: Dictionary = perfil.dados_das_camadas().get("materiais", {})
 	if origem == null or materiais.is_empty():
 		return malha
+	var do_rosto: Dictionary = perfil.dados_das_camadas().get("rosto", {})
+	var feicao: Dictionary = do_rosto.get("feicoes", {}).get(de_quem, {})
 	var servem: Array[bool] = []
+	var de_rosto: Array[bool] = []
 	for s: int in origem.get_surface_count():
 		var material := origem.surface_get_material(s)
-		servem.append(material != null and not MarcasVivas.parte_do_material(material.resource_name, materiais).is_empty())
+		var parte := MarcasVivas.parte_do_material(material.resource_name, materiais) if material != null else ""
+		de_rosto.append(parte == "rosto")
+		servem.append(not parte.is_empty() and (parte != "rosto" or not feicao.is_empty()))
 	if not servem.has(true):
 		return malha
 	var nova := ArrayMesh.new()
@@ -52,7 +61,10 @@ static func com_repouso(malha: Mesh, perfil: PerfilDeBase) -> Mesh:
 		var partes := origem.surface_get_arrays(s)
 		var formato := origem.surface_get_format(s)
 		if servem[s]:
-			partes[Mesh.ARRAY_CUSTOM0] = (partes[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array().to_float32_array()
+			var repouso: PackedVector3Array = partes[Mesh.ARRAY_VERTEX]
+			if de_rosto[s]:
+				repouso = no_rosto_padrao(repouso, feicao, do_rosto)
+			partes[Mesh.ARRAY_CUSTOM0] = repouso.to_byte_array().to_float32_array()
 			formato |= Mesh.ARRAY_FORMAT_CUSTOM0 | COMO_CUSTOM0
 		var alvos: Array[Array] = []
 		if origem.get_blend_shape_count() > 0:
@@ -61,6 +73,43 @@ static func com_repouso(malha: Mesh, perfil: PerfilDeBase) -> Mesh:
 		nova.surface_set_material(s, origem.surface_get_material(s))
 		nova.surface_set_name(s, origem.surface_get_name(s))
 	return nova
+
+
+## Leva cada ponto de um rosto ao lugar dele no rosto padrão: um cilindro em pé, com o queixo em y = 0. As linhas da feição e
+## as do padrão são os mesmos pontos do rosto (queixo, boca, nariz, pálpebras...), de baixo para cima: [altura, quanto para o
+## lado]. Entre duas linhas a conta é por meio-termo, e o que passa do lado da cabeça não anda.
+static func no_rosto_padrao(pontos: PackedVector3Array, feicao: Dictionary, do_rosto: Dictionary) -> PackedVector3Array:
+	var linhas: Array = feicao["linhas"]
+	var padrao: Array = do_rosto["padrao"]
+	var raio: float = do_rosto["raio"]
+	var eixo: float = feicao["eixo"]
+	var fim := raio * PI * 0.5
+	var ultima := linhas.size() - 1
+	var saida := PackedVector3Array()
+	saida.resize(pontos.size())
+	for n: int in pontos.size():
+		var p := pontos[n]
+		var i := 0
+		while i < ultima - 1 and p.y > float(linhas[i + 1][0]):
+			i += 1
+		var quanto := (p.y - float(linhas[i][0])) / (float(linhas[i + 1][0]) - float(linhas[i][0]))
+		var alto := lerpf(padrao[i][0], padrao[i + 1][0], quanto)
+		if quanto < 0.0:
+			alto = float(padrao[0][0]) + (p.y - float(linhas[0][0])) * 100.0
+		elif quanto > 1.0:
+			alto = float(padrao[ultima][0]) + (p.y - float(linhas[ultima][0])) * 100.0
+		quanto = clampf(quanto, 0.0, 1.0)
+		var dela := lerpf(linhas[i][1], linhas[i + 1][1], quanto)
+		var do_padrao := lerpf(padrao[i][1], padrao[i + 1][1], quanto)
+		var angulo := atan2(p.x, p.z - eixo)
+		var lado := absf(angulo) * raio
+		if lado <= dela:
+			lado *= do_padrao / dela
+		elif lado < fim:
+			lado = remap(lado, dela, fim, do_padrao, fim)
+		angulo = signf(angulo) * lado / raio
+		saida[n] = Vector3(sin(angulo) * raio, alto, cos(angulo) * raio) * 0.01
+	return saida
 
 
 ## Grava o mapa e as camadas no personagem e pinta. Serve também num personagem que já estava pintado; as marcas que ele
@@ -193,6 +242,13 @@ static func _mapa_simples(personagem: Node3D, receita: ReceitaNpc, perfil: Perfi
 		mapa["perna"] = [absf(onde["coxa"].x), onde["coxa"].z, absf(onde["pe"].x), 1.0]
 		mapa["perna_em"] = dados["pernas"].get("encaixes", [])
 		mapa["raio_da_perna"] = float(dados["pernas"].get("raio", 0.055))
+	if dados.get("rosto") is Dictionary:
+		var r: Dictionary = dados["rosto"]
+		var papel := Vector2(MarcasVivas.PAPEL["rosto"])
+		# O papel do rosto é sempre o do rosto padrão (veja no_rosto_padrao); o 0,0 dos lugares é a ponta do queixo.
+		mapa["rosto"] = [0.0, float(r["topo"]) / 100.0, float(r["altura"]) / 100.0, float(r["meio_angulo"])]
+		mapa["rosto_por_cm"] = [papel.x / (2.0 * float(r["meio_angulo"]) * float(r["raio"])), papel.y / float(r["altura"])]
+		mapa["rosto_zero"] = [papel.x * 0.5, papel.y * float(r["topo"]) / float(r["altura"])]
 	# Décimo de milímetro basta, e o mapa sai igual depois de gravado no arquivo do modelo.
 	for campo: String in ["escala", "quadril", "pescoco", "ate_o_punho"]:
 		mapa[campo] = snappedf(mapa[campo], 0.0001)

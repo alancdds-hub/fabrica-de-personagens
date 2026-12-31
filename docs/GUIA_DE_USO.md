@@ -295,7 +295,7 @@ Depois: `player.add_animation_library(&"", para_o_npc(load("res://andar.res")))`
 ## 5. O que ainda não existe
 
 - **Roupa:** há roupa de vila, avental, casaco, vestido (só de mulher), saia longa, armadura, hábito, capuz e chapéu, e cada ofício veste a sua. Calça há um modelo só por sexo, fora o da armadura. Luva e óculos não há: o pedido avisa. Sacerdote, necromante, druida e líderes de religião dividem o mesmo hábito, em outras cores e com outros itens.
-- **Cabelo:** seis de mulher (curto, comprido ondulado, médio, rabo de cavalo, coque e trança) e seis de homem (curto, raspado, bagunçado, médio, comprido e preso), além de `careca`. Chiquinhas, espetado e barba não há. Mulher "de cabelo raspado" sai careca.
+- **Cabelo:** seis de mulher (curto, comprido ondulado, médio, rabo de cavalo, coque e trança) e seis de homem (curto, raspado, bagunçado, médio, comprido e preso), além de `careca`. Chiquinhas e espetado não há. Barba, bigode, rugas, maquiagem, sardas e pintas são pintados na pele, sem volume. Mulher "de cabelo raspado" sai careca.
 - **Criança:** uns 9 anos, 1,23 m, um rosto só por sexo, com 4 penteados de menina e 3 de menino. Roupa infantil comum: camiseta, camisa, casaco, bermuda, calça, sapato e bota; menina também vestido. Não tem perfil, arma, emblema, formas nem altura, por regra do dono. Outras idades (bebê, adolescente) não há.
 - **Animações** e gestos: nenhum.
 - **Altura** varia pouco (0,88 a 1,12), e "forte", "busto" e "feio" mudam pouco vistos de longe: a roupa cobre.

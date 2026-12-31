@@ -365,6 +365,9 @@ func _construir() -> void:
 	var inexistentes: Variant = roupas.get("nao_existem", {})
 	for nome: String in inexistentes if inexistentes is Dictionary else {}:
 		_palavras(inexistentes[nome].get("palavras", []), "roupa_nao_existe", {"nome": nome, "mais_proxima": inexistentes[nome].get("mais_proxima", "")})
+	var do_rosto := mapa("desenhos_do_rosto")
+	for id: String in do_rosto:
+		_palavras(do_rosto[id], "desenho", id)
 	_construir_itens()
 	_construir_etiquetas()
 	var viram := mapa("estilos_viram_etiqueta")

@@ -15,7 +15,8 @@ Diário da fila, para outra sessão continuar se esta cair. Detalhes de cada eta
 - **Feita: BP2.5** (31/12). Perfis e moradores vestem as peças novas, catálogo 15; o conteúdo do beta está fechado. Fotos para o dono ver: `fotos_npcs/bp2_5/` (pergunta 57)
 - **Feita: A22.2** (31/12). [GUIA_DE_USO.md](GUIA_DE_USO.md) completo para os jogos, com os comandos rodados numa cópia isolada
 - **Feita: BP2.6** (31/12). Criança na base própria: corpo nosso e 23 roupas, catálogo 16. A trava inteira roda também nas bases próprias. Fotos para o dono ver: `fotos_npcs/bp2_6/` (pergunta 58)
-- **PARADO.** A [A24](#para-a-a24) só começa com o ok do dono. Sem ele, a próxima da ordem é a [A20, parte 2](#para-a-a20-parte-2). Cada uma numa sessão nova
+- **Feita: A20, parte 2** (31/12). Barba, rugas, maquiagem, sardas e pintas na receita; cicatriz no rosto e choro no estado; catálogo 17. Fotos para o dono ver: `fotos_npcs/a20_2/` (perguntas 59 a 61)
+- **PARADO.** A [A24](#para-a-a24) só começa com o ok do dono. Sem ele, a próxima da ordem é a [A21](#para-a-a21). Cada uma numa sessão nova
 - **Para o dono apagar** (a checagem de segurança não deixou as sessões): `D:\prova_a22_4`, `D:\teste_npc`, `D:\teste_npc_exe`, `D:\fotos_npc` e, em `%APPDATA%\Godot\app_userdata\`, `Prova A22.4` e `Teste NPC`
 - **Corpo aprovado (26/12, 07:40):** o dono respondeu "Sim, aprovo o corpo", com essas três correções. Versão guardada em `personagens/propria_corpo_v1/`
 - **Rosto aprovado (25/12, 19:13):** o dono gostou da versão 2 (`rosto-v2`). A BP1.2 não o mudou (foto de antes e depois, igual ponto a ponto)
@@ -55,7 +56,7 @@ Ordem até a primeira liberação aprovada pelo dono em 25/12, 19:18.
 - [x] **BP2.5** perfis, trajes conferidos e lote de 60 moradores (31/12); fotos à espera do dono
 - [x] **A22.2** resto do guia para os jogos (31/12, Sonnet alto)
 - [x] **BP2.6** corpo infantil próprio e roupas infantis (31/12, Opus alto); fotos à espera do dono
-- [ ] **A20, parte 2** o que depende do rosto novo: rugas, barba, maquiagem, sardas (Opus alto)
+- [x] **A20, parte 2** barba, rugas, maquiagem, sardas, pintas, cicatriz no rosto e choro (31/12, Opus alto); fotos à espera do dono
 - [ ] **A21** encaixe de roupa, já na base própria (Opus alto)
 - [ ] **A22.3** conferência automática (Opus alto)
 - [ ] **BP2.7** conversor de receita antiga (Sonnet alto)
@@ -130,13 +131,14 @@ No fim, apagar o projeto vazio, as fotos, os NPCs e receitas gerados e `cidades/
   - assar de novo com `--headless` deixa os retratos antigos no NPC
 - **Consertado:** no JSON do pedido, várias `cores` se misturavam (a pele pedida "clara" saía escura).
 
-## Para a A20, parte 2
+## Para a A21
 
-O que depende do rosto novo: rugas, barba, maquiagem e sardas (Opus alto); a linha da A20 no CAMINHO diz o que fazer.
+Encaixe de roupa e roupa sobre roupa, já na base própria (Opus alto); a linha da A21 no CAMINHO lista os casos, quase todos vistos no boneco do VRoid: conferir primeiro quais existem na base própria.
 
-- **Onde pintar:** lugares e medidas do rosto próprio em `propria.camadas.json`; desenhos em `ferramentas/desenhos/gerar_desenhos.py`.
-- **Criança tem outro rosto** (`corpo_infantil.vrm`, feito por `propria/corpo_infantil.py`) e nele só entram sardas e pintas: `TravaCrianca.serve_a_camada`. Conferir as duas em foto, com `testes/foto_base_propria.gd -- <saida.png> criancas_rosto`.
-- **Peça nova passa pela conferência de origem:** `testes/testar_origem.gd -- <arquivo.vrm>`. Grade regular muito enxugada pode ser barrada por acaso (aconteceu com a calça infantil); muda-se a malha, nunca o limite.
+- **Onde olhar:** as fotos `trajes` e `moradores` de `testes/foto_base_propria.gd`, com as formas no extremo. Pares que não combinam já ficam fora do sorteio (`nao_combinam`, no `.tres` da base).
+- **Defeitos conhecidos da base própria:** sentado, a barra do gibão some na coxa, as pontas da faixa entram no pano de baixo e a frente do casaco dobra no colo ([guia](GUIA_DE_USO.md), parte 5).
+- **Se uma feição mudar:** rodar `ferramentas/blender/propria/medir_papel_do_rosto.py`, senão a barba e as rugas saem do lugar (o teste acusa feição sem medida).
+- **Peça mexida passa pela conferência de origem:** `testes/testar_origem.gd -- <arquivo.vrm>`. Muda-se a malha, nunca o limite.
 
 ## Regras de cada etapa
 
@@ -185,3 +187,4 @@ O que depende do rosto novo: rugas, barba, maquiagem e sardas (Opus alto); a lin
 | BP2.4 | 31/12/2026 | **Roupas do povo** ([campos e combinações](RECEITA_NPC.md#base-própria)), catálogo **14**: saia longa, vestido de vila, casaco de comerciante, avental, sapato com meia e faixa na mulher; casaco, sapato e faixa no homem. Encaixe novo `faixa`. Sapato e faixa saem de `roupa.py` (`gerar.py --so roupa`); as outras, de `bl_moldes_povo.py` e do avental que já havia, pelo `bl_recostura.py`. Triângulos: saia 3.312, vestido 6.500, casaco e avental 6.000, sapato 2.516 (f) e 2.356 (m), faixa 552; traje com casaco e saia longa, 28.395 (f), casaco e sapato, 25.878 (m), **10 materiais, um acima do teto de 9** (a A31 junta). Sem ossos de balanço, como diz a pergunta 43. A cava do gibão (`cima_m101`) foi consertada; as outras peças saem byte a byte iguais, e sorteios e famílias do catálogo 13, os mesmos. Origem: as 9 e o gibão passam. Suíte inteira sem janela: 40148 verificações, 0 falhas. Folhas (fora do git): `fotos_npcs/bp2_4/`. **Fraco:** ao sentar, as pontas da faixa e a barra do gibão entram um pouco no pano de baixo; a frente do casaco dobra no colo. Escritório do Magnaria ficou fora: nada no projeto o pede (pergunta 56). **Para a BP2.5:** as 9 também estão em `fora_do_sorteio`. Dar tags em `pedidos/palavras.pedidos.json` (saia, vestido, casaco, sapato, avental, faixa; a saia longa e a faixa pegam a cor `calca`, e a palavra "saia" hoje pinta `roupa`). Saia longa só com `cima_f52`, `cima_f53` ou `cima_f56`; faixa só com a roupa da vila ou o vestido. Trajes prontos para copiar: `TRAJES_DO_POVO` em `testes/foto_base_propria.gd` |
 | BP2.5 | 31/12/2026 | **Trajes dos perfis e lote de 60** ([campos](RECEITA_NPC.md#base-própria)), catálogo **15**, sem peça nova. Os 24 perfis ganharam trajes `"fonte": "propria"`; o morador sem perfil, 7 (f) e 5 (m). Na base, `desde_catalogo` no lugar de `fora_do_sorteio` e `nao_combinam` para os pares que atravessam. Pedido entende vestido, saia, casaco, sapato, avental, armadura, hábito, faixa e ombreira, e "festa"/"trabalho" trocam as peças. Sorteios e famílias dos catálogos 1 a 14, os mesmos. 60 moradores sem um par parecido, em 30 roupas diferentes. Suíte inteira sem janela: 43896 verificações, 0 falhas. Folhas (fora do git): `fotos_npcs/bp2_5/`. **Fraco:** há um modelo só de calça por sexo, fora o da armadura; cabelo não tem regra por ofício (pergunta 53); sacerdote, necromante, druida e líderes de religião dividem o mesmo hábito, em outras cores e com outros itens. O commit da BP2.3 e da BP2.4 não tinha sido feito: entrou à parte, antes deste |
 | A22.2 | 31/12/2026 | [GUIA_DE_USO.md](GUIA_DE_USO.md) completo: o que cada tipo veste (conferido em 500 receitas sorteadas), cuidados antes de gravar num jogo, levar uma cidade inteira, escolher quem aparece e guardar no save. Comandos, exemplo e `.pck` rodados numa cópia isolada. No RECEITA_NPC, o exemplo do estoque usava o perfil `aldeao`, que não existe. **Falha achada, não consertada:** "líder da chama" (ou "da maré") não é entendido e pode sair um fiel; `chama líder` funciona (o guia avisa). Só documentação mudou; a suíte não foi rodada |
+| A20 parte 2 | 31/12/2026 | **Desenhos do rosto** ([o que há](RECEITA_NPC.md#camadas-e-marcas)), só na base própria, catálogo **17**, sem peça nova nem malha a mais: 6 barbas, 4 rugas, 6 maquiagens, 2 sardas e 2 pintas na receita; cicatriz em 7 lugares do rosto e a marca nova `choro` no estado. Um desenho serve às 11 feições e à criança: `medir_papel_do_rosto.py` mede 8 pontos de cada rosto e o plugin leva a pele ao rosto padrão. A aba só oferece o que cabe em cada lugar; o pedido entende "barba cheia ruiva", "batom vermelho", "sem barba". Criança: só sardas e pintas, à mão. Sorteios e famílias do catálogo 16 idênticos. Suíte: 45662 verificações, 0 falhas; base própria sozinha: 8243, 15 blocos |

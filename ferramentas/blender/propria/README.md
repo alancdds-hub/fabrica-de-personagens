@@ -48,7 +48,7 @@ Na raiz sai `poses.json`, com as poses de conferência usadas nas fotos.
 | Quero mudar | Onde |
 |---|---|
 | Olho, sobrancelha, nariz, boca, orelha, cores de fábrica | `medidas.py`, blocos `FEMININO` e `MASCULINO` (em cm; queixo em z = 0) |
-| Uma feição (contorno, sobrancelha, nariz, boca e pintura) | `medidas.py`, `FEICOES`: parte do rosto 101 e diz só o que muda. A 101 é o rosto aprovado e não se mexe |
+| Uma feição (contorno, sobrancelha, nariz, boca e pintura) | `medidas.py`, `FEICOES`: parte do rosto 101 e diz só o que muda. A 101 é o rosto aprovado e não se mexe. Depois, rodar `python ferramentas/blender/propria/medir_papel_do_rosto.py`: escreve em `bases/propria.camadas.json` onde ficam boca, nariz e olhos, para a barba e as rugas caírem no lugar. Vale também para o rosto da criança |
 | Um tipo de olho | `medidas.py`, `OLHOS`: contorno, inclinação, tamanho, íris, `vira` e `plano`. Vale para todas as feições |
 | O olho do lado de lá, visto em 3/4 | `medidas.py`, `OLHOS`, `plano`: quantos cm o canto de fora vem para a frente. 0 segue a curva do rosto; perto de 0,8 o olho continua aberto de longe |
 | Sombra pintada do rosto (lado do nariz, órbita, maçã, queixo) | `medidas.py`, `desenho` de cada feição; quem pinta é `pintura.py`, `_desenho_do_rosto`. Sem `desenho`, a pintura é a de antes |

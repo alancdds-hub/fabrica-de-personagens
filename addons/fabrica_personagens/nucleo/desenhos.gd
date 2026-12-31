@@ -35,6 +35,8 @@ var dados := {"desenhos": {}, "marcas": {}}
 var chances: Dictionary = {}
 ## Quanto a idade puxa a chance: idade -> {tipo: vezes}.
 var chances_por_idade: Dictionary = {}
+## O mesmo para o sexo: "f" ou "m" -> {tipo: vezes}.
+var chances_por_sexo: Dictionary = {}
 ## Arquivos que não deu para usar, e por quê (a aba mostra).
 var erros: PackedStringArray = []
 
@@ -45,6 +47,7 @@ func _init(desenhos_do_projeto: String = Configuracao.pasta_desenhos(), marcas_d
 		var d := _ler(arquivo)
 		chances.merge(d.get("chances", {}))
 		chances_por_idade.merge(d.get("chances_por_idade", {}))
+		chances_por_sexo.merge(d.get("chances_por_sexo", {}))
 		_somar("desenhos", d, arquivo)
 	for arquivo: String in _arquivos(Configuracao.PASTA_MARCAS_DO_PLUGIN, EXTENSAO_DAS_MARCAS):
 		_somar("marcas", _ler(arquivo), arquivo)
@@ -175,6 +178,22 @@ func lista_de_marcas(crianca: bool = false) -> Array[Dictionary]:
 		if MarcasVivas.serve(m, crianca):
 			saida.append(m)
 	return saida
+
+
+## O desenho tem onde ficar numa base com estes lugares? (A base sem medidas do rosto não tem onde pôr barba.) O do projeto
+## sempre aparece: quem o fez pode ter escrito um lugar errado, e o aviso da montagem diz qual.
+static func tem_onde(d: Dictionary, lugares: Dictionary) -> bool:
+	return d.get("do_projeto", false) == true or d.get("lugares", []).any(func(l: String) -> bool: return lugares.has(l))
+
+
+## O desenho serve neste lugar? O feito só para o rosto (barba, ruga) fica nos lugares dele, o da roupa nunca vai no rosto, e
+## a tatuagem vai em qualquer um.
+static func combina(d: Dictionary, lugar: String, lugares: Dictionary) -> bool:
+	var do_rosto := func(l: String) -> bool: return lugares.get(l, {}).get("parte", "") == "rosto"
+	var dele: Array = d.get("lugares", [])
+	if not dele.is_empty() and dele.all(do_rosto):
+		return dele.has(lugar)
+	return str(d.get("sobre", "")) != "roupa" or not do_rosto.call(lugar)
 
 
 func camada_de_crianca(id: String) -> bool:

@@ -305,8 +305,8 @@ rosto.ativo = false                       # desliga: zero custo
 
 Desenhos por cima da pele e da roupa. São duas coisas separadas:
 
-- **Camada** é de quem a pessoa é (tatuagem, bordado) e fica na **receita**, em `decalques`.
-- **Marca** é do momento (sujeira, desgaste, cicatriz, ferido, caído, luto, festa), muda durante o jogo e fica no **estado**, nunca na receita.
+- **Camada** é de quem a pessoa é (tatuagem, bordado, barba, rugas, maquiagem, sardas, pintas) e fica na **receita**, em `decalques`.
+- **Marca** é do momento (sujeira, desgaste, cicatriz, ferido, choro, caído, luto, festa), muda durante o jogo e fica no **estado**, nunca na receita.
 
 ```json
 "decalques": [
@@ -323,8 +323,13 @@ Só `desenho` é obrigatório. `lugar` vazio usa o primeiro do desenho; `x` e `y
 |---|---|
 | tatuagem | `tatuagem_lua`, `tatuagem_ramo`, `tatuagem_ondas`, `tatuagem_sol`, `tatuagem_sinais`, `tatuagem_bracelete` (só nos braços), `tatuagem_pena` |
 | bordado | `bordado_flores`, `bordado_folhas`, `bordado_grega`, `bordado_losangos` (na barra; os três últimos também em `punhos`; losangos também em `frente`), `bordado_ramalhete`, `bordado_estrela` (no peito) |
+| barba | `barba_curta`, `barba_cheia`, `barba_por_fazer`, `barba_bigode`, `barba_cavanhaque`, `barba_costeletas`; sem `cor`, pega a do cabelo |
+| rugas | `rugas_leves`, `rugas_de_idade`, `rugas_da_testa`, `rugas_olheiras` |
+| maquiagem | `maquiagem_leve`, `maquiagem_de_festa`, `maquiagem_batom`, `maquiagem_blush`, `maquiagem_sombra`, `maquiagem_delineado` |
+| sardas | `sardas_leves`, `sardas_fortes` (criança pode) |
+| pintas | `pinta` (escolhe o lugar), `pintas_tres` (criança pode) |
 
-**Lugares:** `pescoco`, `peito`, `peito_e`, `peito_d`, `barriga`, `costas`; `ombro_`, `braco_`, `antebraco_`, `mao_`, `coxa_`, `joelho_` e `canela_` com `e` (esquerdo do NPC) ou `d`; e, só para roupa, `barra`, `punhos`, `frente` e `perto_do_chao`, que dão a volta sozinhos. `barra` e `frente` precisam de vestido ou peça de cima (macacão não tem).
+**Lugares:** `pescoco`, `peito`, `peito_e`, `peito_d`, `barriga`, `costas`; `ombro_`, `braco_`, `antebraco_`, `mao_`, `coxa_`, `joelho_` e `canela_` com `e` (esquerdo do NPC) ou `d`; e, só para roupa, `barra`, `punhos`, `frente` e `perto_do_chao`, que dão a volta sozinhos. `barra` e `frente` precisam de vestido ou peça de cima (macacão não tem). **No rosto**, só na base própria: `rosto_todo`, `testa`, `olhos`, `nariz`, `boca`, `queixo`, e `sobrancelha_`, `canto_do_olho_`, `bochecha_` e `canto_da_boca_` com `e` ou `d`. Desenho de rosto só fica no lugar dele, bordado não vai no rosto, e tatuagem e cicatriz entram menores (a aba já desliga o que não serve).
 
 **O seu desenho:** ponha um **PNG com fundo transparente** em `res://desenhos` (nome só com letras minúsculas sem acento, números e `_`) e clique em **Reler desenhos** na aba. Para o NPC poder sair para entrega, o `.json` ao lado do PNG precisa dizer `"origem"` (de quem é o desenho). Limites: 8 a 1024 pontos de lado e 2 MB. O que não serve aparece na aba com o motivo. Só PNG é aberto. Para dizer mais, um `.json` de mesmo nome ao lado: `{"nome": "Brasão da vila", "tipo": "bordado", "tamanho_cm": 6, "lugares": ["costas"], "tingir": true}` (`tipo` é `tatuagem` ou `bordado`; `tingir` deixa a cor da camada pintar o desenho). Desenho do projeto não entra no sorteio nem em criança.
 
@@ -334,11 +339,11 @@ Só `desenho` é obrigatório. `lugar` vazio usa o primeiro do desenho; `x` e `y
 "marcas": { "sujeira": { "intensidade": 0.6 }, "cicatriz": { "intensidade": 1, "lugar": "antebraco_d" }, "desgaste": 0.4 }
 ```
 
-`luto` e `festa` (recolorem a roupa e põem faixa ou guirlanda; uma tira a outra), `cicatriz` e `cicatriz_costurada` (com `lugar`), `desgaste`, `ferido` (faixas e curativos, sem sangue), `sujeira`, `caido` (deita o corpo). A intensidade vai de 0 a 1 e algumas partes só aparecem a partir de certo ponto (os remendos do desgaste, por exemplo). No plugin: `EstadoNpc.marcar(id, intensidade, lugar, crianca)`.
+`luto` e `festa` (recolorem a roupa e põem faixa ou guirlanda; uma tira a outra), `cicatriz` e `cicatriz_costurada` (com `lugar`, no corpo ou no rosto), `desgaste`, `ferido` (faixas e curativos, sem sangue), `sujeira`, `choro` (rastro de lágrima, com a expressão triste), `caido` (deita o corpo). A intensidade vai de 0 a 1 e algumas partes só aparecem a partir de certo ponto (os remendos do desgaste, por exemplo). No plugin: `EstadoNpc.marcar(id, intensidade, lugar, crianca)`.
 
-**Criança:** nenhuma tatuagem nem bordado de adulto, e só as marcas que têm o bloco `"crianca"`: luto, festa, ferido (dois curativos) e sujeira leve. A trava vale na receita, no arquivo escrito à mão, no DNA, no sorteio, na família, no estado e também no arquivo que o jogo leva.
+**Criança:** de camada, só sardas e pintas; nenhuma tatuagem, bordado de adulto, barba, ruga nem maquiagem. E só as marcas que têm o bloco `"crianca"`: luto, festa, ferido (dois curativos) e sujeira leve. A trava vale na receita, no arquivo escrito à mão, no DNA, no sorteio, na família, no estado e também no arquivo que o jogo leva.
 
-**No sorteio**, a partir do **catálogo 9**: no máximo uma tatuagem e um bordado. A chance está em `chances` do arquivo de desenhos (12% e 22%), o perfil pode trocá-la (`camadas = {"tatuagem": 0.4}` no `.tres`) e a idade e as etiquetas pesam (`"camadas": {"tatuagem": 2.2}` na etiqueta). Os números são próprios: nada mais do NPC muda. A trava `"camadas"` segura todas.
+**No sorteio**, a partir do **catálogo 9**: no máximo uma tatuagem e um bordado. A chance está em `chances` do arquivo de desenhos (12% e 22%), o perfil pode trocá-la (`camadas = {"tatuagem": 0.4}` no `.tres`) e a idade e as etiquetas pesam (`"camadas": {"tatuagem": 2.2}` na etiqueta). Os números são próprios: nada mais do NPC muda. A trava `"camadas"` segura todas. Os desenhos do rosto entram no **catálogo 17**, no máximo um de cada tipo: barba em 45% dos homens (mulher não), maquiagem em 28% das mulheres (homem não), sardas e pintas em 10%, rugas quase sempre no velho e raras no adulto (`chances_por_idade` e `chances_por_sexo`; `idades` no desenho diz em quais ele sai). À mão, vale tudo em qualquer adulto. Criança não sorteia nenhuma.
 
 **No jogo, sem o plugin:** copie `execucao/marcas_vivas.gd` e `execucao/camadas.gdshaderinc` (na mesma pasta) e o `.json` único que `Desenhos.do_projeto().para_o_jogo(caminho)` escreve (os PNG já vão dentro). O modelo leva os metadados `camadas_mapa` e `camadas`; antes de gravá-lo, chame `Camadas.preparar_para_o_jogo(personagem, perfil)`. As malhas precisam sair com o `CUSTOM0`.
 
@@ -349,11 +354,13 @@ marcas.por_estado(estado.get("marcas", {}))
 marcas.marcar("sujeira", 0.6)
 ```
 
-Custo medido (sem janela, neste PC): nada por quadro; trocar uma marca para o jogo por 2 a 3 ms e desenha a textura em uns 15 ms num fio à parte (outro décimo de ms para entregá-la). Nenhuma malha nem material a mais. Memória: cada parte pintada (pele, roupa) usa uma textura de 1024 × 1024 (uns 5,3 MB; com `escala` 0.5, 1,3 MB), dividida entre NPCs com os mesmos desenhos; mais 12 bytes por ponto da malha.
+Custo medido (sem janela, neste PC): nada por quadro; trocar uma marca para o jogo por 2 a 3 ms e desenha a textura em uns 15 ms num fio à parte (outro décimo de ms para entregá-la). Nenhuma malha nem material a mais. Memória: cada parte pintada (pele, roupa) usa uma textura de 1024 × 1024 (uns 5,3 MB; com `escala` 0.5, 1,3 MB) e o rosto, uma de 1024 × 768 (uns 4 MB), dividida entre NPCs com os mesmos desenhos; mais 12 bytes por ponto da malha.
 
-**O que é da base, e não do código:** `arquivo_camadas` no `.tres` da base aponta um `.json` (hoje `bases/vroid.camadas.json`) com os nomes de material de cada parte, os ossos, as medidas, os lugares e onde o desenho entra no shader. Base nova = outro `.json`. Shader próprio: três linhas, escritas no começo do `camadas.gdshaderinc`; shader de fora: a lista `shader.trocas`.
+**O que é da base, e não do código:** `arquivo_camadas` no `.tres` da base aponta um `.json` (`bases/propria.camadas.json`, `bases/vroid.camadas.json`) com os nomes de material de cada parte, os ossos, as medidas, os lugares e onde o desenho entra no shader. Base nova = outro `.json`. Shader próprio: três linhas, escritas no começo do `camadas.gdshaderinc`; shader de fora: a lista `shader.trocas`.
 
-**Ainda não tem (parte 2, com o rosto novo):** rugas, barba, maquiagem, sardas, pintas, lágrima e cicatriz no rosto. **Limite de hoje:** nas pernas o desenho é esticado, porque o tronco e as pernas usam a mesma volta: serve para mancha e remendo pequeno, não para tatuagem fina.
+**O rosto (bloco `rosto` do `.json` da base):** cada feição tem boca, nariz e olhos num lugar. Para um desenho só servir a todas, e à criança, o bloco guarda a altura e a largura de 8 pontos em cada feição (queixo, boca, nariz, pálpebra de baixo, olho, pálpebra de cima, sobrancelha, testa), e o plugin leva cada ponto da pele ao lugar dele no rosto padrão (a feição 101 da mulher). Quem mede e escreve é `ferramentas/blender/propria/medir_papel_do_rosto.py`. **Feição nova ou mudada: rodar de novo**; sem as medidas ela fica sem desenho no rosto, e o teste acusa. O rosto do VRoid não tem essas medidas, então nele nada disso aparece.
+
+**Limites:** a barba é pintada, sem volume: de perfil não passa do queixo. Franja comprida esconde as linhas da testa. No boneco do VRoid, o desenho nas pernas sai esticado (na base própria, não: há uma área por perna).
 
 ## Módulos
 
@@ -540,5 +547,7 @@ Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no 
 **Perfis e moradores (BP2.5, catálogo 15):** cada um dos 24 perfis tem trajes próprios para a base própria (guarda de armadura, sacerdote de hábito, camponês de chapéu de palha, ferreiro e taverneiro de avental, nobre de casaco ou vestido), e o morador sem perfil ganha 7 trajes na mulher e 5 no homem. Sementes dos catálogos 14 e anteriores dão a mesma roupa de antes. O lote de 60 moradores sem dois parecidos está em `testes/testes_propria.gd` e nas fotos de `testes/foto_base_propria.gd -- <saida.png> moradores` (os trajes, um a um, no modo `trajes`).
 
 **Criança (BP2.6, catálogo 16):** corpo infantil nosso (`corpo_infantil.vrm`, 1,23 m, uns 9 anos, com o rosto e as 20 expressões) e 23 roupas (71 a 74), pela mesma trava ([Criança](#criança)). Não tem nenhuma forma, feição nem tipo de olho para escolher: pedir uma forma não muda um ponto da malha (tem teste). Os penteados são `cabelos_infantis`, no `.tres`. Lote de crianças salvo com catálogo até 15 continua no boneco do VRoid; sementes de adulto não mudam.
+
+**Desenhos do rosto (A20 parte 2, catálogo 17):** barba, rugas, maquiagem, sardas e pintas na receita, cicatriz e choro no estado ([Camadas e marcas](#camadas-e-marcas)). Nenhuma peça nova; sementes do catálogo 16 ou anterior dão o mesmo NPC.
 
 **Medidas do NPC assado:** 23.466 (mulher) e 23.794 (homem) triângulos, 9 superfícies e 9 materiais, 74 ossos e 7 molas com cabelo comprido, 55 ossos e nenhuma mola no homem. O boneco do VRoid vai de 37 a 57 mil triângulos, 15 a 16 materiais e 109 a 142 ossos sem contar os do balanço (189 com eles, e 38 molas, no que a A22 mediu).

@@ -43,6 +43,7 @@ Frase simples: o que se diz vira valor por um **dicionário em arquivo de dado**
 - **Corpo e rosto:** busto/peito, bumbum, pernas, braços, ombros, barriga, cintura, rosto, nariz, queixo, mandíbula, olhos com *enorme, grande, pequeno, fino, grosso, comprido...* e *muito / um pouco*. Peso: *gordo, magro, magricela, robusto, forte, fraco, barrigudo...*. Altura: *altíssimo, alto, médio, baixo, baixinho* ou em metros (`1,90 m`). Rosto: *bonito, feio* (feio = nariz grande, queixo curto, olhos menores, mandíbula pesada).
 - **Idade:** `jovem` (adulto jovem), `adulto`, `velho`, ou em anos: 18 a 29 jovem, 30 a 59 adulto, 60 ou mais velho.
 - **Cabelo e cores:** estilo (*comprido, curto, médio, liso, cacheado, preso, coque, chiquinhas, franja, careca...*), cor do cabelo, da pele, dos olhos e da roupa por nome (`ruivo`, `azul`) ou código (`cabelo #aa5522`).
+- **No rosto:** *barba, barba cheia, barba por fazer, bigode, cavanhaque, costeletas, rugas, olheiras, sardas, pinta, maquiagem, batom, blush...* (`desenhos_do_rosto` no dicionário). A cor vem logo depois (`barba ruiva`, `batom vermelho escuro`); a da barba vai também para o cabelo, se ele não foi dito. `sem barba` tira a que o sorteio poria. No JSON, vai em `descricao`.
 - **Roupa e itens:** *vestido, conjunto, camisa, blusa, casaco, colete, túnica, calça, saia, bota, sapato, sandália*; itens como *espada, escudo, cajado, arco, chapéu...* (`--listar=itens`).
 - **Personalidade e fama:** *vaidoso, valente, humilde, discreto, temido, famoso...* (`--listar=etiquetas`).
 - **Traje a mais:** *roupa de festa*, *roupa de trabalho* viram o campo `trajes` da receita (peças em `trajes_extras` do dicionário). Se as peças não estiverem instaladas, avisa e fica sem.
@@ -50,7 +51,7 @@ Frase simples: o que se diz vira valor por um **dicionário em arquivo de dado**
 - **O que não foi pedido** sai do sorteio do perfil, como no lote. O que foi pedido fica **travado** na receita.
 - Cada valor respeita o mínimo e o máximo da base: `--listar=formas` mostra os limites. Passou do limite: usa o limite e **avisa**.
 
-**O que não se entende aparece**, nunca some calado: `NÃO ENTENDI: «camaleão»: não conheço a palavra`, com sugestão quando é erro de digitação (`«comprdio»: quis dizer «comprido»?`). Peça que o catálogo não tem (luva, óculos, barba) dá **aviso**. Com `--estrito` qualquer "não entendi" para o pedido (código 2).
+**O que não se entende aparece**, nunca some calado: `NÃO ENTENDI: «camaleão»: não conheço a palavra`, com sugestão quando é erro de digitação (`«comprdio»: quis dizer «comprido»?`). Peça que o catálogo não tem (luva, óculos) dá **aviso**. Com `--estrito` qualquer "não entendi" para o pedido (código 2).
 
 ### O mesmo pedido em JSON (mais seguro para uma IA preencher)
 
@@ -116,6 +117,6 @@ O resultado em JSON (`--saida=json`) traz `ok`, `codigo`, `semente`, `cidade`, `
 ## O que ainda não existe
 
 - Peça nova da base própria precisa das tags dela em `cabelos.pecas` ou `roupas.pecas` do dicionário (as de número 101 em diante); sem tag, ninguém a pede pelo nome.
-- Barba, óculos e luva: não há no catálogo. Armadura, vestido e avental há desde a BP2.5 (o avental do homem e o da mulher são camisa com avental).
-- Peso em quilos e "sem X" (tirar algo) não se entendem: o resultado diz.
+- Óculos e luva: não há no catálogo. Cicatriz é marca do estado, não da receita. Armadura, vestido e avental há desde a BP2.5 (o avental do homem e o da mulher são camisa com avental).
+- Peso em quilos e "sem X" (tirar algo, fora barba, rugas, maquiagem, sardas e pintas) não se entendem: o resultado diz.
 - Busto e bumbum se pedem como `busto`, `peito` e `bumbum`. Na base própria o bumbum e as panturrilhas têm forma só deles, e dá para pedir boca, orelhas e sobrancelhas; no VRoid o bumbum mexe no quadril.

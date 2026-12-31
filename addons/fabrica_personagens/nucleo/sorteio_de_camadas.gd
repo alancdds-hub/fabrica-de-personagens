@@ -1,12 +1,13 @@
 @tool
 extends RefCounted
-## Camadas no sorteio (tatuagem, bordado), com moderação: a chance de cada tipo está nos desenhos ("chances"), o perfil pode
-## trocá-la (PerfilDeSorteio.camadas) e as etiquetas e a idade pesam. Sai no máximo uma camada de cada tipo.
+## Camadas no sorteio (tatuagem, bordado e, no rosto, rugas, sardas, pintas, maquiagem e barba), com moderação: a chance de
+## cada tipo está nos desenhos ("chances"), o perfil pode trocá-la (PerfilDeSorteio.camadas) e as etiquetas, a idade e o sexo
+## pesam. Sai no máximo uma camada de cada tipo. Desenho que diz "idades" só é sorteado nelas (a ruga funda é de velho).
 ##
-## Só a partir do catálogo 9 (CATALOGO_DESDE): receita de versão anterior sorteia como sempre. Os números são próprios (não
-## saem do gerador das peças), então nada mais muda com isto. O sorteio só troca a camada que ele mesmo pôs ("sorteada"): a
-## escrita à mão fica, e a trava "camadas" segura todas. Criança não sorteia nenhuma. Desenho do projeto não entra no
-## sorteio, para a mesma semente dar o mesmo NPC em qualquer projeto.
+## Só a partir do catálogo 9 (CATALOGO_DESDE), e as do rosto, do 17: receita de versão anterior sorteia como sempre. Os
+## números são próprios (não saem do gerador das peças), então nada mais muda com isto. O sorteio só troca a camada que ele
+## mesmo pôs ("sorteada"): a escrita à mão fica, e a trava "camadas" segura todas. Criança não sorteia nenhuma. Desenho do
+## projeto não entra no sorteio, para a mesma semente dar o mesmo NPC em qualquer projeto.
 ##
 ## A roupa não entra na conta (travar ou trocar uma peça não muda a camada): bordado de barra numa roupa sem barra só não
 ## aparece, sem aviso, e volta a aparecer se a roupa mudar.
@@ -20,7 +21,9 @@ const Dados := preload("dados.gd")
 
 const CATALOGO_DESDE := 9
 ## Ordem fixa: a primeira fica por baixo.
-const TIPOS: Array[String] = ["tatuagem", "bordado"]
+const TIPOS: Array[String] = ["tatuagem", "bordado", "rugas", "sardas", "pintas", "maquiagem", "barba"]
+## Tipo -> a primeira versão do catálogo que o sorteia, se não for a CATALOGO_DESDE.
+const TIPO_DESDE := {"rugas": 17, "sardas": 17, "pintas": 17, "maquiagem": 17, "barba": 17}
 
 
 static func sortear(r: ReceitaNpc, perfil: PerfilDeBase, perfil_npc: PerfilDeSorteio) -> void:
@@ -35,10 +38,13 @@ static func sortear(r: ReceitaNpc, perfil: PerfilDeBase, perfil_npc: PerfilDeSor
 	if not r.etiquetas.is_empty():
 		etiquetas = Etiquetas.do_projeto().conhecidas(r.etiquetas)
 	for tipo: String in TIPOS:
+		if r.catalogo < int(TIPO_DESDE.get(tipo, CATALOGO_DESDE)):
+			continue
 		var chance := float(desenhos.chances.get(tipo, 0.0))
 		if perfil_npc != null and (perfil_npc.camadas.get(tipo) is float or perfil_npc.camadas.get(tipo) is int):
 			chance = float(perfil_npc.camadas[tipo])
 		chance *= float(desenhos.chances_por_idade.get(r.idade, {}).get(tipo, 1.0))
+		chance *= float(desenhos.chances_por_sexo.get(r.sexo, {}).get(tipo, 1.0))
 		if not etiquetas.is_empty():
 			chance *= Etiquetas.do_projeto().peso_do_jeito(etiquetas, "camadas", tipo)
 		if _fracao(r.semente, tipo) >= minf(chance, 0.9):
@@ -48,6 +54,8 @@ static func sortear(r: ReceitaNpc, perfil: PerfilDeBase, perfil_npc: PerfilDeSor
 			continue
 		var opcoes: Array[Dictionary] = []
 		for d: Dictionary in desenhos.lista(tipo):
+			if d.has("idades") and not d["idades"].has(r.idade if not r.idade.is_empty() else "adulto"):
+				continue
 			if d.get("do_projeto", false) != true and d.get("lugares", []).any(func(l: String) -> bool: return lugares.has(l)):
 				opcoes.append(d)
 		if opcoes.is_empty():

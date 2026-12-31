@@ -31,9 +31,11 @@ const CAMPOS_DE_APARENCIA: Array[String] = ["altura", "peso", "beleza", "busto",
 	"cintura", "rosto", "nariz", "queixo", "mandibula", "olhos", "pele"]
 const CAMPOS_DO_NPC: Array[String] = ["quantidade", "sexo", "perfil", "classe", "regiao", "idade", "cabelo", "roupa", "itens",
 	"personalidade", "etiquetas", "trajes", "nome", "profissao", "frase", "descricao", "pecas", "cores", "formas"]
-const PRIORIDADE: Array[String] = ["crianca", "negacao", "nome_marca", "modificador", "traje", "roupa_nao_existe", "item", "perfil",
+const PRIORIDADE: Array[String] = ["crianca", "negacao", "nome_marca", "modificador", "traje", "roupa_nao_existe", "desenho", "item", "perfil",
 	"regiao", "sexo", "pessoa", "idade", "careca", "roupa_tipo", "parte", "nivel", "geral", "altura", "beleza", "cor", "tom",
 	"alvo_cor", "estilo_cabelo", "etiqueta", "estilo", "ignorar", "quantidade"]
+## O começo do id dos desenhos de barba: a cor dela puxa a do cabelo, e barba sem sexo dito é de homem.
+const BARBA := "barba_"
 ## O que um grupo pode ter e ainda ser "simples" (sorteio puro, sem descrição).
 const TIPOS_SIMPLES: Array[String] = ["quantidade", "sexo", "pessoa", "perfil", "regiao", "idade", "ignorar", "crianca"]
 
@@ -112,6 +114,7 @@ static func _novo_grupo() -> Dictionary:
 		"texto": "", "origem": "frase", "quantidade": 1, "sexo": "", "perfil": "", "classe": "", "idade": "", "idade_anos": 0,
 		"regiao": "", "controles": [], "altura": null, "altura_m": 0.0, "cores": {}, "cores_do_pano": {}, "estilos_cabelo": [], "careca": false,
 		"pecas_ids": {}, "roupa": [], "itens": [], "etiquetas": [], "etiquetas_livres": [], "trajes": [], "nome": "", "profissao": "",
+		"desenhos": {}, "sem_desenhos": [],
 		"frase": "", "entendido": [], "nao_entendi": [], "avisos": [], "criancas": [], "descritivo": false, "criancas_sexo": "",
 	}
 
@@ -344,7 +347,8 @@ static func _analisar(tokens: Array, voc: Vocabulario) -> Dictionary:
 	var g := _novo_grupo()
 	g["texto"] = _texto_de(tokens)
 	var pos := _quantidade_do_comeco(tokens, voc, g)
-	var e := {"partes": [] as Array[String], "alvo": "", "implicito": false, "peca": "", "solto": {}, "mod": 1.0, "ultima_cor": {}, "negar": false}
+	var e := {"partes": [] as Array[String], "alvo": "", "implicito": false, "peca": "", "solto": {}, "mod": 1.0, "ultima_cor": {}, "negar": false,
+		"desenho": "", "fim_do_desenho": -1, "fim_do_negado": -1}
 	var n := tokens.size()
 	while pos < n:
 		var t: Dictionary = tokens[pos]
@@ -361,6 +365,7 @@ static func _analisar(tokens: Array, voc: Vocabulario) -> Dictionary:
 				pos += _numero(tokens, pos, valor, voc, g)
 			else:
 				pos += _palavra(tokens, pos, voc, g, e)
+	_fechar_desenhos(g)
 	for parte: String in e["partes"]:
 		g["nao_entendi"].append("«%s»: faltou dizer como (grande, pequeno, grosso, fino...)" % parte)
 		g["descritivo"] = true
@@ -514,6 +519,15 @@ static func _palavra(tokens: Array, pos: int, voc: Vocabulario, g: Dictionary, e
 	var mod: float = e["mod"]
 	if tipo != "modificador":
 		e["mod"] = 1.0
+	# "sem barba e bigode" nega os dois; "sem barba, com bigode" só o primeiro.
+	var negado_junto: bool = pos > 0 and e["fim_do_negado"] == pos - 1 and str(tokens[pos - 1]["raiz"]) in ["e", "ou"]
+	if tipo == "desenho" and (e["negar"] or negado_junto):
+		e["negar"] = false
+		e["fim_do_negado"] = pos + tam
+		g["descritivo"] = true
+		g["sem_desenhos"].append(entrada["dado"])
+		g["entendido"].append("sem %s" % texto)
+		return tam
 	if e["negar"] and tipo not in ["ignorar", "modificador", "negacao"]:
 		e["negar"] = false
 		g["nao_entendi"].append("«sem %s»: não sei tirar nada; só entendo o que se quer ter" % texto)
@@ -521,6 +535,9 @@ static func _palavra(tokens: Array, pos: int, voc: Vocabulario, g: Dictionary, e
 		return tam
 	if tipo not in TIPOS_SIMPLES and tipo != "modificador":
 		g["descritivo"] = true
+	if e["fim_do_desenho"] == pos and tipo in ["cor", "tom", "nivel", "estilo_cabelo"]:
+		_do_desenho(g, e, tipo, entrada, texto, pos + tam)
+		return tam
 	match tipo:
 		"crianca":
 			g["criancas"].append(texto)
@@ -539,6 +556,12 @@ static func _palavra(tokens: Array, pos: int, voc: Vocabulario, g: Dictionary, e
 				g["entendido"].append("traje extra: %s" % entrada["dado"])
 		"roupa_nao_existe":
 			g["avisos"].append("«%s» não existe no catálogo; o mais próximo: %s" % [texto, entrada["dado"]["mais_proxima"]])
+		"desenho":
+			if not g["desenhos"].has(entrada["dado"]):
+				g["desenhos"][entrada["dado"]] = {}
+				g["entendido"].append("no rosto: %s" % texto)
+			e["desenho"] = entrada["dado"]
+			e["fim_do_desenho"] = pos + tam
 		"item":
 			g["itens"].append(entrada["dado"])
 			g["entendido"].append("item: %s" % entrada["dado"]["id"])
@@ -607,6 +630,35 @@ static func _palavra(tokens: Array, pos: int, voc: Vocabulario, g: Dictionary, e
 		"ignorar", "pessoa", "":
 			pass
 	return tam
+
+
+## A palavra logo depois de um desenho do rosto ("barba ruiva", "batom vermelho escuro") é dele, e não da roupa nem da pele. Só
+## a cor se entende; o tamanho está no nome do desenho ("barba cheia").
+static func _do_desenho(g: Dictionary, e: Dictionary, tipo: String, entrada: Dictionary, texto: String, fim: int) -> void:
+	var id: String = e["desenho"]
+	var desenho: Dictionary = g["desenhos"][id]
+	if tipo == "cor":
+		var cor: Dictionary = entrada["dado"]
+		desenho["cor"] = str(cor.get("por_alvo", {}).get("cabelo", cor.get("hex", "")) if id.begins_with(BARBA) else cor.get("hex", ""))
+	elif tipo == "tom" and desenho.has("cor"):
+		desenho["cor"] = _mais(desenho["cor"], int(entrada["dado"]))
+	else:
+		g["nao_entendi"].append("«%s»: não sei fazer assim no desenho do rosto (%s)" % [texto, id.replace("_", " ")])
+		return
+	g["entendido"].append("%s: %s" % [id.replace("_", " "), texto])
+	e["fim_do_desenho"] = fim
+
+
+## O que a barba diz da pessoa quando o pedido não disse: é homem, e o cabelo tem a cor dela.
+static func _fechar_desenhos(g: Dictionary) -> void:
+	for id: String in g["desenhos"]:
+		if not id.begins_with(BARBA):
+			continue
+		if g["sexo"].is_empty():
+			g["sexo"] = "m"
+			g["entendido"].append("sexo: masculino (pela barba)")
+		if g["desenhos"][id].has("cor") and not g["cores"].has("cabelo"):
+			g["cores"]["cabelo"] = g["desenhos"][id]["cor"]
 
 
 ## "camponesa", "taverneiras": a palavra no feminino diz o sexo, se o nome do perfil não termina em "a" ("guarda", "druida").

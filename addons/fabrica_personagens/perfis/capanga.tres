@@ -91,6 +91,7 @@ idades = {
 "velho": 0.5
 }
 camadas = {
+"barba": 0.6,
 "bordado": 0.0,
 "tatuagem": 0.4
 }

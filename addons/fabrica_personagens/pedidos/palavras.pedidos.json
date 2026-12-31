@@ -220,8 +220,30 @@
 		"nao_existem": {
 			"luva": { "palavras": ["luva", "luvas"], "mais_proxima": "nenhuma: luva ainda não existe como peça" },
 			"oculos": { "palavras": ["oculos"], "mais_proxima": "nenhuma: óculos ainda não existem" },
-			"barba": { "palavras": ["barba", "barbudo", "bigode", "barbada"], "mais_proxima": "nenhuma: barba vem com a A20 parte 2" }
+			"cicatriz": { "palavras": ["cicatriz", "cicatrizes"], "mais_proxima": "nenhuma na receita: cicatriz é marca do estado do NPC (docs/RECEITA_NPC.md)" }
 		}
+	},
+	"desenhos_do_rosto": {
+		"barba_curta": ["barba", "barbas", "barbudo", "barbado", "barba curta", "barba aparada"],
+		"barba_cheia": ["barba cheia", "barba grande", "barba comprida", "barba longa", "barba grossa", "barba farta", "barbao"],
+		"barba_por_fazer": ["barba por fazer", "barba rala", "barba de tres dias"],
+		"barba_bigode": ["bigode", "bigodes", "bigodudo"],
+		"barba_cavanhaque": ["cavanhaque", "barbicha"],
+		"barba_costeletas": ["costeleta", "costeletas", "suicas"],
+		"rugas_leves": ["rugas leves", "marcas de expressao", "linhas de expressao"],
+		"rugas_de_idade": ["ruga", "rugas", "enrugado", "enrugada", "rosto enrugado", "rugas fundas", "rugas profundas"],
+		"rugas_da_testa": ["rugas na testa", "ruga na testa", "testa franzida"],
+		"rugas_olheiras": ["olheira", "olheiras"],
+		"maquiagem_leve": ["maquiagem", "maquiado", "maquiada", "maquiagem leve", "maquiagem discreta"],
+		"maquiagem_de_festa": ["maquiagem de festa", "maquiagem forte", "maquiagem carregada", "maquiagem pesada", "muito maquiada"],
+		"maquiagem_batom": ["batom"],
+		"maquiagem_blush": ["blush", "ruge"],
+		"maquiagem_sombra": ["sombra nos olhos", "sombra de olho"],
+		"maquiagem_delineado": ["delineado", "delineador", "olhos delineados", "olho delineado"],
+		"sardas_leves": ["sarda", "sardas", "sardento", "sardenta", "sardas leves", "poucas sardas"],
+		"sardas_fortes": ["sardas fortes", "muitas sardas", "cheio de sardas", "cheia de sardas"],
+		"pinta": ["pinta", "uma pinta", "pinta no rosto"],
+		"pintas_tres": ["pintas", "pintas no rosto", "tres pintas"]
 	},
 	"estilos_viram_etiqueta": {
 		"humilde": ["simples", "humilde", "modesto", "modesta", "pobre"],
@@ -284,7 +306,7 @@
 	},
 
 	"nome_marca": ["chamado", "chamada", "de nome", "nome", "se chama", "apelido", "apelidado", "apelidada"],
-	"negacao": ["sem", "nao", "nenhum", "nenhuma", "exceto", "menos"],
+	"negacao": ["sem", "nem", "nao", "nenhum", "nenhuma", "exceto", "menos"],
 	"ignorar": ["cano alto", "cano curto", "cano baixo", "salto alto", "salto baixo", "de cano alto","de", "da", "do", "das", "dos", "com", "e", "a", "o", "as", "os", "um", "uma", "uns", "umas", "que", "tem", "ter", "e", "eh", "ser", "no", "na", "nos", "nas", "em", "para", "por",
 		"altura", "peso", "estatura", "aparencia", "porte", "corpo", "tipo", "cor", "estilo", "usando", "veste", "vestindo", "usa", "traz", "carregando", "carrega", "segurando", "segura",
 		"personalidade", "jeito", "ar", "ano", "anos", "idade", "cabelos", "idade de", "tambem", "ainda", "alem", "disso", "mas", "ou", "seu", "sua", "dela", "dele", "pessoas", "possui", "possuindo", "mais"],

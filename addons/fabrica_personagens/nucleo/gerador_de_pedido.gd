@@ -23,6 +23,7 @@ const CatalogoPecas := preload("catalogo_pecas.gd")
 const TravaCrianca := preload("trava_crianca.gd")
 const Sorteador := preload("sorteador.gd")
 const Dados := preload("dados.gd")
+const Desenhos := preload("desenhos.gd")
 
 ## Os NPCs prontos (ainda não gravados), na ordem do pedido.
 var receitas: Array[ReceitaNpc] = []
@@ -598,12 +599,32 @@ func _acabar(npc: ReceitaNpc, g: Dictionary) -> void:
 	for livre: String in g["etiquetas_livres"]:
 		npc.por_etiqueta(livre)
 	_trajes(npc, g)
+	_desenhos(npc, g)
 	if npc.e_crianca() and g["descritivo"]:
 		avisos.append("«%s»: o lote devolveu uma criança num pedido por descrição; descartei" % g["texto"])
 		return
 	_ordem_no_grupo += 1
 	receitas.append(npc)
 	resumos.append(_resumo(npc, g))
+
+
+## Barba, rugas, maquiagem, sardas e pintas pedidas. O desenho pedido tira o do mesmo tipo que o sorteio pôs, e "sem barba" só tira.
+func _desenhos(npc: ReceitaNpc, g: Dictionary) -> void:
+	if (g["desenhos"].is_empty() and g["sem_desenhos"].is_empty()) or npc.e_crianca():
+		return
+	var desenhos: Desenhos = Desenhos.do_projeto()
+	var base := _base_do_sexo(npc.sexo)
+	var lugares: Dictionary = base.dados_das_camadas().get("lugares", {}) if base != null else {}
+	var tipos: Array = (g["desenhos"].keys() + g["sem_desenhos"]).map(func(id: String) -> String: return str(desenhos.desenho(id).get("tipo", "")))
+	npc.decalques = npc.decalques.filter(func(c: Variant) -> bool:
+		return not (c is Dictionary and c.get("sorteada", false) == true and tipos.has(str(desenhos.desenho(str(c.get("desenho", ""))).get("tipo", "")))))
+	for id: String in g["desenhos"]:
+		var d := desenhos.desenho(id)
+		var cabem: Array = d.get("lugares", []).filter(func(l: String) -> bool: return lugares.has(l))
+		if cabem.is_empty():
+			_aviso(g, "esta base não tem onde pôr «%s»: ignorei" % str(d.get("nome", id)))
+			continue
+		npc.decalques.append({"desenho": id, "lugar": cabem[_ordem_no_grupo % cabem.size()]}.merged(g["desenhos"][id]))
 
 
 func _trajes(npc: ReceitaNpc, g: Dictionary) -> void:

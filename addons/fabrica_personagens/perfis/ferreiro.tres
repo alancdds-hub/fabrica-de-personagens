@@ -80,6 +80,7 @@ idades = {
 "velho": 1.5
 }
 camadas = {
+"barba": 0.65,
 "bordado": 0.05,
 "tatuagem": 0.25
 }
