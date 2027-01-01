@@ -2,7 +2,7 @@ extends SceneTree
 ## Folhas da base própria montada pelo plugin (BP1.3): tudo sai de receitas, sorteio, montador, poses e camadas de verdade.
 ## Precisa de tela.
 ##   godot --path . --script testes/foto_base_propria.gd -- <saida.png> pessoas|expressoes|poses|peles|camadas|marcas|mechas|comparacao|feicoes|olhos|pares|antes_depois|expressoes_dos_olhos|
-##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|encaixe|encaixe_perto|moradores|criancas|criancas_rosto|criancas_poses|criancas_cabelos|
+##     cabelos|cabelos_antes|largura|chapeus|cabelos_corpo|costura|costura_perto|povo|povo_perto|trajes|encaixe|encaixe_perto|moradores|criancas|criancas_rosto|criancas_poses|criancas_cabelos|oficios|oficios_perto|
 ##     barbas|barbas_feicoes|rugas|maquiagem|sardas|cicatrizes|rosto_nas_expressoes|velhos [f|m] [semente]
 
 const Configuracao := preload("res://addons/fabrica_personagens/nucleo/configuracao.gd")
@@ -63,6 +63,25 @@ const TRAJES_DO_POVO := {
 		["vila, faixa e sapato", ["faixa_m101", "calcado_m102"]],
 		["casaco e sapato", ["cima_m56", "calcado_m102"]],
 		["casaco e bota", ["cima_m56"]],
+	],
+}
+
+## O mesmo para as peças da BP2.8, nos conjuntos em que os perfis as usam.
+const TRAJES_DOS_OFICIOS := {
+	"f": [
+		["maga", ["vestido_f52", "cabeca_f52"]], ["necromante", ["vestido_f53", "cabeca_f51"]], ["Chama", ["vestido_f54", "ombros_f51"]],
+		["Maré", ["vestido_f55"]], ["nobre", ["vestido_f57", "calcado_f105"]], ["agiota", ["cima_f55", "baixo_f56", "calcado_f105"]],
+		["guarda", ["cima_f57", "cabeca_f53"]], ["monja", ["cima_f58"]], ["alquimista", ["cima_f59", "baixo_f56", "maos_f101"]],
+		["ladra", ["cima_f52", "cabeca_f56", "calcado_f103"]], ["assassina", ["cima_f54", "cabeca_f57", "calcado_f103", "maos_f101"]],
+		["druida", ["cima_f52", "baixo_f56", "ombros_f52"]], ["druida de hábito", ["vestido_f51", "ombros_f52"]],
+		["guerreira", ["cima_f51", "baixo_f51", "calcado_f104", "maos_f102"]],
+	],
+	"m": [
+		["necromante", ["vestido_m53", "cabeca_m51"]], ["Chama", ["vestido_m54", "ombros_m51"]], ["Maré", ["vestido_m55"]],
+		["nobre", ["cima_m56", "calcado_m105"]], ["agiota", ["cima_m55", "calcado_m105"]], ["guarda", ["cima_m57", "cabeca_m53"]], ["monge", ["cima_m58"]],
+		["alquimista", ["cima_m59", "maos_m101"]], ["ladrão", ["cima_m52", "cabeca_m56", "calcado_m103"]],
+		["assassino", ["cima_m54", "cabeca_m57", "calcado_m103", "maos_m101"]], ["druida", ["cima_m52", "ombros_m52"]],
+		["druida de hábito", ["vestido_m51", "ombros_m52"]], ["guerreiro", ["cima_m51", "baixo_m51", "calcado_m104", "maos_m102"]],
 	],
 }
 
@@ -475,9 +494,26 @@ func _costura_perto(sexos: Array) -> Image:
 
 ## Os trajes do povo (BP2.4): frente, 3/4, costas, corpo largo, andando e sentado.
 func _povo(sexos: Array) -> Image:
+	return await _de_corpo_inteiro(sexos, TRAJES_DO_POVO)
+
+
+func _povo_perto(sexos: Array) -> Image:
+	return await _de_perto(sexos, TRAJES_DO_POVO)
+
+
+## Os dos ofícios (BP2.8), do mesmo jeito.
+func _oficios(sexos: Array) -> Image:
+	return await _de_corpo_inteiro(sexos, TRAJES_DOS_OFICIOS)
+
+
+func _oficios_perto(sexos: Array) -> Image:
+	return await _de_perto(sexos, TRAJES_DOS_OFICIOS)
+
+
+func _de_corpo_inteiro(sexos: Array, trajes: Dictionary) -> Image:
 	var fotos: Array[Image] = []
 	for sexo: String in sexos:
-		for traje: Array in TRAJES_DO_POVO[sexo]:
+		for traje: Array in trajes[sexo]:
 			var r := _com_peca(sexo, PackedStringArray(traje[1]))
 			for giro: float in [0.0, 0.75, PI - 0.35]:
 				fotos.append(await _foto(r, "corpo", traje[0], Vector2i(300, 500), {}, giro))
@@ -490,10 +526,10 @@ func _povo(sexos: Array) -> Image:
 	return _juntar(fotos, 6)
 
 
-func _povo_perto(sexos: Array) -> Image:
+func _de_perto(sexos: Array, trajes: Dictionary) -> Image:
 	var fotos: Array[Image] = []
 	for sexo: String in sexos:
-		for traje: Array in TRAJES_DO_POVO[sexo]:
+		for traje: Array in trajes[sexo]:
 			var r := _com_peca(sexo, PackedStringArray(traje[1]))
 			for vista: Array in [["cima", 0.35], ["cima", PI - 0.5], ["pernas", 0.35], ["pernas", PI - 0.5]]:
 				fotos.append(await _foto(r, vista[0], traje[0], Vector2i(400, 460), {}, vista[1]))

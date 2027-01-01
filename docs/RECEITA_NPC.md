@@ -558,7 +558,7 @@ Bases `propria_feminino` e `propria_masculino` (BP1.3), as que a aba e o `pedir.
 | `pecas_iniciais` | com que rosto e olhos uma receita **nova** começa na aba. As `pecas_fixas` não mudam, porque receita antiga conta com elas |
 | `ate_catalogo` | última versão do catálogo em que o sorteio usa a peça. O `rosto_m101` sai do sorteio no 11, e os cabelos `f101`, `f102` e `m101`, no 12; seguem na aba e nas receitas antigas |
 | `desde_catalogo` | o contrário do `ate_catalogo`: primeira versão do catálogo em que o sorteio usa a peça. À mão, na aba e nas receitas, ela vale desde que existe. As 24 peças costuradas e as do povo entram no 15 |
-| `nao_combinam` | pares que o sorteio, as variações e o pedido nunca juntam (saia longa por cima do corpete com saia; faixa por cima de cinto). À mão, é livre |
+| `nao_combinam` | pares que o sorteio, as variações e o pedido nunca juntam (saia longa por cima do corpete com saia; faixa por cima de cinto), e uma peça só sai se deixar opção para o resto do traje. À mão, é livre |
 | `trajes` | a roupa de quem não tem perfil (o morador): cada traje diz os encaixes, o peso e as peças; `ate_catalogo` e `desde_catalogo` valem como nos perfis |
 | `pintura = "direta"`, `nome_na_paleta` | a cor da receita é a cor que se vê, e a sombra sai dela. Alvos novos: `blusa`, `couro` (corpete, cinto e bota) e `calca` |
 | `sem_sombra_projetada` | a pele não recebe sombra de outra peça: rosto, pescoço e mãos ficam da mesma cor em qualquer luz |
@@ -573,11 +573,11 @@ Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no 
 
 **Cabelos (BP2.2, catálogo 12):** 6 por sexo no sorteio (`cabelo_f103` a `f108`, `cabelo_m102` a `m107`; [quais são](PROPORCOES_ROSTO.md#cabelos-bp22)). Eles abrem e fecham com a largura do rosto: a peça de rosto diz no `catalogo.json` quanto a feição usa de cada traço (`largura`), e o montador soma isso ao que a receita pede. Os três de antes não se mexem, e receita e semente do catálogo 11 ou anterior dão o mesmo NPC.
 
-| | 101 | 102 | 103 | 104 | 105 | 106 |
-|---|---|---|---|---|---|---|
-| Rosto, mulher | Serena (a de antes) | Delicada | Marcante | Redonda | Nobre | |
-| Rosto, homem | Simples (o de antes; só à mão) | Sereno | Bruto | Fino | Bonachão | Nobre |
-| Olhos, os dois | Amendoado | Redondo | Puxado | Caído | | |
+| | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+|---|---|---|---|---|---|---|---|---|
+| Rosto, mulher | Serena (a de antes) | Delicada | Marcante | Redonda | Nobre | Alegre | Severa | |
+| Rosto, homem | Simples (o de antes; só à mão) | Sereno | Bruto | Fino | Bonachão | Nobre | Jovial | Calejado |
+| Olhos, os dois | Amendoado | Redondo | Puxado | Caído | | | | |
 
 **Roupa costurada (BP2.3, catálogo 13):** 11 peças para a mulher e 13 para o homem (números 51 a 55): armadura, hábito e túnica, camisas, capuzes, chapéus e ombreiras. Três encaixes novos: `vestido` (tira `cima` e `baixo`), `cabeca` (aperta o cabelo por baixo) e `ombros`. Os itens de cabeça (chapéu de palha, chapéu de mago, capuz e elmo) vestem a peça. O sorteio as usa do catálogo 15 em diante, nos trajes dos perfis.
 
@@ -590,5 +590,24 @@ Peça nova: gerar ([README](../ferramentas/blender/propria/README.md)), pôr no 
 **Criança (BP2.6, catálogo 16):** corpo infantil nosso (`corpo_infantil.vrm`, 1,23 m, uns 9 anos, com o rosto e as 20 expressões) e 23 roupas (71 a 74), pela mesma trava ([Criança](#criança)). Não tem nenhuma forma, feição nem tipo de olho para escolher: pedir uma forma não muda um ponto da malha (tem teste). Os penteados são `cabelos_infantis`, no `.tres`. Lote de crianças salvo com catálogo até 15 continua no boneco do VRoid; sementes de adulto não mudam.
 
 **Desenhos do rosto (A20 parte 2, catálogo 17):** barba, rugas, maquiagem, sardas e pintas na receita, cicatriz e choro no estado ([Camadas e marcas](#camadas-e-marcas)). Nenhuma peça nova; sementes do catálogo 16 ou anterior dão o mesmo NPC.
+
+**Ofícios, rostos e cabelos (BP2.8, catálogo 18):** 2 feições e 3 cabelos a mais por sexo ([quais são](PROPORCOES_ROSTO.md#mais-seis-bp28)) e as roupas que faltavam aos perfis. Sementes do catálogo 17 ou anterior dão o mesmo NPC. Encaixe novo: `maos`, que esconde a mão e entra por baixo da manga.
+
+| Peça | O que é | Perfis |
+|---|---|---|
+| `vestido_f52` | túnica longa de maga | mago |
+| `vestido_*53` | túnica escura de barra rasgada | necromante, invocador |
+| `vestido_*54`, `vestido_*55` | vestes da Chama e da Maré | líderes e fiéis das duas |
+| `vestido_f57` | vestido longo de festa | nobre; "roupa de festa" |
+| `cima_*55` | casaco escuro de gola clara | agiota |
+| `cima_*57` | uniforme de guarda: sobreveste sobre cota de malha | guarda |
+| `cima_*58` | túnica curta de monge, com faixa | monge |
+| `cima_*59` | camisa e avental manchado | alquimista |
+| `cabeca_*56`, `cabeca_*57` | lenço no rosto; capuz com lenço | ladrão, assassino |
+| `ombros_*52` | manto de folhas | druida |
+| `calcado_*103`, `104`, `105` | bota baixa; bota de aço; sapato fino | arqueiro, ladrão e assassino; guerreiro; nobre |
+| `maos_*101`, `102` | luvas de couro; manoplas | ofícios de mão e armas; guerreiro |
+
+A bota de aço só sai com a armadura ou o uniforme de guarda, e o manto de folhas não vai com capuz nem com o casaco: está em `nao_combinam`. `cabelos_fora_do_jovem`, no `.tres` da base, diz que cabelos o sorteio não dá a jovem (o calvo). Do 18 em diante, roupa, blusa ou calça sorteada da cor da pele troca por outra da mesma paleta.
 
 **Medidas do NPC assado:** 23.466 (mulher) e 23.794 (homem) triângulos, 9 superfícies e 9 materiais, 74 ossos e 7 molas com cabelo comprido, 55 ossos e nenhuma mola no homem. O boneco do VRoid vai de 37 a 57 mil triângulos, 15 a 16 materiais e 109 a 142 ossos sem contar os do balanço (189 com eles, e 38 molas, no que a A22 mediu).

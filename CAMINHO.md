@@ -159,26 +159,26 @@ Falta só o Alan **aprovar as folhas de fotos** (em `fotos_npcs/`).
 | A16 ☑ | **Sliders, peso, altura e idades; e a versão criança.** *Parte 1:* aba **Corpo** (sliders com número, zero, cadeado e Ctrl+Z; peso num controle só; altura com pés no chão; jovem/adulto/velho em dado, somado só ao montar); sorteio, lote e famílias variam corpo e idade com moderação (catálogo 6 em diante). *Parte 2:* **corpo infantil** de vila (uns 9 anos, 1,25 m, igual para menino e menina, sem corpo debaixo da roupa) e **23 roupas infantis** por script (camiseta, camisa, casaco, bermuda, calça, vestido abaixo do joelho, sapato, bota). **A roupa é parte da criança**: sem ela completa nada é montado, em nenhum caminho. A mesma receita vira criança e volta a adulta igual (as escolhas de cada idade ficam em `guardado`). Caixa **Criança** ligada na aba, no Lote e na Família, com afazeres e frases de criança, sem perfil, item de adulto, emblema nem etiqueta. Receitas, sementes e DNA antigos idênticos. Ruga fica para a A20; expressão e pose, para a A19. ☐ **Alan confere** `fotos_npcs/familia_com_criancas_*.png` e `a16_crianca_a_idosa_*.png`, e as dúvidas 9 a 14 | nova | Claude Code VS Code | parte 1 Sonnet alto, parte 2 Opus |
 | A19 ☑ | **Expressões, piscar, olhar, poses e retratos.** 8 **expressões** em dado (neutro, feliz, triste, cansado, assustado, chorando com duas lágrimas, rindo, bravo; `.expressoes.json` com as 57 formas do rosto do VRoid e força de 0 a 1; criar outra não pede código). **Piscar** natural (2,4 a 6,8 s, ninguém pisca junto, o mesmo NPC pisca sempre igual) e **olhar** para um ponto (olhos até 26° e 16°, cabeça só um pouco, nunca atrás nem com o olho virado), que convivem com a expressão e com as formas de rosto da A16/A18 (a malha não muda). **Poses** em dado (7: natural, firme, altivo, tímido, cansado, relaxado, recatado): a prévia deixa de ser um T, pés retos no chão, braços sempre fora do corpo e da roupa (afastam até 24°), item de mão sem cruzar o corpo, criança só com as comuns e sem arma, e **Ver em T** na aba. **Etiquetas pesam na pose e na expressão sorteadas** (catálogo 8, sem forçar; o resto do NPC não muda). Aba **Expressão** com cadeados, força, pose, olhar e Ctrl+Z; receita com `pose`, `expressao` e `expressao_forca`. **Retratos** (`Retratos.gerar`, a função que a A22 chama): fundo transparente, 512x640, mesmo enquadramento da criança ao adulto alto, com ou sem chapéu, e o conjunto de todas as expressões de uma vez. O jogo leva só `execucao/rosto_vivo.gd` (arquivo sozinho, sem plugin nem VRoid Studio): 0,6 µs por NPC parado, 8 µs piscando, 5 µs olhando; 132 NPCs parados gastam 0,08 ms por quadro. Receitas, sementes e DNA antigos idênticos (catálogos 1 a 7 por impressão digital). Achados e consertados no caminho: o pé saía de lado (pose) e o afastar dos braços ia para dentro do corpo; trocar de expressão deixava sobra no rosto; o editor tem malhas imediatas no personagem. Sem janela: suíte inteira 33225 verificações, 0 falhas; editor real (cópia isolada): 55 conferências com Ctrl+Z e Ctrl+Y reais, 0 falhas. ☐ **Alan confere** as folhas `fotos_npcs/a19_expressoes.png`, `a19_poses_pessoas.png`, `a19_poses_itens.png` e `a19_enquadramento.png`, e as dúvidas 15 a 19 | nova | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 
-**Peças que faltam para os perfis** (a parte 1 da A18.0 fez as da coluna "Feito", com script; peça nova se acrescenta no `.tres` do perfil, em traje com `desde_catalogo`). Nenhum perfil da parte 2 precisou de peça nova para se distinguir; o que falta é acabamento:
+**Peças que faltavam aos perfis.** A coluna "Feito na A18.0" vale para as duas bases; a "Feito na base própria", só para ela (BP2.4 e BP2.8, em `personagens/propria/`). Peça nova se acrescenta no `.tres` do perfil, em traje com `desde_catalogo`:
 
-| Perfil | Feito na A18.0 | Ainda falta |
+| Perfil | Feito na A18.0 | Feito na base própria |
 |---|---|---|
-| Camponês | camisa de linho com colete (`cima_52`), chapéu de palha (`cabeca_54`) | saia rústica longa no feminino |
-| Artesão | camisa com avental de couro (`cima_m53`) | luvas; avental de couro no feminino |
-| Nobre | nada | vestido longo de festa, sapato fino masculino |
-| Guarda | elmo (`cabeca_53`), couraça (`cima_51`), ombreiras avulsas (`ombros_51`) | uniforme de pano, cota de malha |
-| Guerreiro | armadura de placas (`cima_51` + `baixo_51`), masculina e feminina | manoplas e bota de aço |
-| Arqueiro | traje de arqueiro (`cima_54`), capuz (`cabeca_51`), aljava (equipamento) | bota baixa que não atravesse a calça (A21) |
-| Mago | chapéu (`cabeca_52`, sempre, do catálogo 5 em diante), túnica longa (`vestido_m52`) | túnica longa feminina |
+| Camponês | camisa de linho com colete (`cima_52`), chapéu de palha (`cabeca_54`) | saia longa (`baixo_f56`) |
+| Artesão | camisa com avental de couro (`cima_m53`) | luvas (`maos_101`), avental de couro no feminino (`cima_f53`) |
+| Nobre | nada | vestido longo de festa (`vestido_f57`), sapato fino (`calcado_105`) |
+| Guarda | elmo (`cabeca_53`), couraça (`cima_51`), ombreiras avulsas (`ombros_51`) | uniforme de pano sobre cota de malha (`cima_57`) |
+| Guerreiro | armadura de placas (`cima_51` + `baixo_51`), masculina e feminina | manoplas (`maos_102`) e bota de aço (`calcado_104`) |
+| Arqueiro | traje de arqueiro (`cima_54`), capuz (`cabeca_51`), aljava (equipamento) | bota baixa (`calcado_103`), com a calça por dentro do cano |
+| Mago | chapéu (`cabeca_52`, sempre, do catálogo 5 em diante), túnica longa (`vestido_m52`) | túnica longa feminina (`vestido_f52`) |
 | Sacerdote | hábito longo (`vestido_51`), capuz claro (`cabeca_55`) | nada |
-| Necromante, Invocador | item: foice; círculo rúnico nas costas | túnica própria, mais escura e rasgada; hoje dividem o hábito com sacerdote e druida |
-| Druida | itens: galhada, cajado retorcido | manto de folhas ou pele |
-| Assassino, Ladrão | itens: lâminas cruzadas; saco | máscara ou lenço no rosto |
-| Monge | itens: vara, chapéu de palha | túnica curta com faixa: sem ela, de forcado na mão, o camponês fica parecido |
-| Capanga, Ferreiro, Taverneiro | itens: clava; martelo; bandeja e canecas | nada: o avental feminino (`cima_f53`) existe na base própria desde a BP2.4, e a BP2.5 o pôs no perfil. No boneco do VRoid, ferreira e taverneira seguem de colete |
-| Agiota, Joalheiro, Alquimista | itens: bengala, moedas, balança; lupa, caixa de joias; frascos | roupa própria: agiota, joalheiro e nobre dividem o casaco `cima_06`. Na base própria há o casaco de comerciante (`cima_f56`, `cima_m56`, BP2.4) |
-| Chama e Maré | emblema; itens: resplendor, cajado de fogo, vela; concha, tridente, jarro | veste própria; o fiel de camisa e calça só se reconhece pelo emblema e pela vela |
-| Todos | emblema de guilda (7 desenhos, 4 lugares); pontos de encaixe; 43 itens em formas simples | modelos bonitos de arma |
+| Necromante, Invocador | item: foice; círculo rúnico nas costas | túnica própria, escura e de barra rasgada (`vestido_53`) |
+| Druida | itens: galhada, cajado retorcido | manto de folhas (`ombros_52`) |
+| Assassino, Ladrão | itens: lâminas cruzadas; saco | lenço no rosto (`cabeca_56`) e capuz com lenço (`cabeca_57`) |
+| Monge | itens: vara, chapéu de palha | túnica curta com faixa (`cima_58`) |
+| Capanga, Ferreiro, Taverneiro | itens: clava; martelo; bandeja e canecas | avental feminino (`cima_f53`); luvas no ferreiro e no capanga. No boneco do VRoid, ferreira e taverneira seguem de colete |
+| Agiota, Joalheiro, Alquimista | itens: bengala, moedas, balança; lupa, caixa de joias; frascos | casaco de comerciante (`cima_56`), casaco escuro do agiota (`cima_55`), avental do alquimista (`cima_59`) |
+| Chama e Maré | emblema; itens: resplendor, cajado de fogo, vela; concha, tridente, jarro | vestes da Chama (`vestido_54`) e da Maré (`vestido_55`) |
+| Todos | emblema de guilda (7 desenhos, 4 lugares); pontos de encaixe; 43 itens em formas simples | ainda falta: modelos bonitos de arma |
 
 ## Andar 4 — Decalques e encaixe de roupa ☐
 
@@ -203,7 +203,7 @@ Corpo feminino e masculino, rosto, olhos, cabelos, roupas e corpo infantil **nos
 | BP2.5 ☑ **feita em 31/12** (fotos em `fotos_npcs/bp2_5/`, à espera do olhar do Alan) | Perfis, paletas, trajes conferidos por foto, catálogo do beta fechado (o 11 é da BP2.1, o 12, da BP2.2, o 13, da BP2.3, o 14, da BP2.4, e o 15 liga tudo no sorteio) e lote de 60 moradores sem dois parecidos. **Atualização depois da primeira liberação** | BP2.4 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
 | BP2.6 ☑ **feita em 31/12** (fotos em `fotos_npcs/bp2_6/`, à espera do olhar do Alan) | *Depois do beta.* **Corpo infantil próprio**, um só, neutro, só com roupa infantil comum, sem perfis nem formas de adulto, como já é; as 23 roupas infantis recosturadas; a trava inteira passa antes de ligar a opção. Catálogo 16 | BP2.3 | Claude Code VS Code | **Opus alto** |
 | BP2.7 ☑ **feita em 31/12** (fotos em `fotos_npcs/bp2_7/`, à espera do olhar do Alan) | *Depois do beta.* [Conversor de receita antiga](docs/RECEITA_NPC.md#converter-receita-antiga), com aviso de cada troca e a receita de antes guardada; os testes rodam na base própria, e `-- --vroid` roda a mesma suíte nos bonecos | BP2.5 | Sonnet do Pro no VS Code | Sonnet Pro, esforço alto |
-| BP2.8 | *Depois do beta.* Mais rostos e cabelos, e as roupas que faltam aos perfis (tabela do andar 3) | BP2.5 | Claude Code VS Code | **Opus alto** |
+| BP2.8 ☑ **feita em 31/12** (fotos em `fotos_npcs/bp2_8/`, à espera do olhar do Alan) | *Depois do beta.* Mais rostos (2 por sexo) e cabelos (3 por sexo), e as roupas que faltavam aos perfis (tabela do andar 3), com o encaixe novo das luvas. Catálogo 18. Os defeitos de roupa da A22.3 consertados na peça, e a estrela do favorito | BP2.5 | Claude Code VS Code | **Opus alto** |
 
 ### Ordem até o beta
 

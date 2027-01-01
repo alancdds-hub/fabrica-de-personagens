@@ -24,7 +24,48 @@ def pregas(ang: np.ndarray, z: np.ndarray, semente: int, quantas=(7, 11, 16)) ->
     return soma
 
 
+def chama(u, v, larg: float, alto: float):
+    """Distância à chama de pé: barriga embaixo e ponta fina, um pouco torta."""
+    s = np.clip(v / alto, 0, 1)
+    meia = larg * np.sin(np.pi * np.clip(s, 0, 1) ** 0.55) * (1 - 0.35 * s)
+    return np.maximum(np.abs(u - larg * 0.35 * np.sin(np.pi * 1.5 * s)) - meia, np.maximum(-v, v - alto))
+
+
+def _pintar_murca(mu: Tela, k: float, ouro) -> None:
+    mu.manchas(6, 0.18, 40)
+    mu.vezes(rgb("8f8cb4"), suave(0.55, 1.0, mu.V / np.maximum(mu.V + mu.Vf, 1e-6)) * 0.55)
+    mu.clarear(np.exp(-((mu.V - 0.03) / 0.02) ** 2) * 0.05)
+    mu.ambiente(forca=0.5)
+    mu.metal(mu.V - 0.0065 * k, 0.0042 * k, ouro)
+    mu.metal(mu.V - 0.0155 * k, 0.0014 * k, ouro, sombra=0.0)
+    mu.joia(t.estrela(mu.X + 9.0 * (mu.Y > 0.04), mu.V - 0.040 * k, 0.018 * k, 4, 0.30), 0.006, ouro)
+
+
+def _pintar_estola(es: Tela, k: float, ouro, desenho: str) -> None:
+    es.manchas(12, 0.15, 40)
+    es.dobras(31, 7, (0.10, 0.25), (0.003, 0.007), 0.20)
+    es.ambiente(forca=0.5)
+    meia = es.g.U.max(1).mean()
+    es.metal(np.abs(es.U) - (meia - 0.0048 * k), 0.0030 * k, ouro)
+    es.metal(es.V - 0.030 * k, 0.0032 * k, ouro)
+    franja = es.dentro(es.V - 0.026 * k)
+    fio = 0.5 + 0.5 * np.sin(es.U * 2 * np.pi / (0.0042 * k))
+    es.por(ouro[1] + (ouro[2] - ouro[1]) * fio[..., None], franja)
+    es.vezes(rgb("9a7440"), franja * suave(0.026 * k, 0.018 * k, es.V) * 0.0 + franja * (fio < 0.2) * 0.6)
+    if desenho == "chamas":
+        es.joia(chama(es.U, es.V - 0.128 * k, 0.0085 * k, 0.046 * k), 0.006, ouro)
+    else:
+        es.joia(t.estrela(es.U, es.V - 0.150 * k, 0.026 * k, 4, 0.28), 0.008, ouro)
+    es.joia(np.abs(t.circulo(es.U, es.V - 0.150 * k, 0.0165 * k)) - 0.0012 * k, 0.002, ouro)
+    es.joia(t.ramo(es.U, es.V - 0.046 * k, 0.078 * k, 0.0075 * k), 0.004, ouro)
+    es.joia(t.ramo(es.U, -(es.V - 0.268 * k), 0.078 * k, 0.0075 * k), 0.004, ouro)
+    for i, v in enumerate(np.arange(0.36, 0.95, 0.085)):
+        es.joia(t.losango(es.U, es.V - v * k, 0.0065 * k, 0.013 * k), 0.004, ouro)
+
+
 def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
+    """Hábito comprido. Opções além das cores: `metal` (ouro, prata ou cobre), `estola` e `murca` (False tira), `desenho` da barra
+    ("losangos", "chamas" ou "ondas") e `rasgada` (quantos cm os rasgos da barra sobem)."""
     k = m.altura / 1.738  # as medidas em centímetros são do corpo masculino
     fem = m.sexo == "f"
     pano, escuro = rgb(op.get("pano", "ece7de")), rgb(op.get("escuro", "2f3d63"))
@@ -57,6 +98,11 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
     # Pregas de verdade na saia.
     P = tr.P
     ang = 2 * np.pi * (np.arange(nc) / nc - 0.5)
+    rasgo = op.get("rasgada", 0) * 0.01 * k
+    if rasgo:  # tiras de tamanhos diferentes: a barra sobe em pontas, e mais num lugar que noutro
+        s = np.random.default_rng(op.get("semente", 11))
+        sobe = np.repeat(s.uniform(0.15, 0.75, nc // 4), 4) + np.tile([0.0, 0.18, 0.25, 0.10], nc // 4)
+        P[..., 2] += rasgo * sobe[None] * suave(z_barra + 2.2 * rasgo, z_barra, P[..., 2])
     onda = pregas(ang[None], P[..., 2], op.get("semente", 11))
     amp = (0.017 * k) * suave(m.z_cintura - 0.02, z_barra + 0.1, P[..., 2])
     cy = tr_centro(P[..., 2])
@@ -115,7 +161,9 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
     ls = np.linspace(0, 1, 7)[:, None]
     murca = faixa_sobre(corpo, "murca", embaixo * (1 - ls) + topo * ls, cols[None], 0.0075, (0, 1892, 1400, 152),
                         borda=0.0015, fechada=True)
-    grades.append(murca)
+    com_murca, com_estola = op.get("murca", True), op.get("estola", True)
+    if com_murca:
+        grades.append(murca)
 
     # Estola: duas faixas que saem da murça e descem até o joelho.
     z_est = m.z_joelho + 0.02
@@ -123,7 +171,7 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
     lin1 = embaixo[n // 2] + 1.6
     # Linhas junto das linhas do tronco: assim a faixa dobra igual a ele quando a perna anda.
     ls = np.concatenate([[lin0], np.arange(np.ceil(lin0 + 0.2), lin1 - 0.2), [lin1]])
-    for i, lado in enumerate((1, -1)):
+    for i, lado in enumerate((1, -1) if com_estola else ()):
         centro = np.full(len(ls), 0.060 * k)
         meia = np.full(len(ls), 0.031 * k)
         cc = np.array([[corpo.coluna_em_x(l, lado * (x + d * w)) for d in (np.linspace(-1, 1, 5) * lado)]
@@ -158,7 +206,8 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
 
     # ------------------------------------------------------------------ pintura
     telas = []
-    ouro = t.OURO
+    ouro = {"ouro": t.OURO, "prata": t.PRATA, "cobre": t.COBRE}[op.get("metal", "ouro")]
+    desenho = op.get("desenho", "losangos")
 
     def base(g, cor):
         tela = Tela(g).encher(cor)
@@ -175,7 +224,7 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
     c1.costura(c1.U, forca=0.35)
     for lado in (-1, 1):  # costura do lado do corpo
         c1.costura(c1.coluna - n * (0.5 + 0.25 * lado), forca=0.3, largura=0.05)
-    c1.por(escuro, c1.dentro(c1.Vf - 0.035 * k))  # encoberto pela murça; só aparece numa fresta
+    c1.por(escuro, c1.dentro(c1.Vf - 0.035 * k) * com_murca)  # encoberto pela murça; só aparece numa fresta
     # Vista abotoada no meio do peito.
     peito = suave(m.z_cintura, m.z_cintura + 0.01, c1.Z) * (c1.Y < 0)
     c1.costura((np.abs(c1.X) - 0.015 * k) + 9.0 * (peito < 0.5), forca=0.45)
@@ -183,16 +232,38 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
     c1.joia(t.circulo(c1.X, (bz % 1 - 0.5) * 0.044 * k, 0.0052 * k) + 9.0 * (peito < 0.5), 0.004, ouro)
     # Barrado: faixa escura entre dois galões, com losangos.
     fv = c1.V
+    if rasgo:
+        c1.vezes(rgb("6a6478"), suave(0.16 * k, 0.0, fv) * 0.7)
+        c1.dobras(77, 90, (0.05, 0.16), (0.002, 0.005), 0.55, onde=suave(0.22 * k, 0.03 * k, fv), giro=0.05)
+        fv = fv + 9.0                                                 # a barra em farrapos não leva bordado
     c1.por(escuro, c1.dentro(np.abs(fv - 0.052 * k) - 0.030 * k))
     c1.vezes(t.SOMBRA_FRIA, np.clip(-corpo.em(corpo.extra["onda"], c1.linha, c1.coluna), 0, 1) * 0.35 * (fv < 0.085 * k))
     passo = c1.g.U[0].max() * 2 / 28
     uu = (c1.coluna / n * 28) % 1 - 0.5
-    c1.joia(t.losango(uu * passo, fv - 0.052 * k, 0.010 * k, 0.017 * k), 0.006, ouro)
-    c1.joia(t.circulo((np.abs(uu) - 0.5) * passo, fv - 0.052 * k, 0.0042 * k), 0.004, ouro)
+    if desenho == "chamas":
+        c1.joia(chama(uu * passo, fv - 0.026 * k, 0.0135 * k, 0.054 * k), 0.006, ouro)
+        c1.joia(chama((np.abs(uu) - 0.5) * passo, fv - 0.026 * k, 0.0060 * k, 0.030 * k), 0.004, ouro)
+    elif desenho == "ondas":
+        for alto, fase in ((0.040, 0.0), (0.063, 0.5)):
+            c1.metal(np.abs(fv - alto * k - 0.0080 * k * np.sin(2 * np.pi * (uu + fase))) * 0.8, 0.0026 * k, ouro, sombra=0.15)
+        c1.joia(t.circulo(uu * passo, fv - 0.0515 * k, 0.0036 * k), 0.004, ouro)
+    else:
+        c1.joia(t.losango(uu * passo, fv - 0.052 * k, 0.010 * k, 0.017 * k), 0.006, ouro)
+        c1.joia(t.circulo((np.abs(uu) - 0.5) * passo, fv - 0.052 * k, 0.0042 * k), 0.004, ouro)
     c1.metal(fv - 0.084 * k, 0.0040 * k, ouro)
     c1.metal(fv - 0.020 * k, 0.0032 * k, ouro)
     # Ramo bordado no meio da barra, entre as pontas da estola.
-    c1.joia(t.ramo(c1.X * (c1.Y < 0.0) + 9.0 * (c1.Y >= 0), fv - 0.100 * k, 0.13 * k, 0.013 * k), 0.005, ouro)
+    frente = c1.X * (c1.Y < 0.0) + 9.0 * (c1.Y >= 0)
+    if desenho == "chamas":
+        for u0, tam in ((0.0, 0.17), (-0.034, 0.10), (0.034, 0.10)):
+            c1.joia(chama(frente - u0 * k, fv - 0.098 * k, tam * 0.17 * k, tam * k), 0.006, ouro)
+    elif desenho == "ondas":
+        for alto, larg in ((0.120, 0.075), (0.142, 0.055), (0.164, 0.035)):
+            c1.metal(np.maximum(np.abs(fv - alto * k - 0.0075 * k * np.sin(frente / (0.0125 * k))) * 0.8, (np.abs(frente) - larg * k) * 0.8),
+                     0.0030 * k, ouro, sombra=0.2)
+        c1.joia(t.circulo(frente, fv - 0.200 * k, 0.0105 * k), 0.006, t.PRATA)
+    else:
+        c1.joia(t.ramo(frente, fv - 0.100 * k, 0.13 * k, 0.013 * k), 0.005, ouro)
 
     mg_t = base(grades[1], pano)
     mg_t.manchas(4, 0.10, 60)
@@ -229,33 +300,10 @@ def habito(m: Manequim, op: dict) -> tuple[list[Grade], list[Tela], int]:
     go.metal((alto_g - 0.88) * alto, 0.0034 * k, ouro)
     go.metal((alto_g - 0.04) * alto + (~fora_g) * 9, 0.0030 * k, ouro)
 
-    mu = base(murca, escuro)
-    mu.manchas(6, 0.18, 40)
-    mu.vezes(rgb("8f8cb4"), suave(0.55, 1.0, mu.V / np.maximum(mu.V + mu.Vf, 1e-6)) * 0.55)
-    mu.clarear(np.exp(-((mu.V - 0.03) / 0.02) ** 2) * 0.05)
-    mu.ambiente(forca=0.5)
-    mu.metal(mu.V - 0.0065 * k, 0.0042 * k, ouro)
-    mu.metal(mu.V - 0.0155 * k, 0.0014 * k, ouro, sombra=0.0)
-    mu.joia(t.estrela(mu.X + 9.0 * (mu.Y > 0.04), mu.V - 0.040 * k, 0.018 * k, 4, 0.30), 0.006, ouro)
-
-    e_g = next(g for g in grades if g.nome == "estola")
-    es = base(e_g, escuro)
-    es.manchas(12, 0.15, 40)
-    es.dobras(31, 7, (0.10, 0.25), (0.003, 0.007), 0.20)
-    es.ambiente(forca=0.5)
-    meia = e_g.U.max(1).mean()
-    es.metal(np.abs(es.U) - (meia - 0.0048 * k), 0.0030 * k, ouro)
-    es.metal(es.V - 0.030 * k, 0.0032 * k, ouro)
-    franja = es.dentro(es.V - 0.026 * k)
-    fio = 0.5 + 0.5 * np.sin(es.U * 2 * np.pi / (0.0042 * k))
-    es.por(ouro[1] + (ouro[2] - ouro[1]) * fio[..., None], franja)
-    es.vezes(rgb("9a7440"), franja * suave(0.026 * k, 0.018 * k, es.V) * 0.0 + franja * (fio < 0.2) * 0.6)
-    es.joia(t.estrela(es.U, es.V - 0.150 * k, 0.026 * k, 4, 0.28), 0.008, ouro)
-    es.joia(np.abs(t.circulo(es.U, es.V - 0.150 * k, 0.0165 * k)) - 0.0012 * k, 0.002, ouro)
-    es.joia(t.ramo(es.U, es.V - 0.046 * k, 0.078 * k, 0.0075 * k), 0.004, ouro)
-    es.joia(t.ramo(es.U, -(es.V - 0.268 * k), 0.078 * k, 0.0075 * k), 0.004, ouro)
-    for i, v in enumerate(np.arange(0.36, 0.95, 0.085)):
-        es.joia(t.losango(es.U, es.V - v * k, 0.0065 * k, 0.013 * k), 0.004, ouro)
+    if com_murca:
+        _pintar_murca(base(murca, escuro), k, ouro)
+    if com_estola:
+        _pintar_estola(base(next(g for g in grades if g.nome == "estola"), escuro), k, ouro, desenho)
 
     ci = base(cinto, rgb("6b4a35"))
     ci.manchas(14, 0.15, 20, rgb("8a6a58"))

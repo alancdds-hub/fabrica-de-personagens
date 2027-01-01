@@ -193,7 +193,7 @@ func _testar_trajes_e_guardado() -> void:
 		"guardado": {"crianca": {"idade": "crianca", "pecas": {"cabelo": "cabelo_f12", "cima": "cima_f71", "baixo": "baixo_f72", "calcado": "calcado_f71"}, "cores": {"roupa": "#ffe08a"}}}})
 	var r := Conversor.new().converter(velha)
 	var festa: Dictionary = r.receita.trajes["festa"]
-	_ok(festa["pecas"] == {"vestido": "vestido_f56", "calcado": "calcado_f102"} and festa["nome"] == "Festa" and festa["emblema"] == {"desenho": "lua"}, "o traje também se converte: %s" % festa)
+	_ok(festa["pecas"] == {"vestido": "vestido_f57", "calcado": "calcado_f102"} and festa["nome"] == "Festa" and festa["emblema"] == {"desenho": "lua"}, "o traje também se converte: %s" % festa)
 	_ok(festa["cores"].get("roupa") == "#" + (Color("#ecc9cf") * Color("#112233")).to_html(false) and _tem(r, "traje festa: "), "com a cor dele e aviso: %s" % festa["cores"])
 	var base := _bases[r.receita.base]
 	var vestida := Assador.receita_do_traje(r.receita, "festa", base)

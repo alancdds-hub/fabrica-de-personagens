@@ -5,7 +5,7 @@ pontos escolhidos (penteados.py), da raiz à ponta, assentada na cabeça e solta
 ponta afina como folha. A luz vê uma cabeça lisa com um pouco de cada mecha, e assim a sombra não vira listra dura. O brilho é um
 anel na textura, na mesma altura em todas as mechas.
 
-Os penteados estão em penteados.py (os da primeira versão) e penteados_novos.py. Medidas em cm, no espaço da cabeça (superficie.py).
+Os penteados estão em penteados.py (os da primeira versão), penteados_novos.py e penteados_mais.py. Medidas em cm, no espaço da cabeça (superficie.py).
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import numpy as np
 
 import medidas
 import penteados
-from penteados_novos import LISTA, PENTEADOS
+from penteados_mais import LISTA, PENTEADOS
 from superficie import PI, casca, curva, normal_da_casca, normalizar, passar, suave
 
 M = 2.0                                             # quanto o alto da cabeça é cheio
@@ -230,26 +230,30 @@ def altura_uv(f: Forma, v):
     return np.where(ang > 0, .60 + .39 * np.clip(ang, 0, 1), .60 * np.clip(1 + d[..., 2] / 52, 0.02, 1))
 
 
-def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12, lisa=False):
-    """Casca que cobre o couro até a linha do cabelo: lista (ângulo, altura) de 0 (testa) a pi (nuca)."""
+def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12, lisa=False, calva=None):
+    """Casca que cobre o couro até a linha do cabelo: lista (ângulo, altura) de 0 (testa) a pi (nuca). `calva`, no mesmo formato, é
+    a altura acima da qual não há cabelo; onde ela fica abaixo da linha, não há casca nenhuma."""
     a = np.linspace(-PI, PI, na + 1)
     zl = curva(np.abs(a), linha)
     zl = zl + dente * suave(2.0, 2.3, np.abs(a)) * np.where(np.arange(na + 1) % 2, 1.0, -.6 - .5 * np.sin(np.arange(na + 1) * 1.7))   # nuca em pontas
     zl = zl + franjado * suave(1.12, .95, np.abs(a)) * np.where(np.arange(na + 1) % 2, .5, -.6 - .5 * np.sin(np.arange(na + 1) * 2.3))   # testa sem linha reta
     ts = np.linspace(0, 16, 500)
-    fim = np.empty(na + 1)
+    fim, comeco = np.empty(na + 1), np.zeros(na + 1)
+    zc = None if calva is None else curva(np.abs(a), calva)
     for i, (ai, zi) in enumerate(zip(a, zl)):
         z = casca(f.aneis, ai, ts)[:, 2]
         fim[i] = np.interp(-zi, -np.minimum.accumulate(z), ts)
+        if zc is not None:
+            comeco[i] = min(np.interp(-zc[i], -np.minimum.accumulate(z), ts), fim[i])
     vs, sol = [], []
     for k in np.linspace(0, 1, nz + 1):
-        t = fim * k
+        t = comeco + (fim - comeco) * k
         p = casca(f.aneis, a, t)
-        if k == 0:
+        if k == 0 and calva is None:
             p = np.broadcast_to(p.mean(0), p.shape)
         no_alto = f.assentar(p, solta, 1.0)
         rente = p + normal_da_casca(f.aneis, a, t) * .10
-        q = suave(.62, .99, k)
+        q = suave(.62, .99, k) if calva is None else max(suave(.62, .99, k), suave(.30, .0, k))      # na calva, some também em cima
         if lisa:                                     # raspado: uma casca da grossura do fio, que afina até a beira
             no_alto, rente = p + normal_da_casca(f.aneis, a, t) * .36, p + normal_da_casca(f.aneis, a, t) * .09
         vs.append(no_alto * (1 - q) + rente * q)
@@ -260,6 +264,9 @@ def touca(f: Forma, linha, solta=.12, dente=0.0, franjado=0.0, na=60, nz=12, lis
             p, q, r, s = k * (na + 1) + i, k * (na + 1) + i + 1, (k + 1) * (na + 1) + i + 1, (k + 1) * (na + 1) + i
             fs += [(p, q, r), (p, r, s)]
     fs = np.array(fs)
+    if calva is not None:                            # onde não há cabelo os anéis se juntam: sem triângulo
+        largo = np.tile(fim - comeco, nz + 1)
+        fs = fs[(largo[fs] > .05).all(1)]
     tri = v[fs]
     fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     if (fn * (tri.mean(1) - f.c)).sum() < 0:

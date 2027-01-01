@@ -119,8 +119,8 @@ var _sorte := RandomNumberGenerator.new()
 var _ao_confirmar := Callable()
 var _historico: Colecao
 var _favoritos: Colecao
-## DNA -> true, para não reler o arquivo a cada mudança.
-var _dnas_favoritos: Dictionary[String, bool] = {}
+## O NPC (_chave_do_favorito) -> o DNA com que ele foi guardado, para não reler o arquivo a cada mudança.
+var _dnas_favoritos: Dictionary[String, String] = {}
 ## Os dois lados da comparação (A e B): a receita fixada em cada um, ou vazio.
 var _lados: Array[Dictionary] = [{}, {}]
 ## O que cada prévia da comparação está mostrando.
@@ -1051,11 +1051,11 @@ func copiar_dna() -> void:
 func alternar_favorito() -> void:
 	if receita == null:
 		return
-	var dna := codigo_dna()
-	if _favoritos.tem(dna):
-		_favoritos.remover(dna)
+	var guardado: String = _dnas_favoritos.get(_chave_do_favorito(receita), "")
+	if not guardado.is_empty() and _favoritos.tem(guardado):
+		_favoritos.remover(guardado)
 	else:
-		_favoritos.adicionar(dna, receita.para_dicionario(), true)
+		_favoritos.adicionar(codigo_dna(), receita.para_dicionario(), true)
 	_atualizar_listas()
 	if not _favoritos.erro.is_empty():
 		_dizer(_favoritos.erro)
@@ -1430,7 +1430,7 @@ func _atualizar_listas() -> void:
 	_preencher(_lista_favoritos, favoritos)
 	_dnas_favoritos.clear()
 	for item: Dictionary in favoritos:
-		_dnas_favoritos[item["dna"]] = true
+		_dnas_favoritos[_chave_do_favorito(ReceitaNpc.de_dicionario(item["receita"]))] = item["dna"]
 	if receita != null:
 		_marcar_favorito()
 
@@ -1460,8 +1460,17 @@ func _miniatura_do_npc(dados: Dictionary) -> Texture2D:
 	return null
 
 
+## O mesmo NPC, escrito sempre igual: sem o id e as travas, como no DNA, e com os números sem a última casa, que muda quando a
+## receita passa por um arquivo. O DNA não serve para isto: ele guarda todas as casas.
+static func _chave_do_favorito(npc: ReceitaNpc) -> String:
+	var dados := npc.para_dicionario()
+	dados.erase("id")
+	dados.erase("travas")
+	return JSON.stringify(JSON.parse_string(JSON.stringify(dados)), "", true)
+
+
 func _marcar_favorito() -> void:
-	var favorito := _dnas_favoritos.has(codigo_dna())
+	var favorito := _dnas_favoritos.has(_chave_do_favorito(receita))
 	_botao_favorito.text = "★ Favorito" if favorito else "☆ Favoritar"
 
 

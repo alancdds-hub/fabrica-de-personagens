@@ -28,7 +28,7 @@ Opções: `--cidade=nome`, `--semente=N`, `--so-mostrar`, `--so-gravar`, `--test
 
 **Origem:** desde a BP1.3 o pedido usa a **base própria**, e o que sai pode ir para um jogo: `pedir.gd -- "6 camponeses e 2 guardas" --cidade=Vila` assa, confere a origem e termina com código 0. Com `--teste` ele usa as peças do VRoid e faz o boneco de teste, que não pode ir num jogo. A conferência de origem não foi afrouxada.
 
-**Peças da base própria:** seis cabelos por sexo ([quais são](PROPORCOES_ROSTO.md#cabelos-bp22)): peça por "curto", "médio", "comprido", "ondulado", "rabo de cavalo", "coque", "trança", "preso", "raspado" ou "bagunçado". Roupa (BP2.5): além da de vila, peça por "vestido", "saia", "casaco", "colete", "camisa", "túnica", "sapato", "bota", "avental", "armadura", "hábito", "faixa" ou "ombreira", conforme o sexo. Pedido do que ainda não existe **avisa e usa o mais próximo**, sempre entre as roupas de morador. No cabelo, o comprimento pesa mais que o resto. "Roupa de festa" e "de trabalho" trocam as peças (festa: vestido ou casaco, com sapato; trabalho: avental) e as cores.
+**Peças da base própria:** nove cabelos por sexo ([quais são](PROPORCOES_ROSTO.md#cabelos-bp22)): peça por "curto", "médio", "comprido", "ondulado", "rabo de cavalo", "coque", "trança", "duas tranças", "preso", "raspado", "cacheado", "calvo", "topete" ou "bagunçado". Roupa (BP2.5): além da de vila, peça por "vestido", "saia", "casaco", "colete", "camisa", "túnica", "sapato", "bota", "avental", "armadura", "hábito", "faixa", "ombreira", "luva", "manopla", "bota de aço", "lenço no rosto", "manto de folhas", "uniforme de guarda", "túnica de monge" ou "avental de alquimista", conforme o sexo. Pedido do que ainda não existe **avisa e usa o mais próximo**, sempre entre as roupas de morador. No cabelo, o comprimento pesa mais que o resto. "Roupa de festa" e "de trabalho" trocam as peças (festa: vestido ou casaco, com sapato; trabalho: avental) e as cores.
 
 **Cor por peça:** na base própria, `calça preta, botas marrons e camisa branca` pinta cada uma. No boneco do VRoid a cor é uma só para a roupa toda.
 
@@ -51,7 +51,7 @@ Frase simples: o que se diz vira valor por um **dicionário em arquivo de dado**
 - **O que não foi pedido** sai do sorteio do perfil, como no lote. O que foi pedido fica **travado** na receita.
 - Cada valor respeita o mínimo e o máximo da base: `--listar=formas` mostra os limites. Passou do limite: usa o limite e **avisa**.
 
-**O que não se entende aparece**, nunca some calado: `NÃO ENTENDI: «camaleão»: não conheço a palavra`, com sugestão quando é erro de digitação (`«comprdio»: quis dizer «comprido»?`). Peça que o catálogo não tem (luva, óculos) dá **aviso**. Com `--estrito` qualquer "não entendi" para o pedido (código 2).
+**O que não se entende aparece**, nunca some calado: `NÃO ENTENDI: «camaleão»: não conheço a palavra`, com sugestão quando é erro de digitação (`«comprdio»: quis dizer «comprido»?`). Peça que o catálogo não tem (óculos) dá **aviso**. Com `--estrito` qualquer "não entendi" para o pedido (código 2).
 
 ### O mesmo pedido em JSON (mais seguro para uma IA preencher)
 
@@ -117,6 +117,6 @@ O resultado em JSON (`--saida=json`) traz `ok`, `codigo`, `semente`, `cidade`, `
 ## O que ainda não existe
 
 - Peça nova da base própria precisa das tags dela em `cabelos.pecas` ou `roupas.pecas` do dicionário (as de número 101 em diante); sem tag, ninguém a pede pelo nome.
-- Óculos e luva: não há no catálogo. Cicatriz é marca do estado, não da receita. Armadura, vestido e avental há desde a BP2.5 (o avental do homem e o da mulher são camisa com avental).
+- Óculos: não há no catálogo. Luva e manopla há desde a BP2.8. Cicatriz é marca do estado, não da receita. Armadura, vestido e avental há desde a BP2.5 (o avental do homem e o da mulher são camisa com avental).
 - Peso em quilos e "sem X" (tirar algo, fora barba, rugas, maquiagem, sardas e pintas) não se entendem: o resultado diz.
 - Busto e bumbum se pedem como `busto`, `peito` e `bumbum`. Na base própria o bumbum e as panturrilhas têm forma só deles, e dá para pedir boca, orelhas e sobrancelhas; no VRoid o bumbum mexe no quadril.

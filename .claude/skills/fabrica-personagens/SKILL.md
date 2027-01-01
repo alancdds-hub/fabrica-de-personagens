@@ -25,7 +25,7 @@ description: Regras e mapa da Fábrica de Personagens (plugin Godot, base própr
 - **Rosto versão 2** (25/12/2026), etiqueta git `rosto-v2`. As medidas estão na seção "Versão 2" de PROPORCOES_ROSTO.
 - **Estilo:** anime de adultos, com rosto que parece adulto e nosso. Nenhum personagem conhecido é copiado.
 - **Corpo** (26/12/2026), com as três correções do dono já feitas (pescoço da mulher 1,4 cm menor, botas mais finas, gibão assentado no ombro). Mulher de 1,61 m e homem de 1,76 m, 54 ossos, 11 formas de adulto e uma roupa de vila de cada. Medidas em [PROPORCOES_CORPO](../../../docs/PROPORCOES_CORPO.md) e `ferramentas/blender/propria/medidas_corpo.py`; versão guardada em `personagens/propria_corpo_v2/`.
-- **No plugin** as bases são `propria_feminino` e `propria_masculino` (catálogo 10; no 11, 5 feições e 4 tipos de olho por sexo; no 12, 6 cabelos por sexo; no 16, a criança: corpo e roupas infantis nossos; no 17, barba, rugas, maquiagem, sardas e pintas no rosto), o padrão para NPC novo. Campos em [RECEITA_NPC](../../../docs/RECEITA_NPC.md#base-própria). O VRoid é só boneco de teste (`--teste`).
+- **No plugin** as bases são `propria_feminino` e `propria_masculino` (catálogo 10; no 11, 5 feições e 4 tipos de olho por sexo; no 12, 6 cabelos por sexo; no 16, a criança: corpo e roupas infantis nossos; no 17, barba, rugas, maquiagem, sardas e pintas no rosto; no 18, mais 2 feições e 3 cabelos por sexo, luvas e as roupas dos ofícios), o padrão para NPC novo. Campos em [RECEITA_NPC](../../../docs/RECEITA_NPC.md#base-própria). O VRoid é só boneco de teste (`--teste`).
 
 ## Regras que não afrouxam
 

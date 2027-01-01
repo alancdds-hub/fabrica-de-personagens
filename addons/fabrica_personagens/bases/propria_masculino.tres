@@ -21,7 +21,7 @@ paletas_infantis = {
 "roupa": PackedColorArray(1, 1, 1, 1, 1, 0.8784, 0.5412, 1, 1, 0.7059, 0.4902, 1, 0.9608, 0.6039, 0.5608, 1, 0.6627, 0.8353, 0.549, 1, 0.549, 0.7882, 0.9098, 1, 0.6157, 0.7059, 0.9373, 1, 0.7882, 0.6627, 0.902, 1, 0.949, 0.6902, 0.7843, 1, 0.5608, 0.8275, 0.7569, 1)
 }
 arquivo_camadas = "propria.camadas.json"
-encaixes = PackedStringArray("rosto", "olhos", "cabelo", "cima", "baixo", "calcado", "vestido", "cabeca", "ombros", "faixa")
+encaixes = PackedStringArray("rosto", "olhos", "cabelo", "cima", "baixo", "calcado", "vestido", "cabeca", "ombros", "faixa", "maos")
 rotulos = {
 "rosto": "Rosto",
 "olhos": "Olhos",
@@ -32,7 +32,8 @@ rotulos = {
 "vestido": "Vestido ou túnica",
 "cabeca": "Chapéu ou capuz",
 "ombros": "Ombreiras",
-"faixa": "Faixa"
+"faixa": "Faixa",
+"maos": "Luvas"
 }
 conflitos = {
 "vestido": ["cima", "baixo"]
@@ -57,7 +58,8 @@ recortes_miniatura = {
 "vestido": Rect2i(70, 70, 260, 260),
 "cabeca": Rect2i(130, 0, 140, 140),
 "ombros": Rect2i(110, 40, 180, 180),
-"faixa": Rect2i(130, 110, 140, 140)
+"faixa": Rect2i(130, 110, 140, 140),
+"maos": Rect2i(100, 100, 200, 200)
 }
 recortes_miniatura_infantil = {
 "cabelo": Rect2i(150, 5, 100, 100),
@@ -136,8 +138,12 @@ desde_catalogo = {
 "faixa_m101": 15
 }
 nao_combinam = {
-"faixa_m101": ["cima_m51", "cima_m52", "cima_m53", "cima_m54", "cima_m56", "vestido_m51", "vestido_m52"]
+"faixa_m101": ["cima_m51", "cima_m52", "cima_m53", "cima_m54", "cima_m56", "vestido_m51", "vestido_m52", "cima_m55", "cima_m57", "cima_m58", "cima_m59", "vestido_m53", "vestido_m54", "vestido_m55"],
+"calcado_m104": ["cima_m101", "cima_m52", "cima_m53", "cima_m54", "cima_m55", "cima_m56", "cima_m58", "cima_m59", "vestido_m51", "vestido_m52", "vestido_m53", "vestido_m54", "vestido_m55"],
+"calcado_m105": ["cima_m101", "cima_m51", "cima_m52", "cima_m53", "cima_m54", "cima_m57", "cima_m58", "cima_m59", "vestido_m51", "vestido_m53", "vestido_m54", "vestido_m55"],
+"ombros_m52": ["cima_m51", "cima_m55", "cima_m57", "cabeca_m51", "cabeca_m55", "cabeca_m57"]
 }
+cabelos_fora_do_jovem = PackedStringArray("cabelo_m109")
 ate_catalogo = {
 "rosto_m101": 10,
 "cabelo_m101": 11

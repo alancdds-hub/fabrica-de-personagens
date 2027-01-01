@@ -63,6 +63,14 @@ trajes = Array[Dictionary]([{
 "pecas": {
 "vestido": ["vestido_f51", "vestido_m51"]
 }
+}, {
+"encaixes": ["vestido"],
+"peso": 5.0,
+"fonte": "propria",
+"desde_catalogo": 18,
+"pecas": {
+"vestido": ["vestido_f53", "vestido_m53"]
+}
 }])
 pecas = {
 "cabelo": ["cabelo_f05", "cabelo_f12", "cabelo_f13", "cabelo_f14", "cabelo_m03", "cabelo_m04", "cabelo_m07"],

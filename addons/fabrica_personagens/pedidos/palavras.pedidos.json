@@ -157,10 +157,13 @@
 			"franja": ["franja"],
 			"trança": ["trança", "tranças", "trançado"],
 			"rabo de cavalo": ["rabo de cavalo", "rabo-de-cavalo"],
-			"raspado": ["raspado", "raspada", "raspadinho"]
+			"raspado": ["raspado", "raspada", "raspadinho"],
+			"duas tranças": ["duas tranças", "tranças duplas", "trança de cada lado"],
+			"topete": ["topete", "topetudo"],
+			"calvo": ["calvo", "calva", "meio careca", "calvo com coroa"]
 		},
-		"careca": ["careca", "calvo", "calva", "sem cabelo"],
-		"sem_peca_vira_careca": ["raspado"],
+		"careca": ["careca", "sem cabelo"],
+		"sem_peca_vira_careca": ["raspado", "calvo"],
 		"pecas": {
 			"cabelo_f04": ["curto", "liso", "franja"], "cabelo_f05": ["comprido", "liso", "solto"], "cabelo_f06": ["medio", "liso"],
 			"cabelo_f07": ["curto", "liso"], "cabelo_f08": ["curto", "desalinhado"], "cabelo_f09": ["curto", "espetado", "desalinhado"],
@@ -174,7 +177,9 @@
 			"cabelo_f103": ["curto", "liso", "franja"], "cabelo_f104": ["comprido", "cacheado", "solto"], "cabelo_f105": ["medio", "cacheado", "solto"],
 			"cabelo_f106": ["comprido", "liso", "rabo de cavalo", "preso", "franja"], "cabelo_f107": ["medio", "coque", "preso"], "cabelo_f108": ["comprido", "trança", "preso"],
 			"cabelo_m102": ["curto", "liso"], "cabelo_m103": ["raspado"], "cabelo_m104": ["curto", "desalinhado"],
-			"cabelo_m105": ["medio", "liso", "solto"], "cabelo_m106": ["comprido", "liso", "solto"], "cabelo_m107": ["medio", "liso", "rabo de cavalo", "preso"]
+			"cabelo_m105": ["medio", "liso", "solto"], "cabelo_m106": ["comprido", "liso", "solto"], "cabelo_m107": ["medio", "liso", "rabo de cavalo", "preso"],
+			"cabelo_f109": ["comprido", "duas tranças", "franja"], "cabelo_f110": ["curto", "desalinhado", "franja"], "cabelo_f111": ["medio", "cacheado", "solto"],
+			"cabelo_m108": ["curto", "cacheado"], "cabelo_m109": ["curto", "calvo"], "cabelo_m110": ["curto", "liso", "topete"]
 		},
 		"comprimentos": { "raspado": -1.0, "curto": 0.0, "medio": 1.0, "comprido": 2.0 }
 	},
@@ -199,7 +204,15 @@
 			"avental": { "encaixe": "cima", "tag": "avental", "palavras": ["avental", "aventais"] },
 			"faixa": { "encaixe": "faixa", "tag": "faixa", "pinta": "calca", "palavras": ["faixa", "faixas", "faixa na cintura"] },
 			"ombreira": { "encaixe": "ombros", "tag": "ombreira", "palavras": ["ombreira", "ombreiras"] },
-			"habito": { "encaixe": "vestido", "tag": "habito", "palavras": ["habito", "habitos", "batina"] }
+			"habito": { "encaixe": "vestido", "tag": "habito", "palavras": ["habito", "habitos", "batina"] },
+			"luva": { "encaixe": "maos", "tag": "luva", "pinta": "couro", "palavras": ["luva", "luvas"] },
+			"manopla": { "encaixe": "maos", "tag": "manopla", "palavras": ["manopla", "manoplas"] },
+			"bota_de_aco": { "encaixe": "calcado", "tag": "bota_de_aco", "palavras": ["bota de aco", "botas de aco", "bota de ferro", "botas de ferro", "escarpe", "escarpes"] },
+			"lenco": { "encaixe": "cabeca", "tag": "lenco", "palavras": ["lenco no rosto", "mascara", "rosto coberto", "rosto tapado"] },
+			"manto_de_folhas": { "encaixe": "ombros", "tag": "manto_de_folhas", "palavras": ["manto de folhas", "capa de folhas"] },
+			"uniforme_de_guarda": { "encaixe": "cima", "tag": "uniforme_de_guarda", "palavras": ["uniforme de guarda", "farda", "tabardo", "sobreveste"] },
+			"tunica_de_monge": { "encaixe": "cima", "tag": "tunica_de_monge", "palavras": ["tunica de monge", "roupa de monge"] },
+			"avental_de_alquimista": { "encaixe": "cima", "tag": "avental_de_alquimista", "palavras": ["avental de alquimista", "jaleco"] }
 		},
 		"pecas": {
 			"cima_f01": ["colete", "blusa", "tunica"], "cima_f02": ["blusa"], "cima_f03": ["camisa"], "cima_f04": ["camisa"],
@@ -215,10 +228,15 @@
 			"cima_f51": ["armadura"], "cima_m51": ["armadura"], "cima_f52": ["camisa", "colete", "blusa"], "cima_m52": ["camisa", "colete", "blusa"],
 			"cima_f53": ["avental", "camisa"], "cima_m53": ["avental", "camisa"], "cima_f54": ["colete", "tunica"], "cima_m54": ["colete", "tunica"], "cima_f56": ["casaco"], "cima_m56": ["casaco"],
 			"baixo_f56": ["saia"], "vestido_f56": ["vestido"], "vestido_f51": ["habito"], "vestido_m51": ["habito"], "vestido_m52": ["tunica"],
-			"calcado_f102": ["sapato"], "calcado_m102": ["sapato"], "faixa_f101": ["faixa"], "faixa_m101": ["faixa"], "ombros_f51": ["ombreira"], "ombros_m51": ["ombreira"]
+			"calcado_f102": ["sapato"], "calcado_m102": ["sapato"], "faixa_f101": ["faixa"], "faixa_m101": ["faixa"], "ombros_f51": ["ombreira"], "ombros_m51": ["ombreira"],
+			"vestido_f52": ["tunica"], "vestido_f53": ["tunica"], "vestido_m53": ["tunica"], "vestido_f54": ["habito", "tunica"], "vestido_m54": ["habito", "tunica"],
+			"vestido_f55": ["habito", "tunica"], "vestido_m55": ["habito", "tunica"], "vestido_f57": ["vestido"], "cima_f55": ["casaco"], "cima_m55": ["casaco"],
+			"cima_f57": ["uniforme_de_guarda"], "cima_m57": ["uniforme_de_guarda"], "cima_f58": ["tunica_de_monge", "tunica"], "cima_m58": ["tunica_de_monge", "tunica"],
+			"cima_f59": ["avental_de_alquimista"], "cima_m59": ["avental_de_alquimista"], "cabeca_f56": ["lenco"], "cabeca_m56": ["lenco"], "cabeca_f57": ["lenco"], "cabeca_m57": ["lenco"],
+			"ombros_f52": ["manto_de_folhas"], "ombros_m52": ["manto_de_folhas"], "calcado_f103": ["bota"], "calcado_m103": ["bota"], "calcado_f104": ["bota_de_aco"], "calcado_m104": ["bota_de_aco"],
+			"calcado_f105": ["sapato"], "calcado_m105": ["sapato"], "maos_f101": ["luva"], "maos_m101": ["luva"], "maos_f102": ["manopla"], "maos_m102": ["manopla"]
 		},
 		"nao_existem": {
-			"luva": { "palavras": ["luva", "luvas"], "mais_proxima": "nenhuma: luva ainda não existe como peça" },
 			"oculos": { "palavras": ["oculos"], "mais_proxima": "nenhuma: óculos ainda não existem" },
 			"cicatriz": { "palavras": ["cicatriz", "cicatrizes"], "mais_proxima": "nenhuma na receita: cicatriz é marca do estado do NPC (docs/RECEITA_NPC.md)" }
 		}
@@ -287,8 +305,8 @@
 				"m": { "roupa": ["#2b3a5c", "#6e2430", "#3a2f4c", "#2c5146"], "blusa": ["#fbf5ea"], "calca": ["#2c2a32"], "couro": ["#2b211d"] }
 			},
 			"pecas": {
-				"f": { "vestido": ["vestido_f02", "vestido_f03", "vestido_f04", "vestido_f05", "vestido_f56"], "calcado": ["calcado_f04", "calcado_f03", "calcado_f102"] },
-				"m": { "conjunto": ["conjunto_m02", "conjunto_m03", "conjunto_m06"], "cima": ["cima_m56"], "calcado": ["calcado_m04", "calcado_m03", "calcado_m102"] }
+				"f": { "vestido": ["vestido_f02", "vestido_f03", "vestido_f04", "vestido_f05", "vestido_f56", "vestido_f57"], "calcado": ["calcado_f04", "calcado_f03", "calcado_f102", "calcado_f105"] },
+				"m": { "conjunto": ["conjunto_m02", "conjunto_m03", "conjunto_m06"], "cima": ["cima_m56"], "calcado": ["calcado_m04", "calcado_m03", "calcado_m102", "calcado_m105"] }
 			}
 		},
 		"trabalho": {

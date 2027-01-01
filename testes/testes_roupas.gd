@@ -136,6 +136,9 @@ func _testar_cabelo_no_chapeu(bases: Array[PerfilDeBase]) -> void:
 		_ok(chapeus.size() >= 4, "%s: chapéus no catálogo: %d" % [base.id, chapeus.size()])
 		for i: int in chapeus.size():
 			var chapeu: CatalogoPecas.Peca = chapeus[i]
+			if chapeu.id in ["cabeca_f56", "cabeca_m56"]:  # o lenço só cobre o rosto: não aperta o cabelo
+				_ok(chapeu.cabelo.is_empty() and not chapeu.rotulo.is_empty(), "%s: tem nome e deixa o cabelo como está" % chapeu.id)
+				continue
 			_ok(AjusteCabelo.serve(chapeu.cabelo), "%s: diz o espaço do cabelo" % chapeu.id)
 			_ok(not chapeu.rotulo.is_empty(), "%s: tem nome para mostrar" % chapeu.id)
 			for cabelo: CatalogoPecas.Peca in catalogo.do_encaixe("cabelo"):

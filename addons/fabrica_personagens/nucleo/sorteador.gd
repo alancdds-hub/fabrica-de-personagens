@@ -32,6 +32,11 @@ const SEMENTE_MAXIMA := 4294967295
 ## A partir desta versão do catálogo o sorteio também varia formas de corpo e rosto, peso, altura e idade. Receita
 ## de versão anterior sorteia como antes: semente antiga dá o mesmo NPC.
 const CORPO_DESDE_CATALOGO := 6
+## Do catálogo 18 em diante, pano da cor da pele troca de cor: de longe, a blusa parecia ombro nu.
+const PANO_LONGE_DA_PELE_DESDE := 18
+const PANOS: Array[String] = ["roupa", "blusa", "calca"]
+## Distância mínima entre as duas cores, no cubo RGB de 0 a 1.
+const LONGE_DA_PELE := 0.11
 
 
 ## Devolve uma receita nova; a recebida não muda. O perfil de sorteio e a região só dizem o que pode
@@ -65,6 +70,7 @@ static func sortear(receita: ReceitaNpc, semente: int, catalogo: CatalogoPecas,
 	Postura.sortear(nova)
 	if com_corpo and not infantil and nova.catalogo >= CORPO_DESDE_CATALOGO:
 		_sortear_corpo(nova, perfil, perfil_npc)
+		_cabelo_da_idade(nova, catalogo, perfil_npc)
 	# Depois do corpo: a idade sorteada pesa nas camadas.
 	SorteioDeCamadas.sortear(nova, perfil, perfil_npc)
 	var fichas_travadas := PackedStringArray()
@@ -165,6 +171,8 @@ static func _sortear_pecas(r: ReceitaNpc, rng: RandomNumberGenerator, catalogo: 
 		else:
 			ids = _ids_do_perfil(catalogo, encaixe, perfil_npc.pecas if perfil_npc != null else {}, versao, infantil)
 		ids = _que_combinam(perfil, ids, r.pecas.values())
+		ids = _que_deixam_vestir(perfil, ids, encaixes_do_traje.filter(
+			func(e: String) -> bool: return e != encaixe and not r.pecas.has(e) and not r.travado(e)), traje.get("ids", {}))
 		if not ids.is_empty():
 			r.pecas[encaixe] = pesos.escolher(ids, numero)
 
@@ -232,6 +240,18 @@ static func _que_combinam(perfil: PerfilDeBase, ids: PackedStringArray, vestidas
 	return saida
 
 
+## Os ids que ainda deixam peça para cada encaixe do traje que falta vestir: o calçado sai antes do vestido, e a bota de aço
+## não combina com nenhum. Sem nenhum id assim, ficam todos.
+static func _que_deixam_vestir(perfil: PerfilDeBase, ids: PackedStringArray, faltam: Array, ids_do_traje: Dictionary) -> PackedStringArray:
+	var saida := PackedStringArray()
+	for id: String in ids:
+		if faltam.all(func(e: String) -> bool:
+				var opcoes: PackedStringArray = ids_do_traje.get(e, PackedStringArray())
+				return opcoes.is_empty() or not _que_combinam(perfil, opcoes, [id]).is_empty()):
+			saida.append(id)
+	return ids if saida.is_empty() else saida
+
+
 ## Vale para traje, item e emblema do perfil.
 static func _vale_na_epoca(d: Dictionary, epoca: int) -> bool:
 	return epoca >= int(d.get("desde_catalogo", 0)) and epoca <= int(d.get("ate_catalogo", epoca))
@@ -296,12 +316,20 @@ static func _sortear_cores(r: ReceitaNpc, rng: RandomNumberGenerator, perfil: Pe
 			r.cores.erase(alvo)
 		else:
 			r.cores[alvo] = pesos.escolher_cor(alvo, paleta, numero)
+			if r.catalogo >= PANO_LONGE_DA_PELE_DESDE and perfil.pintura == "direta" and alvo in PANOS and r.cores.has("pele") and parece_pele(r.cores[alvo], r.cores["pele"]):
+				var longe := PackedColorArray(Array(paleta).filter(func(c: Color) -> bool: return not parece_pele(c, r.cores["pele"])))
+				if not longe.is_empty():
+					r.cores[alvo] = pesos.escolher_cor(alvo, longe, numero)
 	# Guarda de bom gosto: sobrancelha acompanha o cabelo.
 	if perfil.alvos_de_cor.has("sobrancelha") and not r.travado(ReceitaNpc.trava_de_cor("sobrancelha")):
 		if r.cores.has("cabelo"):
 			r.cores["sobrancelha"] = r.cores["cabelo"]
 		else:
 			r.cores.erase("sobrancelha")
+
+
+static func parece_pele(pano: Color, pele: Color) -> bool:
+	return Vector3(pano.r - pele.r, pano.g - pele.g, pano.b - pele.b).length() < LONGE_DA_PELE
 
 
 ## Formas, peso, altura e idade, cada um com o seu número e dentro da faixa do perfil (ou da base). Só troca o que não
@@ -332,6 +360,17 @@ static func _sortear_corpo(r: ReceitaNpc, perfil: PerfilDeBase, perfil_npc: Perf
 		if not ids.is_empty() and pesos.values().any(func(peso: float) -> bool: return peso > 0.0):
 			var escolhida: String = ids[Pesos.pela_fracao(_numero_do_campo(r.semente, "idade"), pesos.values())]
 			r.idade = "" if escolhida == Idades.ADULTO else escolhida
+
+
+## Jovem com cabelo que não é da idade dele (PerfilDeBase.cabelos_fora_do_jovem) ganha outro, sempre o mesmo para a mesma semente.
+static func _cabelo_da_idade(r: ReceitaNpc, catalogo: CatalogoPecas, perfil_npc: PerfilDeSorteio) -> void:
+	var fora := catalogo.perfil.cabelos_fora_do_jovem
+	if r.idade != Idades.JOVEM or r.travado("cabelo") or not fora.has(str(r.pecas.get("cabelo", ""))):
+		return
+	var ids := _ids_do_perfil(catalogo, "cabelo", perfil_npc.pecas if perfil_npc != null else {}, r.catalogo, false)
+	var outros := Array(ids).filter(func(id: String) -> bool: return not fora.has(id))
+	if not outros.is_empty():
+		r.pecas["cabelo"] = outros[_numero_do_campo(r.semente, "cabelo_da_idade") % outros.size()]
 
 
 ## Forma que, somada às outras, deixaria o corpo estranho desce até onde a base diz (PerfilDeBase.limites_de_soma), contando

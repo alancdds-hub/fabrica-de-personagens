@@ -10,7 +10,7 @@ import numpy as np
 
 import pesos
 from corpo import N, NP, PI, Costura, normais_da_malha
-from corpo import BRACO_X, FURO
+from corpo import BRACO_X, FURO, UV
 from superficie import curva, normalizar, suave
 
 ANG = 2 * PI * np.arange(N) / N
@@ -31,6 +31,8 @@ class Peca(Costura):
         self.k, self.nome, self.encaixe = k, nome, encaixe
         self.saia = []                                        # pontos de saia: pesam entre as duas pernas
         self.firme = {}                                       # ponto -> quanto do peso do braço vai para o peito (cava sem manga)
+        self.do_corpo = {}                                    # ponto -> o da pele de onde ele veio (luva): pesa igual a ele
+        self.virados = set()                                  # pedaços copiados da pele, que já olham para fora
         self.esconde = np.zeros(len(k.v), bool)
         self.nk = k.normais()
         self.menor = []                                       # folga mínima de cada ponto, para esticar sem entrar no corpo
@@ -156,6 +158,7 @@ class Peca(Costura):
         fora[baixo] = c[baixo] - np.stack([np.sign(c[baixo, 0]) * self.k.m["juntas"]["tornozelo"][0], np.clip(c[baixo, 1], -1, 11), 0 * c[baixo, 0] + 2.2], 1)
         voto = np.zeros(remendo.max() + 1)
         np.add.at(voto, remendo, (n * fora).sum(1))
+        voto[list(self.virados)] = 1
         vira = voto[remendo] < 0
         self.tri[vira], self.uvt[vira] = self.tri[vira][:, ::-1], self.uvt[vira][:, ::-1]
         # só os pontos usados
@@ -164,6 +167,7 @@ class Peca(Costura):
         novo[usados] = np.arange(len(usados))
         self.v, self.tri = v[usados], novo[self.tri]
         self.eh_saia = np.isin(usados, self.saia)
+        self.pele = np.array([self.do_corpo.get(int(i), -1) for i in usados])
         self.parado = np.array([self.firme.get(int(i), 0.0) for i in usados])
         self.quadril = np.full(len(usados), -1)               # de cada ponto de saia, o da mesma coluna na altura do quadril
         s = np.nonzero(self.eh_saia)[0]
@@ -189,6 +193,10 @@ class Peca(Costura):
             passa = w.get(l + "UpperArm", np.zeros(len(self.v))) * self.parado
             w[l + "UpperArm"] = w.get(l + "UpperArm", np.zeros(len(self.v))) - passa
             w["UpperChest"] = w.get("UpperChest", np.zeros(len(self.v))) + passa
+        if self.do_corpo:
+            da_pele = pesos.do_corpo(self.k)
+            for o in set(w) | set(da_pele):
+                w[o] = np.where(self.pele >= 0, da_pele[o][self.pele] if o in da_pele else 0.0, w.get(o, np.zeros(len(self.v))))
         return w
 
 
@@ -243,7 +251,8 @@ RET = dict(tronco=(.01, .52, .60, .99), manga_e=(.63, .52, .80, .99), manga_d=(.
 
 
 def calca(k, nome, folga, ate=15, cos=17.6):
-    """Calça: cós no quadril, gavião inteiro e duas pernas separadas. `folga` por altura (cm)."""
+    """Calça: cós no quadril, gavião inteiro e duas pernas separadas. `folga` por altura (cm); `ate` = volta da perna onde a barra
+    acaba, que tem de ficar dentro do cano da bota mais baixa (calcado_103)."""
     q = Peca(k, nome, "baixo")
     linhas = [cos, *range(int(cos) + 1, len(k.T))]
     z = lambda ids: k.v[ids][:, 2]
@@ -361,6 +370,42 @@ def sapato(k, nome, liga, meia, pe=.30, encurta=.19, bico=.75, solado=.24):
     return q
 
 
+def luva(k, nome, folga, cano=55.0, abre=.45, placa=0.0):
+    """Par de luvas: a pele da mão, `folga` cm para fora (menos nos dedos), e um cano curto que entra por baixo da manga, do lugar
+    `cano` do braço ao punho. `placa` = altura, em cm, da chapa por cima das costas da mão (manopla)."""
+    q = Peca(k, nome, "maos")
+    for s, l in ((1, "e"), (-1, "d")):
+        u0 = 0 if s == 1 else .5
+        mao = k.tri[k.parte == "mao_" + l]
+        ids = np.unique(mao)
+        dedos = np.unique(np.concatenate([d[1:].ravel() for d in [*k.D[s], k.Z[s]]]))
+        novos = q.novos(k.v[ids] + q.nk[ids] * np.where(np.isin(ids, dedos), folga * .6, folga)[:, None])
+        de = dict(zip(ids.tolist(), novos.tolist()))
+        q.do_corpo |= {n: i for i, n in de.items()}
+        r0, r1 = UV["mao_" + l], (u0 + .01, .42, u0 + .49, .99)
+        q.n_remendo += 1
+        q.virados.add(q.n_remendo)
+        for t, uv in zip(mao, k.uvt[k.parte == "mao_" + l]):
+            q._por([de[int(i)] for i in t], [q._no(r1, (a - r0[0]) / (r0[2] - r0[0]), (b - r0[1]) / (r0[3] - r0[1])) for a, b in uv], "mao_" + l)
+        fim = len(k.B[s]) - 1
+        voltas = [volta(cano), *range(int(volta(cano)) + 1, fim)]
+        g = q.tubo(k.B[s], voltas, np.linspace(folga + abre, folga, len(voltas) + 1)[:-1])
+        boca = q.beira(g[0], (.4, 0, 0), .2)
+        q._grade(np.concatenate([[boca], g, [[de[int(i)] for i in k.B[s][fim]]]]), "mao_" + l, (u0 + .01, .27, u0 + .49, .40), 10, nome="cano")
+        if placa:                                             # da palma, só as colunas de cima (0 a 8)
+            costas = k.M[s][:, :9]
+            alto = placa * np.array([.2, .8, 1, 1.05, 1.1, 1.05, 1, .8, .2])
+            linhas = [k.v[costas[0]] + q.nk[costas[0]] * (folga + .02)]
+            linhas += [k.v[c] + q.nk[c] * (folga + alto * f)[:, None] for c, f in zip(costas, (.8, 1, 1, 1, .85))]
+            linhas.append(k.v[costas[-1]] + q.nk[costas[-1]] * (folga + .02))
+            P = np.array([q.novos(p) for p in linhas])
+            q.do_corpo |= dict(zip(P.ravel().tolist(), np.concatenate([costas[:1], costas, costas[-1:]]).ravel().tolist()))
+            q._grade(P, "mao_" + l, (u0 + .01, .03, u0 + .49, .24), 0, fecha=False, nome="placa")
+        q.esconde[ids] = True
+        q.esconde[k.B[s][voltas[0].__ceil__() + 1:].ravel()] = True
+    return q
+
+
 def faixa(k, nome, meio=16.6, alta=1.05, folga=2.5, lado=.62, cai=15.0):
     """Faixa de pano amarrada na cintura, por cima da roupa de vila ou do vestido, com o nó e as duas pontas do lado esquerdo.
     `meio` e `alta`: linha do tronco e meia altura; `lado`: ângulo do nó a partir da frente; `cai`: comprimento das pontas em cm."""
@@ -452,7 +497,7 @@ def vila_mulher(k):
     q._grade(np.concatenate([A, [q.beira(A[-1], (-.35, 0, .5), 0)]]), "saia", RET["saia"], 16, nome="saia")
     q.saia += [len(q.v) - N + i for i in range(N)]
     q.dentro_da_pele((3, 23), braco=(0, len(BRACO_X) - 2), gola=np.full(N, 1.8))
-    return [q, calca(k, "baixo_f101", [(110, .4), (90, .4), (60, .4), (40, .35), (25, .3)], 15, 18.2), bota(k, "calcado_f101", 13.6, (.50, .45), pe=.28, encurta=.19, bico=.75, solado=.22, vira=.45)]
+    return [q, calca(k, "baixo_f101", [(110, .4), (90, .4), (60, .4), (40, .35), (25, .3)], 17, 18.2), bota(k, "calcado_f101", 13.6, (.50, .45), pe=.28, encurta=.19, bico=.75, solado=.22, vira=.45)]
 
 
 # ---------------------------------------------------------------- homem
@@ -508,7 +553,7 @@ def vila_homem(k):
     q.saia += [len(q.v) - N + i for i in range(N)]
     cinto(q, 17.0, .85, 1.75)
     q.dentro_da_pele((3, 23), braco=(0, len(BRACO_X) - 5), gola=V)
-    return [q, calca(k, "baixo_m101", [(120, .5), (98, .6), (80, .95), (60, 1.05), (45, .9), (32, .55)], 15, 18.2), bota(k, "calcado_m101", 13.9, (.72, .55), pe=.30, encurta=.19, bico=.75, solado=.22, vira=.45)]
+    return [q, calca(k, "baixo_m101", [(120, .5), (98, .6), (80, .95), (60, 1.05), (45, .9), (32, .55), (24, .35)], 17, 18.2), bota(k, "calcado_m101", 13.9, (.72, .55), pe=.30, encurta=.19, bico=.75, solado=.22, vira=.45)]
 
 
 # ---------------------------------------------------------------- treino: camiseta, calça e tênis, para ver as formas
@@ -533,6 +578,17 @@ def povo_homem(k):
             faixa(k, "faixa_m101", meio=16.9, alta=1.0, folga=2.6)]
 
 
+def oficio(k, sexo):
+    """Calçados e luvas dos ofícios (BP2.8). A calça do homem é mais larga na canela, e o cano da bota baixa a acompanha."""
+    f = sexo == "f"
+    pe = dict(encurta=.19, bico=.75, solado=.22)
+    return [bota(k, f"calcado_{sexo}103", 16.4, (.62, .48) if f else (1.10, .60), pe=.28 if f else .30, vira=.40, **pe),
+            bota(k, f"calcado_{sexo}104", 15.4, (.66, .52) if f else (1.05, .62), dobra=False, pe=.34 if f else .36, **pe),
+            sapato(k, f"calcado_{sexo}105", 10.6 if f else 12.5, [(10.6, .85), (15, .62), (17, .40), (20, .30)] if f else [(12.5, 1.25), (14, 1.05), (15, .80), (17, .50), (20, .35)],
+                   pe=.24, encurta=.17, bico=.45, solado=.12),
+            luva(k, f"maos_{sexo}101", .17), luva(k, f"maos_{sexo}102", .20, abre=.60, placa=.42)]
+
+
 VILA = {"f": vila_mulher, "m": vila_homem}
 POVO = {"f": povo_mulher, "m": povo_homem}
-CONJUNTOS = {"vila": lambda k, sexo: VILA[sexo](k), "treino": lambda k, sexo: treino(k), "povo": lambda k, sexo: POVO[sexo](k)}
+CONJUNTOS = {"vila": lambda k, sexo: VILA[sexo](k), "treino": lambda k, sexo: treino(k), "povo": lambda k, sexo: POVO[sexo](k), "oficio": oficio}

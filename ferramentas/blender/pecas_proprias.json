@@ -51,6 +51,28 @@
   {"nome": "vestido_f56", "rotulo": "Vestido de vila", "molde": "povo.vestido_de_vila", "so_propria": true, "opcoes": {}, "folga_mascara": 0.3},
   {"nome": "cima_f56", "rotulo": "Casaco de comerciante", "molde": "povo.casaco", "so_propria": true, "opcoes": {}},
   {"nome": "cima_m56", "rotulo": "Casaco de comerciante", "molde": "povo.casaco", "so_propria": true, "opcoes": {}},
-  {"nome": "cima_f53", "rotulo": "Camisa e avental de couro", "molde": "camisa.avental", "so_propria": true, "opcoes": {"abre": 0.06}}
-]
+  {"nome": "cima_f53", "rotulo": "Camisa e avental de couro", "molde": "camisa.avental", "so_propria": true, "opcoes": {"abre": 0.06}},
+  {"nome": "vestido_f52", "rotulo": "Túnica longa de maga", "molde": "tunica.habito", "so_propria": true, "opcoes": {"pano": "5a5f9a", "escuro": "2c2748", "forro": "8a7fb0", "semente": 23}, "folga_mascara": 0.3},
+  {"nome": "vestido_f53", "rotulo": "Túnica escura e rasgada", "molde": "tunica.habito", "so_propria": true, "opcoes": {"pano": "453c52", "escuro": "1f1a29", "forro": "5b4a68", "semente": 47, "metal": "prata", "estola": false, "rasgada": 17}, "folga_mascara": 0.3},
+  {"nome": "vestido_m53", "rotulo": "Túnica escura e rasgada", "molde": "tunica.habito", "so_propria": true, "opcoes": {"pano": "453c52", "escuro": "1f1a29", "forro": "5b4a68", "semente": 47, "metal": "prata", "estola": false, "rasgada": 17}, "folga_mascara": 0.3},
+  {"nome": "vestido_f54", "rotulo": "Vestes da Chama", "molde": "tunica.habito", "so_propria": true, "opcoes": {"pano": "b5482f", "escuro": "4a1f22", "forro": "d9914a", "semente": 53, "desenho": "chamas"}, "folga_mascara": 0.3},
+  {"nome": "vestido_m54", "rotulo": "Vestes da Chama", "molde": "tunica.habito", "so_propria": true, "opcoes": {"pano": "b5482f", "escuro": "4a1f22", "forro": "d9914a", "semente": 53, "desenho": "chamas"}, "folga_mascara": 0.3},
+  {"nome": "vestido_f55", "rotulo": "Vestes da Maré", "molde": "tunica.habito", "so_propria": true, "opcoes": {"pano": "4f8d97", "escuro": "1f3f56", "forro": "b9d6d3", "semente": 59, "desenho": "ondas", "metal": "prata"}, "folga_mascara": 0.3},
+  {"nome": "vestido_m55", "rotulo": "Vestes da Maré", "molde": "tunica.habito", "so_propria": true, "opcoes": {"pano": "4f8d97", "escuro": "1f3f56", "forro": "b9d6d3", "semente": 59, "desenho": "ondas", "metal": "prata"}, "folga_mascara": 0.3},
+  {"nome": "vestido_f57", "rotulo": "Vestido longo de festa", "molde": "oficios.vestido_de_festa", "so_propria": true, "opcoes": {}, "folga_mascara": 0.3},
+  {"nome": "cima_f55", "rotulo": "Casaco escuro de gola clara", "molde": "povo.casaco", "so_propria": true, "opcoes": {"pano": "35323f", "colete": "6d3a44", "pele": "a59c90", "galao": "c9ccd4"}},
+  {"nome": "cima_m55", "rotulo": "Casaco escuro de gola clara", "molde": "povo.casaco", "so_propria": true, "opcoes": {"pano": "35323f", "colete": "6d3a44", "pele": "a59c90", "galao": "c9ccd4"}},
+  {"nome": "cima_f57", "rotulo": "Uniforme de guarda", "molde": "oficios.sobreveste", "so_propria": true, "opcoes": {}},
+  {"nome": "cima_m57", "rotulo": "Uniforme de guarda", "molde": "oficios.sobreveste", "so_propria": true, "opcoes": {}},
+  {"nome": "cima_f58", "rotulo": "Túnica curta de monge", "molde": "oficios.tunica_de_monge", "so_propria": true, "opcoes": {}},
+  {"nome": "cima_m58", "rotulo": "Túnica curta de monge", "molde": "oficios.tunica_de_monge", "so_propria": true, "opcoes": {}},
+  {"nome": "cima_f59", "rotulo": "Camisa e avental de alquimista", "molde": "camisa.avental", "so_propria": true, "opcoes": {"pano": "6f8079", "couro": "d3c6a4", "manchas": ["7a9a5a", "8a5a8f", "b98a4a"], "abre": 0.06}},
+  {"nome": "cima_m59", "rotulo": "Camisa e avental de alquimista", "molde": "camisa.avental", "so_propria": true, "opcoes": {"pano": "6f8079", "couro": "d3c6a4", "manchas": ["7a9a5a", "8a5a8f", "b98a4a"]}},
+  {"nome": "cabeca_f56", "rotulo": "Lenço no rosto", "molde": "oficios.lenco_no_rosto", "so_propria": true, "opcoes": {}},
+  {"nome": "cabeca_m56", "rotulo": "Lenço no rosto", "molde": "oficios.lenco_no_rosto", "so_propria": true, "opcoes": {}},
+  {"nome": "cabeca_f57", "rotulo": "Capuz com lenço no rosto", "molde": "oficios.capuz_com_lenco", "so_propria": true, "opcoes": {"pano": "4a4650", "forro": "322f38", "galao": "6f6a78"}},
+  {"nome": "cabeca_m57", "rotulo": "Capuz com lenço no rosto", "molde": "oficios.capuz_com_lenco", "so_propria": true, "opcoes": {"pano": "4a4650", "forro": "322f38", "galao": "6f6a78"}},
+  {"nome": "ombros_f52", "rotulo": "Manto de folhas", "molde": "oficios.manto_de_folhas", "so_propria": true, "opcoes": {}},
+  {"nome": "ombros_m52", "rotulo": "Manto de folhas", "molde": "oficios.manto_de_folhas", "so_propria": true, "opcoes": {}}
+ ]
 }

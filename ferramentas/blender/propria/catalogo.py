@@ -24,6 +24,9 @@ ROTULOS = {             # rosto, olhos e cabelo trazem o nome na ficha (medidas.
     "cima_m101": "Camisa e gibão de vila", "baixo_m101": "Calça de vila", "calcado_m101": "Bota de cano com dobra",
     "calcado_f102": "Sapato de fivela com meia", "calcado_m102": "Sapato de fivela com meia",
     "faixa_f101": "Faixa de pano na cintura", "faixa_m101": "Faixa de pano na cintura",
+    "calcado_f103": "Bota baixa", "calcado_m103": "Bota baixa", "calcado_f104": "Bota de aço", "calcado_m104": "Bota de aço",
+    "calcado_f105": "Sapato fino com meia clara", "calcado_m105": "Sapato fino com meia clara",
+    "maos_f101": "Luvas de couro", "maos_m101": "Luvas de couro", "maos_f102": "Manoplas de aço", "maos_m102": "Manoplas de aço",
 }
 # Pedaço costurado da peça -> (alvo de cor da base, a cor de pintura_roupa.CORES que vira a pedida). O que não está aqui fica como foi
 # pintado. Pedaço de tom mais claro ou mais escuro que essa cor (a dobra da bota, a beira da cava) continua mais claro ou mais escuro.
@@ -37,6 +40,8 @@ ZONAS = {
     "calcado_m101": {"cano": ("couro", "cano"), "dobra": ("couro", "cano")},
     "calcado_f102": {"sapato": ("couro", "sapato")},
     "calcado_m102": {"sapato": ("couro", "sapato")},
+    "calcado_f103": {"cano": ("couro", "cano"), "dobra": ("couro", "cano")},
+    "calcado_m103": {"cano": ("couro", "cano"), "dobra": ("couro", "cano")},
     # a cor da calça: a da roupa sumiria em cima dela
     "faixa_f101": {"faixa": ("calca", "faixa"), "no": ("calca", "faixa"), "ponta": ("calca", "faixa")},
     "faixa_m101": {"faixa": ("calca", "faixa"), "no": ("calca", "faixa"), "ponta": ("calca", "faixa")},

@@ -89,6 +89,8 @@ extends Resource
 ## Peça -> peças que nenhuma escolha automática (sorteio, variação, pedido) junta com ela: saia longa por cima de saia, faixa
 ## por cima de cinto. Vale nos dois sentidos. À mão, é livre.
 @export var nao_combinam: Dictionary = {}
+## Cabelos que o sorteio não dá a jovem (o calvo): sai outro no lugar. À mão, e no cabelo travado, é livre.
+@export var cabelos_fora_do_jovem: PackedStringArray = []
 
 ## Somas que o sorteio não deixa passar, para o corpo continuar natural: {"se": forma, "ate": {outra: valor}}. Com `se` em 1,
 ## `outra` vai no máximo até `valor`; com `se` em 0, até o limite dela; no meio, no meio. A mão continua livre.

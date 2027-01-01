@@ -134,9 +134,9 @@ Com o mesmo `id`, o NPC continua na mesma pasta. Para atualizar o jogo, acrescen
 | Cor do cabelo | `cores.cabelo` **e** `cores.sobrancelha`, `#rrggbb` |
 | Pele, olhos | `cores.pele`, `cores.olhos` |
 | Cor da roupa | `cores.roupa` (gibão, saia da vila, vestido, casaco, camisa do avental), `cores.blusa` (blusa, gola, punhos), `cores.calca` (calça, saia longa, faixa), `cores.couro` (corpete, cinto, bota, sapato) |
-| Outra roupa | `pecas.cima`, `baixo`, `vestido`, `calcado`, `faixa`, `cabeca`, `ombros` (ids em `--listar=pecas`). `vestido` toma o lugar de `cima` e `baixo`. Saia longa (`baixo_f56`) só com `cima_f52`, `f53` ou `f56`; faixa só com a roupa de vila ou o vestido de vila: os outros pares se atravessam já parados, e isso a conferência não garante ver |
+| Outra roupa | `pecas.cima`, `baixo`, `vestido`, `calcado`, `maos` (luvas), `faixa`, `cabeca`, `ombros` (ids em `--listar=pecas`). `vestido` toma o lugar de `cima` e `baixo`. Saia longa (`baixo_f56`) só com `cima_f52`, `f53` ou `f56`; faixa só com a roupa de vila ou o vestido de vila: os outros pares se atravessam já parados, e isso a conferência não garante ver |
 | Outro cabelo | `pecas.cabelo` (ids em `--listar=pecas`, bases `propria_*`) |
-| Feição e tipo de olho | `pecas.rosto` (`rosto_f101` a `105`, `rosto_m101` a `106`) e `pecas.olhos` (`olhos_f101` a `104`, `olhos_m101` a `104`) |
+| Feição e tipo de olho | `pecas.rosto` (`rosto_f101` a `107`, `rosto_m101` a `108`) e `pecas.olhos` (`olhos_f101` a `104`, `olhos_m101` a `104`) |
 | Corpo, rosto, altura | `formas` (ids e limites em `--listar=formas`), `altura` (0.88 a 1.12) |
 | Idade | `idade`: `"jovem"`, `"velho"`; sem o campo, adulto |
 | Nome, ofício, frase | `ficha.nome`, `ficha.profissao`, `ficha.frase` |

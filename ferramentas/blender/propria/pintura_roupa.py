@@ -26,6 +26,16 @@ CORES = {
     "calcado_m102": dict(sapato="4a362c", meia="d8ccb4", liga="5a4630", sola="2a1f1a", costura="2f211a", fivela="c9a75a"),
     "faixa_f101": dict(faixa="a8443c", franja="e3c98f"),
     "faixa_m101": dict(faixa="93382f", franja="d9c39a"),
+    "calcado_f103": dict(cano="6d4a34", dobra="8d6446", sola="33241c", costura="4a3022", fivela="c9a75a"),
+    "calcado_m103": dict(cano="54402f", dobra="715844", sola="2a1f1a", costura="38291e", fivela="c9a75a"),
+    "calcado_f104": dict(aco="b4bbc8", friso="c9a65e", junta="6f7788", sola="2d2a2c"),
+    "calcado_m104": dict(aco="aeb5c3", friso="c29e58", junta="6a7283", sola="2a2729"),
+    "calcado_f105": dict(sapato="3a2a3c", meia="f4efe4", liga="c9b27a", sola="241a24", costura="22181f", fivela="d9d5cc"),
+    "calcado_m105": dict(sapato="2b2628", meia="efe9dc", liga="8a6f3e", sola="1c1819", costura="171314", fivela="d9d5cc"),
+    "maos_f101": dict(luva="7a5338", costura="4f3322", cano="8f6748"),
+    "maos_m101": dict(luva="6a4932", costura="432c1e", cano="7f5c40"),
+    "maos_f102": dict(aco="b4bbc8", friso="c9a65e", junta="6f7788"),
+    "maos_m102": dict(aco="aeb5c3", friso="c29e58", junta="6a7283"),
     "treino_cima": dict(camiseta="7f9fbe", manga="7f9fbe", faixa="5f7f9f"),
     "treino_baixo": dict(calca="4d5565", costura="3b4250"),
     "treino_calcado": dict(cano="6a4a55", sola="e9e6df", costura="4a333c"),
@@ -58,6 +68,12 @@ class Tela:
                 f = suave(.25, 1, np.cos(u * 2 * np.pi * ondas + 1.1 * np.sin(d * .16))) * suave(.08, .9, d / t)
                 base *= (1 - dobra * f)[..., None]
             self.px[onde] = base
+
+    def chapa(self, ret, h):
+        """Um retângulo da textura de uma cor só (a mão da luva, que não é feita de voltas)."""
+        n = self.lado
+        a, b, c, d = [int(round(x * n)) for x in ret]
+        self.px[b:d, a:c] = cor(h)
 
     def risco(self, nome, h, conta, forca=1.0):
         """`conta(u, d, total)` devolve 0 a 1: quanto da cor entra."""
@@ -153,7 +169,7 @@ def pintar(q, cores=None, lado=1024):
         t.risco("cinto", esc(k["cinto"], .74), lambda u, d, tt: np.maximum(faixa(.75, .9, .05)(u, d, tt), faixa(-.9, -.75, .05)(u, d, tt)))
         t.risco("cinto", k["fivela"], lambda u, d, tt: (np.maximum(np.abs(u - .5) / .030, np.abs(d - tt / 2) / 1.25) < 1) * (np.maximum(np.abs(u - .5) / .020, np.abs(d - tt / 2) / .72) > 1))
         t.risco("cinto", k["fivela"], lambda u, d, tt: (np.abs(u - .505) < .012) * (np.abs(d - tt / 2) < .16))
-    elif n in ("calcado_f102", "calcado_m102"):
+    elif n in ("calcado_f102", "calcado_m102", "calcado_f105", "calcado_m105"):
         t.pano("meia", k["meia"], .05, 4)
         t.risco("meia", esc(k["meia"], .86), lambda u, d, tt: suave(.55, .95, np.cos(u * 2 * np.pi * 26)) * .35)      # canelado
         t.pano("liga", k["liga"])
@@ -165,6 +181,29 @@ def pintar(q, cores=None, lado=1024):
         t.risco("sapato", esc(k["sapato"], .72), e(faixa(.9, 2.7, .08), lambda u, d, tt: suave(.21, .19, np.abs(u - .25))))
         t.risco("sapato", k["fivela"], lambda u, d, tt: (np.maximum(np.abs(u - .25) / .050, np.abs(d - 1.8) / 1.25) < 1) * (np.maximum(np.abs(u - .25) / .030, np.abs(d - 1.8) / .72) > 1))
         t.pano("sola", k["sola"])
+    elif n.endswith("104"):                       # bota de aço: chapas de través, com junta escura, brilho em cima e debrum no cano
+        t.pano("cano", k["aco"])
+        chapas = lambda a, b: lambda u, d, tt: suave(b, a, np.abs((d / 2.4) % 1 - .0)) * suave(3.0, 3.6, d)
+        t.risco("cano", k["junta"], chapas(.02, .16))
+        t.risco("cano", esc(k["aco"], 1.18), lambda u, d, tt: suave(.20, .26, (d / 2.4) % 1) * suave(.42, .34, (d / 2.4) % 1) * suave(3.0, 3.6, d) * .8)
+        t.risco("cano", k["friso"], faixa(-99, .9, .06))
+        t.risco("cano", k["junta"], faixa(1.0, 1.25, .06))
+        for i in range(12):
+            t.risco("cano", k["friso"], ponto(i / 12 + .04, 2.1, .010, .30))
+        t.pano("sola", k["sola"])
+    elif "maos" in n:
+        base, borda = (k["aco"], k["friso"]) if "aco" in k else (k["luva"], k["costura"])
+        for u0 in (0, .5):
+            t.chapa((u0, .41, u0 + .5, 1), base if "luva" in k else esc(k["junta"], .92))
+        t.pano("cano", k.get("cano", base))
+        t.risco("cano", borda, faixa(-99, .55, .06))
+        if "aco" in k:
+            t.pano("placa", base)
+            t.risco("placa", k["junta"], lambda u, d, tt: suave(.16, .02, (d / 2.1) % 1))
+            t.risco("placa", esc(base, 1.18), lambda u, d, tt: suave(.20, .26, (d / 2.1) % 1) * suave(.46, .36, (d / 2.1) % 1) * .8)
+            t.risco("placa", borda, lambda u, d, tt: suave(.075, .045, np.minimum(u, 1 - u)))
+            for i in range(4):
+                t.risco("placa", borda, ponto(.18 + i * .213, 6.2, .028, .30))
     elif "faixa" in n:
         t.pano("faixa", k["faixa"])
         # pregas enviesadas, como pano torcido em volta da cintura
@@ -189,8 +228,9 @@ def pintar(q, cores=None, lado=1024):
             t.risco("cano", k["costura"], traco(.27, .0025))
             t.risco("cano", k["costura"], traco(.77, .0025))
             t.risco("cano", k["costura"], lambda u, d, tt: faixa(-9.6, -9.3, .07)(u, d, tt))
-            t.risco("cano", k["dobra"], lambda u, d, tt: faixa(-21.4, -19.8, .08)(u, d, tt))
-            t.risco("cano", k["fivela"], lambda u, d, tt: (np.maximum(np.abs(u - .30) / .030, np.abs(d - tt + 20.6) / 1.15) < 1) * (np.maximum(np.abs(u - .30) / .016, np.abs(d - tt + 20.6) / .60) > 1))
+            correia = 14.8 if n.endswith("103") else 20.6          # altura do meio dela, da sola para cima; na bota baixa, a dobra a tapava
+            t.risco("cano", k["dobra"], lambda u, d, tt: faixa(-correia - .8, -correia + .8, .08)(u, d, tt))
+            t.risco("cano", k["fivela"], lambda u, d, tt: (np.maximum(np.abs(u - .30) / .030, np.abs(d - tt + correia) / 1.15) < 1) * (np.maximum(np.abs(u - .30) / .016, np.abs(d - tt + correia) / .60) > 1))
             t.pano("dobra", k["dobra"])
             t.risco("dobra", k["costura"], faixa(-1.2, -1.05, .05), .7)
         t.pano("sola", k["sola"])

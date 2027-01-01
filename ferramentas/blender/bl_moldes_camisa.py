@@ -403,7 +403,7 @@ def linho_com_colete(m: Manequim, op: dict):
 
 def avental(m: Manequim, op: dict):
     """Camisa de mangas arregaçadas com avental de couro até o joelho (ferreiro, artesão, taverneiro). `abre` = quanto o avental
-    se afasta das pernas embaixo; com mais, cabe uma saia longa por baixo."""
+    se afasta das pernas embaixo; com mais, cabe uma saia longa por baixo. `manchas` = cores de respingo (alquimista)."""
     k = m.altura / 1.738
     pano, cor = rgb(op.get("pano", "cfcabb")), rgb(op.get("couro", "8a5f3f"))
     c = Camisa(m, m.z_virilha - 0.020 * k, folga=0.014, abre=(0.020, 0.018), onda=0.006, onda_manga=0.06,
@@ -472,6 +472,14 @@ def avental(m: Manequim, op: dict):
     claro = np.clip(cor * 1.75, 0, 1)
     x.pespontos(beira - 0.0125 * k, x.U + x.V, claro)
     x.vezes(rgb("4f3a33"), suave(m.z_quadril, z_av, x.Z) * 0.25)  # fuligem
+    s = np.random.default_rng(19)
+    for i in range(5 * len(op.get("manchas", ()))):  # respingos do ofício, com a beira mais escura
+        u, v, r = s.uniform(-0.15, 0.15) * k, z_av + s.uniform(0.04, 0.62) * k, s.uniform(0.006, 0.022) * k
+        volta_r = np.arctan2(x.Z - v, x.X - u)
+        d = np.hypot(x.X - u, x.Z - v) - r * (1 + 0.22 * np.sin(3 * volta_r + i) + 0.12 * np.sin(5 * volta_r + 2 * i))
+        tinta = rgb(op["manchas"][i % len(op["manchas"])])
+        x.vezes(tinta, x.dentro(d) * 0.55)
+        x.vezes(tinta, np.exp(-(d / (0.0016 * k)) ** 2) * 0.55)
     # Bolso largo, com divisória e um cabo de ferramenta de cada lado.
     v0 = z_q - 0.075 * k
     dz = x.Z - v0

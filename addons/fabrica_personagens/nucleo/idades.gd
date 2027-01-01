@@ -16,6 +16,7 @@ const PerfilDeSorteio := preload("perfil_de_sorteio.gd")
 
 const EXTENSAO := ".idades.json"
 const ADULTO := "adulto"
+const JOVEM := "jovem"
 ## Sem a idade pedida no arquivo, o NPC é adulto.
 const PADRAO := ADULTO
 

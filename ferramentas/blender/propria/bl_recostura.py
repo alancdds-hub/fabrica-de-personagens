@@ -15,6 +15,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 import bl_comum as c
 import bl_corpo
@@ -51,6 +52,13 @@ PANOS = {
     "povo.saia_longa": [("calca", "pano", "8b6a4c", ("saia", "cos", "forro_barra"))],
     "povo.vestido_de_vila": [("roupa", "pano", "7487ad", ("tronco", "manga", "faixa", "alca", "ponta", *FORROS)), ("blusa", "claro", "f3ead8", ("gola", "punho"))],
     "povo.casaco": [("roupa", "pano", "74343f", ("casaco", "manga", "punho", *FORROS)), ("blusa", "colete", "d9c69c", ("tronco",))],
+    # De ofício (BP2.8)
+    "oficios.sobreveste": [("roupa", "pano", "8a3a38", ("sobreveste",))],
+    "oficios.tunica_de_monge": [("roupa", "pano", "c08a4a", ("tronco", "manga", *FORROS))],
+    "oficios.vestido_de_festa": [("roupa", "pano", "7c3f63", ("tronco", "manga", *FORROS)), ("roupa", "escuro", "46263f", ("corpete",))],
+    "oficios.manto_de_folhas": [],
+    "oficios.lenco_no_rosto": [],
+    "oficios.capuz_com_lenco": [("roupa", "pano", "8a8f6a", ("capuz", "manto"))],
     # Infantis (bl_infantil_proprio.py): a parte de cima e o vestido pegam a cor da roupa; a de baixo e o calçado ficam como pintados.
     "infantil.camiseta": [("roupa", "pano", "f6f1e6", INTEIRA)],
     "infantil.camisa": [("roupa", "pano", "f1eadb", INTEIRA)],
@@ -183,13 +191,155 @@ def por_cima_da_manga(m, grades: list, vao: float = .007) -> None:
                 p += fora * max((np.array(toque) - p) @ fora + vao, 0)
 
 
+# O que assenta por cima do quê, dentro da própria peça.
+PLACAS_DO_OMBRO = ("ombreira", "lamina")
+SOB_AS_PLACAS = ("couraca", "gorjal", "tronco", "manga")
+# Peça avulsa que assenta sobre outra roupa: molde -> (grades que sobem, molde que serve de manequim, grades dele, folga).
+SOBRE_OUTRA = {
+    "armadura.ombreiras": (PLACAS_DO_OMBRO, "cabeca.capuz", ("manto",), .005),
+    "cabeca.capuz": (("manto",), "camisa.arqueiro", ("tronco", "manga", "colete"), .012),
+    "oficios.capuz_com_lenco": (("manto",), "camisa.arqueiro", ("tronco", "manga", "colete"), .012),
+    "oficios.manto_de_folhas": (("manto",), "camisa.arqueiro", ("tronco", "manga", "colete"), .009),
+}
+
+
+def assentar(m, em_cima: list, embaixo: list, vao: float, alcance: float = .06) -> None:
+    """Sobe as grades `em_cima` até ficarem `vao` acima das de baixo. Os vizinhos do ponto que subiu sobem um pouco também,
+    para a placa não ficar com um degrau."""
+    baixo = superficie(embaixo)
+    if baixo is None:
+        return
+    for g in em_cima:
+        rumo, sobe = np.zeros_like(g.P), np.zeros(g.P.shape[:2])
+        for i in np.ndindex(sobe.shape):
+            p = g.P[i]
+            fora = p - np.array(m.bvh.find_nearest(Vector(p))[0])
+            rumo[i] = fora = fora / max(np.linalg.norm(fora), 1e-9)
+            toque = baixo.ray_cast(Vector(p + fora * alcance), Vector(-fora), alcance + vao)[0]
+            if toque is not None:
+                sobe[i] = max((np.array(toque) - p) @ fora + vao, 0)
+        for _ in range(4):
+            q = np.pad(sobe, 1, mode="edge")
+            sobe = np.maximum(sobe, (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4)
+        g.P += rumo * sobe[..., None]
+        g.fracoes()
+
+
+def seguir_as_placas(m, grades: list) -> None:
+    """O que está por baixo das placas do ombro anda com elas: a alça da couraça seguia o peito e furava a ombreira quando o
+    braço descia. A passagem é macia, e quase toda debaixo da placa."""
+    placas = [g for g in grades if g.nome in PLACAS_DO_OMBRO]
+    por_cima = superficie(placas)
+    if por_cima is None:
+        return
+    for g in [g for g in grades if g.nome in ("couraca", "tronco")]:
+        tapado = np.zeros(g.P.shape[:2])
+        for i in np.ndindex(tapado.shape):
+            p = g.P[i]
+            fora = p - np.array(m.bvh.find_nearest(Vector(p))[0])
+            fora /= max(np.linalg.norm(fora), 1e-9)
+            tapado[i] = por_cima.ray_cast(Vector(p - fora * .01), Vector(fora), .05)[0] is not None
+        for _ in range(2):
+            q = np.pad(tapado, 1, mode="edge")
+            tapado = (tapado * 2 + q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 6
+        g.W = g.W * (1 - tapado[..., None]) + pesos_das_grades(g.P, placas, g.W) * tapado[..., None]
+
+
+def sobre_outra_roupa(m, molde: str, grades: list) -> None:
+    """O manto do capuz passa por cima da camisa com colete, e as ombreiras de aço, por cima desse manto. O manto pega ainda
+    os pesos da roupa de baixo: com os da pele, a manga mordia a barra dele quando o braço descia."""
+    if molde not in SOBRE_OUTRA:
+        return
+    nomes, outro, dele, vao = SOBRE_OUTRA[molde]
+    guardados, m.dados = m.dados, {}                              # o molde de baixo não escreve na ficha desta peça
+    arquivo, funcao = outro.split(".")
+    embaixo = getattr(importlib.import_module(f"bl_moldes_{arquivo}"), funcao)(m, {})[0]
+    m.dados = guardados
+    por_cima_da_manga(m, embaixo)
+    sobre_outra_roupa(m, outro, embaixo)
+    embaixo = [g for g in embaixo if g.nome in dele]
+    em_cima = [g for g in grades if g.nome in nomes]
+    if molde == "oficios.manto_de_folhas":                       # da camada de dentro para a de fora
+        for i, g in enumerate(em_cima):
+            assentar(m, [g], embaixo, vao + .004 * i)
+            g.W = bl_molde.alisar_pesos(pesos_das_grades(g.P, embaixo, g.W), 2)
+    elif dele != ("manto",):
+        dobra = next(g for g in grades if g.nome == "forro_manto")
+        manto = em_cima[0]
+        antes = manto.P[:3].copy()
+        assentar(m, em_cima, embaixo, vao)
+        dobra.P += np.concatenate([(manto.P[:3] - antes)[:1], manto.P[:3] - antes])
+        dobra.fracoes()
+        manto.W = bl_molde.alisar_pesos(pesos_das_grades(manto.P, embaixo, manto.W), 2)
+        dobra.W = np.stack([manto.W[0], manto.W[0], manto.W[1], manto.W[2]])
+    else:
+        assentar(m, em_cima, embaixo, vao)
+
+
+def pesos_das_grades(P: np.ndarray, grades: list, reserva: np.ndarray, longe: float = .06) -> np.ndarray:
+    """Os pesos do ponto mais perto destas grades; além de `longe`, ficam os de `reserva`."""
+    pts = np.concatenate([g.P.reshape(-1, 3) for g in grades])
+    W = np.concatenate([g.W.reshape(len(g.P) * g.P.shape[1], -1) for g in grades])
+    perto = KDTree(len(pts))
+    for i, q in enumerate(pts):
+        perto.insert(q, i)
+    perto.balance()
+    saida = reserva.reshape(-1, reserva.shape[-1]).copy()
+    for i, p in enumerate(P.reshape(-1, 3)):
+        achados = [(j, d) for _, j, d in perto.find_n(p, 4) if d < longe]
+        if achados:
+            peso = np.array([1 / (d + .002) for _, d in achados])
+            saida[i] = (peso[:, None] * W[[j for j, _ in achados]]).sum(0) / peso.sum()
+    return saida.reshape(reserva.shape)
+
+
+def costurar_a_cava(grades: list) -> None:
+    """O primeiro anel da manga anda com o tronco, onde está costurado, e os dois seguintes fazem a passagem."""
+    tronco = [g for g in grades if g.nome == "tronco"]
+    for g in [g for g in grades if g.nome == "manga"] if tronco else []:
+        do_tronco = pesos_das_grades(g.P[:3], tronco, g.W[:3])
+        for i, quanto in enumerate((1, .5, .2)):
+            g.W[i] = g.W[i] * (1 - quanto) + do_tronco[i] * quanto
+
+
+def no_pano_de_baixo(p: np.ndarray, tronco) -> np.ndarray:
+    """O lugar de cada ponto (em metros) no tronco da peça, para a camada colada nele dobrar igual a ele; a que se afasta
+    (avental, abas) vai ficando com o próprio lugar."""
+    if tronco is None:
+        return p
+    saida = p.copy()
+    for i, q in enumerate(p):
+        perto, _, _, d = tronco.find_nearest(Vector(q))
+        quanto = 1 - float(suave(.03, .06, d))
+        saida[i] = q + (np.array(perto) - q) * quanto
+    return saida
+
+
+def afundar_sob_as_faixas(m, grades: list, mais: float = .005) -> None:
+    """Na saia, o pano debaixo da estola, do cinto e das pontas dele recua um pouco: as pregas furavam as faixas ao sentar."""
+    faixas = superficie([g for g in grades if g.nome in ("estola", "cinto", "ponta")])
+    if faixas is None:
+        return
+    for g in [g for g in grades if g.nome == "tronco"]:
+        for p in g.P.reshape(-1, 3):                              # vista da própria grade: muda g.P
+            if p[2] > m.z_cintura + .03:
+                continue
+            fora = (p - np.array(m.bvh.find_nearest(Vector(p))[0])) * [1, 1, 0]
+            longe = np.linalg.norm(fora)
+            fora /= max(longe, 1e-9)
+            _, _, _, d = faixas.find_nearest(Vector(p))
+            p -= fora * min(mais * float(suave(.03, .012, d)), max(longe - .006, 0))
+
+
 def pesar_a_saia(m, k, grades: list, frente, curta: bool) -> None:
     """Do quadril para baixo todo pano usa a mesma conta de pesos (pesos.do_lugar, a da roupa de vila), no lugar da de cada
     molde: com contas diferentes, a coxa atravessava a barra da camisa e do casaco ao andar e ao sentar. `curta`: peça que acaba
     perto do joelho (casaco, avental) dobra mais embaixo, senão a barra se quebra no colo."""
     zq, colunas = k.m["juntas"]["quadril"][2], {b.name: i for i, b in enumerate(m.arm.data.bones)}
+    tronco = superficie([g for g in grades if g.nome == "tronco"])
     for g in grades:
-        p = g.P.reshape(-1, 3) * frente * 100                     # cm, nos eixos do corpo.py
+        p = g.P.reshape(-1, 3)
+        p = (p if g.nome in ("tronco", "manga") else no_pano_de_baixo(p, tronco)) * frente * 100    # cm, nos eixos do corpo.py
         w = g.W.reshape(len(p), -1)
         dura = np.ptp(w, axis=0).max() < 1e-6                     # fivela, bolsa: um peso só, para não entortar
         if dura:
@@ -203,14 +353,16 @@ def pesar_a_saia(m, k, grades: list, frente, curta: bool) -> None:
 
 def soltar_as_camadas(m, grades: list, cota: bool, mais: float = .007) -> None:
     """Do quadril para baixo, colete, couraça e estola ficam um pouco mais longe da camisa, e o dobro atrás: ao sentar, ela os
-    furava. `cota`: a cota de malha também se afasta, a metade, porque as grevas são mais grossas que a calça."""
-    for g in [g for g in grades if g.nome not in ("manga", "saia", "cos", *FORROS) and (cota or g.nome != "tronco")]:
-        anda = mais / 2 if g.nome == "tronco" else mais
+    furava. `cota`: a cota de malha também se afasta, a metade, porque as grevas são mais grossas que a calça. A camisa comum se
+    afasta só atrás: ao sentar, a saia longa a furava."""
+    for g in [g for g in grades if g.nome not in ("manga", "saia", "cos", "forro_manga")]:
+        do_tronco = g.nome in ("tronco", "forro_barra")
+        anda = mais / 2 if do_tronco else mais
         for q in g.P.reshape(-1, 3):                              # vista da própria grade: muda g.P
             if q[2] > m.z_quadril + .06:
                 continue
             fora = (q - np.array(m.bvh.find_nearest(Vector(q))[0])) * [1, 1, 0]
-            quanto = suave(m.z_quadril + .06, m.z_quadril - .02, q[2]) * (1 + suave(0, .05, q[1]))
+            quanto = suave(m.z_quadril + .06, m.z_quadril - .02, q[2]) * (suave(0, .05, q[1]) + (cota or not do_tronco))
             q += fora / max(np.linalg.norm(fora), 1e-9) * anda * float(quanto)
 
 
@@ -347,11 +499,18 @@ def fazer(bl, p, r, k, saida: Path, t: dict, bases: dict) -> None:
     grades = [g for g in grades if g.nome != "avental_dentro"]
     if tipo == "baixo" and t["molde"] not in SAIAS:
         assentar_o_cos(m, grades)
+    elif t["molde"] in SOBRE_OUTRA:
+        sobre_outra_roupa(m, t["molde"], grades)
     else:
+        costurar_a_cava(grades)
+        afundar_sob_as_faixas(m, grades)
         pesar_a_saia(m, k, grades, bl.FRENTE_NO_BLENDER, tipo == "cima")
         soltar_as_camadas(m, grades, t["molde"] == "armadura.couraca")
     afundar_o_forro(grades)
     por_cima_da_manga(m, grades)
+    if tipo != "ombros":
+        assentar(m, [g for g in grades if g.nome in PLACAS_DO_OMBRO], [g for g in grades if g.nome in SOB_AS_PLACAS], .006)
+        seguir_as_placas(m, grades)
     tirar_o_coberto(m, grades)
     imagem = bl_pintura.montar_folha(telas, lado, nome)
     ob = bl_molde.montar_malha(m, nome, grades, lado, imagem)

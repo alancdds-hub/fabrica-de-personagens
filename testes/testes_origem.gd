@@ -20,7 +20,8 @@ const CORPOS := {"vroid_feminino": "female/pecas/corpo_careca.vrm", "vroid_mascu
 const NOSSAS: Array[String] = ["feminino/cabeca", "feminino/cabeca_formas", "feminino/cabelo_f101", "feminino/cabelo_f102",
 	"masculino/cabeca", "masculino/cabeca_formas", "masculino/cabelo_m101",
 	"feminino/cabelo_f103", "feminino/cabelo_f104", "feminino/cabelo_f105", "feminino/cabelo_f106", "feminino/cabelo_f107", "feminino/cabelo_f108",
-	"masculino/cabelo_m102", "masculino/cabelo_m103", "masculino/cabelo_m104", "masculino/cabelo_m105", "masculino/cabelo_m106", "masculino/cabelo_m107"]
+	"masculino/cabelo_m102", "masculino/cabelo_m103", "masculino/cabelo_m104", "masculino/cabelo_m105", "masculino/cabelo_m106", "masculino/cabelo_m107",
+	"feminino/cabelo_f109", "feminino/cabelo_f110", "feminino/cabelo_f111", "masculino/cabelo_m108", "masculino/cabelo_m109", "masculino/cabelo_m110"]
 const PASTA := "user://teste_origem"
 
 var total := 0

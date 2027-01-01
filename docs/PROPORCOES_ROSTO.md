@@ -93,17 +93,21 @@ Partem todos do rosto da versão 2, que não mudou nem um ponto (é a feição 1
 | Mulher 103, Marcante | mandíbula e maçãs marcadas, boca larga, sobrancelha reta e mais grossa |
 | Mulher 104, Redonda | rosto largo e curto, nariz pequeno e largo, sobrancelha curta |
 | Mulher 105, Nobre | rosto comprido, dorso do nariz alto, sobrancelha alta |
+| Mulher 106, Alegre (BP2.8) | maçãs cheias, queixo curto, nariz arrebitado, boca que sorri |
+| Mulher 107, Severa (BP2.8) | queixo e mandíbula firmes, nariz reto e comprido, sobrancelha baixa que sobe para fora |
 | Homem 102, Sereno | a versão 2 com lado do nariz, narinas, maçã, olheira e queixo desenhados |
 | Homem 103, Bruto | mandíbula pesada, sobrancelha baixa e grossa, nariz largo, sulco ao lado da boca |
 | Homem 104, Fino | rosto e nariz finos, sobrancelha fina, sombras leves |
 | Homem 105, Bonachão | rosto largo e curto, nariz largo e arrebitado, boca que sorri |
 | Homem 106, Nobre | rosto comprido, nariz grande e alto, maçã marcada |
+| Homem 107, Jovial (BP2.8) | rosto leve, queixo curto, nariz arrebitado, sobrancelha alta, boca que sorri |
+| Homem 108, Calejado (BP2.8) | maçãs e mandíbula fortes, nariz comprido de dorso alto, olheira e sulco marcados |
 
-**O homem de frente** parecia vazio porque quase nada marcava o meio do rosto. As feições 102 a 106 têm sombra no lado do nariz, na órbita e embaixo da maçã, e traço nas narinas, no filtro, na olheira e no queixo. A sombra é macia: com borda dura, parecia sujeira.
+**O homem de frente** parecia vazio porque quase nada marcava o meio do rosto. As feições de 102 em diante têm sombra no lado do nariz, na órbita e embaixo da maçã, e traço nas narinas, no filtro, na olheira e no queixo. A sombra é macia: com borda dura, parecia sujeira.
 
 **O olho de longe no 3/4** virava uma tira porque seguia a curva do rosto. Em todos os tipos de olho, o canto de fora vem 0,8 cm para a frente (`plano`) e a íris olha mais para a frente (`vira` 0,72; antes, 0,95). Mais que isso, o olho some de perfil.
 
-**Limite dos três primeiros cabelos** (`cabelo_f101`, `cabelo_f102`, `cabelo_m101`): eles não seguem a largura do rosto. Com maçã acima de uns 0,5, a pele fura a mecha do lado. Os da BP2.2 seguem.
+**Limite dos três primeiros cabelos** (`cabelo_f101`, `cabelo_f102`, `cabelo_m101`): eles não seguem a largura do rosto. Com maçã acima de uns 0,5, a pele fura a mecha do lado. Os da BP2.2 em diante seguem.
 
 ## Cabelos (BP2.2)
 
@@ -122,3 +126,13 @@ Seis por sexo no sorteio, todos nossos, mecha por mecha (`penteados_novos.py`).
 - **Aceitam chapéu e capuz** pelo ajuste que já existe (`nucleo/ajuste_cabelo.gd`): o que sobraria para fora entra, e o resto do penteado não se mexe. Conferido com um chapéu e um capuz de prova, porque a base própria ainda não tem peça de cabeça.
 - **Balançam** o 104, o 106 e o 108 da mulher, e o 106 e o 107 do homem.
 - **Custo:** de 3.072 (raspado) a 7.742 triângulos.
+
+### Mais seis (BP2.8)
+
+Três por sexo, em `penteados_mais.py`, no sorteio do catálogo 18 em diante. Seguem o rosto e aceitam chapéu como os outros. De 3.826 (calvo) a 7.924 triângulos.
+
+| Mulher | Homem |
+|---|---|
+| 109, duas tranças para a frente do ombro (balançam) | 108, cacheado curto |
+| 110, curtinho repicado | 109, calvo com coroa: só dos lados e atrás. Nunca sai em jovem (`cabelos_fora_do_jovem`, no `.tres` da base) |
+| 111, cacheado volumoso | 110, topete para trás |

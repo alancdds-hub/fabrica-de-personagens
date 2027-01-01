@@ -350,9 +350,9 @@ func _testar_painel(bases: Array[PerfilDeBase]) -> void:
 	painel.sortear_com(10)
 	painel._lista_favoritos.item_activated.emit(0)
 	_ok(Apoio.mesma_receita(npc.call(), oito), "abrir um favorito")
-	# Defeito conhecido (docs/FILA.md, "Para a BP2.8"): na própria, o código do favorito reaberto muda na última casa de um número, e a
-	# estrela aparece vazia.
-	_ok(bases[0].entrega or painel._botao_favorito.text.begins_with("★"), "o favorito aberto tem a estrela")
+	_ok(painel._botao_favorito.text.begins_with("★"), "o favorito aberto tem a estrela")
+	painel.alternar_favorito()
+	_ok(painel._lista_favoritos.item_count == 0 and painel._botao_favorito.text.begins_with("☆"), "tirar o favorito aberto")
 	painel._lista_historico.item_activated.emit(0)
 	_ok(painel.receita.semente == 10, "voltar a um sorteio pelo histórico")
 
@@ -2361,8 +2361,8 @@ func _testar_pele(perfil: PerfilDeBase) -> void:
 			r.vestir(encaixe, peca.id, perfil)
 			var malha := montador.mascara.aplicar(nua, [peca.caminho_mascara]) if perfil.entrega else _malha_da_pele(montador, r)
 			sozinhas[peca.id] = _faces(malha)
-			# Na própria, chapéu, elmo e faixa ficam por cima de cabelo e roupa: não tapam pele.
-			var por_cima := perfil.entrega and encaixe in ["cabeca", "faixa"]
+			# Na própria, chapéu, elmo, faixa e manto de folhas ficam por cima de cabelo e roupa: não tapam pele.
+			var por_cima := perfil.entrega and (encaixe in ["cabeca", "faixa"] or peca.id in ["ombros_f52", "ombros_m52"])
 			if (sozinhas[peca.id] >= inteira and not por_cima) or sozinhas[peca.id] == 0:
 				sem_efeito.append(peca.id)
 			_ok(malha.surface_get_material(0) == nua.surface_get_material(0), "%s: pele com o mesmo material" % peca.id)
