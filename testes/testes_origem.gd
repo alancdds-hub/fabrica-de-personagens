@@ -15,7 +15,7 @@ const Conferencia := preload("res://addons/fabrica_personagens/nucleo/conferenci
 const ImpressaoDigital := preload("res://addons/fabrica_personagens/nucleo/impressao_digital.gd")
 const Entrega := preload("res://addons/fabrica_personagens/nucleo/entrega.gd")
 
-const BLOCOS := 7
+const BLOCOS := 8
 const CORPOS := {"vroid_feminino": "female/pecas/corpo_careca.vrm", "vroid_masculino": "male/pecas/corpo_careca.vrm"}
 const NOSSAS: Array[String] = ["feminino/cabeca", "feminino/cabeca_formas", "feminino/cabelo_f101", "feminino/cabelo_f102",
 	"masculino/cabeca", "masculino/cabeca_formas", "masculino/cabelo_m101",
@@ -37,6 +37,7 @@ func rodar(bases: Array[PerfilDeBase]) -> void:
 	_sem_modelos = not CarregadorModelo.falta_importador().is_empty() or not FileAccess.file_exists(_pasta().path_join(CORPOS["vroid_feminino"]))
 	_testar_dados(bases)
 	_testar_nossas(bases)
+	_testar_catalogo_proprio()
 	_testar_vroid(bases)
 	_testar_copias_alteradas()
 	_testar_costuradas(bases)
@@ -191,6 +192,36 @@ func _testar_nossas(bases: Array[PerfilDeBase]) -> void:
 				no.set_meta(Procedencia.META, Procedencia.etiqueta(item, "propria_desenho"))
 				_passa_a_nossa(conferencia.conferir(no), item)
 				no.free()
+	blocos += 1
+
+
+## Toda peça do catálogo da base própria passa na conferência. A lista NOSSAS só tem rostos e cabelos: um capuz costurado
+## ficou barrado sem nenhum teste ver (BP2.8).
+func _testar_catalogo_proprio() -> void:
+	if not _sem_modelos:
+		var conferencia := Conferencia.new()
+		# Estes testes rodam com os bonecos ligados, e assim as bases próprias não aparecem na lista.
+		var antes := Configuracao.bonecos_de_teste
+		Configuracao.bonecos_de_teste = false
+		var proprias := Configuracao.carregar_bases().filter(func(b: PerfilDeBase) -> bool: return b.fonte == "propria")
+		Configuracao.bonecos_de_teste = antes
+		_ok(proprias.size() == 2, "as duas bases próprias são conferidas, e não %d" % proprias.size())
+		for base: PerfilDeBase in proprias:
+			var catalogo := CatalogoPecas.new(base, _pasta())
+			if not catalogo.erro.is_empty():
+				print("AVISO: origem das peças de %s pulada. %s" % [base.id, catalogo.erro])
+				continue
+			# Os olhos são só imagem, sem modelo para abrir.
+			var pecas := _pecas(catalogo, func(p: CatalogoPecas.Peca) -> bool: return p.encaixe != "olhos")
+			_ok(not pecas.is_empty(), "%s tem peças para conferir" % base.id)
+			for peca: CatalogoPecas.Peca in pecas:
+				var cena := CarregadorModelo.carregar(peca.caminho, false)
+				_ok(cena != null, "%s abre" % peca.id)
+				if cena == null:
+					continue
+				Procedencia.marcar(cena, peca.id, peca.procedencia)
+				_passa_a_nossa(conferencia.conferir(cena), peca.id)
+				cena.free()
 	blocos += 1
 
 

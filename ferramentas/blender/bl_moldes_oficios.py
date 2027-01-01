@@ -297,10 +297,8 @@ def _lenco(m: Manequim, ret: tuple, folga: float = 0.0105) -> Grade:
         P[i] = np.stack([r * np.sin(ang), [centro(q) for q in z] - r * np.cos(ang), z], 1)
     P[-1, :, :2] -= dirs * 0.003                                  # a beira de cima encosta no rosto
     g = Grade("lenco", tubo(P), ret=ret, fixo=True)
-    cab = suave(z0 - 0.075 * k, z0 - 0.015 * k, g.P[..., 2] + 0.060 * k * (g.P[..., 1] < centro(z0)))
     g.W = np.zeros((*g.P.shape[:2], len(m.ossos)))
-    g.W[..., m.osso("C_Head")] = cab
-    g.W[..., m.osso("C_Neck")] = 1 - cab
+    g.W[..., m.osso("C_Head")] = 1                               # amarrado na nuca, anda inteiro com a cabeça
     return g
 
 
